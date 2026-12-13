@@ -2180,3 +2180,19 @@ html.theme-light footer a{color:#1F2937;border-bottom-color:rgba(17,24,39,.28)}
 html.theme-light footer a:hover{color:#2F4FD8;border-bottom-color:#2F4FD8}
 html.theme-light footer .foot-copy{color:#4B5563;opacity:1}
 html.theme-light footer #foot-soc .fsep{opacity:.45}
+/* menu button: three bars that fold into an X while the drawer is open. The drawer keeps sliding
+   in from the inline-end side it already used (the left on Arabic pages); only the icon and its
+   motion follow the reference treatment. */
+.mn-btn .mb-bars{position:relative;display:block;width:18px;height:14px}
+.mn-btn .mb-bars i{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:currentColor;
+  transition:top .34s cubic-bezier(.2,.8,.2,1),transform .34s cubic-bezier(.2,.8,.2,1),opacity .18s linear}
+.mn-btn .mb-bars i:nth-child(1){top:0}
+.mn-btn .mb-bars i:nth-child(2){top:6px}
+.mn-btn .mb-bars i:nth-child(3){top:12px}
+body.mn-open .mn-btn{transform:scale(1.04)}
+body.mn-open .mn-btn .mb-bars i:nth-child(1){top:6px;transform:rotate(45deg)}
+body.mn-open .mn-btn .mb-bars i:nth-child(2){opacity:0;transform:scaleX(.3)}
+body.mn-open .mn-btn .mb-bars i:nth-child(3){top:6px;transform:rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){
+  .mn-btn .mb-bars i{transition:none}
+}
