@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html data-reveal-auto lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -48,7 +48,8 @@ p{margin:0 0 14px}
 .lead{color:var(--mute);font-size:16px;margin-bottom:18px}
 ul,ol{padding-inline-start:22px;margin:0 0 16px}
 li{margin-bottom:8px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:stretch;margin-top:14px;max-width:620px;margin-inline:auto}
+.cta .btn{flex:1 1 240px;min-width:0;text-align:center;justify-content:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;text-decoration:none}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:6px 0 18px}
@@ -67,6 +68,9 @@ li{margin-bottom:8px}
 .about-cap{margin:8px 0 0;font-size:13px;color:var(--mute);text-align:center}
 .about-txt{flex:1 1 320px;min-width:260px}
 @media(max-width:560px){.about-photo{flex:1 1 100%;max-width:100%}}
+.rv{opacity:0;transform:translateY(46px) scale(.98);transition:opacity .9s cubic-bezier(.16,.84,.24,1),transform .9s cubic-bezier(.16,.84,.24,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style><style>
 .lv s{color:var(--mute);font-size:13px;margin-inline-start:6px}
 .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
@@ -83,43 +87,43 @@ li{margin-bottom:8px}
   </div>
 
   <main>
-  <div class="card">
+  <div class="card rv">
     <h1 data-a="h1">كورس الآيلتس</h1>
     <p class="lead" data-a="lead"></p>
     <p data-a="intro"></p>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="who_h"></h2>
     <ul><li data-a="who1"></li><li data-a="who2"></li><li data-a="who3"></li></ul>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="cov_h"></h2>
     <ul><li data-a="cov1"></li><li data-a="cov2"></li><li data-a="cov3"></li><li data-a="cov4"></li></ul>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="track_h"></h2>
     <p data-a="track_p"></p>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="fmt_h"></h2>
     <div class="levels"><div class="lv"><b data-a="fmt_b"></b><span data-a="fmt_s"></span></div></div>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="dur_h"></h2>
     <p data-a="dur_p"></p>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="end_h"></h2>
     <ul><li data-a="end1"></li><li data-a="end2"></li><li data-a="end3"></li><li data-a="end4"></li></ul>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="price_h"></h2>
     <div class="levels">
       <div class="lv"><b data-a="price_eg_l"></b><span class="num" data-a="price_eg"></span> <s class="num" data-a="price_eg_old"></s></div>
@@ -138,7 +142,7 @@ li{margin-bottom:8px}
     <details><summary data-a="q3"></summary><p data-a="a3"></p></details>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <div class="cta"><a class="btn" href="/join" data-a="btnJoin"></a><a class="btn ghost" href="https://wa.me/message/Z7FOYX2NVGAII1?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%86%20%D9%81%D9%8A%20%D9%83%D9%88%D8%B1%D8%B3%20STEPSY.%20%D9%85%D9%85%D9%83%D9%86%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF%20%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%D8%9F" target="_blank" rel="noopener" data-a="btnWa"></a></div>
     <p class="note">STEPSY – Speak More. Think Less. Communicate Better.</p>
   </div>
@@ -172,5 +176,6 @@ apply(lang());
 })();
 </script>
 <script src="/pwa.v1.js?v=a319e659" defer></script>
+<script src="/reveal.v1.js?v=0917a66e"></script>
 </body>
 </html>
