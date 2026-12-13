@@ -59,7 +59,15 @@ console.log('precheck: ' + files.length + ' files match commit ' + head.slice(0,
 /* the Pages API per-path hash is not a content hash we can reproduce, so the diff is
    done against the served bytes, which is the only thing that matters anyway. */
 const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments?per_page=25')).json();
-const liveDep = (deps.result || []).find((d) => d.environment === 'production');
+/* the newest production deployment is not necessarily the one serving: after a rollback the
+   bad deployment can still sit at the top, so pick the newest one that actually answers */
+let liveDep = null;
+for (const d of (deps.result || []).filter((x) => x.environment === 'production')) {
+  try {
+    const probe = await fetch(d.url + '/?__probe=' + Math.random().toString(36).slice(2));
+    if (probe.status < 500) { liveDep = d; break; }
+  } catch (e) { /* try the next one */ }
+}
 if (!liveDep) fail('cannot read the live production deployment - token problem? refusing to publish blind');
 function assetUrl(p) {
   /* fetch the URL the page actually references: js/css carry a content version, which is
@@ -85,7 +93,7 @@ const changed = [];
 for (let i = 0; i < files.length; i += 12) {
   const slice = files.slice(i, i + 12);
   const got = await Promise.all(slice.map((f) => liveSha(f.p)));
-  slice.forEach((f, j) => { if (got[j] !== f.hash) changed.push(f.p); });
+  slice.forEach((f, j) => { if (got[j] !== sha(f.buf)) changed.push(f.p); });
 }
 console.log('changed vs live (' + liveDep.short_id + '): ' + (changed.length ? changed.join(', ') : 'nothing'));
 if (!changed.length && !dry) { console.log('nothing to publish'); process.exit(0); }
