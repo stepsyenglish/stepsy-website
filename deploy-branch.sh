@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# deploy-branch.sh - deploy the repo tree (with Pages Functions) to a Pages branch.
+#   ./deploy-branch.sh preview-test      # prove on the preview branch first
+#   ./deploy-branch.sh main              # production
+# Tree comes from /downloads/repo only. Repo-only files are never uploaded.
+set -euo pipefail
+BRANCH="${1:?usage: deploy-branch.sh <branch>}"
+REPO=/downloads/repo
+OUT=/downloads/deploy-tree
+rm -rf "$OUT"; mkdir -p "$OUT"
+cd "$REPO"
+# every tracked file except repo tooling
+tar cf - --exclude=.git . | ( cd "$OUT" && tar xf - )
+rm -rf "$OUT/.git" "$OUT/publish.mjs" "$OUT/preview-test.mjs" "$OUT/deploy-branch.sh" \
+       "$OUT/checks.mjs" "$OUT/checks.json" "$OUT/PUBLISHING-RULES.md" "$OUT/README.md" \
+       "$OUT"/NOTES-*.md "$OUT/tools" "$OUT/repo-snapshot"*
+echo "tree: $(find "$OUT" -type f | wc -l) files, functions: $(find "$OUT/functions" -type f 2>/dev/null | wc -l)"
+cd "$OUT"
+npx --yes wrangler@4 pages deploy . --project-name stepsy --branch "$BRANCH" --commit-dirty=true 2>&1 | tail -6
