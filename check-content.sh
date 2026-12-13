@@ -26,6 +26,13 @@ BAD_COPY=(
   "60 minutes each"
   "الـ9 Levels"
   "9-level English course"
+  "متابعة يومية على واتساب"
+  "متابعة يومية واتساب"
+  "متابعة وتصحيح يومية على WhatsApp"
+  "متابعة يومية على WhatsApp"
+  "daily WhatsApp follow-up"
+  "follow-up on WhatsApp"
+  "follow-up and correction on WhatsApp"
   "STEPSY | 9-level"
 )
 
@@ -35,6 +42,8 @@ GOOD_COPY=(
   "90 دقيقة (ساعة ونص) في الجروب"
   "3 ما قبل المتقدم"
   "3 محادثة متقدمة"
+  "متابعة يومية على الموقع"
+  "follow-up on the site"
 )
 
 # Rendered-value failures: a template printed a missing value.

@@ -7,7 +7,7 @@
 
   function ar(T) {
     T.faq_a1 = 'كل مستوى شهر واحد: 8 محاضرات مباشرة على Zoom، محاضرتين في الأسبوع، ومدة المحاضرة ' +
-      POLICY.groupMin + ' دقيقة (ساعة ونص) في الجروب و' + POLICY.privateMin + ' دقيقة (ساعة) في البرايفت. ومعه متابعة يومية على واتساب، ' +
+      POLICY.groupMin + ' دقيقة (ساعة ونص) في الجروب و' + POLICY.privateMin + ' دقيقة (ساعة) في البرايفت. ومعه متابعة يومية على الموقع، ' +
       'وأنشطة يومية، ومشروع في نهاية المستوى. الكورس كله ' + POLICY.levels + ' مستوى في ' + POLICY.stages + ' مراحل.';
     T.faq_a3 = 'باختبار تحديد المستوى المجاني: نتيجته بتحدد مستواك من 1 لـ' + POLICY.levels +
       '، والمواد الرقمية جوه سعر المستوى. ولو اتضح في أول محاضرتين إن المستوى مش مناسب، بننقلك للمستوى الصح مرة واحدة مجانًا.';
@@ -17,7 +17,7 @@
 
   function en(T) {
     T.faq_a1 = 'Each level is one month: 8 live sessions on Zoom, two a week, ' + POLICY.groupMin +
-      ' minutes in a group and ' + POLICY.privateMin + ' minutes in Private, plus daily follow-up on WhatsApp, daily activities, ' +
+      ' minutes in a group and ' + POLICY.privateMin + ' minutes in Private, plus daily follow-up on the site, daily activities, ' +
       'and an end-of-level project. The whole course is ' + POLICY.levels + ' levels across ' + POLICY.stages + ' stages.';
     T.faq_a3 = 'With the free placement test: its result sets your level from 1 to ' + POLICY.levels +
       ', and the digital materials are included in the level price. If the first two sessions show the level is not right for you, we move you to the right one once, free.';
