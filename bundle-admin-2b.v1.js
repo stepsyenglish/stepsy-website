@@ -2091,10 +2091,10 @@ if (!window.STEPSY_LAT) {
        The money screen counts payments, so on its own it can read "due" for an instalment that is
        not late yet. This strip states the same student-level breakdown, from the same rule. */
     var sCount = { nothing: 0, upcoming: 0, overdue: 0, partial: 0, unknown: 0 };
-    (ST.students || []).forEach(function (x) { var k = payState(x.id); sCount[k] = (sCount[k] || 0) + 1; });
+    (ST.students || []).forEach(function (x) { if (x.active === false) return; var k = payState(x.id); sCount[k] = (sCount[k] || 0) + 1; });
     var strip = '<div class="ad-row" style="gap:14px;flex-wrap:wrap;margin:0 0 12px">' +
       ['nothing', 'upcoming', 'overdue', 'partial', 'unknown'].map(function (k) {
-        return '<span class="ad-kv"><span>' + esc(t('st_' + k)) + '</span><b class="ad-num">' + n0(sCount[k] || 0) + '</b></span>';
+        return '<span class="ad-kv"><span>' + esc(k === 'partial' ? t('partial') : t('st_' + k)) + '</span><b class="ad-num">' + n0(sCount[k] || 0) + '</b></span>';
       }).join('') + '</div>';
 
     var tiles = '<div class="ad-stats">' +
