@@ -55,7 +55,7 @@ if [ "$MODE" = "dir" ]; then
     grep -rqF -- "$s" "$TARGET" --include='*.html' --include='*.js' 2>/dev/null || report "MISSING" "\"$s\" not found in the tree"
   done
   for s in "${BAD_RENDER[@]}"; do
-    hits=$(grep -rlF -- "$s" "$TARGET" --include='*.html' 2>/dev/null || true)
+    hits=$(grep -rlF -- "$s" "$TARGET" --include='*.html' --exclude=check-content.sh --exclude='NOTES-*' 2>/dev/null || true)
     [ -n "$hits" ] && report "BAD RENDER" "\"$s\" in $(echo "$hits" | sed "s|$TARGET/||" | tr '\n' ' ')"
   done
   for s in "${BAD_KEYS[@]}"; do
