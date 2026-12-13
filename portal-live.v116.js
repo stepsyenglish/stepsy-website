@@ -3788,7 +3788,7 @@
         var s = '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('from_date') + '</th><th>' + t('to_date') + '</th><th>' + t('reason') + '</th><th>' + t('th_status') + '</th></tr></thead><tbody>';
         rows.forEach(function (x) {
           s += '<tr><td dir="ltr">' + esc(String(x.starts_on || '')) + '</td><td dir="ltr">' + esc(String(x.ends_on || '')) + '</td>' +
-            '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('req_' + x.status)) + '</span></td></tr>';
+            '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('leave_' + x.status) || x.status) + '</span></td></tr>';
         });
         el.innerHTML = s + '</tbody></table></div>';
       });
@@ -3827,10 +3827,10 @@
       if (!rows.length) h += '<tr><td colspan="6">' + t('no_leaves') + '</td></tr>';
       rows.forEach(function (x) {
         var acts = x.status === 'open'
-          ? '<button class="btn sm" type="button" data-lv="done" data-id="' + esc(x.id) + '">' + t('req_done') + '</button> <button class="btn sm ghost" type="button" data-lv="rejected" data-id="' + esc(x.id) + '">' + t('req_rejected') + '</button>'
+          ? '<button class="btn sm" type="button" data-lv="done" data-id="' + esc(x.id) + '">' + t('leave_done') + '</button> <button class="btn sm ghost" type="button" data-lv="rejected" data-id="' + esc(x.id) + '">' + t('leave_rejected') + '</button>'
           : '';
         h += '<tr><td data-tid="' + esc(x.teacher_id) + '"></td><td dir="ltr">' + esc(String(x.starts_on || '')) + '</td><td dir="ltr">' + esc(String(x.ends_on || '')) + '</td>' +
-          '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('req_' + x.status)) + '</span></td>' +
+          '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('leave_' + x.status) || x.status) + '</span></td>' +
           '<td class="pt-act">' + acts + '</td></tr>';
       });
       h += '</tbody></table></div>';
@@ -4036,6 +4036,7 @@
     upcoming_sessions: 'حصص جاية', no_upcoming_sessions: 'مفيش حصص جاية مسجلة.',
     week_view: 'أسبوع', month_view: 'شهر',
     leave_h: 'إجازتي', request_leave: 'اطلب إجازة', leave_sent: 'طلب الإجازة وصل.',
+    leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
     no_leaves: 'مفيش طلبات إجازة.', teacher_leave_h: 'إجازات المدرسين',
     sum_line: '{p} حاضر · {a} غايب · {l} متأخر · {e} بعذر'
   });
@@ -4053,6 +4054,7 @@
     upcoming_sessions: 'Upcoming sessions', no_upcoming_sessions: 'No upcoming sessions booked.',
     week_view: 'Week', month_view: 'Month',
     leave_h: 'My leave', request_leave: 'Request leave', leave_sent: 'Your leave request was sent.',
+    leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
     no_leaves: 'No leave requests yet.', teacher_leave_h: 'Teacher leave requests',
     sum_line: '{p} present · {a} absent · {l} late · {e} excused'
   });
