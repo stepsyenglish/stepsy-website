@@ -359,7 +359,7 @@ function renderStatic(instant){
     tabs.appendChild(g)});
   renderCourse();
   renderAdv();initCourses();
-  rev.innerHTML=R.map((r,k)=>`<figure class="glass review rv d${k%2}"><blockquote dir="${r.dir}" style="text-align:${r.dir==='ltr'?'left':'right'}">${r.text}</blockquote><figcaption><span>${r.name||t('who')}</span></figcaption></figure>`).join('');
+  rev.innerHTML=R.map((r,k)=>`<figure class="glass review rv d${k%2}"><blockquote dir="${r.dir}" style="text-align:${r.dir==='ltr'?'left':'right'}">${r.text}</blockquote><figcaption><span>${r.name ? r.name + (r.dir==='ltr' ? ' - A STEPSY student' : ' - طالب في STEPSY') : t('who')}</span></figcaption></figure>`).join('');
   renderSignup();
   splitAll(instant);tilt();
 }
@@ -726,7 +726,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     return '<figure class="sx-card glass' + long + '">' +
       '<span class="sx-q" aria-hidden="true">&rdquo;</span>' +
       '<blockquote dir="' + dir + '">' + r.text + '</blockquote>' +
-      '<figcaption class="sx-foot"><span class="sx-who">' + (r.name || who()) + '</span></figcaption></figure>';
+      '<figcaption class="sx-foot"><span class="sx-who">' + (r.name ? r.name + (r.dir === 'ltr' ? ' - A STEPSY student' : ' - طالب في STEPSY') : who()) + '</span></figcaption></figure>';
   }
 
   var chevL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
