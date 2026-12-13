@@ -25,6 +25,8 @@ BAD_COPY=(
   "ومدة المحاضرة 60 دقيقة"
   "60 minutes each"
   "الـ9 Levels"
+  "9-level English course"
+  "STEPSY | 9-level"
 )
 
 # Copy that must be there. A tree that lost it is a tree restored from an older copy.
