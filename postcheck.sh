@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # postcheck.sh - after a deploy, prove the live site serves exactly the tree that was uploaded.
 set -uo pipefail
-BASE=https://stepsyenglish.com
+BASE="${1:-https://stepsyenglish.com}"
 TREE=/downloads/deploy-tree
 cd "$TREE" || exit 2
 bad=0; n=0
