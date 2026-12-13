@@ -116,6 +116,7 @@ if (!window.STEPSY_LAT) {
     ar: {
       app: 'لوحة الإدارة',
       nav_home: 'الرئيسية', nav_students: 'الطلاب', nav_teachers: 'المدرسين', nav_groups: 'المجموعات',
+      mark_paid_zero: 'الصف ده مبلغه صفر — مفيش حاجة تتسدد.',
       nav_requests: 'الطلبات', nav_money: 'الفلوس', nav_content: 'المحتوى', nav_reports: 'التقارير', nav_settings: 'الإعدادات', nav_hw: 'الواجبات',
       more: 'المزيد', all_sections: 'كل الأقسام', logout: 'خروج', owner: 'مالك', admin: 'إدارة',
 
@@ -147,7 +148,7 @@ if (!window.STEPSY_LAT) {
       add_student: 'أضف طالب', search_students: 'دوّر بالاسم أو الإيميل أو الكود…',
       f_group: 'كل المجموعات', f_course: 'كل الكورسات', course: 'الكورس', level_in_course: 'المستوى في الكورس', f_level: 'كل المستويات', f_pay: 'كل حالات الدفع',
       th_student: 'الطالب', th_group: 'المجموعة', th_level: 'المستوى', th_progress: 'التقدم', th_pay: 'آخر دفعة',
-      paid: 'مدفوع', partial: 'جزئي', due: 'متأخر', none_pay: 'مفيش دفعة', st_nothing: 'مفيش مستحق', st_upcoming: 'قادم', st_overdue: 'متأخر', st_unknown: 'محتاج مراجعة',
+      paid: 'مدفوع', partial: 'جزئي', due: 'متأخر', none_pay: 'مفيش دفعة',
       empty_students: 'مفيش طالب مطابق للفلتر ده', empty_students_sub: 'جرّب تشيل الفلتر أو تدوّر باسم تاني.',
       no_students: 'لسه مفيش طلاب', no_students_sub: 'أول ما تضيف طالب هيتظهر هنا.',
       panel_student: 'ملف الطالب', basics: 'البيانات', group_level: 'المجموعة والمستوى',
@@ -167,10 +168,12 @@ if (!window.STEPSY_LAT) {
 
       /* groups */
       groups_sub: '{n} مجموعة على البوابة', add_group: 'أضف مجموعة',
-      g_students: '{n} طالب', g_schedule: 'الميعاد', g_teacher: 'المدرس', g_link: 'لينك الحصة',
+      g_students: '{n} طالب', g_schedule: 'الميعاد', g_duration: 'مدة الحصة', g_days: 'أيام الحصة', g_start: 'وقت البداية', g_teacher: 'المدرس', g_link: 'لينك الحصة',
       no_groups: 'لسه مفيش مجموعات', no_groups_sub: 'أضف أول مجموعة وابدأ تضيف طلاب فيها.',
       edit_group: 'بيانات المجموعة', gen_month: 'ولّد حصص الشهر', gen_done: 'اتولدت {n} حصة', roster: 'طلاب المجموعة',
-      zoom_link: 'لينك زووم',
+      zoom_link: 'لينك الحصة (Zoom)',
+      zoom_hint: 'الطالب بيشوف اللينك ده على كل حصة قادمة في «جدولي» وفي كارت «الحصة الجاية». لازم يبدأ بـ https://',
+      zoom_bad: 'لينك الحصة لازم يبدأ بـ https://، واللينك ما اتحفظش.',
 
       /* requests */
       requests_sub: 'كل اللي مستني ردك، في مكان واحد', tab_signups: 'تسجيل جديد', tab_student_reqs: 'طلبات الطلبة', tab_teacher_leave: 'إجازات المدرسين',
@@ -178,10 +181,17 @@ if (!window.STEPSY_LAT) {
       leave_none: 'مفيش طلبات إجازة', leave_none_sub: 'أول ما مدرس يطلب إجازة هتلاقيها هنا.',
       leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
       leave_set: 'الإجازة اتحدثت', leave_fail: 'التحديث مشي — جرّب تاني',
+      st_nothing: 'مفيش مستحق', st_upcoming: 'قادم', st_overdue: 'متأخر', st_unknown: 'محتاج مراجعة',
+      role_confirm: 'تشيل الدور ده؟', role_refused: 'مش مسموح تغيّر دور المالك',
+      name_en: 'الاسم بالإنجليزي', name_en_hint: 'مقترح تلقائي من الاسم العربي — عدّله لو مش مظبوط',
       th_city: 'المدينة', th_test: 'المستوى المبدئي', th_type: 'النوع', th_body: 'الطلب',
       st_new: 'جديد', st_contacted: 'اتكلمنا معاه', st_rejected: 'مرفوض', st_converted: 'بقى حساب', st_open: 'مفتوح', st_done: 'اتنفذ',
       convert: 'حوّله لحساب', convert_q: 'نعمل حساب لـ {n}؟ هنبعتله رابط يعيّن كلمة السر.', converted: 'اتعمل الحساب',
       wa: 'واتساب', signup_none: 'مفيش طلبات تسجيل جديدة', signup_none_sub: 'أول ما حد يسجل من الموقع هتلاقيه هنا.',
+      email_copy: 'نسخ', email_copied: 'الإيميل اتنسخ', email_none: 'مفيش إيميل',
+      del_signup: 'حذف', del_signup_t: 'حذف طلب تسجيل', del_signup_q: 'الطلب هيختفي من القائمة ومن العدادات، ويفضل محفوظ بسبب الحذف ومين مسحه ووقته في سجل التعديلات.',
+      del_signup_hint: 'الطلب: {n}', del_reason: 'سبب الحذف', del_reason_hint: 'إجباري، ٣ حروف على الأقل — السجل بيحفظ نسخة من الطلب.',
+      del_reason_short: 'اكتب سبب الحذف الأول', del_signup_done: 'الطلب اتشال من القائمة', del_signup_fail: 'الحذف ماحصلش — جرّب تاني',
       req_none: 'مفيش طلبات مفتوحة', req_none_sub: 'طلبات الإجازة والاستفسار بتوصل هنا.',
       panel_request: 'تفاصيل الطلب', rq_student: 'الطالب', rq_type: 'نوع الطلب', rq_date: 'تاريخ الطلب', rq_body: 'نص الطلب', rq_status: 'الحالة', rq_handled: 'اتعامل معاه', rq_none_body: 'الطلب ده مفيش معاه نص.',
       name_en: 'الاسم بالإنجليزي', name_en_hint: 'مقترح تلقائي من الاسم العربي — عدّله لو مش مظبوط',
@@ -227,7 +237,7 @@ if (!window.STEPSY_LAT) {
       /* settings */
       settings_sub: 'الفريق والصلاحيات', tab_team: 'الفريق', tab_perms: 'الصلاحيات',
       team_hint: 'كل واحد في الفريق واخد دور. الدور بيحدد هو يقدر يعمل إيه.',
-      add_role: 'أضف دور', role_saved: 'الدور اتحدث', role_refused: 'مش مسموح تغيّر دور المالك', role_confirm: 'تشيل الدور ده؟', team_you: 'أنت',
+      add_role: 'أضف دور', role_saved: 'الدور اتحدث', team_you: 'أنت',
       team_role: 'الدور', team_roles: 'الأدوار', personal_data: 'بيانات شخصية', finance_totals: 'أرقام التحصيل', finance_on: 'أرقام التحصيل مسموحة', perm_on: 'مسموح', save_failed: 'تعذر الحفظ', tscore_rated: 'عدد التقييمات',
       perm_limited: 'شايف الأقسام المسموح لدورك بيها بس. الباقي بيتظبط من الإعدادات عند المالك.',
       perms_hint: 'علّم على الصلاحية عشان تدّيها للدور. المالك دايمًا عنده كل حاجة.',
@@ -239,6 +249,7 @@ if (!window.STEPSY_LAT) {
     en: {
       app: 'Admin',
       nav_home: 'Home', nav_students: 'Students', nav_teachers: 'Teachers', nav_groups: 'Groups',
+      mark_paid_zero: 'This row is zero — there is nothing to settle.',
       nav_requests: 'Requests', nav_money: 'Money', nav_content: 'Content', nav_reports: 'Reports', nav_settings: 'Settings', nav_hw: 'Homework',
       more: 'More', all_sections: 'All sections', logout: 'Log out', owner: 'Owner', admin: 'Admin',
 
@@ -267,7 +278,7 @@ if (!window.STEPSY_LAT) {
       students_sub: '{n} students enrolled', add_student: 'Add student', search_students: 'Search by name, email or ID…',
       f_group: 'All groups', f_course: 'All courses', course: 'Course', level_in_course: 'Level in course', f_level: 'All levels', f_pay: 'All payment states',
       th_student: 'Student', th_group: 'Group', th_level: 'Level', th_progress: 'Progress', th_pay: 'Last payment',
-      paid: 'Paid', partial: 'Partial', due: 'Behind', none_pay: 'No payment', st_nothing: 'Nothing due', st_upcoming: 'Upcoming', st_overdue: 'Overdue', st_unknown: 'Needs review',
+      paid: 'Paid', partial: 'Partial', due: 'Behind', none_pay: 'No payment',
       empty_students: 'No student matches this filter', empty_students_sub: 'Clear the filter or search another name.',
       no_students: 'No students yet', no_students_sub: 'The first student you add shows up here.',
       panel_student: 'Student file', basics: 'Details', group_level: 'Group and level',
@@ -285,20 +296,29 @@ if (!window.STEPSY_LAT) {
       rate_att: 'Reliability', rate_teach: 'Teaching quality', rate_comm: 'Communication', rate_note: 'Note (optional)',
 
       groups_sub: '{n} groups on the portal', add_group: 'Add group',
-      g_students: '{n} students', g_schedule: 'Schedule', g_teacher: 'Teacher', g_link: 'Class link',
+      g_students: '{n} students', g_schedule: 'Schedule', g_duration: 'Session length', g_days: 'Session days', g_start: 'Start time', g_teacher: 'Teacher', g_link: 'Class link',
       no_groups: 'No groups yet', no_groups_sub: 'Create the first group, then add students to it.',
       edit_group: 'Group details', gen_month: 'Generate month sessions', gen_done: '{n} sessions created', roster: 'Students in this group',
-      zoom_link: 'Zoom link',
+      zoom_link: 'Session link (Zoom)',
+      zoom_hint: 'Students see this link on every upcoming session in "My schedule" and in the "Next session" card. It must start with https://',
+      zoom_bad: 'The session link must start with https:// - nothing was saved.',
 
       requests_sub: 'Everything waiting on your reply, in one place', tab_signups: 'New sign-ups', tab_student_reqs: 'Student requests', tab_teacher_leave: 'Teacher leave',
       lv_teacher: 'Teacher', lv_from: 'From', lv_to: 'To', lv_reason: 'Reason', lv_status: 'Status',
       leave_none: 'No leave requests', leave_none_sub: 'A teacher leave request lands here.',
       leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
       leave_set: 'Leave updated', leave_fail: 'The update did not go through — try again',
+      st_nothing: 'Nothing due', st_upcoming: 'Upcoming', st_overdue: 'Overdue', st_unknown: 'Needs review',
+      role_confirm: 'Remove this role?', role_refused: 'Only an owner can change an owner role',
+      name_en: 'Name in English', name_en_hint: 'Suggested from the Arabic name — edit it if it is wrong',
       th_city: 'City', th_test: 'Entry level', th_type: 'Type', th_body: 'Request',
       st_new: 'New', st_contacted: 'Contacted', st_rejected: 'Rejected', st_converted: 'Account made', st_open: 'Open', st_done: 'Done',
       convert: 'Turn into account', convert_q: 'Create an account for {n}? They get a link to set a password.', converted: 'Account created',
       wa: 'WhatsApp', signup_none: 'No new sign-up requests', signup_none_sub: 'The moment someone signs up on the site they land here.',
+      email_copy: 'Copy', email_copied: 'Email copied', email_none: 'No email',
+      del_signup: 'Delete', del_signup_t: 'Delete sign-up', del_signup_q: 'The request leaves the list and the counters, and stays saved with the reason, who deleted it and when in the audit log.',
+      del_signup_hint: 'Request: {n}', del_reason: 'Reason for deleting', del_reason_hint: 'Required, at least 3 characters — the log keeps a copy of the request.',
+      del_reason_short: 'Write the reason first', del_signup_done: 'Request removed from the list', del_signup_fail: 'The delete did not go through — try again',
       req_none: 'No open requests', req_none_sub: 'Leave and question requests arrive here.',
       panel_request: 'Request details', rq_student: 'Student', rq_type: 'Request type', rq_date: 'Requested', rq_body: 'Request text', rq_status: 'Status', rq_handled: 'Handled', rq_none_body: 'This request has no text.',
       name_en: 'Name in English', name_en_hint: 'Suggested from the Arabic name — edit it if it is wrong',
@@ -340,7 +360,7 @@ if (!window.STEPSY_LAT) {
 
       settings_sub: 'Team and permissions', tab_team: 'Team', tab_perms: 'Permissions',
       team_hint: 'Everyone on the team holds a role. The role decides what they can do.',
-      add_role: 'Add role', role_saved: 'Role updated', role_refused: 'Only an owner can change an owner role', role_confirm: 'Remove this role?', team_you: 'you',
+      add_role: 'Add role', role_saved: 'Role updated', team_you: 'you',
       team_role: 'Role', team_roles: 'Roles', personal_data: 'Personal data', finance_totals: 'Collection totals', finance_on: 'Collection totals allowed', perm_on: 'Allowed', save_failed: 'Could not save', tscore_rated: 'Ratings',
       perm_limited: 'You see only the sections your role allows. An owner can change that in Settings.',
       perms_hint: 'Tick a permission to give it to that role. The owner always has everything.',
@@ -411,6 +431,24 @@ if (!window.STEPSY_LAT) {
     var p = String(name || '').trim().split(/\s+/).filter(Boolean);
     return ((p[0] || '')[0] || '') + ((p[1] || '')[0] || '');
   }
+  /* "السبت · 6:00 م" built from the columns the session generator actually uses */
+  function groupWhen(g) {
+    var parts = [];
+    var ds = (g && g.days) || [];
+    if (ds.length) {
+      var names = ds.slice().sort(function (a, b) { return a - b; }).map(function (i) { return ht(DAY_AR[i], DAY_EN[i]); });
+      parts.push(names.join(lang() === 'en' ? ', ' : ' و'));
+    }
+    var tm = g && g.start_time ? String(g.start_time).slice(0, 5) : '';
+    if (tm) {
+      var hh = Number(tm.slice(0, 2)), mi = tm.slice(3, 5);
+      var ap = hh >= 12 ? ht('م', 'PM') : ht('ص', 'AM');
+      var h12 = hh % 12; if (!h12) h12 = 12;
+      parts.push(h12 + ':' + mi + ' ' + ap);
+    }
+    if (g && g.duration_min) parts.push(durText(g.duration_min));
+    return parts.join(lang() === 'en' ? ' · ' : '، ');
+  }
   function schedText(s) {
     if (!s) return '';
     var out = String(s);
@@ -443,7 +481,8 @@ if (!window.STEPSY_LAT) {
     warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     user: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',
-    star: '<path d="M12 4l2.5 5.2 5.5.8-4 3.9 1 5.6L12 16.9 6.9 19.5l1-5.6-4-3.9 5.5-.8z"/>'
+    star: '<path d="M12 4l2.5 5.2 5.5.8-4 3.9 1 5.6L12 16.9 6.9 19.5l1-5.6-4-3.9 5.5-.8z"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a3 3 0 0 0-3 3v6.5A2.5 2.5 0 0 0 5.5 15"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
 
@@ -507,12 +546,12 @@ if (!window.STEPSY_LAT) {
     /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
     /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id').order('created_at'); },
     /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session'); },
-    /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url').order('name'); },
+    /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
     /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code').order('created_at', { ascending: false }).limit(120); },
     /* 6 requests */ function () { return sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at,new_name_ar,new_name_en').order('created_at', { ascending: false }).limit(200); },
     /* 7 announcements */ function () { return sb.from('announcements').select('id,title,body,audience,group_id,level_no,pinned,archived,publish_at,created_at').order('created_at', { ascending: false }).limit(80); },
-    /* 8 audit */ function () { return sb.from('audit_log').select('at,actor,action,entity,entity_id').order('at', { ascending: false }).limit(120); },
+    /* 8 audit */ function () { return sb.from('audit_log').select('at,actor,action,entity,entity_id,after').order('at', { ascending: false }).limit(120); },
     /* 9 user_roles */ function () { return sb.from('user_roles').select('user_id,role'); },
     /* 10 role_permissions */ function () { return sb.from('role_permissions').select('role,permission'); },
     /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
@@ -825,6 +864,47 @@ if (!window.STEPSY_LAT) {
     clearTimeout(toastEl._t);
     toastEl._t = setTimeout(function () { toastEl.className = 'ad-toast' + (bad ? ' bad' : ''); }, 2600);
   }
+  /* one phone field for every admin form that takes a phone number (add teacher, add
+     student, edit teacher, edit student). phonefield.v1.js is the same component the public
+     signup form uses; it mounts on the existing input, so the ids and the save paths stay. */
+  function phVal(id) {
+    if (window.STEPSY_PHONE) return STEPSY_PHONE.value(id);
+    return ((document.getElementById(id) || {}).value || '');
+  }
+  /* the phone field's own verdict before a save: a number that does not validate for the
+     selected country stops the save and says why, instead of being reshaped into another one */
+  function phOk(id) {
+    if (!window.STEPSY_PHONE || !STEPSY_PHONE.issue) return true;
+    var iss = STEPSY_PHONE.issue(id);
+    if (!iss || iss.level !== 'bad') return true;
+    var el = document.getElementById(id);
+    if (el) { try { el.focus({ preventScroll: false }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+    toast(iss.msg, true);
+    return false;
+  }
+  /* the "add" button locks while the phone field holds a number that does not fit the chosen
+     country. The field already shows its own warning; the button comes back the moment the
+     number is valid again, so nothing is ever saved from a bad phone field. */
+  function gateAddBtn(phoneId, doName) {
+    var pel = document.getElementById(phoneId);
+    var btn = document.querySelector('#adModalIn [data-do="' + doName + '"]');
+    if (!pel || !btn || !window.STEPSY_PHONE) return;
+    var sync = function () {
+      var iss = STEPSY_PHONE.issue(phoneId) || { level: 'ok' };
+      btn.disabled = iss.level === 'bad';
+    };
+    if (pel._pf) pel._pf.oncheck = sync;
+    pel.addEventListener('input', sync);
+    pel.addEventListener('blur', sync);
+    sync();
+  }
+  function mountPhones() {
+    if (!window.STEPSY_PHONE) return;
+    ['ntPhone', 'tfPhone', 'sfPhone'].forEach(function (id) {
+      if (document.getElementById(id)) STEPSY_PHONE.mount(id);
+    });
+    if (document.getElementById('nsPhone')) STEPSY_PHONE.mount('nsPhone', 'nsCC');
+  }
   function openPanel(title, sub, body, foot) {
     var p = document.getElementById('adPanel');
     p.innerHTML = '<div class="ad-panel-h"><div><h3>' + esc(title) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' +
@@ -835,6 +915,7 @@ if (!window.STEPSY_LAT) {
     p.classList.add('on');
     document.body.style.overflow = 'hidden';
     var f = p.querySelector('input,select,textarea,button');
+    mountPhones();
     if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
   function closePanel() {
@@ -853,6 +934,7 @@ if (!window.STEPSY_LAT) {
       '<div class="ad-modal-f">' + (foot || '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('close')) + '</button>') + '</div>';
     m.classList.add('on');
     var f = m.querySelector('input,select,textarea');
+    mountPhones();
     if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
   function closeModal() { var m = document.getElementById('adModal'); if (m) m.classList.remove('on'); }
@@ -897,16 +979,46 @@ if (!window.STEPSY_LAT) {
     { id: 'hw', k: 'nav_hw', i: 'inbox', perm: 'groups' },
     { id: 'requests', k: 'nav_requests', i: 'inbox', perm: 'requests' },
     { id: 'money', k: 'nav_money', i: 'cash', perm: 'payments' },
-    { id: 'content', k: 'nav_content', i: 'megaphone', perm: 'content' },
+    { id: 'content', k: 'nav_content', i: 'megaphone', perm: 'announcements' },
     { id: 'reports', k: 'nav_reports', i: 'chart', perm: 'reports' },
     { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' }
   ];
   var BOTTOM = ['home', 'students', 'requests', 'money'];
 
+  /* Repeated taps on «طلب تجديد» created several identical open rows for the same student.
+     This is the single place that folds them into one row per (student, type) with a xN count.
+     The sidebar badge, the tab counter, the home tile and the table all read it, so their
+     numbers always agree. The rows in the database are not touched. */
+  function reqKey(r) {
+    return String(r.student_id) + '|' + String(r.type) + '|' + String(r.body || '').trim();
+  }
+  function collapsedRequests() {
+    var seen = {}, dupOf = {}, out = [];
+    (ST.requests || []).forEach(function (r) {
+      if (r.status !== 'open') { out.push(r); return; }
+      var k = reqKey(r);
+      if (seen[k]) { dupOf[seen[k]] = (dupOf[seen[k]] || 1) + 1; return; }
+      seen[k] = r.id; out.push(r);
+    });
+    return { list: out, dupOf: dupOf };
+  }
+  /* A merged row stands for every identical open request underneath it, so Done/Reject on it
+     must land on all of them; otherwise the copies stay open behind a row the admin thinks is
+     handled. Same student, same type, same text. */
+  function groupIds(id) {
+    var r = (ST.requests || []).filter(function (x) { return x.id === id; })[0];
+    if (!r) return [id];
+    var k = reqKey(r);
+    return (ST.requests || []).filter(function (x) { return x.status === 'open' && reqKey(x) === k; })
+      .map(function (x) { return x.id; });
+  }
+  function openReqCount() {
+    return collapsedRequests().list.filter(function (r) { return r.status === 'open'; }).length;
+  }
+
   function badgeFor(id) {
     if (id === 'requests') {
-      return ST.signups.filter(function (s) { return s.status === 'new'; }).length +
-        ST.requests.filter(function (r) { return r.status === 'open'; }).length;
+      return ST.signups.filter(function (s) { return s.status === 'new'; }).length + openReqCount();
     }
     if (id === 'money') return ST.payments.filter(function (p) { return p.status === 'pending_review'; }).length;
     return 0;
@@ -1170,7 +1282,7 @@ if (!window.STEPSY_LAT) {
   function viewHome() {
     var active = ST.students.filter(function (s) { return s.active !== false; });
     var newSignups = ST.signups.filter(function (s) { return s.status === 'new'; });
-    var openReqs = ST.requests.filter(function (r) { return r.status === 'open'; });
+    var openReqs = collapsedRequests().list.filter(function (r) { return r.status === 'open'; });
     var receipts = ST.payments.filter(function (p) { return p.status === 'pending_review'; });
     /* was: every active student whose first payment row was not 'paid', summed by that row's
        amount - which counted a future month (2027-01) and printed its price as money owed. */
@@ -1327,7 +1439,7 @@ if (!window.STEPSY_LAT) {
         return '<option value="' + esc(g.id) + '"' + (ST.f.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
       }).join('') + '</select>' +
       (mayPay ? '<select data-f="pay"><option value="">' + esc(t('f_pay')) + '</option>' +
-        ['paid', 'partial', 'upcoming', 'overdue', 'nothing'].map(function (p) { return '<option value="' + p + '"' + (ST.f.pay === p ? ' selected' : '') + '>' + esc(t(p)) + '</option>'; }).join('') +
+        ['paid', 'partial', 'due'].map(function (p) { return '<option value="' + p + '"' + (ST.f.pay === p ? ' selected' : '') + '>' + esc(t(p)) + '</option>'; }).join('') +
       '</select>' : '') +
       '<label class="ad-flex" style="gap:6px;font-size:12.5px;color:var(--mute)"><input type="checkbox" data-f="showInactive"' + (ST.f.showInactive ? ' checked' : '') + '> ' + esc(t('show_inactive')) + '</label>' +
       '</div>';
@@ -1439,7 +1551,9 @@ if (!window.STEPSY_LAT) {
       naRow = '<div class="ad-row ad-next ad-owes-row"><span class="ad-grow"><b>' + esc(t('na_owes', { m: money(dueSum) })) + '</b>' +
         (myDue[0].due_on ? ' <span class="ad-m">' + esc(t('th_due')) + ': ' + esc(fmtDate(myDue[0].due_on) || '') + '</span>' : '') + '</span>' +
         (!readOnly() && s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(myDue[0].id) + '">' + esc(t('remind')) + '</button>' : '') +
-        (readOnly() ? '' : '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(myDue[0].id) + '">' + esc(t('mark_paid')) + '</button>') + '</div>';
+        (readOnly() ? '' : (noAmount(myDue[0].amount)
+          ? '<button class="ad-btn sm" type="button" disabled title="' + esc(t('mark_paid_zero')) + '">' + esc(t('mark_paid')) + '</button>'
+          : '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(myDue[0].id) + '">' + esc(t('mark_paid')) + '</button>')) + '</div>';
     } else if (myWait.length) {
       naRow = '<div class="ad-row ad-next ad-owes-row"><span class="ad-grow"><b>' + esc(t('na_wait')) + '</b></span>' +
         (readOnly() ? '' : '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(myWait[0].id) + '">' + esc(t('confirm_pay')) + '</button>') + '</div>';
@@ -1456,8 +1570,8 @@ if (!window.STEPSY_LAT) {
       '<div class="ad-sec-title">' + esc(t('basics')) + '</div>' +
       field(t('name'), '<input id="sfName" value="' + esc(dn(s)) + '">') +
       field(t('name_en'), '<input id="sfNameEn" dir="ltr" value="' + esc(s.name_en || trAr(dn(s))) + '"><div class="ad-hint" style="margin:6px 0 0">' + esc(t('name_en_hint')) + '</div>') +
+      field(t('phone'), canPersonal() ? '<input id="sfPhone" dir="ltr" value="' + esc(s.phone || '') + '">' : '<input dir="ltr" value="—" disabled>') +
       '<div class="ad-field-row">' +
-        field(t('phone'), canPersonal() ? '<input id="sfPhone" dir="ltr" value="' + esc(s.phone || '') + '">' : '<input dir="ltr" value="—" disabled>') +
         field(t('code'), '<input value="' + esc(s.person_code || '') + '" disabled>') +
       '</div>' +
       field(t('email'), '<input dir="ltr" value="' + esc(canPersonal() ? (s.email || '') : '—') + '" disabled>') +
@@ -1533,8 +1647,8 @@ if (!window.STEPSY_LAT) {
     ST.panel = { kind: 'teacher', id: id };
     var body = '<div class="ad-sec-title">' + esc(t('basics')) + '</div>' +
       field(t('name'), '<input id="tfName" value="' + esc(dn(x)) + '">') +
-      '<div class="ad-field-row">' + field(t('phone'), '<input id="tfPhone" dir="ltr" value="' + esc(x.phone || '') + '">') +
-      field(t('th_rate'), '<input id="tfRate" type="number" min="0" step="10" dir="ltr" value="' + esc(String(x.rate || 0)) + '">') + '</div>' +
+      field(t('phone'), '<input id="tfPhone" dir="ltr" value="' + esc(x.phone || '') + '">') +
+      '<div class="ad-field-row">' + field(t('th_rate'), '<input id="tfRate" type="number" min="0" step="10" dir="ltr" value="' + esc(String(x.rate || 0)) + '">') + '</div>' +
       field(t('email'), '<input dir="ltr" value="' + esc(x.email || '') + '" disabled>') +
       '<div class="ad-sec-title">' + esc(t('actions')) + '</div>' +
       '<div class="ad-flex">' +
@@ -1565,12 +1679,23 @@ if (!window.STEPSY_LAT) {
 
   /* ---------------- groups ---------------- */
   function viewGroups() {
+    /* the shell's boot rows for groups can arrive without days/start_time/duration_min, which
+       left the cards showing "—". pull the full rows once when the groups view is opened. */
+    if (!window.__gFresh) {
+      window.__gFresh = 1;
+      sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min').order('name').then(function (r) {
+        if (r && r.data) {
+          ST.groups = rows(r.data);
+          try { if (!document.querySelector('#adPanel.on, #adModal.on')) render(); } catch (e) {}
+        }
+      }, function () {});
+    }
     var cards = ST.groups.map(function (g) {
       var n = ST.students.filter(function (s) { return s.group_id === g.id && s.active !== false; }).length;
       return '<button class="ad-gcard" type="button" data-do="group-open" data-id="' + esc(g.id) + '">' +
         '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + tag(g.level || '—', 'info') + '</div>' +
         '<span class="ad-m">' + esc(teacherName(g.teacher_id) || t('none')) + ' · ' + esc(t('g_students', { n: n })) + '</span>' +
-        '<span class="ad-m">' + esc(schedText(g.schedule) || '—') + '</span>' +
+        '<span class="ad-m">' + esc(groupWhen(g) || schedText(g.schedule) || '—') + '</span>' +
         (g.join_url ? '<span class="ad-tag ok" style="align-self:flex-start">' + esc(t('g_link')) + '</span>' : '') +
         '</button>';
     }).join('');
@@ -1582,20 +1707,133 @@ if (!window.STEPSY_LAT) {
     };
   }
 
+  /* session length: the admin types the minutes (quick buttons for the usual 60/90/120) and
+     the label is generated from the number. The value lives in groups.duration_min and
+     everything else (join window, student/teacher pages, hourly teacher pay) reads it there. */
+  function durText(min) {
+    var m = Math.round(Number(min) || 0);
+    if (!m) return '';
+    var en = lang() === 'en';
+    var d = function (n) { return en ? String(n) : String(n).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[c]; }); };
+    if (m === 60) return en ? '1 hour' : 'ساعة';
+    if (m === 90) return en ? '1.5 hours' : 'ساعة ونص';
+    if (m === 120) return en ? '2 hours' : 'ساعتين';
+    if (m === 150) return en ? '2.5 hours' : 'ساعتين ونص';
+    if (m === 180) return en ? '3 hours' : '٣ ساعات';
+    if (m === 210) return en ? '3.5 hours' : '٣ ساعات ونص';
+    if (m === 240) return en ? '4 hours' : '٤ ساعات';
+    var h = Math.floor(m / 60), r = m % 60;
+    var hw = h === 1 ? 'ساعة' : (h === 2 ? 'ساعتين' : d(h) + ' ساعات');
+    var q = r === 15 ? 'ربع' : (r === 30 ? 'نص' : (r === 45 ? 'تلات أرباع' : ''));
+    if (en) return m + ' min';
+    if (h && !r) return hw;
+    if (h && q) return hw + ' و' + q;
+    if (h) return hw + ' و' + d(r) + ' دقيقة';
+    return d(m) + ' دقيقة';
+  }
+  window.__durText = function (id) {
+    var el = document.getElementById(id), out = document.getElementById(id + 'Txt');
+    if (out) out.textContent = durText(el ? el.value : '');
+  };
+  function durRead(prefix) {
+    var el = document.getElementById(prefix + 'Duration');
+    var v = Math.round(Number(el ? el.value : NaN));
+    return (v >= 15 && v <= 240) ? v : null;
+  }
+  function durField(prefix, cur) {
+    var id = prefix + 'Duration';
+    var v = Math.round(Number(cur) || 90);
+    if (!(v >= 15 && v <= 240)) v = 90;
+    return field(t('g_duration'),
+      '<div class="ad-flex" style="gap:6px;flex-wrap:wrap;align-items:center">' +
+        '<input id="' + id + '" type="number" min="15" max="240" step="5" dir="ltr" style="width:6rem" value="' + v + '" oninput="__durText(\'' + id + '\')">' +
+        [60, 90, 120, 150, 180, 210, 240].map(function (q) {
+          return '<button class="ad-btn sec sm" type="button" data-do="dur-quick" data-target="' + id + '" data-v="' + q + '">' + q + '</button>';
+        }).join('') +
+        '<span id="' + id + 'Txt" style="margin:0 0 0 6px;font-weight:600;white-space:nowrap">' + esc(durText(v)) + '</span>' +
+      '</div>',
+      ht('بالدقايق، من ١٥ لـ٢٤٠. المدة اللي زرار الدخول بيفضل شغال عليها بعد بداية الحصة، وأرباح المدرس بالساعة بتتحسب عليها.', 'In minutes, 15 to 240. How long the join button stays open after the start time, and what hourly teacher pay is calculated from.'));
+  }
+  /* the level list comes from the levels table (12 rows today: 1-9 basic, 10-12 advanced).
+     the label is what Tofi asked for - "Basic 1" ... "Advanced 3" - and the value saved is the
+     row's own code, never a new level. */
+  var LVL = null;
+  function levelsLoad(cb) {
+    if (LVL) { cb(); return; }
+    sb.from('levels').select('no,code,course').order('no').then(function (r) {
+      LVL = rows(r && r.data); cb();
+    }, function () { LVL = []; cb(); });
+  }
+  function levelOptions(cur) {
+    var lv = LVL || [];
+    if (!lv.length) return '<option value="">—</option>';
+    var c = String(cur || '').toUpperCase();
+    return lv.map(function (x) {
+      var n = Number(x.no);
+      var lab = n <= 9 ? ('Basic ' + n) : ('Advanced ' + (n - 9));
+      return '<option value="' + esc(x.code) + '" data-no="' + n + '"' + (c === String(x.code).toUpperCase() ? ' selected' : '') + '>' + esc(lab) + '</option>';
+    }).join('');
+  }
+  function levelRead(prefix) {
+    var el = document.getElementById(prefix + 'Level');
+    if (!el) return { level: null, level_no: null };
+    var o = el.options[el.selectedIndex];
+    return { level: (el.value || null), level_no: o ? (Number(o.getAttribute('data-no')) || null) : null };
+  }
+  /* days are stored the way the session generator reads them: integer[] with 0=Sunday,
+     matching extract(dow) in admin_generate_sessions. Any combination is allowed. */
+  var DAY_AR = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  var DAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dayRead(prefix) {
+    var a = (window.__daySel && window.__daySel[prefix]) || [];
+    return a.slice().sort(function (x, y) { return x - y; });
+  }
+  function timeRead(prefix) {
+    var el = document.getElementById(prefix + 'Time');
+    var v = el && el.value ? String(el.value).slice(0, 5) : '';
+    return v ? v + ':00' : null;
+  }
+  function dayPick(prefix, days) {
+    var sel = (days || []).map(Number);
+    window.__daySel = window.__daySel || {};
+    window.__daySel[prefix] = sel;
+    return field(t('g_days'),
+      '<div class="ad-flex" style="gap:4px;flex-wrap:wrap">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+        var nm = ht(DAY_AR[i], DAY_EN[i]);
+        var onc = sel.indexOf(i) >= 0;
+        return '<button class="ad-btn sec sm' + (onc ? ' on' : '') + '" type="button" data-do="day-toggle" data-prefix="' + prefix + '" data-v="' + i + '" data-name="' + esc(nm) + '">' + esc((onc ? '✓ ' : '') + nm) + '</button>';
+      }).join('') + '</div>',
+      ht('أي تركيبة أيام مسموحة. الحصص بتتولد على الأيام دي بالوقت اللي تحت.', 'Any combination of days. Sessions are generated on these days at the time below.'));
+  }
+  function timeField(prefix, cur) {
+    var v = String(cur || '18:00').slice(0, 5);
+    return field(t('g_start'), '<input id="' + prefix + 'Time" type="time" dir="ltr" value="' + v + '">',
+      ht('وقت بداية الحصة بتوقيت القاهرة.', 'Session start time, Cairo time.'));
+  }
   function openGroup(id) {
-    var g = ST.groups.filter(function (x) { return x.id === id; })[0];
-    if (!g) return;
+    var cached = ST.groups.filter(function (x) { return x.id === id; })[0];
+    if (!cached) return;
+    if (!LVL) { levelsLoad(function () { openGroup(id); }); return; }
+    /* the shell caches its queries, so the list row can be older than the database - a stale
+       duration/day/time read back here would be saved over the real one. read the row fresh. */
+    sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min').eq('id', id).maybeSingle().then(function (r) {
+      renderGroupPanel((r && r.data) || cached, id);
+    }, function () { renderGroupPanel(cached, id); });
+  }
+  function renderGroupPanel(g, id) {
     ST.panel = { kind: 'group', id: id };
     var roster = ST.students.filter(function (s) { return s.group_id === id; });
     var body = field(t('name'), '<input id="gfName" dir="ltr" value="' + esc(g.name || '') + '">') +
       '<div class="ad-field-row">' +
-        field(t('level'), '<input id="gfLevel" dir="ltr" value="' + esc(g.level || '') + '">') +
+        field(t('level'), '<select id="gfLevel">' + levelOptions(g.level) + '</select>') +
         field(t('teacher'), '<select id="gfTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
           return '<option value="' + esc(x.id) + '"' + (g.teacher_id === x.id ? ' selected' : '') + '>' + esc(dn(x)) + '</option>';
         }).join('') + '</select>') +
       '</div>' +
-      field(t('g_schedule'), '<input id="gfSched" value="' + esc(g.schedule || '') + '">', lang() === 'ar' ? 'مثال: السبت والتلات 6م' : 'e.g. Sat & Tue 6pm') +
-      field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">') +
+      dayPick('gf', g.days) +
+      timeField('gf', g.start_time) +
+      durField('gf', g.duration_min) +
+      field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">', t('zoom_hint')) +
       '<div class="ad-sec-title">' + esc(t('roster')) + ' (' + roster.length + ')</div>' +
       (roster.length ? '<div class="ad-rows">' + roster.map(function (s) {
         return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
@@ -1609,7 +1847,8 @@ if (!window.STEPSY_LAT) {
   /* ---------------- requests ---------------- */
   function viewRequests() {
     var nNew = ST.signups.filter(function (s) { return s.status === 'new'; }).length;
-    var nOpen = ST.requests.filter(function (r) { return r.status === 'open'; }).length;
+    var cReq = collapsedRequests();
+    var nOpen = cReq.list.filter(function (r) { return r.status === 'open'; }).length;
     var nLeave = (ST.leaves || []).filter(function (l) { return l.status === 'open'; }).length;
     var tab = ST.f.rtab || (nNew ? 'signups' : (nOpen ? 'reqs' : 'signups'));
     var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
@@ -1623,26 +1862,37 @@ if (!window.STEPSY_LAT) {
       var rows2 = list.map(function (s) {
         var wa = String(s.whatsapp || '').replace(/[^0-9]/g, '');
         var st = s.status || 'new';
+        var mail = String(s.email || '');
         return '<tr data-do="signup-open" data-id="' + esc(s.id) + '">' +
           '<td><span class="ad-name">' + esc(s.name || '') + '</span><span class="ad-sub">' + esc(s.city || '') + '</span></td>' +
+          '<td class="ad-mail">' + (mail
+            ? '<span class="ad-mailtxt" dir="ltr" title="' + esc(mail) + '">' + esc(mail) + '</span>' +
+              '<button class="ad-btn sec sm ad-mailcopy" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '" title="' + esc(t('email_copy')) + '" aria-label="' + esc(t('email_copy')) + '">' + ic('copy') + '</button>'
+            : '<span style="opacity:.45" title="' + esc(t('email_none')) + '">—</span>') + '</td>' +
           '<td class="ad-ltr">' + esc(s.whatsapp || '') + '</td>' +
           '<td>' + esc(s.test_level || '—') + '</td>' +
           '<td>' + tag(t('st_' + st) || st, st === 'new' ? 'info' : (st === 'converted' ? 'ok' : (st === 'rejected' ? 'bad' : 'mute'))) + '</td>' +
           '<td class="ad-m">' + esc(fmtDate(s.created_at)) + '</td>' +
           '<td class="ad-act">' +
             (wa ? '<a class="ad-btn sec sm" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a>' : '') +
-            (s.converted_user_id ? tag(t('st_converted'), 'ok') : '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(t('convert')) + '</button>') +
+            (s.converted_user_id ? tag(t('st_converted'), 'ok') : '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(ht('حوّله لحساب', 'Convert')) + '</button>') +
+            (can('signups.delete') ? '<button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button>' : '') +
           '</td></tr>';
       }).join('');
       var cards = list.map(function (s) {
+        var mmail = String(s.email || '');
         return '<div class="ad-mcard" data-do="signup-open" data-id="' + esc(s.id) + '">' +
           '<div class="ad-mcard-top"><b>' + esc(s.name || '') + '</b><span class="ad-spacer"></span>' + tag(t('st_' + (s.status || 'new')), 'info') + '</div>' +
-          '<div class="ad-kv"><span class="ad-ltr">' + esc(s.whatsapp || '') + '</span><span>' + esc(s.city || '') + '</span><span>' + esc(s.test_level || '') + '</span></div></div>';
+          '<div class="ad-kv"><span class="ad-ltr">' + esc(s.whatsapp || '') + '</span><span>' + esc(s.city || '') + '</span><span>' + esc(s.test_level || '') + '</span></div>' +
+          (mmail ? '<div class="ad-kv"><span class="ad-mailtxt" dir="ltr">' + esc(mmail) + '</span>' +
+            '<button class="ad-btn sec sm" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '">' + ic('copy') + esc(t('email_copy')) + '</button></div>' : '') +
+          (can('signups.delete') ? '<div class="ad-mcard-acts"><button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button></div>' : '') +
+          '</div>';
       }).join('');
       return {
         h: t('nav_requests'), sub: t('requests_sub'), acts: '',
         html: '<div class="ad-card">' + seg + (list.length
-          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('th_test')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
+          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('email')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
           : (!ST.loaded ? empty(t('loading'), '', 'inbox') : empty(t('signup_none'), t('signup_none_sub'), 'inbox'))) + '</div>'
       };
     }
@@ -1654,7 +1904,7 @@ if (!window.STEPSY_LAT) {
           ST.leaves = rows(r.data);
           render();
         });
-        return { h: t('nav_requests'), sub: t('requests_sub'), acts: '', html: '<div class="ad-card">' + seg + empty(t('loading'), '', 'calendar') + '</div>' };
+        return { h: t('nav_requests'), sub: t('requests_sub'), acts: '', html: '<div class="ad-card">' + seg + empty(t('loading'), '', 'inbox') + '</div>' };
       }
       var lv = ST.leaves;
       var lrows = lv.map(function (x) {
@@ -1688,16 +1938,18 @@ if (!window.STEPSY_LAT) {
         h: t('nav_requests'), sub: t('requests_sub'), acts: '',
         html: '<div class="ad-card">' + seg + (lv.length
           ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('lv_teacher')) + '</th><th>' + esc(t('lv_from')) + '</th><th>' + esc(t('lv_to')) + '</th><th>' + esc(t('lv_reason')) + '</th><th>' + esc(t('lv_status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + lrows + '</tbody></table></div><div class="ad-cards-mobile">' + lcards + '</div>'
-          : empty(t('leave_none'), t('leave_none_sub'), 'calendar')) + '</div>'
+          : empty(t('leave_none'), t('leave_none_sub'), 'inbox')) + '</div>'
       };
     }
 
-    var reqs = ST.requests;
+    /* Same list the badge and the tab counter use, so the numbers cannot drift apart. */
+    var dupOf2 = cReq.dupOf;
+    var reqs = cReq.list;
     var rrows = reqs.map(function (r) {
       var s = studentById(r.student_id) || {};
       return '<tr data-do="req-open" data-id="' + esc(r.id) + '">' +
         '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub">' + esc(s.person_code || '') + '</span></td>' +
-        '<td>' + esc(r.type || '') + '</td>' +
+        '<td>' + esc(r.type || '') + (dupOf2[r.id] ? ' <span class="ad-sub" style="display:inline">×' + dupOf2[r.id] + '</span>' : '') + '</td>' +
         '<td class="ad-m">' + esc(String(r.body || '').slice(0, 60)) + '</td>' +
         '<td class="ad-m">' + esc(fmtDate(r.created_at)) + '</td>' +
         '<td>' + tag(t('st_' + (r.status || 'open')) || r.status, r.status === 'open' ? 'warn' : 'ok') + '</td>' +
@@ -1798,7 +2050,9 @@ if (!window.STEPSY_LAT) {
         return '<div class="ad-row ad-owes-row"><span class="ad-grow"><b>' + esc(dn(s)) + '</b> <span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></span>' +
           '<span class="ad-ltr ad-num"><b>' + esc(money(x.total)) + '</b></span>' +
           (!readOnly() && s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(x.pid) + '">' + esc(t('remind')) + '</button>' : '') +
-          (readOnly() ? '' : '<button class="ad-btn sm" type="button" data-do="pay-mark-student" data-id="' + esc(x.sid) + '">' + esc(t('mark_paid')) + '</button>') +
+          (readOnly() ? '' : (noAmount(x.total)
+            ? '<button class="ad-btn sm" type="button" disabled title="' + esc(t('mark_paid_zero')) + '">' + esc(t('mark_paid')) + '</button>'
+            : '<button class="ad-btn sm" type="button" data-do="pay-mark-student" data-id="' + esc(x.sid) + '">' + esc(t('mark_paid')) + '</button>')) +
           '</div>';
       }).join('') : '<p class="ad-hint">' + esc(t('owes_none')) + '</p>') + '</div></div>';
 
@@ -1815,7 +2069,9 @@ if (!window.STEPSY_LAT) {
           (p.receipt_path ? '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' : '') +
           (!readOnly() && Number(p.amount || 0) > 0 ? '<button class="ad-btn sec sm" type="button" data-do="pay-upload" data-id="' + esc(p.id) + '">' + esc(p.receipt_path ? t('replace_receipt') : t('upload_receipt')) + '</button>' : '') +
           (!readOnly() && p.status !== 'paid' && s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(p.id) + '">' + esc(t('remind')) + '</button>' : '') +
-          (!readOnly() && (p.status === 'due' || p.status === 'partial') ? '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(p.id) + '">' + esc(t('mark_paid')) + '</button>' : '') +
+          (!readOnly() && (p.status === 'due' || p.status === 'partial') ? (noAmount(p.amount)
+            ? '<button class="ad-btn sm" type="button" disabled title="' + esc(t('mark_paid_zero')) + '">' + esc(t('mark_paid')) + '</button>'
+            : '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(p.id) + '">' + esc(t('mark_paid')) + '</button>') : '') +
         '</td></tr>';
     }).join('');
     var pcards = list.map(function (p) {
@@ -1828,7 +2084,9 @@ if (!window.STEPSY_LAT) {
           (p.receipt_path ? '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' : '') +
           (!readOnly() && Number(p.amount || 0) > 0 ? '<button class="ad-btn sec sm" type="button" data-do="pay-upload" data-id="' + esc(p.id) + '">' + esc(p.receipt_path ? t('replace_receipt') : t('upload_receipt')) + '</button>' : '') +
           (!readOnly() && p.status !== 'paid' && s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(p.id) + '">' + esc(t('remind')) + '</button>' : '') +
-          (!readOnly() && (p.status === 'due' || p.status === 'partial') ? '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(p.id) + '">' + esc(t('mark_paid')) + '</button>' : '') +
+          (!readOnly() && (p.status === 'due' || p.status === 'partial') ? (noAmount(p.amount)
+            ? '<button class="ad-btn sm" type="button" disabled title="' + esc(t('mark_paid_zero')) + '">' + esc(t('mark_paid')) + '</button>'
+            : '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(p.id) + '">' + esc(t('mark_paid')) + '</button>') : '') +
         '</div></div>';
     }).join('');
 
@@ -1990,7 +2248,8 @@ if (!window.STEPSY_LAT) {
       return true;
     }).slice(0, 40).map(function (a) {
       var who = dn(ST.admins.filter(function (x) { return x.id === a.actor; })[0]) || (lang() === 'ar' ? 'النظام' : 'System');
-      return '<tr><td class="ad-m">' + esc(fmtDT(a.at)) + '</td><td>' + esc(who) + '</td><td>' + esc(humanAction(a)) + '</td><td class="ad-m">' + esc(entLabel(a)) + (a.entity_id ? ' <span class="ad-ltr">· ' + esc(String(a.entity_id).slice(0, 8)) + '</span>' : '') + '</td></tr>';
+      var why = String((a && a.reason) || (a && a.after && a.after.reason) || '');
+      return '<tr><td class="ad-m">' + esc(fmtDT(a.at)) + '</td><td>' + esc(who) + '</td><td>' + esc(humanAction(a)) + (why ? '<div class="ad-m" style="font-size:11.5px;margin-top:2px">' + esc(why) + '</div>' : '') + '</td><td class="ad-m">' + esc(entLabel(a)) + (a.entity_id ? ' <span class="ad-ltr">· ' + esc(String(a.entity_id).slice(0, 8)) + '</span>' : '') + '</td></tr>';
     }).join('');
 
     var auditFilters = '<div class="ad-filters">' +
@@ -2068,6 +2327,7 @@ if (!window.STEPSY_LAT) {
   "settings.manage": "Manage settings",
   "signups.assign": "Assign sign-ups",
   "signups.handle": "Handle sign-ups",
+  "signups.delete": "Delete sign-up requests",
   "students.assign_group": "Move students between groups",
   "students.assign_group.request": "Ask for a group change",
   "students.create": "Add students",
@@ -2114,6 +2374,7 @@ if (!window.STEPSY_LAT) {
   "settings.manage": "يتحكم في الإعدادات",
   "signups.assign": "يوزّع التسجيلات الجديدة",
   "signups.handle": "يتعامل مع التسجيلات الجديدة",
+  "signups.delete": "يمسح طلبات التسجيل",
   "students.assign_group": "ينقل طلاب بين المجموعات",
   "students.assign_group.request": "يطلب نقل طالب لمجموعة",
   "students.create": "يضيف طلاب",
@@ -2165,11 +2426,8 @@ if (!window.STEPSY_LAT) {
       var rows2 = ST.admins.map(function (u) {
         var chips = (u.roles || []).map(function (r) {
           var mine = ST.me && ST.me.id === u.id && r === 'owner';
-          /* an owner chip is only removable by an account holding the owner-level role
-             permission; a manager keeps the chip and sees no button (2026-12-13) */
-          var lockedChip = mine || (r === 'owner' && !can('roles.change_owner'));
           return '<span class="ad-tag info" style="margin-inline-end:4px">' + esc((t('roles') || {})[r] || r) +
-            (mine ? ' · ' + esc(t('team_you')) : (lockedChip ? '' : ' <button type="button" data-do="team-rm-role" data-id="' + esc(u.id) + '" data-role="' + esc(r) + '" style="background:none;border:0;color:inherit;cursor:pointer">×</button>')) + '</span>';
+            (mine ? ' · ' + esc(t('team_you')) : ' <button type="button" data-do="team-rm-role" data-id="' + esc(u.id) + '" data-role="' + esc(r) + '" style="background:none;border:0;color:inherit;cursor:pointer">×</button>') + '</span>';
         }).join('') || '<span class="ad-m">—</span>';
         var addable = ROLES.filter(function (r) { return (u.roles || []).indexOf(r) < 0; });
         return '<tr><td><span class="ad-name">' + esc(dn(u)) + '</span><span class="ad-sub">' + esc(u.email || '') + '</span></td>' +
@@ -2259,7 +2517,8 @@ if (!window.STEPSY_LAT) {
     var name = (document.getElementById('sfName') || {}).value || '';
     var nameEnEl = document.getElementById('sfNameEn');
     var nameEn = nameEnEl ? (nameEnEl.value || '').trim() : null;
-    var phone = (document.getElementById('sfPhone') || {}).value || '';
+    if (!phOk('sfPhone')) return;
+    var phone = phVal('sfPhone');
     var gid = (document.getElementById('sfGroup') || {}).value || null;
     var lvl = Number((document.getElementById('sfLevel') || {}).value || s.level || 1);
     var reason = (document.getElementById('sfReason') || {}).value || '';
@@ -2426,7 +2685,7 @@ if (!window.STEPSY_LAT) {
       field(t('name'), '<input id="nsName" required>') +
       field(t('name_en'), '<input id="nsNameEn" dir="ltr"><div class="ad-hint" style="margin:6px 0 0">' + esc(t('name_en_hint')) + '</div>') +
       field(t('email'), '<input id="nsEmail" type="email" dir="ltr" required>') +
-      field(t('phone'), '<div style="display:flex;gap:6px;align-items:center"><select id="nsCC" dir="ltr" style="width:9.5rem;flex:none">' + ccOptionsHtml() + '</select><input id="nsPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx" style="flex:1;min-width:6rem"></div><div id="nsMatch" style="display:none;margin-top:6px;font-size:.85em"></div>') +
+      field(t('phone'), '<select id="nsCC" dir="ltr" hidden>' + ccOptionsHtml() + '</select><input id="nsPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx"><div id="nsMatch" style="display:none;margin-top:6px;font-size:.85em"></div>') +
       field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="nsPass" type="password" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"><button class="ad-btn sec sm" type="button" onclick="__adEye(\'nsPass\',this)">' + ht('إظهار', 'Show') + '</button></div>', ht('الباسورد مخفي — اضغط «إظهار» لو محتاج تشوفه. مفيش إيميل بيتبعت للطالب.', 'The password is hidden - press Show to read it. No email is sent to the student.')) +
       field(t('group'), '<select id="nsGroup"><option value="">' + esc(t('none')) + '</option>' + groups + '</select>') +
       '<div class="ad-field-row">' +
@@ -2435,6 +2694,7 @@ if (!window.STEPSY_LAT) {
       '</div>',
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-student">' + esc(t('add')) + '</button>');
+    gateAddBtn('nsPhone', 'create-student');
     NS_SIGNUP = null;
     ['nsPhone', 'nsEmail', 'nsCC'].forEach(function (id) {
       var el = document.getElementById(id);
@@ -2447,22 +2707,27 @@ if (!window.STEPSY_LAT) {
     openModal(t('add_teacher'), lang() === 'ar' ? 'المدرس بيدخل من صفحة المدرس بنفس الإيميل والباسورد.' : 'They sign in on the teacher page with this email and password.',
       field(t('name'), '<input id="ntName" required>') +
       field(t('email'), '<input id="ntEmail" type="email" dir="ltr" required>') +
+      field(t('phone'), '<input id="ntPhone" type="tel" dir="ltr">') +
       '<div class="ad-field-row">' +
-        field(t('phone'), '<input id="ntPhone" type="tel" dir="ltr">') +
         field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="ntPass" type="password" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"><button class="ad-btn sec sm" type="button" onclick="__adEye(\'ntPass\',this)">' + ht('إظهار', 'Show') + '</button></div>', ht('مفيش إيميل بيتبعت للمدرس — سلّمه الباسورد بنفسك.', 'No email is sent to the teacher - give them the password yourself.')) +
       '</div>' + field(t('th_rate'), '<input id="ntRate" type="number" min="0" step="10" dir="ltr" value="150">'),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-teacher">' + esc(t('add')) + '</button>');
+    gateAddBtn('ntPhone', 'create-teacher');
   }
   function addGroupModal() {
+    if (!LVL) { levelsLoad(function () { addGroupModal(); }); return; }
     openModal(t('add_group'), lang() === 'ar' ? 'اسم المجموعة زي اللي في الجدول، مثلاً A2 · G3.' : 'Name it the way it appears in your schedule, e.g. A2 · G3.',
       field(t('name'), '<input id="ngName" dir="ltr" placeholder="A2 · G3" required>') +
       '<div class="ad-field-row">' +
-        field(t('level'), '<input id="ngLevel" dir="ltr" placeholder="A2">') +
+        field(t('level'), '<select id="ngLevel">' + levelOptions('') + '</select>') +
         field(t('teacher'), '<select id="ngTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
           return '<option value="' + esc(x.id) + '">' + esc(dn(x)) + '</option>';
         }).join('') + '</select>') +
-      '</div>' + field(t('g_schedule'), '<input id="ngSched">', lang() === 'ar' ? 'مثال: السبت والتلات 6م' : 'e.g. Sat & Tue 6pm'),
+      '</div>' +
+      dayPick('ng', []) +
+      timeField('ng', '18:00') +
+      durField('ng', 90),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-group">' + esc(t('add')) + '</button>');
   }
@@ -2596,7 +2861,8 @@ if (!window.STEPSY_LAT) {
       case 'teacher-save': {
         var tt = ST.teachers.filter(function (y) { return y.id === id; })[0] || {};
         var nm = (document.getElementById('tfName') || {}).value || '';
-        var ph = (document.getElementById('tfPhone') || {}).value || '';
+        if (!phOk('tfPhone')) break;
+        var ph = phVal('tfPhone');
         var rt = Number((document.getElementById('tfRate') || {}).value || 0);
         if (MOCK) { tt.full_name = nm; tt.phone = ph; tt.rate = rt; toast(t('saved')); closePanel(); render(); break; }
         sb.from('profiles').update({ full_name: nm, phone: ph }).eq('id', id).then(function () {
@@ -2616,14 +2882,42 @@ if (!window.STEPSY_LAT) {
         break;
       }
       case 'teacher-reset': sendReset((ST.teachers.filter(function (y) { return y.id === id; })[0] || {}).email); break;
+      case 'day-toggle': {
+        var pre = b.getAttribute('data-prefix'), dv = Number(b.getAttribute('data-v'));
+        window.__daySel = window.__daySel || {};
+        var arr = window.__daySel[pre] || [];
+        var ix = arr.indexOf(dv);
+        if (ix >= 0) arr.splice(ix, 1); else arr.push(dv);
+        window.__daySel[pre] = arr;
+        var nm2 = b.getAttribute('data-name') || '';
+        b.classList.toggle('on');
+        b.textContent = (ix >= 0 ? nm2 : '✓ ' + nm2);
+        break;
+      }
+      case 'dur-quick': {
+        var tid = b.getAttribute('data-target');
+        var tin = document.getElementById(tid);
+        if (tin) { tin.value = b.getAttribute('data-v'); if (window.__durText) window.__durText(tid); }
+        break;
+      }
       case 'group-open': openGroup(id); break;
       case 'group-save': {
+        /* the student page renders this value as the join button on every upcoming session, so a
+           typo here is a broken button for the whole group: take only an https address, or none. */
+        var rawLink = String((document.getElementById('gfLink') || {}).value || '').trim();
+        var dur = durRead('gf');
+        if (dur == null) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'Session length must be a number from 15 to 240 minutes'), true); break; }
+        if (rawLink && !/^https:\/\/\S+$/i.test(rawLink)) { toast(t('zoom_bad'), true); break; }
+        var lvl = levelRead('gf');
         var patch = {
           name: (document.getElementById('gfName') || {}).value || '',
-          level: (document.getElementById('gfLevel') || {}).value || null,
+          level: lvl.level,
+          level_no: lvl.level_no,
           teacher_id: (document.getElementById('gfTeacher') || {}).value || null,
-          schedule: (document.getElementById('gfSched') || {}).value || null,
-          join_url: (document.getElementById('gfLink') || {}).value || null
+          join_url: rawLink || null,
+          duration_min: dur,
+          days: dayRead('gf'),
+          start_time: timeRead('gf')
         };
         if (MOCK) {
           var g = ST.groups.filter(function (y) { return y.id === id; })[0]; if (g) Object.keys(patch).forEach(function (k) { g[k] = patch[k]; });
@@ -2649,6 +2943,8 @@ if (!window.STEPSY_LAT) {
       case 'req-open': openReq(id); break;
       case 'signup-convert': addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
       case 'leave-set': setLeaveStatus(id, b.getAttribute('data-v')); break;
+      case 'signup-delete': deleteSignupModal(id); break;
+      case 'signup-copy-mail': copySignupEmail(id); break;
       case 'req-done': setReq(id, 'done'); break;
       case 'req-reject': ask(t('reject') + '؟', t('reject'), function () { setReq(id, 'rejected'); }, true); break;
       case 'pay-confirm': ask(t('pay_confirm_q'), t('confirm_pay'), function () { confirmPay(id); }); break;
@@ -2775,7 +3071,7 @@ if (!window.STEPSY_LAT) {
   function convertSignup(id) {
     var s = ST.signups.filter(function (y) { return y.id === id; })[0];
     if (!s) return;
-    if (!s.email) { addStudentModal(); setTimeout(function () { nsFill(id); }, 80); return; }
+    if (!s.email) { toast(t('need_email'), true); return; }
     ask(t('convert_q', { n: s.name || '' }), t('convert'), function () {
       if (MOCK) { s.converted_user_id = 'x'; s.status = 'converted'; toast(t('converted')); render(); return; }
       var pwd = randPass();
@@ -2786,6 +3082,79 @@ if (!window.STEPSY_LAT) {
         });
       });
     });
+  }
+  /* deleting a sign-up: the server decides, the page only reports what came back.
+     admin_delete_signup checks the permission and the reason, returns how many rows it hit,
+     and the audit trigger writes who deleted what and why. */
+  function deleteSignupModal(id) {
+    var s = (ST.signups || []).filter(function (y) { return y.id === id; })[0];
+    if (!s) return;
+    openModal(t('del_signup_t'), t('del_signup_q'),
+      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('del_signup_hint', { n: s.name || '' })) + '</p>' +
+      field(t('del_reason'), '<textarea id="delReason" rows="3" maxlength="300" dir="auto"></textarea>', t('del_reason_hint')),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn danger" type="button" id="delSignupGo">' + esc(t('del_signup_t')) + '</button>');
+    var go = document.getElementById('delSignupGo');
+    if (go) go.addEventListener('click', function () { deleteSignup(id, go); });
+  }
+  function deleteSignup(id, btn) {
+    var box = document.getElementById('delReason');
+    var reason = String((box && box.value) || '').trim();
+    if (reason.length < 3) {
+      toast(t('del_reason_short'), true);
+      if (box) { try { box.focus(); } catch (e) {} }
+      return;
+    }
+    if (MOCK) {
+      ST.signups = (ST.signups || []).filter(function (y) { return y.id !== id; });
+      closeModal(); toast(t('del_signup_done')); render(); return;
+    }
+    if (btn) btn.disabled = true;
+    /* soft delete: the row leaves the list and the counters, and stays saved with the reason,
+       the actor and the time in the audit log. The hard path exists in the function for the
+       owner only and is never called from here. */
+    sb.rpc('admin_delete_signup', { p_id: id, p_reason: reason, p_hard: false }).then(function (r) {
+      /* one row back means it really happened; anything else is a failure, not a success */
+      if (r.error || r.data !== 1) {
+        if (btn) btn.disabled = false;
+        toast(t('del_signup_fail') + (r.error && r.error.message ? ' — ' + r.error.message : ''), true);
+        return;
+      }
+      sb.from('signup_requests').select('id').eq('id', id).then(function (chk) {
+        var gone = !chk.error && (!chk.data || !chk.data.length);
+        if (btn) btn.disabled = false;
+        if (!gone) { toast(t('del_signup_fail'), true); return; }
+        closeModal();
+        toast(t('del_signup_done'));
+        refresh();
+      }, function () {
+        if (btn) btn.disabled = false;
+        toast(t('del_signup_fail'), true);
+      });
+    }, function () {
+      if (btn) btn.disabled = false;
+      toast(t('del_signup_fail'), true);
+    });
+  }
+  function copySignupEmail(id) {
+    var s = (ST.signups || []).filter(function (y) { return y.id === id; })[0];
+    var mail = s && s.email ? String(s.email) : '';
+    if (!mail) return;
+    var done = function () { toast(t('email_copied')); };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = mail; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-100px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var okc = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (okc) done(); else toast(t('error'), true);
+      } catch (e) { toast(t('error'), true); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(mail).then(done, fallback);
+    } else fallback();
   }
   function openReq(id) {
     var r = ST.requests.filter(function (x) { return x.id === id; })[0];
@@ -2814,20 +3183,34 @@ if (!window.STEPSY_LAT) {
     openPanel(t('panel_request'), dn(s) || '', body, foot);
   }
   function setReq(id, status) {
-    if (MOCK) { var r = ST.requests.filter(function (y) { return y.id === id; })[0]; if (r) r.status = status; toast(t('saved')); render(); return; }
+    var ids = groupIds(id);
+    if (MOCK) {
+      ST.requests.forEach(function (y) { if (ids.indexOf(y.id) >= 0) y.status = status; });
+      toast(t('saved')); render(); return;
+    }
     var at = new Date().toISOString();
     var me = (ST.me && ST.me.id) || null;
-    /* take the row back from the write itself: a second read can still return the old status */
+    /* one write for the whole merged row: every identical open request behind it goes together,
+       and the row is taken back from the write itself (a second read can still return the old status) */
     return sb.from('requests').update({ status: status, handled_by: me, handled_at: at })
-      .eq('id', id).select('id,status,handled_at').then(function (res) {
+      .in('id', ids).select('id,status,handled_at').then(function (res) {
         if (res && res.error) { console.error(res.error); toast(t('error'), true); return; }
-        var fresh = (res && res.data && res.data[0]) || { id: id, status: status, handled_at: at };
-        var row = ST.requests.filter(function (y) { return y.id === id; })[0];
-        if (row) { row.status = fresh.status || status; row.handled_at = fresh.handled_at || at; }
-        if (status === 'done' && row && row.type === 'name_change') applyNameChange(row);
+        var fresh = {};
+        ((res && res.data) || []).forEach(function (f) { fresh[f.id] = f; });
+        ids.forEach(function (rid) {
+          var row = ST.requests.filter(function (y) { return y.id === rid; })[0];
+          if (!row) return;
+          var f = fresh[rid] || {};
+          row.status = f.status || status;
+          row.handled_at = f.handled_at || at;
+          if (status === 'done' && row.type === 'name_change') applyNameChange(row);
+        });
         toast(t('saved')); closePanel(); render();
       }, function (e) { console.error(e); toast(t('error'), true); });
   }
+  /* A zero-amount row (a trial lesson, a waived fee) has nothing to mark as paid.
+     Show the button locked instead of letting a click write a paid status onto 0. */
+  function noAmount(v) { return !(Number(v || 0) > 0); }
   function confirmPay(id) {
     if (MOCK) { var p = ST.payments.filter(function (y) { return y.id === id; })[0]; if (p) p.status = 'paid'; toast(t('saved')); render(); return; }
     sb.rpc('admin_confirm_payment', { p_payment_id: id }).then(function (r) {
@@ -2836,6 +3219,8 @@ if (!window.STEPSY_LAT) {
     });
   }
   function markPaid(id) {
+    var p0 = ST.payments.filter(function (y) { return y.id === id; })[0];
+    if (p0 && noAmount(p0.amount)) { toast(t('mark_paid_zero'), true); return; }
     var today = new Date().toISOString().slice(0, 10);
     if (MOCK) { var p = ST.payments.filter(function (y) { return y.id === id; })[0]; if (p) { p.status = 'paid'; p.paid_on = today; } toast(t('saved')); render(); return; }
     W(sb.from('payments').update({ status: 'paid', paid_on: today }).eq('id', id), t('saved'), function () { refresh(); });
@@ -2845,9 +3230,9 @@ if (!window.STEPSY_LAT) {
     var today = new Date().toISOString().slice(0, 10);
     var curM = today.slice(0, 7);
     var ids = ST.payments.filter(function (p) {
-      return p.student_id === sid && (p.status === 'due' || p.status === 'partial') && String(p.period || '').indexOf(curM) === 0;
+      return p.student_id === sid && (p.status === 'due' || p.status === 'partial') && String(p.period || '').indexOf(curM) === 0 && !noAmount(p.amount);
     }).map(function (p) { return p.id; });
-    if (!ids.length) return;
+    if (!ids.length) { toast(t('mark_paid_zero'), true); return; }
     if (MOCK) { toast(t('saved')); render(); return; }
     W(sb.from('payments').update({ status: 'paid', paid_on: today }).in('id', ids), t('saved'), function () { refresh(); });
   }
@@ -2981,12 +3366,15 @@ if (!window.STEPSY_LAT) {
     window.__creatingUser = true;
     setTimeout(function () { window.__creatingUser = false; }, 20000);
     var isT = role === 'teacher';
+    /* the add button is locked while the phone does not fit the chosen country, but the save
+       refuses the same number on its own too, so a forced or stale button cannot create an account */
+    if (!phOk(isT ? 'ntPhone' : 'nsPhone')) { window.__creatingUser = false; return; }
     var payload = {
       role: role,
       full_name: (document.getElementById(isT ? 'ntName' : 'nsName') || {}).value || '',
       name_en: isT ? null : (((document.getElementById('nsNameEn') || {}).value || '').trim() || null),
       email: (document.getElementById(isT ? 'ntEmail' : 'nsEmail') || {}).value || '',
-      phone: isT ? ((document.getElementById('ntPhone') || {}).value || '') : nsPhoneValue(),
+      phone: isT ? phVal('ntPhone') : nsPhoneValue(),
       password: (document.getElementById(isT ? 'ntPass' : 'nsPass') || {}).value || '',
       group_id: isT ? null : ((document.getElementById('nsGroup') || {}).value || null),
       admin_role: null
@@ -3019,16 +3407,21 @@ if (!window.STEPSY_LAT) {
     }
     createAccount(payload).then(function (res) {
       if (!res.ok) { console.error(res.body); toast(t('error'), true); return; }
-      if (payload.name_en) { sb.from('profiles').update({ name_en: payload.name_en }).eq('email', payload.email).then(function () { toast(t('saved')); closeModal(); refresh(); }, function () { toast(t('saved')); closeModal(); refresh(); }); return; }
       toast(t('saved')); closeModal(); refresh();
     });
   }
   function createGroup() {
+    var dur = durRead('ng');
+    if (dur == null) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'Session length must be a number from 15 to 240 minutes'), true); return; }
+    var lvl = levelRead('ng');
     var row = {
       name: (document.getElementById('ngName') || {}).value || '',
-      level: (document.getElementById('ngLevel') || {}).value || null,
+      level: lvl.level,
+      level_no: lvl.level_no,
       teacher_id: (document.getElementById('ngTeacher') || {}).value || null,
-      schedule: (document.getElementById('ngSched') || {}).value || null
+      duration_min: dur,
+      days: dayRead('ng'),
+      start_time: timeRead('ng')
     };
     if (!row.name) { toast(t('error'), true); return; }
     if (MOCK) { ST.groups.push({ id: 'mock-g' + Date.now(), name: row.name, level: row.level, teacher_id: row.teacher_id, schedule: row.schedule }); toast(t('saved')); closeModal(); render(); return; }
@@ -3094,18 +3487,7 @@ if (!window.STEPSY_LAT) {
       if (u) u.roles = (u.roles || []).filter(function (r) { return r !== role; });
       toast(t('role_saved')); render(); return;
     }
-    /* ask before removing, then report the real outcome: a delete the database refuses
-       comes back as zero rows, not as an error, so it must not say "saved" (2026-12-13) */
-    var who = '';
-    for (var i = 0; i < ST.admins.length; i++) { if (ST.admins[i].id === userId) { who = dn(ST.admins[i]); break; } }
-    if (!window.confirm((t('role_confirm') || 'Remove this role?') + '\n' + who + ' · ' + ((t('roles') || {})[role] || role))) return;
-    sb.from('user_roles').delete().eq('user_id', userId).eq('role', role).select()
-      .then(function (r) {
-        if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
-        if (!r || !r.data || !r.data.length) { toast(t('role_refused') || 'Refused', true); return; }
-        toast(t('role_saved'));
-        refresh();
-      }, function (e) { console.error(e); toast(t('error'), true); });
+    W(sb.from('user_roles').delete().eq('user_id', userId).eq('role', role), t('role_saved'));
   }
   function setPerm(role, perm, on) {
     if (MOCK) {
@@ -3139,6 +3521,38 @@ if (!window.STEPSY_LAT) {
     if (rb) rb.addEventListener('click', function () { if (typeof window.__adReload === 'function') window.__adReload(); else location.reload(); });
   }
 
+
+  /* v20: never leave the page on the preloader. If there is no session, no profile, a
+     non-admin account, or any failure while booting, hide #lfPre and tell the person to
+     sign in again (the login form is already on this page). */
+  function admStop(kind) {
+    try { var pre = document.getElementById('lfPre'); if (pre) pre.style.display = 'none'; } catch (e) {}
+    var ar = lang() === 'ar';
+    var M = {
+      nosession: [ar ? 'محتاج تسجيل دخول' : 'Sign-in needed', ar ? 'مفيش جلسة دخول صالحة في المتصفح. سجّل دخول من الفورم تحت.' : 'There is no valid session in this browser. Sign in with the form below.'],
+      noprofile: [ar ? 'محتاج تسجيل دخول' : 'Sign-in needed', ar ? 'مفيش بيانات حساب مرتبطة بالجلسة دي. سجّل دخول تاني.' : 'No profile is linked to this session. Sign in again.'],
+      notadmin:  [ar ? 'الحساب مش حساب إدارة' : 'Not an admin account', ar ? 'الحساب اللي داخل بيه مش من حسابات الإدارة. لو المفروض يكون إداري، كلّم صاحب الصلاحية.' : 'This account is not an admin account. If it should be, ask the owner to fix its role.'],
+      error:     [ar ? 'حصل خطأ' : 'Something failed', ar ? 'مقدرناش نقرأ بيانات حسابك. جرّب تسجيل الدخول تاني.' : 'We could not read your account. Sign in again.'],
+      loadfail:  [ar ? 'تعذر تحميل البيانات' : 'Could not load data', ar ? 'السيرفر ما رجعش بيانات الصفحة. جرّب تسجيل الدخول تاني.' : 'The server did not return the page data. Sign in again.'],
+      timeout:   [ar ? 'التحميل واقف' : 'Loading stalled', ar ? 'الصفحة استنت أكتر من ٢٠ ثانية من غير نتيجة. جرّب تسجيل الدخول تاني.' : 'The page took more than 20 seconds. Sign in again.']
+    };
+    var m = M[kind] || M.error;
+    var old = document.getElementById('admStopCard'); if (old) old.remove();
+    var host = document.querySelector('.pt-main .wrap') || document.querySelector('.pt-main') || document.body;
+    if (!host) return;
+    var box = document.createElement('div');
+    box.id = 'admStopCard'; box.setAttribute('role', 'alert');
+    box.style.cssText = 'max-width:620px;margin:18px auto;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,196,120,.55);background:rgba(255,196,120,.10);font:14px/1.9 system-ui;text-align:center';
+    box.innerHTML = '<b>' + m[0] + '</b><br><span style="opacity:.85">' + m[1] + '</span><br>' +
+      '<button type="button" class="btn sm" id="admStopLogin" style="margin-top:12px">' + (ar ? 'تسجيل الدخول' : 'Sign in') + '</button>';
+    host.insertBefore(box, host.firstChild);
+    var b = box.querySelector('#admStopLogin');
+    if (b) b.addEventListener('click', function () {
+      try { if (sb && sb.auth && sb.auth.signOut) { sb.auth.signOut(); } } catch (e) {}
+      setTimeout(function () { location.href = '/login'; }, 120);
+    });
+  }
+
   function boot() {
     /* v2: one boot at a time. A retry while the first boot is still in flight used to
        start a second one, and the two could paint over each other (blank page). */
@@ -3146,6 +3560,8 @@ if (!window.STEPSY_LAT) {
     window.__admBooting = 1; window.__admBoots = (window.__admBoots || 0) + 1; window.__admBootAt = Date.now();
     clearTimeout(window.__admBootLock);
     window.__admBootLock = setTimeout(function () { window.__admBooting = 0; }, 25000);
+    clearTimeout(window.__admStopLock);
+    window.__admStopLock = setTimeout(function () { if (window.__admBooting) { window.__admStep = 'boot watchdog fired'; try { admStop('timeout'); } catch (e) {} } }, 20000);
     if (MOCK) {
       applyMock();
       var qp = new URLSearchParams(location.search);
@@ -3171,17 +3587,17 @@ if (!window.STEPSY_LAT) {
         sb = (window.__pfWrap || function (x) { return x; })(lib.createClient(SB_URL, SB_KEY));
         sb.auth.getSession().then(function (r) {
           var sess = r && r.data && r.data.session;
-          if (!sess) { window.__admStep = 'no session in this browser for this address'; return; }
+          if (!sess) { window.__admStep = 'no session in this browser for this address'; admStop('nosession'); return; }
           window.__admStep = 'session found, reading profile';
           sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,terms_accepted_at,lang,person_code').eq('id', sess.user.id).maybeSingle().then(function (pr) {
             var p = pr && pr.data;
-            if (!p) { window.__admStep = 'profile row not found for this account'; return; }
-            if (p.role !== 'admin') { window.__admStep = 'this account is not an admin (role=' + p.role + ')'; return; }
+            if (!p) { window.__admStep = 'profile row not found for this account'; admStop('noprofile'); return; }
+            if (p.role !== 'admin') { window.__admStep = 'this account is not an admin (role=' + p.role + ')'; admStop('notadmin'); return; }
             window.__admStep = 'profile ok, loading data';
             ST.me = p;
-            loadAll().then(function () { window.__admStep = 'building shell'; try { buildShell(); } catch (e) { window.__admErr = window.__admErr || ('buildShell: ' + String((e && e.message) || e)); try { admSoftShell(); } catch (e2) {} } window.__admBooting = 0; clearTimeout(window.__admBootLock); }, function () { window.__admStep = 'data load failed'; window.__admBooting = 0; clearTimeout(window.__admBootLock); });
-          }, function () {});
-        }, function () {});
+            loadAll().then(function () { window.__admStep = 'building shell'; try { buildShell(); } catch (e) { window.__admErr = window.__admErr || ('buildShell: ' + String((e && e.message) || e)); try { admSoftShell(); } catch (e2) {} } window.__admBooting = 0; clearTimeout(window.__admBootLock); }, function () { window.__admStep = 'data load failed'; window.__admBooting = 0; clearTimeout(window.__admBootLock); admStop('loadfail'); });
+          }, function () { admStop('error'); });
+        }, function () { admStop('error'); });
       }
       if (tries > 120) { clearInterval(iv); window.__admStep = 'gave up waiting for the supabase sdk'; }
     }, 250);
