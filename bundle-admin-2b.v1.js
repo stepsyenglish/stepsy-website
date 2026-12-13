@@ -2555,7 +2555,7 @@ if (!window.STEPSY_LAT) {
       }
       case 'signup-open': break;
       case 'req-open': openReq(id); break;
-      case 'signup-convert': convertSignup(id); break;
+      case 'signup-convert': addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
       case 'req-done': setReq(id, 'done'); break;
       case 'req-reject': ask(t('reject') + '؟', t('reject'), function () { setReq(id, 'rejected'); }, true); break;
       case 'pay-confirm': ask(t('pay_confirm_q'), t('confirm_pay'), function () { confirmPay(id); }); break;

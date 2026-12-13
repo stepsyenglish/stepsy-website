@@ -2431,7 +2431,7 @@
           '</select></td>' +
           '<td dir="ltr">' + esc((r.created_at || '').slice(0, 10)) + '</td>' +
           '<td class="pt-act"><a class="btn sm ghost" href="https://wa.me/' + wa + '?text=' + msg + '" target="_blank" rel="noopener">' + t('wa_open') + '</a>' +
-          (r.converted_user_id ? '<span class="pt-tag ok">' + t('st_converted') + '</span>' : '<button type="button" class="btn sm" data-act="convert" data-id="' + r.id + '">' + t('convert') + '</button>') +
+          (r.converted_user_id ? '<span class="pt-tag ok">' + t('st_converted') + '</span>' : '<button type="button" class="btn sm" data-do="signup-convert" data-id="' + r.id + '">' + t('convert') + '</button>') +
           '</td></tr>';
       });
       h += '</tbody></table></div>';
