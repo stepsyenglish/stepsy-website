@@ -14,7 +14,7 @@ let bad = 0;
 const rows = [];
 for (const c of checks) {
   if (c.kind === 'manual') { rows.push(['MANUAL', c.item, c.steps]); continue; }
-  const r = await fetch(BASE + c.path, { headers: { 'Cache-Control': 'no-cache' } });
+  const r = await fetch(BASE + c.path + '?__cb=' + Math.random().toString(36).slice(2), { headers: { 'Cache-Control': 'no-cache' } });
   if (!r.ok) { rows.push(['FAIL', c.item, 'HTTP ' + r.status + ' ' + c.path]); bad++; continue; }
   const buf = Buffer.from(await r.arrayBuffer());
   if (c.kind === 'marker') {

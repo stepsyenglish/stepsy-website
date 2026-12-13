@@ -59,7 +59,8 @@ const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + 
 const liveDep = (deps.result || []).find((d) => d.environment === 'production');
 if (!liveDep) fail('cannot read the live production deployment - token problem? refusing to publish blind');
 async function liveSha(p) {
-  const r = await fetch(BASE + p, { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+  /* cache-busting query: the CDN serves stale immutable copies to a plain fetch (13 Dec lesson) */
+  const r = await fetch(BASE + p + '?__cb=' + Math.random().toString(36).slice(2), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
   if (!r.ok) return null;
   return sha(Buffer.from(await r.arrayBuffer()));
 }
@@ -93,7 +94,7 @@ async function liveCheck() {
   for (const p of changed) {
     let ok = false, got = '';
     for (let i = 0; i < 6 && !ok; i++) {
-      const r = await fetch(BASE + p, { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+      const r = await fetch(BASE + p + '?__cb=' + Math.random().toString(36).slice(2), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
       if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); got = sha(b); ok = got === manifest[p]; }
       if (!ok) await new Promise((s) => setTimeout(s, 10000));
     }
