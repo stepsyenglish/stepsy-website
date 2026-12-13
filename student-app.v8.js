@@ -624,6 +624,19 @@
         '</div>';
     });
     el.innerHTML = h + '</section></div>';
+    /* materials: the portal's materials block is built by the older section renderer into a
+       container the current page never shows, so the list is adopted here, inside the visible
+       homework page, with its own open/download handlers intact */
+    try {
+      var mats = document.getElementById('p6Student');
+      var host = el.querySelector('[data-embed="hw"]') || el;
+      if (mats && host && !host.contains(mats)) {
+        var matBox = document.createElement('div');
+        matBox.className = 'sx-mats';
+        matBox.appendChild(mats);
+        host.appendChild(matBox);
+      }
+    } catch (e) {}
   }
 
   function paint() {
