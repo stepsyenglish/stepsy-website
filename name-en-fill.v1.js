@@ -3,7 +3,7 @@
    English field stayed empty and the English name was never stored. This fills it as a suggestion:
    the moment the person edits the English field themselves, it is left alone. */
 (function () {
-  var PAIRS = [['#sfName', '#sfNameEn']];
+  var PAIRS = [['#sfName', '#sfNameEn'], ['#nsName', '#nsNameEn']];
   function lat(s) { return window.STEPSY_LAT ? window.STEPSY_LAT(s) : ''; }
   function wire(ar, en) {
     if (!ar || !en || ar.getAttribute('data-namefill') === '1') return;

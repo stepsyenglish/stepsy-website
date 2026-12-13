@@ -2354,6 +2354,7 @@ if (!window.STEPSY_LAT) {
     var groups = ST.groups.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join('');
     openModal(t('add_student'), lang() === 'ar' ? 'هيتعمل له حساب بالباسورد اللي تحت. مفيش إيميل بيتبعت للطالب — سلّمه الباسورد بنفسك.' : 'The account is created with the password below. No email is sent to the student - give it to them yourself.',
       field(t('name'), '<input id="nsName" required>') +
+      field(t('name_en'), '<input id="nsNameEn" dir="ltr"><div class="ad-hint" style="margin:6px 0 0">' + esc(t('name_en_hint')) + '</div>') +
       field(t('email'), '<input id="nsEmail" type="email" dir="ltr" required>') +
       field(t('phone'), '<div style="display:flex;gap:6px;align-items:center"><select id="nsCC" dir="ltr" style="width:9.5rem;flex:none">' + ccOptionsHtml() + '</select><input id="nsPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx" style="flex:1;min-width:6rem"></div><div id="nsMatch" style="display:none;margin-top:6px;font-size:.85em"></div>') +
       field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="nsPass" type="password" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"><button class="ad-btn sec sm" type="button" onclick="__adEye(\'nsPass\',this)">' + ht('إظهار', 'Show') + '</button></div>', ht('الباسورد مخفي — اضغط «إظهار» لو محتاج تشوفه. مفيش إيميل بيتبعت للطالب.', 'The password is hidden - press Show to read it. No email is sent to the student.')) +
@@ -2898,6 +2899,7 @@ if (!window.STEPSY_LAT) {
     var payload = {
       role: role,
       full_name: (document.getElementById(isT ? 'ntName' : 'nsName') || {}).value || '',
+      name_en: isT ? null : (((document.getElementById('nsNameEn') || {}).value || '').trim() || null),
       email: (document.getElementById(isT ? 'ntEmail' : 'nsEmail') || {}).value || '',
       phone: isT ? ((document.getElementById('ntPhone') || {}).value || '') : nsPhoneValue(),
       password: (document.getElementById(isT ? 'ntPass' : 'nsPass') || {}).value || '',
@@ -2923,7 +2925,7 @@ if (!window.STEPSY_LAT) {
         var uid = cr.data.user_id;
         var lvl = Number((document.getElementById('nsLevel') || {}).value || 1);
         sb.rpc('admin_update_student', { uid: uid, p_level: lvl, p_group: payload.group_id }).then(function () {
-          sb.from('profiles').update({ full_name: payload.full_name, phone: payload.phone }).eq('id', uid).then(function () {
+          sb.from('profiles').update({ full_name: payload.full_name, phone: payload.phone, name_en: payload.name_en }).eq('id', uid).then(function () {
             toast(t('saved')); closeModal(); refresh();
           }, function () { toast(t('saved')); closeModal(); refresh(); });
         }, function () { toast(t('saved')); closeModal(); refresh(); });
@@ -2932,6 +2934,7 @@ if (!window.STEPSY_LAT) {
     }
     createAccount(payload).then(function (res) {
       if (!res.ok) { console.error(res.body); toast(t('error'), true); return; }
+      if (payload.name_en) { sb.from('profiles').update({ name_en: payload.name_en }).eq('email', payload.email).then(function () { toast(t('saved')); closeModal(); refresh(); }, function () { toast(t('saved')); closeModal(); refresh(); }); return; }
       toast(t('saved')); closeModal(); refresh();
     });
   }
