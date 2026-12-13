@@ -147,7 +147,7 @@ if (!window.STEPSY_LAT) {
       add_student: 'أضف طالب', search_students: 'دوّر بالاسم أو الإيميل أو الكود…',
       f_group: 'كل المجموعات', f_course: 'كل الكورسات', course: 'الكورس', level_in_course: 'المستوى في الكورس', f_level: 'كل المستويات', f_pay: 'كل حالات الدفع',
       th_student: 'الطالب', th_group: 'المجموعة', th_level: 'المستوى', th_progress: 'التقدم', th_pay: 'آخر دفعة',
-      paid: 'مدفوع', partial: 'جزئي', due: 'متأخر', none_pay: 'مفيش دفعة',
+      paid: 'مدفوع', partial: 'جزئي', due: 'متأخر', none_pay: 'مفيش دفعة', st_nothing: 'مفيش مستحق', st_upcoming: 'قادم', st_overdue: 'متأخر', st_unknown: 'محتاج مراجعة',
       empty_students: 'مفيش طالب مطابق للفلتر ده', empty_students_sub: 'جرّب تشيل الفلتر أو تدوّر باسم تاني.',
       no_students: 'لسه مفيش طلاب', no_students_sub: 'أول ما تضيف طالب هيتظهر هنا.',
       panel_student: 'ملف الطالب', basics: 'البيانات', group_level: 'المجموعة والمستوى',
@@ -263,7 +263,7 @@ if (!window.STEPSY_LAT) {
       students_sub: '{n} students enrolled', add_student: 'Add student', search_students: 'Search by name, email or ID…',
       f_group: 'All groups', f_course: 'All courses', course: 'Course', level_in_course: 'Level in course', f_level: 'All levels', f_pay: 'All payment states',
       th_student: 'Student', th_group: 'Group', th_level: 'Level', th_progress: 'Progress', th_pay: 'Last payment',
-      paid: 'Paid', partial: 'Partial', due: 'Behind', none_pay: 'No payment',
+      paid: 'Paid', partial: 'Partial', due: 'Behind', none_pay: 'No payment', st_nothing: 'Nothing due', st_upcoming: 'Upcoming', st_overdue: 'Overdue', st_unknown: 'Needs review',
       empty_students: 'No student matches this filter', empty_students_sub: 'Clear the filter or search another name.',
       no_students: 'No students yet', no_students_sub: 'The first student you add shows up here.',
       panel_student: 'Student file', basics: 'Details', group_level: 'Group and level',
@@ -719,7 +719,19 @@ if (!window.STEPSY_LAT) {
     var list = ST.payments.filter(function (p) { return p.student_id === sid; });
     return list[0] || null;
   }
-  function payState(sid) { var p = lastPay(sid); return p ? (p.status || 'due') : 'due'; }
+  function payState(sid) {
+    /* earliest unpaid instalment decides: nothing unpaid = nothing, future = upcoming, past = overdue,
+       part-paid = partial, unreadable = unknown. Never a default to Behind. */
+    var rows = ST.payments.filter(function (p) { return p.student_id === sid; });
+    var unpaid = rows.filter(function (p) { return (p.status || '') !== 'paid'; });
+    if (!unpaid.length) return 'nothing';
+    var partial = unpaid.filter(function (p) { return p.status === 'partial'; })[0];
+    if (partial) return 'partial';
+    var dated = unpaid.filter(function (p) { return !!p.due_on; });
+    if (!dated.length) return 'unknown';
+    dated.sort(function (a, b) { return String(a.due_on) < String(b.due_on) ? -1 : 1; });
+    return String(dated[0].due_on) < todayISO() ? 'overdue' : 'upcoming';
+  }
 
   /* ---------------- one definition of "owes money now" ----------------
      The home attention card, the home «مستحق الشهر» tile and the Money screen's owes card
@@ -850,7 +862,10 @@ if (!window.STEPSY_LAT) {
     if (st === 'paid') return tag(t('paid'), 'ok');
     if (st === 'partial') return tag(t('partial'), 'warn');
     if (st === 'pending_review') return tag(t('pay_wait'), 'info');
-    return tag(t('due'), 'bad');
+    if (st === 'nothing') return tag(t('st_nothing'), 'mute');
+    if (st === 'upcoming') return tag(t('st_upcoming'), 'info');
+    if (st === 'overdue') return tag(t('st_overdue'), 'bad');
+    return tag(t('st_unknown'), 'warn');
   }
   function empty(title, sub, icon) {
     return '<div class="ad-empty">' + ic(icon || 'inbox') + '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>';
@@ -1304,7 +1319,7 @@ if (!window.STEPSY_LAT) {
         return '<option value="' + esc(g.id) + '"' + (ST.f.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
       }).join('') + '</select>' +
       (mayPay ? '<select data-f="pay"><option value="">' + esc(t('f_pay')) + '</option>' +
-        ['paid', 'partial', 'due'].map(function (p) { return '<option value="' + p + '"' + (ST.f.pay === p ? ' selected' : '') + '>' + esc(t(p)) + '</option>'; }).join('') +
+        ['paid', 'partial', 'upcoming', 'overdue', 'nothing'].map(function (p) { return '<option value="' + p + '"' + (ST.f.pay === p ? ' selected' : '') + '>' + esc(t(p)) + '</option>'; }).join('') +
       '</select>' : '') +
       '<label class="ad-flex" style="gap:6px;font-size:12.5px;color:var(--mute)"><input type="checkbox" data-f="showInactive"' + (ST.f.showInactive ? ' checked' : '') + '> ' + esc(t('show_inactive')) + '</label>' +
       '</div>';
