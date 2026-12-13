@@ -35,9 +35,17 @@
   function enhance(inp) {
     if (!inp || inp.getAttribute('data-pweye') === '1') return;
     if (inp.offsetParent === null) return; /* hidden panel, handled when it opens */
+    /* a form that already ships its own toggle: reuse that button instead of adding a second */
+    var existing = null;
+    var row = inp.parentElement;
+    if (row) {
+      var cands = row.querySelectorAll('.pt-eye');
+      for (var k = 0; k < cands.length; k++) { if (!cands[k].closest('.pt-pwin')) { existing = cands[k]; break; } }
+    }
     var holder = holderFor(inp);
     holder.style.setProperty('position', 'relative', 'important');
-    var eye = holder.querySelector('.pt-eye');
+    var eye = holder.querySelector('.pt-eye') || existing;
+    if (eye && existing && eye === existing) holder.appendChild(eye);
     if (!eye) {
       eye = document.createElement('button');
       eye.type = 'button';
