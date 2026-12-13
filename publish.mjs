@@ -22,6 +22,9 @@ const dry = argv.includes('--dry');
 const token = process.env.CF_API_TOKEN;
 const fail = (m) => { console.error('\nREFUSED: ' + m); process.exit(2); };
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+/* Pages validates the manifest hash against md5 of the file: a sha256 manifest makes the
+   deployment serve 500s (proved on the preview branch 13 Dec: sha256 500, md5 200, both protocols) */
+const md5hex = (b) => crypto.createHash('md5').update(b).digest('hex');
 const api = (p, o = {}) => fetch('https://api.cloudflare.com/client/v4' + p, { ...o, headers: { Authorization: 'Bearer ' + token, ...(o.headers || {}) } });
 
 if (!token) fail('missing CF_API_TOKEN in environment');
@@ -48,7 +51,7 @@ for (const p of listed) {
   const blob = execSync('git rev-parse HEAD:' + JSON.stringify(p), { cwd: REPO }).toString().trim();
   if (blob !== execSync('git hash-object ' + JSON.stringify(abs), { cwd: REPO }).toString().trim())
     fail('on-disk bytes differ from the commit: ' + p);
-  files.push({ p: '/' + p, buf, hash: sha(buf) });
+  files.push({ p: '/' + p, buf, hash: md5hex(buf) });
 }
 console.log('precheck: ' + files.length + ' files match commit ' + head.slice(0, 7) + ' (' + subject + ')');
 
@@ -131,13 +134,14 @@ console.log('deployed ' + depJson.result.short_id + ' (' + newId + ')');
 async function liveCheck() {
   const bad = [];
   for (const p of changed) {
+    const f = files.find((x) => x.p === p);
     let ok = false, got = '';
     for (let i = 0; i < 6 && !ok; i++) {
       const r = await fetch(assetUrl(p), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
-      if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); got = sha(b); ok = got === manifest[p]; }
+      if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); got = sha(b); ok = got === sha(f.buf); }
       if (!ok) await new Promise((s) => setTimeout(s, 10000));
     }
-    if (!ok) bad.push(p + ' live=' + got.slice(0, 12) + ' repo=' + manifest[p].slice(0, 12));
+    if (!ok) bad.push(p + ' live=' + got.slice(0, 12) + ' repo=' + sha(f.buf).slice(0, 12));
   }
   return bad;
 }
