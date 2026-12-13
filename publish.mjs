@@ -41,7 +41,7 @@ const listed = execSync('git ls-tree -r HEAD', { cwd: REPO }).toString().trim().
   .map((l) => { const m = /^\d+ blob [0-9a-f]+\t(.+)$/.exec(l); return m ? m[1] : null; })
   .filter(Boolean);
 /* repo-only files: never published to the site */
-const EXCLUDE = [/^publish\.mjs$/, /^checks\.mjs$/, /^checks\.json$/, /^PUBLISHING-RULES\.md$/, /^NOTES-.*\.md$/, /^\./, /^README\.md$/, /^tools\//];
+const EXCLUDE = [/^publish\.mjs$/, /^preview-test\.mjs$/, /^promote\.mjs$/, /^checks\.json$/, /^checks\.mjs$/, /^checks\.json$/, /^PUBLISHING-RULES\.md$/, /^NOTES-.*\.md$/, /^\./, /^README\.md$/, /^tools\//];
 const files = [];
 for (const p of listed) {
   if (EXCLUDE.some((re) => re.test(p))) continue;
