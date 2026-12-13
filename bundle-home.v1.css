@@ -2180,3 +2180,11 @@ html.theme-light footer a{color:#1F2937;border-bottom-color:rgba(17,24,39,.28)}
 html.theme-light footer a:hover{color:#2F4FD8;border-bottom-color:#2F4FD8}
 html.theme-light footer .foot-copy{color:#4B5563;opacity:1}
 html.theme-light footer #foot-soc .fsep{opacity:.45}
+
+/* menu: the drawer fades as well as slides, on open and on close (2026-12-14).
+   Look and geometry unchanged; only the opacity joins the transition so closing
+   fades out instead of snapping away. */
+.mn-drawer{opacity:0;transition:transform .38s var(--ease),opacity .38s var(--ease),visibility .38s}
+body.mn-open .mn-drawer,
+[dir=rtl] body.mn-open .mn-drawer{opacity:1}
+@media(prefers-reduced-motion:reduce){.mn-drawer{transition:none}}
