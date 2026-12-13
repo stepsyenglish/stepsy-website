@@ -173,7 +173,11 @@ if (!window.STEPSY_LAT) {
       zoom_link: 'لينك زووم',
 
       /* requests */
-      requests_sub: 'كل اللي مستني ردك، في مكان واحد', tab_signups: 'تسجيل جديد', tab_student_reqs: 'طلبات الطلبة',
+      requests_sub: 'كل اللي مستني ردك، في مكان واحد', tab_signups: 'تسجيل جديد', tab_student_reqs: 'طلبات الطلبة', tab_teacher_leave: 'إجازات المدرسين',
+      lv_teacher: 'المدرس', lv_from: 'من تاريخ', lv_to: 'لتاريخ', lv_reason: 'السبب', lv_status: 'الحالة',
+      leave_none: 'مفيش طلبات إجازة', leave_none_sub: 'أول ما مدرس يطلب إجازة هتلاقيها هنا.',
+      leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
+      leave_set: 'الإجازة اتحدثت', leave_fail: 'التحديث مشي — جرّب تاني',
       th_city: 'المدينة', th_test: 'المستوى المبدئي', th_type: 'النوع', th_body: 'الطلب',
       st_new: 'جديد', st_contacted: 'اتكلمنا معاه', st_rejected: 'مرفوض', st_converted: 'بقى حساب', st_open: 'مفتوح', st_done: 'اتنفذ',
       convert: 'حوّله لحساب', convert_q: 'نعمل حساب لـ {n}؟ هنبعتله رابط يعيّن كلمة السر.', converted: 'اتعمل الحساب',
@@ -286,7 +290,11 @@ if (!window.STEPSY_LAT) {
       edit_group: 'Group details', gen_month: 'Generate month sessions', gen_done: '{n} sessions created', roster: 'Students in this group',
       zoom_link: 'Zoom link',
 
-      requests_sub: 'Everything waiting on your reply, in one place', tab_signups: 'New sign-ups', tab_student_reqs: 'Student requests',
+      requests_sub: 'Everything waiting on your reply, in one place', tab_signups: 'New sign-ups', tab_student_reqs: 'Student requests', tab_teacher_leave: 'Teacher leave',
+      lv_teacher: 'Teacher', lv_from: 'From', lv_to: 'To', lv_reason: 'Reason', lv_status: 'Status',
+      leave_none: 'No leave requests', leave_none_sub: 'A teacher leave request lands here.',
+      leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
+      leave_set: 'Leave updated', leave_fail: 'The update did not go through — try again',
       th_city: 'City', th_test: 'Entry level', th_type: 'Type', th_body: 'Request',
       st_new: 'New', st_contacted: 'Contacted', st_rejected: 'Rejected', st_converted: 'Account made', st_open: 'Open', st_done: 'Done',
       convert: 'Turn into account', convert_q: 'Create an account for {n}? They get a link to set a password.', converted: 'Account created',
@@ -1602,10 +1610,12 @@ if (!window.STEPSY_LAT) {
   function viewRequests() {
     var nNew = ST.signups.filter(function (s) { return s.status === 'new'; }).length;
     var nOpen = ST.requests.filter(function (r) { return r.status === 'open'; }).length;
+    var nLeave = (ST.leaves || []).filter(function (l) { return l.status === 'open'; }).length;
     var tab = ST.f.rtab || (nNew ? 'signups' : (nOpen ? 'reqs' : 'signups'));
     var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
       '<button type="button" data-f="rtab" data-v="signups" class="' + (tab === 'signups' ? 'on' : '') + '">' + esc(t('tab_signups')) + ' ' + (nNew ? '(' + nNew + ')' : '') + '</button>' +
       '<button type="button" data-f="rtab" data-v="reqs" class="' + (tab === 'reqs' ? 'on' : '') + '">' + esc(t('tab_student_reqs')) + ' ' + (nOpen ? '(' + nOpen + ')' : '') + '</button>' +
+      (can('requests.view') ? '<button type="button" data-f="rtab" data-v="leaves" class="' + (tab === 'leaves' ? 'on' : '') + '">' + esc(t('tab_teacher_leave')) + ' ' + (nLeave ? '(' + nLeave + ')' : '') + '</button>' : '') +
       '</div>';
 
     if (tab === 'signups') {
@@ -1634,6 +1644,51 @@ if (!window.STEPSY_LAT) {
         html: '<div class="ad-card">' + seg + (list.length
           ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('th_test')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
           : (!ST.loaded ? empty(t('loading'), '', 'inbox') : empty(t('signup_none'), t('signup_none_sub'), 'inbox'))) + '</div>'
+      };
+    }
+
+    if (tab === 'leaves') {
+      if (!ST.leaves) {
+        sb.from('teacher_leave').select('id,teacher_id,starts_on,ends_on,reason,status,created_at').order('created_at', { ascending: false }).limit(50).then(function (r) {
+          if (r && r.error) { toast(t('leave_fail'), true); return; }
+          ST.leaves = rows(r.data);
+          render();
+        });
+        return { h: t('nav_requests'), sub: t('requests_sub'), acts: '', html: '<div class="ad-card">' + seg + empty(t('loading'), '', 'calendar') + '</div>' };
+      }
+      var lv = ST.leaves;
+      var lrows = lv.map(function (x) {
+        var tch = (ST.teachers || []).filter(function (y) { return y.id === x.teacher_id; })[0] || {};
+        var word = t('leave_' + x.status) || x.status;
+        var tone = x.status === 'done' ? 'ok' : (x.status === 'rejected' ? 'bad' : 'warn');
+        return '<tr>' +
+          '<td><span class="ad-name">' + esc(dn(tch)) + '</span><span class="ad-sub">' + esc(tch.person_code || '') + '</span></td>' +
+          '<td class="ad-ltr">' + esc(fmtDate(x.starts_on)) + '</td>' +
+          '<td class="ad-ltr">' + esc(fmtDate(x.ends_on || x.starts_on)) + '</td>' +
+          '<td>' + esc(x.reason || '—') + '</td>' +
+          '<td>' + tag(word, tone) + '</td>' +
+          '<td class="ad-act">' + (x.status === 'open' && can('leave.approve')
+            ? '<button class="ad-btn sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="done">' + esc(t('leave_done')) + '</button> ' +
+              '<button class="ad-btn danger sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="rejected">' + esc(t('leave_rejected')) + '</button>'
+            : '') + '</td></tr>';
+      }).join('');
+      var lcards = lv.map(function (x) {
+        var tch = (ST.teachers || []).filter(function (y) { return y.id === x.teacher_id; })[0] || {};
+        var word = t('leave_' + x.status) || x.status;
+        var tone = x.status === 'done' ? 'ok' : (x.status === 'rejected' ? 'bad' : 'warn');
+        return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(dn(tch) || '—') + '</b><span class="ad-spacer"></span>' + tag(word, tone) + '</div>' +
+          '<div class="ad-kv"><span class="ad-ltr">' + esc(fmtDate(x.starts_on)) + ' → ' + esc(fmtDate(x.ends_on || x.starts_on)) + '</span></div>' +
+          (x.reason ? '<div class="ad-hint" style="margin:6px 0 0">' + esc(String(x.reason).slice(0, 90)) + '</div>' : '') +
+          (x.status === 'open' && can('leave.approve')
+            ? '<div class="ad-mcard-acts"><button class="ad-btn sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="done">' + esc(t('leave_done')) + '</button> ' +
+              '<button class="ad-btn danger sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="rejected">' + esc(t('leave_rejected')) + '</button></div>'
+            : '') + '</div>';
+      }).join('');
+      return {
+        h: t('nav_requests'), sub: t('requests_sub'), acts: '',
+        html: '<div class="ad-card">' + seg + (lv.length
+          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('lv_teacher')) + '</th><th>' + esc(t('lv_from')) + '</th><th>' + esc(t('lv_to')) + '</th><th>' + esc(t('lv_reason')) + '</th><th>' + esc(t('lv_status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + lrows + '</tbody></table></div><div class="ad-cards-mobile">' + lcards + '</div>'
+          : empty(t('leave_none'), t('leave_none_sub'), 'calendar')) + '</div>'
       };
     }
 
@@ -2593,6 +2648,7 @@ if (!window.STEPSY_LAT) {
       case 'signup-open': break;
       case 'req-open': openReq(id); break;
       case 'signup-convert': addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
+      case 'leave-set': setLeaveStatus(id, b.getAttribute('data-v')); break;
       case 'req-done': setReq(id, 'done'); break;
       case 'req-reject': ask(t('reject') + '؟', t('reject'), function () { setReq(id, 'rejected'); }, true); break;
       case 'pay-confirm': ask(t('pay_confirm_q'), t('confirm_pay'), function () { confirmPay(id); }); break;
@@ -2702,6 +2758,20 @@ if (!window.STEPSY_LAT) {
   }
 
   /* ---------------- actions ---------------- */
+  /* teacher leave: the decision goes to the row the teacher can see, then the table repaints
+     from the write's own answer so the words on screen are never a guess */
+  function setLeaveStatus(id, v) {
+    if (!id || (v !== 'done' && v !== 'rejected')) return;
+    sb.from('teacher_leave').update({ status: v }).eq('id', id).select('id,status').then(function (r) {
+      if (r && r.error) { toast(t('leave_fail'), true); return; }
+      var got = (r && r.data && r.data[0]) || null;
+      if (!got) { toast(t('leave_fail'), true); return; }
+      (ST.leaves || []).forEach(function (x) { if (x.id === got.id) x.status = got.status; });
+      toast(t('leave_set'));
+      render();
+    });
+  }
+
   function convertSignup(id) {
     var s = ST.signups.filter(function (y) { return y.id === id; })[0];
     if (!s) return;
