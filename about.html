@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html data-reveal-auto lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -48,7 +48,8 @@ p{margin:0 0 14px}
 .lead{color:var(--mute);font-size:16px;margin-bottom:18px}
 ul,ol{padding-inline-start:22px;margin:0 0 16px}
 li{margin-bottom:8px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:stretch;margin-top:14px;max-width:620px;margin-inline:auto}
+.cta .btn{flex:1 1 240px;min-width:0;text-align:center;justify-content:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;text-decoration:none}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:6px 0 18px}
@@ -67,6 +68,9 @@ li{margin-bottom:8px}
 .about-cap{margin:8px 0 0;font-size:13px;color:var(--mute);text-align:center}
 .about-txt{flex:1 1 320px;min-width:260px}
 @media(max-width:560px){.about-photo{flex:1 1 100%;max-width:100%}}
+.rv{opacity:0;transform:translateY(46px) scale(.98);transition:opacity .9s cubic-bezier(.16,.84,.24,1),transform .9s cubic-bezier(.16,.84,.24,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
@@ -80,12 +84,12 @@ li{margin-bottom:8px}
   </div>
 
   <main>
-  <div class="card">
+  <div class="card rv">
     <h1 data-a="h1">عن STEPSY</h1>
     <p class="lead" data-a="p1">STEPSY بدأت في 2020 من فكرة واحدة: إن الإنجليزي مهارة بتتعلّم بالكلام والممارسة، مش بالحفظ. بدأت بتدريب فردي، وكبرت لحد ما بقت مدرسة بفريق مدرسين، ووصلت لأكتر من 5,800 طالب و50+ مدرس اتدربوا معانا.</p>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <div class="about-grid">
       <div class="about-photo">
         <picture><source type="image/webp" srcset="/about.webp"><img src="/about.jpg" alt="مصطفى رضا، مؤسس STEPSY" data-a-alt="alt" width="1026" height="1533" loading="lazy" decoding="async"></picture>
@@ -98,12 +102,12 @@ li{margin-bottom:8px}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="teachers">مدرسين STEPSY</h2>
     <p data-a="p3">ومعاه فريق من مدرسين STEPSY المعتمدين من كامبريدج وعندهم خبرة في التدريس.</p>
   </div>
 
-  <div class="card">
+  <div class="card rv">
     <h2 data-a="ctaH">ابدأ من النهاردة</h2>
     <p data-a="ctaP">أول خطوة مش الدفع، أول خطوة إنك تعرف مستواك. الاختبار مجاني وبياخد أقل من 10 دقائق.</p>
     <div class="cta"><a class="btn" href="/placement" data-a="btnTest">اختبار مستوى إنجليزي مجاني</a><a class="btn ghost" href="/" data-a="btnSite">شوف الموقع</a></div>
@@ -159,5 +163,6 @@ apply(lang());
 {"@type":"Organization","@id":"https://stepsyenglish.com/#org","name":"STEPSY","alternateName":"STEPSY English","url":"https://stepsyenglish.com/","founder":{"@type":"Person","name":"مصطفى رضا","jobTitle":"English trainer"},"description":"منصة كورسات إنجليزي أونلاين للوطن العربي: 12 مستوى من الصفر للطلاقة.","areaServed":"Arab world"}
 ]}</script>
 <script src="/pwa.v1.js?v=a319e659" defer></script>
+<script src="/reveal.v1.js?v=0917a66e"></script>
 </body>
 </html>
