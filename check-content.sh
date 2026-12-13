@@ -32,7 +32,7 @@ BAD_COPY=(
 # Copy that must be there. A tree that lost it is a tree restored from an older copy.
 GOOD_COPY=(
   "12 مستوى"
-  "90 دقيقة في الجروب"
+  "90 دقيقة (ساعة ونص) في الجروب"
   "3 ما قبل المتقدم"
   "3 محادثة متقدمة"
 )
