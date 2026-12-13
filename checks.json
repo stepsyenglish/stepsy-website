@@ -75,5 +75,29 @@
   "kind": "manual",
   "item": "chat page says closed when the switch is off",
   "steps": "turn chat_set_enabled off, open /chat, confirm the closed message"
+ },
+ {
+  "kind": "marker",
+  "item": "toggle loaded on login.html",
+  "path": "/login.html",
+  "marker": "pw-eye.v1.js"
+ },
+ {
+  "kind": "marker",
+  "item": "toggle loaded on student.html",
+  "path": "/student.html",
+  "marker": "pw-eye.v1.js"
+ },
+ {
+  "kind": "marker",
+  "item": "toggle loaded on teacher.html",
+  "path": "/teacher.html",
+  "marker": "pw-eye.v1.js"
+ },
+ {
+  "kind": "marker",
+  "item": "toggle loaded on admin.html",
+  "path": "/admin.html",
+  "marker": "pw-eye.v1.js"
  }
 ]

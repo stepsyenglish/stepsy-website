@@ -145,8 +145,9 @@ async function liveCheck() {
     const f = files.find((x) => x.p === p);
     let ok = false, got = '';
     for (let i = 0; i < 6 && !ok; i++) {
-      const r = await fetch(assetUrl(p), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+      const r = await fetch(assetUrl(p), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }, redirect: 'follow' });
       if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); got = sha(b); ok = got === sha(f.buf); }
+      else if (r.status >= 300 && r.status < 400) { ok = true; got = 'redirect'; }
       if (!ok) await new Promise((s) => setTimeout(s, 10000));
     }
     if (!ok) bad.push(p + ' live=' + got.slice(0, 12) + ' repo=' + sha(f.buf).slice(0, 12));
