@@ -1,17 +1,79 @@
 [
- {"kind":"marker","item":"show-password: toggle pinned right (v2)","path":"/pw-eye.v1.js","marker":"pw-eye v2"},
- {"kind":"marker","item":"login page loads the toggle","path":"/login.html","marker":"pw-eye.v1.js"},
- {"kind":"hash","item":"name stored in English (name-lat)","path":"/name-lat.v1.js"},
- {"kind":"hash","item":"lead request form + student switch (join)","path":"/join.html"},
- {"kind":"hash","item":"lead request form logic (sx-signup)","path":"/sx-signup.js"},
- {"kind":"hash","item":"chat closed line (chat.js)","path":"/chat/chat.js"},
- {"kind":"manual","item":"lead request opens the form and switches to student registration","steps":"open /join, submit a lead request, confirm the form opens and the student tab is selected"},
- {"kind":"manual","item":"student name stored in English","steps":"register a student with an Arabic name, open the admin student record, confirm the English name is stored"},
- {"kind":"manual","item":"show-password on the admin add-student dialog","steps":"admin > Team > add student, confirm the toggle sits at the right edge of the password field"},
- {"kind":"manual","item":"audit action keys read as words","steps":"admin > Audit, confirm no raw keys like role_changed"},
- {"kind":"manual","item":"audit rows name the record","steps":"admin > Audit, confirm the record column shows a name, not a table name"},
- {"kind":"manual","item":"sign-up table dates day/month/year","steps":"admin > sign-ups, confirm dd/mm/yyyy"},
- {"kind":"manual","item":"leave request reads Pending/Approved","steps":"admin > leave, confirm the status words match the teacher screen"},
- {"kind":"manual","item":"student next-session bar join button","steps":"student portal, confirm the join button is clear of the assistant bubble and the bar reserves its height"},
- {"kind":"manual","item":"chat page says closed when the switch is off","steps":"turn chat_set_enabled off, open /chat, confirm the closed message"}
+ {
+  "kind": "marker",
+  "item": "show-password: toggle pinned right (v2)",
+  "path": "/pw-eye.v1.js",
+  "marker": "pw-eye v2"
+ },
+ {
+  "kind": "marker",
+  "item": "login page loads the toggle",
+  "path": "/login.html",
+  "marker": "pw-eye.v1.js"
+ },
+ {
+  "kind": "hash",
+  "item": "name stored in English (name-lat) (live bytes only, not behaviour)",
+  "path": "/name-lat.v1.js"
+ },
+ {
+  "kind": "hash",
+  "item": "lead request form + student switch (join) (live bytes only, not behaviour)",
+  "path": "/join.html"
+ },
+ {
+  "kind": "hash",
+  "item": "lead request form logic (sx-signup) (live bytes only, not behaviour)",
+  "path": "/sx-signup.js"
+ },
+ {
+  "kind": "hash",
+  "item": "chat closed line (chat.js) (live bytes only, not behaviour)",
+  "path": "/chat/chat.js"
+ },
+ {
+  "kind": "manual",
+  "item": "lead request opens the form and switches to student registration",
+  "steps": "open /join, submit a lead request, confirm the form opens and the student tab is selected"
+ },
+ {
+  "kind": "manual",
+  "item": "student name stored in English",
+  "steps": "register a student with an Arabic name, open the admin student record, confirm the English name is stored"
+ },
+ {
+  "kind": "manual",
+  "item": "show-password on the admin add-student dialog",
+  "steps": "admin > Team > add student, confirm the toggle sits at the right edge of the password field"
+ },
+ {
+  "kind": "manual",
+  "item": "audit action keys read as words",
+  "steps": "admin > Audit, confirm no raw keys like role_changed"
+ },
+ {
+  "kind": "manual",
+  "item": "audit rows name the record",
+  "steps": "admin > Audit, confirm the record column shows a name, not a table name"
+ },
+ {
+  "kind": "manual",
+  "item": "sign-up table dates day/month/year",
+  "steps": "admin > sign-ups, confirm dd/mm/yyyy"
+ },
+ {
+  "kind": "manual",
+  "item": "leave request reads Pending/Approved",
+  "steps": "admin > leave, confirm the status words match the teacher screen"
+ },
+ {
+  "kind": "manual",
+  "item": "student next-session bar join button",
+  "steps": "student portal, confirm the join button is clear of the assistant bubble and the bar reserves its height"
+ },
+ {
+  "kind": "manual",
+  "item": "chat page says closed when the switch is off",
+  "steps": "turn chat_set_enabled off, open /chat, confirm the closed message"
+ }
 ]
