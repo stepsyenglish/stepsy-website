@@ -641,13 +641,9 @@
       b.addEventListener('click', function () {
         var path = b.getAttribute('data-matfile');
         if (!path) return;
-        sb.auth.getSession().then(function (r) {
-          var tok = r && r.data && r.data.session && r.data.session.access_token;
-          if (!tok) return;
-          fetch('/api/files?b=materials&p=' + encodeURIComponent(path), { headers: { Authorization: 'Bearer ' + tok }, redirect: 'follow' })
-            .then(function (x) { return x.ok ? x.blob() : null; })
-            .then(function (bl) { if (!bl) return; window.open(URL.createObjectURL(bl), '_blank'); });
-        });
+        fetchFile('/api/files?b=materials&p=' + encodeURIComponent(path), { redirect: 'follow' })
+          .then(function (x) { return (x && x.ok) ? x.blob() : null; })
+          .then(function (bl) { if (!bl) return; window.open(URL.createObjectURL(bl), '_blank'); });
       });
     });
   }
@@ -823,13 +819,32 @@ function paintHwList() {
               function (e) { cb({ message: String(e) }); });
     });
   }
+  /* A student's click must never land on a 401. getSession() hands back whatever token is in
+     storage, and if it has just expired the first request is refused while supabase-js refreshes
+     in the background - the second click then works. So: on 401, refresh once and retry the same
+     request before giving up. */
+  function fetchFile(url, opts) {
+    return sessTok().then(function (tok) {
+      if (!tok) return null;
+      var o = Object.assign({}, opts || {}, { headers: Object.assign({}, (opts && opts.headers) || {}, { Authorization: 'Bearer ' + tok }) });
+      return fetch(url, o).then(function (r) {
+        if (r.status !== 401) return r;
+        return sb.auth.refreshSession().then(function (x) {
+          var t2 = x && x.data && x.data.session && x.data.session.access_token;
+          if (!t2) return r;
+          o.headers.Authorization = 'Bearer ' + t2;
+          return fetch(url, o);
+        }).catch(function () { return r; });
+      });
+    });
+  }
   function openFile(bucket, path) {
     if (!path) return;
     sessTok().then(function (tok) {
       if (!tok) return;
       var u = '/api/files?b=' + encodeURIComponent(bucket) + '&p=' + encodeURIComponent(path);
-      fetch(u, { headers: { Authorization: 'Bearer ' + tok }, redirect: 'follow' }).then(function (r) {
-        if (!r.ok) return null;
+      fetchFile(u, { redirect: 'follow' }).then(function (r) {
+        if (!r || !r.ok) return null;
         return r.blob();
       }).then(function (b) {
         if (!b) return;
