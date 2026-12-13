@@ -15,6 +15,12 @@ rm -rf "$OUT/.git" "$OUT/publish.mjs" "$OUT/preview-test.mjs" "$OUT/deploy-branc
        "$OUT/checks.mjs" "$OUT/checks.json" "$OUT/PUBLISHING-RULES.md" "$OUT/README.md" \
        "$OUT"/NOTES-*.md "$OUT/tools" "$OUT/repo-snapshot"*
 rm -rf "$OUT/.wrangler"
+# stamp the build id on every page that carries one, so build-guard sees a new id after each deploy
+STAMP="$(date -u +%Y%m%dT%H%M%S)-$(git -C "$REPO" rev-parse --short HEAD)"
+grep -rl 'name="stepsy-build"' "$OUT" --include='*.html' | while read -r f; do
+  sed -i "s/name=\"stepsy-build\" content=\"[^\"]*\"/name=\"stepsy-build\" content=\"$STAMP\"/" "$f"
+done
+echo "build stamp: $STAMP"
 echo "tree: $(find "$OUT" -type f | wc -l) files, functions: $(find "$OUT/functions" -type f 2>/dev/null | wc -l)"
 cd "$OUT"
 npx --yes wrangler@4 pages deploy . --project-name stepsy --branch "$BRANCH" --commit-dirty=true 2>&1 | tail -6
