@@ -1472,7 +1472,7 @@ if (!window.STEPSY_LAT) {
       var st = payState(s.id);
       return '<tr data-do="student-open" data-id="' + esc(s.id) + '">' +
         (maySel ? '<td class="ad-selcol"><input type="checkbox" data-do="stu-sel" data-id="' + esc(s.id) + '"' + (ST.sel && ST.sel[s.id] ? ' checked' : '') + ' aria-label="' + esc(dn(s)) + '"></td>' : '') +
-        '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub">' + esc(s.person_code || '') + (s.email && canPersonal() ? ' · ' + esc(s.email) : '') + (s.active === false ? ' · ' + esc(t('archived')) : '') + '</span></td>' +
+        '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub">' + esc(s.person_code || '') + (s.email && canPersonal() ? ' · ' + esc(s.email) : '') + (s.active === false ? ' · ' + esc(t('suspended')) : '') + '</span></td>' +
         '<td>' + esc(groupName(s.group_id) || '—') + '</td>' +
         '<td>' + esc(levelText(s.level)) + '</td>' +
         '<td><span class="ad-progress"><i style="width:' + Math.max(0, Math.min(100, s.progress || 0)) + '%"></i></span> <span class="ad-m ad-num">' + (s.progress || 0) + '%</span></td>' +
