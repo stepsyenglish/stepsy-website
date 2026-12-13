@@ -37,8 +37,11 @@ const subject = execSync('git log -1 --pretty=%s', { cwd: REPO }).toString().tri
 const listed = execSync('git ls-tree -r HEAD', { cwd: REPO }).toString().trim().split('\n')
   .map((l) => { const m = /^\d+ blob [0-9a-f]+\t(.+)$/.exec(l); return m ? m[1] : null; })
   .filter(Boolean);
+/* repo-only files: never published to the site */
+const EXCLUDE = [/^publish\.mjs$/, /^checks\.mjs$/, /^checks\.json$/, /^PUBLISHING-RULES\.md$/, /^NOTES-.*\.md$/, /^\./, /^README\.md$/, /^tools\//];
 const files = [];
 for (const p of listed) {
+  if (EXCLUDE.some((re) => re.test(p))) continue;
   const abs = path.join(REPO, p);
   if (!fs.existsSync(abs)) fail('in the commit but missing on disk: ' + p);
   const buf = fs.readFileSync(abs);
@@ -52,7 +55,8 @@ console.log('precheck: ' + files.length + ' files match commit ' + head.slice(0,
 /* ---- 3. what changed since the live production deployment ---- */
 const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments?per_page=5')).json();
 const liveDep = (deps.result || []).find((d) => d.environment === 'production');
-const liveFiles = (liveDep && (await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments/' + liveDep.id)).json()).result.files) || {};
+if (!liveDep) fail('cannot read the live production deployment - token problem? refusing to publish blind');
+const liveFiles = (await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments/' + liveDep.id)).json()).result.files || {};
 const changed = files.filter((f) => liveFiles[f.p] !== f.hash).map((f) => f.p);
 console.log('changed vs live (' + (liveDep ? liveDep.short_id : 'none') + '): ' + (changed.length ? changed.join(', ') : 'nothing'));
 if (!changed.length && !dry) { console.log('nothing to publish'); process.exit(0); }
