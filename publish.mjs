@@ -52,13 +52,24 @@ for (const p of listed) {
 }
 console.log('precheck: ' + files.length + ' files match commit ' + head.slice(0, 7) + ' (' + subject + ')');
 
-/* ---- 3. what changed since the live production deployment ---- */
+/* ---- 3. what changed: compare the repo with what the live site actually serves ---- */
+/* the Pages API per-path hash is not a content hash we can reproduce, so the diff is
+   done against the served bytes, which is the only thing that matters anyway. */
 const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments?per_page=5')).json();
 const liveDep = (deps.result || []).find((d) => d.environment === 'production');
 if (!liveDep) fail('cannot read the live production deployment - token problem? refusing to publish blind');
-const liveFiles = (await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments/' + liveDep.id)).json()).result.files || {};
-const changed = files.filter((f) => liveFiles[f.p] !== f.hash).map((f) => f.p);
-console.log('changed vs live (' + (liveDep ? liveDep.short_id : 'none') + '): ' + (changed.length ? changed.join(', ') : 'nothing'));
+async function liveSha(p) {
+  const r = await fetch(BASE + p, { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+  if (!r.ok) return null;
+  return sha(Buffer.from(await r.arrayBuffer()));
+}
+const changed = [];
+for (let i = 0; i < files.length; i += 12) {
+  const slice = files.slice(i, i + 12);
+  const got = await Promise.all(slice.map((f) => liveSha(f.p)));
+  slice.forEach((f, j) => { if (got[j] !== f.hash) changed.push(f.p); });
+}
+console.log('changed vs live (' + liveDep.short_id + '): ' + (changed.length ? changed.join(', ') : 'nothing'));
 if (!changed.length && !dry) { console.log('nothing to publish'); process.exit(0); }
 
 if (dry) { console.log('dry run: stopping before deploy'); process.exit(0); }
