@@ -50,7 +50,7 @@
 
   var S = {
     ar: {
-      nav_home: 'الرئيسية', nav_hw: 'واجباتي', nav_sched: 'جدولي', nav_prog: 'تقدمي', nav_me: 'حسابي',
+      nav_home: 'الرئيسية', nav_hw: 'واجباتي', nav_mats: 'المواد', mats_none: 'مفيش مواد لسه', mk_file: 'ملف', mk_link: 'رابط', mk_live: 'تسجيل حصة', nav_sched: 'جدولي', nav_prog: 'تقدمي', nav_me: 'حسابي',
       role: 'طالب', level: 'المستوى', greet_m: 'صباح الخير', greet_e: 'مساء الخير',
       bn_late_k: 'واجب متأخر', bn_today_k: 'واجب مستحق النهاردة', bn_session_k: 'حصتك النهاردة', bn_calm_k: 'كل حاجة تمام',
       bn_late_sub: 'فات معاده، سلّمه في أسرع وقت',
@@ -560,9 +560,10 @@
         gid ? pickArr('sessions', function () { return sb.from('sessions').select('id,starts_at,status,topic').eq('group_id', gid).order('starts_at'); }).then(function (a) { return (a || []).slice().sort(function (x, y) { return String(x.starts_at) < String(y.starts_at) ? -1 : 1; }); }) : Promise.resolve(null),
         gid ? pickArr('assignments', function () { return sb.from('assignments').select('id,group_id,title,due_at,instructions,url,file_path').eq('group_id', gid).order('due_at', { ascending: true }); }) : Promise.resolve(null),
         pickArr('submissions', function () { return sb.from('submissions').select('id,assignment_id,text,file_path,submitted_at,graded_at,grade,feedback').eq('student_id', uid); }),
-        pickArr('payments', function () { return sb.from('payments').select('id,period,status,due_on').eq('student_id', uid).order('created_at', { ascending: false }).limit(6); }).then(function (a) { return (a || []).slice(0, 6); })
+        pickArr('payments', function () { return sb.from('payments').select('id,period,status,due_on').eq('student_id', uid).order('created_at', { ascending: false }).limit(6); }).then(function (a) { return (a || []).slice(0, 6); }),
+        pickArr('materials', function () { return sb.from('materials').select('id,title,kind,url,file_path,level_no,group_id,created_at').order('created_at', { ascending: false }); })
       ]).then(function (r2) {
-        D = model({ prof: prof, st: st, pr: pr, group: r2[0] || null, sessions: r2[1] || [], assigns: r2[2] || [], subs: r2[3] || [], pays: r2[4] || [] });
+        D = model({ prof: prof, st: st, pr: pr, group: r2[0] || null, sessions: r2[1] || [], assigns: r2[2] || [], subs: r2[3] || [], pays: r2[4] || [], mats: r2[5] || [] });
         paint();
         paintNotifDot();
         distribute();
@@ -609,7 +610,49 @@
   /* the homework tab list, re-rendered on every paint so a row always shows the state it is
      actually in: every task stays listed, including the ones already submitted, because the
      assignment sheet is the only place a student can read what they sent or withdraw it */
-  function paintHwList() {
+    /* materials for this student: the level's own materials plus the ones for everyone, never
+     another group's. Files live in the materials bucket behind /api/files, same gateway the
+     homework attachments use. */
+  function matsFor() {
+    var lvl = D && D.st && (D.st.level_no || D.st.level);
+    var gid = D && D.st && D.st.group_id;
+    return (D.mats || []).filter(function (m) {
+      if (m.group_id && gid && m.group_id !== gid) return false;
+      if (m.level_no && lvl && Number(m.level_no) !== Number(lvl)) return false;
+      return true;
+    });
+  }
+  function matsHtml() {
+    var list = matsFor();
+    var h = '<section class="sx-block"><div class="sx-block-h"><h2>' + esc(t('nav_mats')) + '</h2></div>';
+    if (!list.length) h += '<p class="sx-empty">' + esc(t('mats_none')) + '</p>';
+    list.forEach(function (m) {
+      h += '<div class="sx-task"><div class="sx-task-t"><b>' + esc(m.title || '') + '</b>' +
+        (m.kind ? '<small>' + esc(t('mk_' + m.kind) || m.kind) + '</small>' : '') + '</div>' +
+        (m.url
+          ? '<a class="sx-act" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(t('btn_open')) + '</a>'
+          : '<button class="sx-act" type="button" data-matfile="' + esc(m.file_path || '') + '">' + esc(t('btn_open')) + '</button>') +
+        '</div>';
+    });
+    return h + '</section>';
+  }
+  function bindMats(el) {
+    Array.prototype.forEach.call(el.querySelectorAll('[data-matfile]'), function (b) {
+      b.addEventListener('click', function () {
+        var path = b.getAttribute('data-matfile');
+        if (!path) return;
+        sb.auth.getSession().then(function (r) {
+          var tok = r && r.data && r.data.session && r.data.session.access_token;
+          if (!tok) return;
+          fetch('/api/files?b=materials&p=' + encodeURIComponent(path), { headers: { Authorization: 'Bearer ' + tok }, redirect: 'follow' })
+            .then(function (x) { return x.ok ? x.blob() : null; })
+            .then(function (bl) { if (!bl) return; window.open(URL.createObjectURL(bl), '_blank'); });
+        });
+      });
+    });
+  }
+
+function paintHwList() {
     if (!root || !D) return;
     var el = root.querySelector('[data-embed="hw"]');
     if (!el) return;
@@ -623,20 +666,8 @@
         '<button class="sx-act" type="button" data-hw="' + esc(x.id) + '">' + esc(t(x.status === 'done' ? 'btn_view' : 'btn_open')) + '</button>' +
         '</div>';
     });
-    el.innerHTML = h + '</section></div>';
-    /* materials: the portal's materials block is built by the older section renderer into a
-       container the current page never shows, so the list is adopted here, inside the visible
-       homework page, with its own open/download handlers intact */
-    try {
-      var mats = document.getElementById('p6Student');
-      var host = el.querySelector('[data-embed="hw"]') || el;
-      if (mats && host && !host.contains(mats)) {
-        var matBox = document.createElement('div');
-        matBox.className = 'sx-mats';
-        matBox.appendChild(mats);
-        host.appendChild(matBox);
-      }
-    } catch (e) {}
+    el.innerHTML = h + '</section>' + matsHtml() + '</div>';
+    bindMats(el);
   }
 
   function paint() {
