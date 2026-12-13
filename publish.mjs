@@ -73,6 +73,31 @@ for (let i = 0; i < files.length; i += 12) {
 console.log('changed vs live (' + liveDep.short_id + '): ' + (changed.length ? changed.join(', ') : 'nothing'));
 if (!changed.length && !dry) { console.log('nothing to publish'); process.exit(0); }
 
+/* ---- 3b. asset versions: a changed asset gets a new ?v= in every HTML that references it,
+   otherwise the CDN and browsers keep serving the old copy (13 Dec: postcheck caught exactly this) ---- */
+{
+  const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
+  const assets = changed.filter((p) => /\.(js|css)$/.test(p));
+  let touched = [];
+  for (const a of assets) {
+    const name = path.basename(a);
+    const ver = md5(fs.readFileSync(path.join(REPO, a))).slice(0, 8);
+    for (const h of files.filter((f) => f.p.endsWith('.html'))) {
+      const abs = path.join(REPO, h.p.slice(1));
+      const src = fs.readFileSync(abs, 'utf8');
+      const re = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?v=([0-9a-f]{8})', 'g');
+      let hit = false;
+      const out = src.replace(re, (m, old) => { if (old === ver) return m; hit = true; return name + '?v=' + ver; });
+      if (hit) { fs.writeFileSync(abs, out); touched.push(h.p); }
+    }
+  }
+  if (touched.length) {
+    console.log('bumped asset versions in: ' + touched.join(', '));
+    execSync('git add -A && git commit -q -m "auto: asset versions for ' + assets.map((a) => path.basename(a)).join(', ') + '"', { cwd: REPO });
+    process.exit(9); /* re-run so the new commit is the one that publishes */
+  }
+}
+
 if (dry) { console.log('dry run: stopping before deploy'); process.exit(0); }
 
 /* ---- 4. deploy ---- */
