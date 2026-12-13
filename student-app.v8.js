@@ -603,7 +603,7 @@
       if (new Date(s.starts_at).getTime() > now.getTime() - 30 * 60000) nextSess = s;
     });
 
-    return { now: now, curLv: curLv, pct: pct, tasks: tasks, nextSess: nextSess, group: x.group, prof: x.prof, assigns: x.assigns || [], subs: subMap };
+    return { now: now, curLv: curLv, pct: pct, tasks: tasks, nextSess: nextSess, group: x.group, prof: x.prof, assigns: x.assigns || [], subs: subMap, mats: x.mats || [], st: x.st || null };
   }
 
   /* ---------- home ---------- */
