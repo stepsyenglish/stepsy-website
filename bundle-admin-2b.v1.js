@@ -1213,17 +1213,38 @@ if (!window.STEPSY_LAT) {
   }
 
   function humanAction(a) {
+    var ar = lang() === 'ar';
     var m = {
-      'payment.confirm': lang() === 'ar' ? 'أكّد دفعة' : 'confirmed a payment',
-      'payment.record': lang() === 'ar' ? 'سجّل دفعة' : 'recorded a payment',
-      'student.move': lang() === 'ar' ? 'نقل طالب' : 'moved a student',
-      'student.update': lang() === 'ar' ? 'عدّل بيانات طالب' : 'updated a student',
-      'signup.convert': lang() === 'ar' ? 'حوّل طلب تسجيل لحساب' : 'converted a sign-up',
-      'announcement.create': lang() === 'ar' ? 'نشر إعلان' : 'posted an announcement',
-      'role.update': lang() === 'ar' ? 'عدّل صلاحيات' : 'changed permissions',
-      'teacher.rate': lang() === 'ar' ? 'قيّم مدرس' : 'rated a teacher'
+      'update': ar ? 'عدّل بيانات' : 'updated a record',
+      'insert': ar ? 'أضاف سجل' : 'added a record',
+      'delete': ar ? 'حذف سجل' : 'deleted a record',
+      'admin_role_changed': ar ? 'غيّر دور أدمن' : 'changed an admin role',
+      'submission_delete': ar ? 'حذف تسليم' : 'deleted a submission',
+      'account_created': ar ? 'أنشأ حساب' : 'created an account',
+      'password_set': ar ? 'عيّن كلمة سر' : 'set a password',
+      'password_set_refused': ar ? 'رفض تعيين كلمة سر' : 'refused a password set',
+      'signup_converted': ar ? 'حوّل طلب تسجيل لحساب' : 'converted a sign-up',
+      'signup_delete': ar ? 'حذف طلب تسجيل' : 'deleted a sign-up',
+      'signup_restored': ar ? 'رجّع طلب تسجيل' : 'restored a sign-up',
+      'session_status_change': ar ? 'غيّر حالة حصة' : 'changed a session status',
+      'stale_roles_pruned': ar ? 'نظّف أدوار قديمة' : 'pruned stale roles',
+      'payment.confirm': ar ? 'أكّد دفعة' : 'confirmed a payment',
+      'payment.record': ar ? 'سجّل دفعة' : 'recorded a payment',
+      'student.move': ar ? 'نقل طالب' : 'moved a student',
+      'student.update': ar ? 'عدّل بيانات طالب' : 'updated a student',
+      'signup.convert': ar ? 'حوّل طلب تسجيل لحساب' : 'converted a sign-up',
+      'announcement.create': ar ? 'نشر إعلان' : 'posted an announcement',
+      'role.update': ar ? 'عدّل صلاحيات' : 'changed permissions',
+      'teacher.rate': ar ? 'قيّم مدرس' : 'rated a teacher'
     };
-    return m[a.action] || a.action || '';
+    var k = String((a && a.action) || '');
+    if (m[k]) return m[k];
+    var p = k.split(':');
+    if (p[0] === 'perm_granted') return ar ? ('منح ' + p.slice(2).join(':') + ' لـ ' + p[1]) : ('granted ' + p.slice(2).join(':') + ' to ' + p[1]);
+    if (p[0] === 'perm_revoked') return ar ? ('سحب ' + p.slice(2).join(':') + ' من ' + p[1]) : ('revoked ' + p.slice(2).join(':') + ' from ' + p[1]);
+    if (p[0] === 'role_added') return ar ? ('أضاف دور ' + p[1]) : ('added the role ' + p[1]);
+    if (p[0] === 'teacher_rated') return ar ? ('قيّم مدرس ' + p.slice(1).join(':')) : ('rated a teacher ' + p.slice(1).join(':'));
+    return k || '';
   }
 
   /* ---------------- students ---------------- */
