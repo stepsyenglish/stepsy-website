@@ -176,7 +176,7 @@ if (!window.STEPSY_LAT) {
       zoom_bad: 'لينك الحصة لازم يبدأ بـ https://، واللينك ما اتحفظش.',
 
       /* requests */
-      requests_sub: 'كل اللي مستني ردك، في مكان واحد', tab_signups: 'تسجيل جديد', tab_student_reqs: 'طلبات الطلبة', tab_teacher_leave: 'إجازات المدرسين',
+      requests_sub: 'كل اللي مستني ردك، في مكان واحد', tab_signups: 'تسجيل جديد', tab_student_reqs: 'طلبات الطلبة', tab_teacher_leave: 'إجازات المدرسين', tab_deleted_signups: 'المحذوفة',
       lv_teacher: 'المدرس', lv_from: 'من تاريخ', lv_to: 'لتاريخ', lv_reason: 'السبب', lv_status: 'الحالة',
       leave_none: 'مفيش طلبات إجازة', leave_none_sub: 'أول ما مدرس يطلب إجازة هتلاقيها هنا.',
       leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
@@ -190,7 +190,7 @@ if (!window.STEPSY_LAT) {
       wa: 'واتساب', signup_none: 'مفيش طلبات تسجيل جديدة', signup_none_sub: 'أول ما حد يسجل من الموقع هتلاقيه هنا.',
       email_copy: 'نسخ', email_copied: 'الإيميل اتنسخ', email_none: 'مفيش إيميل',
       del_signup: 'حذف', del_signup_t: 'حذف طلب تسجيل', del_signup_q: 'الطلب هيختفي من القائمة ومن العدادات، ويفضل محفوظ بسبب الحذف ومين مسحه ووقته في سجل التعديلات.',
-      del_signup_hint: 'الطلب: {n}', del_reason: 'سبب الحذف', del_reason_hint: 'إجباري، ٣ حروف على الأقل — السجل بيحفظ نسخة من الطلب.',
+      del_signup_hint: 'الطلب: {n}', del_none: 'مفيش طلبات محذوفة', del_none_sub: 'الطلب اللي بتحذفه بيفضل محفوظ هنا بسبب الحذف ومين مسحه.', del_by: 'مسحه', del_when: 'وقت الحذف', restore_signup: 'استرجاع', restored: 'الطلب رجع للقائمة', restore_fail: 'الاسترجاع مشي — جرّب تاني', del_reason: 'سبب الحذف', del_reason_hint: 'إجباري، ٣ حروف على الأقل — السجل بيحفظ نسخة من الطلب.',
       del_reason_short: 'اكتب سبب الحذف الأول', del_signup_done: 'الطلب اتشال من القائمة', del_signup_fail: 'الحذف ماحصلش — جرّب تاني',
       req_none: 'مفيش طلبات مفتوحة', req_none_sub: 'طلبات الإجازة والاستفسار بتوصل هنا.',
       panel_request: 'تفاصيل الطلب', rq_student: 'الطالب', rq_type: 'نوع الطلب', rq_date: 'تاريخ الطلب', rq_body: 'نص الطلب', rq_status: 'الحالة', rq_handled: 'اتعامل معاه', rq_none_body: 'الطلب ده مفيش معاه نص.',
@@ -303,7 +303,7 @@ if (!window.STEPSY_LAT) {
       zoom_hint: 'Students see this link on every upcoming session in "My schedule" and in the "Next session" card. It must start with https://',
       zoom_bad: 'The session link must start with https:// - nothing was saved.',
 
-      requests_sub: 'Everything waiting on your reply, in one place', tab_signups: 'New sign-ups', tab_student_reqs: 'Student requests', tab_teacher_leave: 'Teacher leave',
+      requests_sub: 'Everything waiting on your reply, in one place', tab_signups: 'New sign-ups', tab_student_reqs: 'Student requests', tab_teacher_leave: 'Teacher leave', tab_deleted_signups: 'Deleted',
       lv_teacher: 'Teacher', lv_from: 'From', lv_to: 'To', lv_reason: 'Reason', lv_status: 'Status',
       leave_none: 'No leave requests', leave_none_sub: 'A teacher leave request lands here.',
       leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
@@ -317,7 +317,7 @@ if (!window.STEPSY_LAT) {
       wa: 'WhatsApp', signup_none: 'No new sign-up requests', signup_none_sub: 'The moment someone signs up on the site they land here.',
       email_copy: 'Copy', email_copied: 'Email copied', email_none: 'No email',
       del_signup: 'Delete', del_signup_t: 'Delete sign-up', del_signup_q: 'The request leaves the list and the counters, and stays saved with the reason, who deleted it and when in the audit log.',
-      del_signup_hint: 'Request: {n}', del_reason: 'Reason for deleting', del_reason_hint: 'Required, at least 3 characters — the log keeps a copy of the request.',
+      del_signup_hint: 'Request: {n}', del_none: 'No deleted sign-ups', del_none_sub: 'A sign-up you delete stays here with the reason and who removed it.', del_by: 'Deleted by', del_when: 'Deleted at', restore_signup: 'Restore', restored: 'The request is back in the list', restore_fail: 'The restore did not go through — try again', del_reason: 'Reason for deleting', del_reason_hint: 'Required, at least 3 characters — the log keeps a copy of the request.',
       del_reason_short: 'Write the reason first', del_signup_done: 'Request removed from the list', del_signup_fail: 'The delete did not go through — try again',
       req_none: 'No open requests', req_none_sub: 'Leave and question requests arrive here.',
       panel_request: 'Request details', rq_student: 'Student', rq_type: 'Request type', rq_date: 'Requested', rq_body: 'Request text', rq_status: 'Status', rq_handled: 'Handled', rq_none_body: 'This request has no text.',
@@ -548,7 +548,7 @@ if (!window.STEPSY_LAT) {
     /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session'); },
     /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
-    /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code').order('created_at', { ascending: false }).limit(120); },
+    /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code,deleted_at,deleted_by,deleted_reason').order('created_at', { ascending: false }).limit(120); },
     /* 6 requests */ function () { return sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at,new_name_ar,new_name_en').order('created_at', { ascending: false }).limit(200); },
     /* 7 announcements */ function () { return sb.from('announcements').select('id,title,body,audience,group_id,level_no,pinned,archived,publish_at,created_at').order('created_at', { ascending: false }).limit(80); },
     /* 8 audit */ function () { return sb.from('audit_log').select('at,actor,action,entity,entity_id,after').order('at', { ascending: false }).limit(120); },
@@ -590,7 +590,13 @@ if (!window.STEPSY_LAT) {
 
   function applySecond(slots) {
     if (slots[4]) ST.payments = rows(slots[4]);
-    if (slots[5]) ST.signups = rows(slots[5]);
+    if (slots[5]) {
+      var sg = rows(slots[5]);
+      /* a soft-deleted sign-up is not part of the list or its counters any more: it lives in
+         its own tab with who removed it, when and why */
+      ST.signups = sg.filter(function (x) { return !x.deleted_at; });
+      ST.signupsDeleted = sg.filter(function (x) { return !!x.deleted_at; });
+    }
     if (slots[6]) ST.requests = rows(slots[6]);
     if (slots[7]) ST.anns = rows(slots[7]);
     if (slots[8]) ST.audit = rows(slots[8]);
@@ -1850,11 +1856,13 @@ if (!window.STEPSY_LAT) {
     var cReq = collapsedRequests();
     var nOpen = cReq.list.filter(function (r) { return r.status === 'open'; }).length;
     var nLeave = (ST.leaves || []).filter(function (l) { return l.status === 'open'; }).length;
+    var nDel = (ST.signupsDeleted || []).length;
     var tab = ST.f.rtab || (nNew ? 'signups' : (nOpen ? 'reqs' : 'signups'));
     var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
       '<button type="button" data-f="rtab" data-v="signups" class="' + (tab === 'signups' ? 'on' : '') + '">' + esc(t('tab_signups')) + ' ' + (nNew ? '(' + nNew + ')' : '') + '</button>' +
       '<button type="button" data-f="rtab" data-v="reqs" class="' + (tab === 'reqs' ? 'on' : '') + '">' + esc(t('tab_student_reqs')) + ' ' + (nOpen ? '(' + nOpen + ')' : '') + '</button>' +
       (can('requests.view') ? '<button type="button" data-f="rtab" data-v="leaves" class="' + (tab === 'leaves' ? 'on' : '') + '">' + esc(t('tab_teacher_leave')) + ' ' + (nLeave ? '(' + nLeave + ')' : '') + '</button>' : '') +
+      (can('signups.delete') ? '<button type="button" data-f="rtab" data-v="deleted" class="' + (tab === 'deleted' ? 'on' : '') + '">' + esc(t('tab_deleted_signups')) + ' ' + (nDel ? '(' + nDel + ')' : '') + '</button>' : '') +
       '</div>';
 
     if (tab === 'signups') {
@@ -1894,6 +1902,33 @@ if (!window.STEPSY_LAT) {
         html: '<div class="ad-card">' + seg + (list.length
           ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('email')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
           : (!ST.loaded ? empty(t('loading'), '', 'inbox') : empty(t('signup_none'), t('signup_none_sub'), 'inbox'))) + '</div>'
+      };
+    }
+
+    if (tab === 'deleted') {
+      var dl = ST.signupsDeleted || [];
+      var who = {};
+      (ST.admins || []).forEach(function (a) { who[a.id] = dn(a); });
+      var drows = dl.map(function (x) {
+        return '<tr>' +
+          '<td><span class="ad-name">' + esc(x.name || '') + '</span><span class="ad-sub">' + esc(x.city || '') + '</span></td>' +
+          '<td class="ad-mail"><span class="ad-mailtxt" dir="ltr">' + esc(x.email || '—') + '</span></td>' +
+          '<td>' + esc(x.deleted_reason || '—') + '</td>' +
+          '<td>' + esc(who[x.deleted_by] || x.deleted_by || '—') + '</td>' +
+          '<td class="ad-m">' + esc(fmtDT(x.deleted_at)) + '</td>' +
+          '<td class="ad-act"><button class="ad-btn sm" type="button" data-do="signup-restore" data-id="' + esc(x.id) + '">' + esc(t('restore_signup')) + '</button></td></tr>';
+      }).join('');
+      var dcards = dl.map(function (x) {
+        return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(x.name || '') + '</b><span class="ad-spacer"></span><span class="ad-sub">' + esc(fmtDT(x.deleted_at)) + '</span></div>' +
+          '<div class="ad-kv"><span class="ad-ltr">' + esc(x.email || '—') + '</span><span>' + esc(who[x.deleted_by] || '') + '</span></div>' +
+          (x.deleted_reason ? '<div class="ad-hint" style="margin:6px 0 0">' + esc(x.deleted_reason) + '</div>' : '') +
+          '<div class="ad-mcard-acts"><button class="ad-btn sm" type="button" data-do="signup-restore" data-id="' + esc(x.id) + '">' + esc(t('restore_signup')) + '</button></div></div>';
+      }).join('');
+      return {
+        h: t('nav_requests'), sub: t('requests_sub'), acts: '',
+        html: '<div class="ad-card">' + seg + (dl.length
+          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('email')) + '</th><th>' + esc(t('del_reason')) + '</th><th>' + esc(t('del_by')) + '</th><th>' + esc(t('del_when')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + drows + '</tbody></table></div><div class="ad-cards-mobile">' + dcards + '</div>'
+          : empty(t('del_none'), t('del_none_sub'), 'inbox')) + '</div>'
       };
     }
 
@@ -2943,6 +2978,7 @@ if (!window.STEPSY_LAT) {
       case 'req-open': openReq(id); break;
       case 'signup-convert': addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
       case 'leave-set': setLeaveStatus(id, b.getAttribute('data-v')); break;
+      case 'signup-restore': restoreSignup(id); break;
       case 'signup-delete': deleteSignupModal(id); break;
       case 'signup-copy-mail': copySignupEmail(id); break;
       case 'req-done': setReq(id, 'done'); break;
@@ -3054,6 +3090,22 @@ if (!window.STEPSY_LAT) {
   }
 
   /* ---------------- actions ---------------- */
+  /* restoring a deleted sign-up: clear the delete stamp so the row is live again, then move it
+     between the two lists from the write's own answer rather than from a guess */
+  function restoreSignup(id) {
+    if (!id) return;
+    sb.from('signup_requests').update({ deleted_at: null, deleted_by: null, deleted_reason: null }).eq('id', id).select('id,deleted_at').then(function (r) {
+      if (r && r.error) { toast(t('restore_fail'), true); return; }
+      var got = (r && r.data && r.data[0]) || null;
+      if (!got || got.deleted_at) { toast(t('restore_fail'), true); return; }
+      var row = (ST.signupsDeleted || []).filter(function (x) { return x.id === id; })[0];
+      ST.signupsDeleted = (ST.signupsDeleted || []).filter(function (x) { return x.id !== id; });
+      if (row) { row.deleted_at = null; row.deleted_by = null; row.deleted_reason = null; ST.signups = [row].concat(ST.signups || []); }
+      toast(t('restored'));
+      render();
+    });
+  }
+
   /* teacher leave: the decision goes to the row the teacher can see, then the table repaints
      from the write's own answer so the words on screen are never a guess */
   function setLeaveStatus(id, v) {
