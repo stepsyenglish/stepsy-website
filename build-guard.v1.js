@@ -39,7 +39,16 @@
       })
       .catch(function () {});
   }
-  function start() { setTimeout(check, 900); }
+  function start() {
+    setTimeout(check, 900);
+    /* a tab opened before a deploy only ever saw the old page at boot, so keep looking:
+       one cheap HEAD-ish fetch a minute, and immediately when the tab comes back to the front */
+    setInterval(check, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') check();
+    });
+    window.addEventListener('focus', check);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
