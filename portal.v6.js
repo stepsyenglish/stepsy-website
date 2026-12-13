@@ -143,7 +143,7 @@
       v_next: 'Sunday 7 PM',
       m_next: 'A2 · Level 3 · Mr. Mostafa',
       k_prog: 'Your progress',
-      v_prog: '3 of 9 levels done',
+      v_prog: '3 of 12 levels done',
       m_prog: 'Next level: 4 · B1',
       k_hw: 'Homework due',
       v_hw: 'Due Thursday',
