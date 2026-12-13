@@ -156,22 +156,12 @@
 
   /* ---------- notice / toast ---------- */
   var noticeTimer = null;
-  function notice(msg, sticky) {
+  function notice(msg) {
     var n = el('notice');
-    clearTimeout(noticeTimer);
     if (!msg) { n.hidden = true; n.textContent = ''; return; }
     n.textContent = msg; n.hidden = false;
-    /* a sticky line describes the state of the thread, not one failed attempt, so it stays */
-    if (sticky) return;
+    clearTimeout(noticeTimer);
     noticeTimer = setTimeout(function () { if (n.textContent === msg) { n.hidden = true; } }, 6000);
-  }
-
-  /* the thread's own status decides whether it can be written to, not the reply to a send */
-  function applyThreadState(t) {
-    if (!t) return;
-    var closed = String(t.status || '') === 'closed';
-    el('composer').hidden = closed;
-    if (closed) notice('المحادثة مقفولة، مش هينفع تبعت رسائل جديدة.', true);
   }
 
   /* ---------- list ---------- */
@@ -326,7 +316,6 @@
     el('messages').hidden = false;
     el('composer').hidden = false;
     el('notice').hidden = true;
-    applyThreadState(t);
     document.getElementById('app').classList.add('open');
     renderList();
     refreshThread(true);
@@ -353,7 +342,6 @@
       .then(function (rows) {
         if (state.current !== id) return;
         state.rows = (rows || []).filter(function (m) { return !m.denied; });
-        applyThreadState(state.threads.filter(function (x) { return x.thread_id === id; })[0]);
         /* drop optimistic copies the server has already returned */
         var ids = {};
         state.rows.forEach(function (m) { ids[m.id] = 1; });
