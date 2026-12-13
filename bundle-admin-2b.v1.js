@@ -202,7 +202,7 @@ if (!window.STEPSY_LAT) {
       /* money */
       money_sub: 'التحصيل والإيصالات ومستحقات المدرسين', tab_payments: 'دفعات الطلبة', tab_payroll: 'مستحقات المدرسين', tab_receipts: 'الإيصالات',
       receipts_none: 'مفيش إيصالات مرفوعة لسه', receipts_none_sub: 'أول ما طالب يرفع إيصال تحويل، أو ترفعه إنت من صف الدفعة، هيظهر هنا.', receipts_sub: 'الإيصال اللي اتدفع بيه، جنب حالة الدفع',
-      pay_paid: 'اتحصّل', pay_partial: 'جزئي', pay_due: 'متأخر', pay_wait: 'إيصالات مستنية',
+      pay_paid: 'اتحصّل', pay_partial: 'جزئي', pay_due: 'متأخر', pay_unpaid: 'غير مدفوع', pay_wait: 'إيصالات مستنية',
       th_period: 'الشهر', th_method: 'طريقة الدفع', th_due: 'مستحق', th_paid_on: 'تاريخ التحصيل',
       confirm_pay: 'تأكيد الدفعة', open_receipt: 'الإيصال', upload_receipt: 'ارفع إيصال', replace_receipt: 'استبدل الإيصال', receipt_saved: 'الإيصال اتحفظ', receipt_big: 'الملف أكبر من ٥ ميجا', receipt_type: 'ارفع صورة JPG أو PNG أو PDF', remind: 'تذكير واتساب', record_pay: 'تسجيل الدفعة',
       mark_paid: 'اتدفع النهاردة',
@@ -328,7 +328,7 @@ if (!window.STEPSY_LAT) {
 
       money_sub: 'Collections, receipts and teacher pay', tab_payments: 'Student payments', tab_payroll: 'Teacher pay', tab_receipts: 'Receipts',
       receipts_none: 'No receipts uploaded yet', receipts_none_sub: 'When a student uploads a transfer receipt, or you add one on a payment row, it shows here.', receipts_sub: 'The receipt used to pay, next to its payment status',
-      pay_paid: 'Collected', pay_partial: 'Partial', pay_due: 'Behind', pay_wait: 'Receipts to confirm',
+      pay_paid: 'Collected', pay_partial: 'Partial', pay_due: 'Behind', pay_unpaid: 'Unpaid', pay_wait: 'Receipts to confirm',
       th_period: 'Month', th_method: 'Method', th_due: 'Due', th_paid_on: 'Paid on',
       confirm_pay: 'Confirm payment', open_receipt: 'Receipt', upload_receipt: 'Add receipt', replace_receipt: 'Replace receipt', receipt_saved: 'Receipt saved', receipt_big: 'File is larger than 5 MB', receipt_type: 'Upload a JPG, PNG or PDF', remind: 'WhatsApp reminder', record_pay: 'Record payment',
       mark_paid: 'Mark paid today',
@@ -971,10 +971,16 @@ if (!window.STEPSY_LAT) {
     return '<label class="ad-field"><span>' + esc(label) + '</span>' + inner + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</label>';
   }
   function tag(text, kind) { return '<span class="ad-tag ' + (kind || 'mute') + '">' + esc(text) + '</span>'; }
-  function payTag(st) {
+  function payTag(st, p) {
     if (st === 'paid') return tag(t('paid'), 'ok');
     if (st === 'partial') return tag(t('partial'), 'warn');
     if (st === 'pending_review') return tag(t('pay_wait'), 'info');
+    /* a plain unpaid instalment says which one it is: behind once its due date has passed,
+       upcoming while it has not, so unpaid money is never tagged as needing review */
+    if (st === 'due') {
+      var dd = p && p.due_on ? String(p.due_on).slice(0, 10) : '';
+      return (dd && dd < todayISO()) ? tag(t('st_overdue'), 'bad') : tag(t('st_upcoming'), 'info');
+    }
     if (st === 'nothing') return tag(t('st_nothing'), 'mute');
     if (st === 'upcoming') return tag(t('st_upcoming'), 'info');
     if (st === 'overdue') return tag(t('st_overdue'), 'bad');
@@ -1586,7 +1592,7 @@ if (!window.STEPSY_LAT) {
     var nextAction = '<div class="ad-sec-title">' + esc(t('next_action')) + '</div><div class="ad-rows">' + naRow + '</div>';
     var pays = ST.payments.filter(function (p) { return p.student_id === id; }).slice(0, 5);
     var payRows = pays.length ? '<div class="ad-rows">' + pays.map(function (p) {
-      return '<div class="ad-row"><span class="ad-grow"><b class="ad-ltr">' + esc(p.period || '') + '</b> <span class="ad-m">· ' + esc(money(p.amount || 0)) + '</span></span>' + payTag(p.status) + '</div>';
+      return '<div class="ad-row"><span class="ad-grow"><b class="ad-ltr">' + esc(p.period || '') + '</b> <span class="ad-m">· ' + esc(money(p.amount || 0)) + '</span></span>' + payTag(p.status, p) + '</div>';
     }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_payments')) + '</p>';
 
     var body = nextAction +
@@ -2102,7 +2108,7 @@ if (!window.STEPSY_LAT) {
     var tiles = '<div class="ad-stats">' +
       ['paid', 'partial', 'due', 'pending_review'].map(function (k) {
         var n = k === 'paid' ? nPaid : (k === 'partial' ? nPart : (k === 'due' ? nDue : nWait));
-        var label = k === 'pending_review' ? t('pay_wait') : t(k);
+        var label = k === 'pending_review' ? t('pay_wait') : (k === 'due' ? t('pay_unpaid') : t(k));
         return '<button class="ad-stat" type="button" data-f="pstat" data-v="' + (ST.f.pstat === k ? '' : k) + '">' +
           '<span class="ad-k">' + esc(label) + '</span><span class="ad-v ad-num">' + n0(n) + '</span>' +
           (ST.f.pstat === k ? '<span class="ad-note">' + esc(lang() === 'ar' ? 'الفلتر شغال — اضغط تشيله' : 'Filter on — tap to clear') + '</span>' : '') + '</button>';
@@ -2142,7 +2148,7 @@ if (!window.STEPSY_LAT) {
         '<td class="ad-ltr"><span>' + esc(p.period || '') + '</span>' + payWhen(p) + '</td>' +
         '<td class="ad-ltr ad-num">' + esc(money(p.amount || 0)) + '</td>' +
         '<td>' + esc(p.method || '—') + '</td>' +
-        '<td>' + payTag(p.status) + '</td>' +
+        '<td>' + payTag(p.status, p) + '</td>' +
         '<td class="ad-act">' +
           ((p.status === 'pending_review' && !readOnly()) ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
           (p.receipt_path ? '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' : '') +
@@ -2156,7 +2162,7 @@ if (!window.STEPSY_LAT) {
     var pcards = list.map(function (p) {
       var s = studentById(p.student_id) || {};
       return '<div class="ad-mcard">' +
-        '<div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(p.status) + '</div>' +
+        '<div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(p.status, p) + '</div>' +
         '<div class="ad-kv" style="margin-top:4px"><span class="ad-ltr">' + esc(p.period || '') + payWhen(p) + '</span><span class="ad-ltr">' + esc(money(p.amount || 0)) + '</span><span>' + esc(p.method || '—') + '</span></div>' +
         '<div class="ad-mcard-acts">' +
           ((p.status === 'pending_review' && !readOnly()) ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
@@ -2177,7 +2183,7 @@ if (!window.STEPSY_LAT) {
         periodKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.period === k ? ' selected' : '') + '>' + esc(monthLabel(k)) + '</option>'; }).join('') +
       '</select>' +
       '<select data-f="pstat"><option value="">' + esc(t('all')) + '</option>' +
-        ['paid', 'partial', 'due', 'pending_review'].map(function (k) { return '<option value="' + k + '"' + (ST.f.pstat === k ? ' selected' : '') + '>' + esc(k === 'pending_review' ? t('pay_wait') : t(k)) + '</option>'; }).join('') +
+        ['paid', 'partial', 'due', 'pending_review'].map(function (k) { return '<option value="' + k + '"' + (ST.f.pstat === k ? ' selected' : '') + '>' + esc(k === 'pending_review' ? t('pay_wait') : (k === 'due' ? t('pay_unpaid') : t(k))) + '</option>'; }).join('') +
       '</select></div>';
 
     return {
@@ -2202,7 +2208,7 @@ if (!window.STEPSY_LAT) {
         '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub ad-ltr">' + esc(s.person_code || '') + '</span></td>' +
         '<td class="ad-ltr"><span>' + esc(p.period || '') + '</span>' + (when ? '<span class="ad-sub">' + esc(when) + '</span>' : '') + '</td>' +
         '<td class="ad-ltr ad-num">' + esc(money(p.amount || 0)) + '</td>' +
-        '<td>' + payTag(p.status) + '</td>' +
+        '<td>' + payTag(p.status, p) + '</td>' +
         '<td class="ad-act">' +
           '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' +
           ((p.status === 'pending_review' && !readOnly()) ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
@@ -2212,7 +2218,7 @@ if (!window.STEPSY_LAT) {
       var s = studentById(p.student_id) || {};
       var when = p.paid_on ? fmtDate(p.paid_on) : (p.due_on ? fmtDate(p.due_on) : '');
       return '<div class="ad-mcard">' +
-        '<div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(p.status) + '</div>' +
+        '<div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(p.status, p) + '</div>' +
         '<div class="ad-kv" style="margin-top:4px"><span class="ad-ltr">' + esc(p.period || '') + '</span><span class="ad-ltr">' + esc(money(p.amount || 0)) + '</span>' + (when ? '<span class="ad-ltr">' + esc(when) + '</span>' : '') + '</div>' +
         '<div class="ad-mcard-acts">' +
           '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' +
