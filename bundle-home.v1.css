@@ -2188,3 +2188,13 @@ html.theme-light footer #foot-soc .fsep{opacity:.45}
 body.mn-open .mn-drawer,
 [dir=rtl] body.mn-open .mn-drawer{opacity:1}
 @media(prefers-reduced-motion:reduce){.mn-drawer{transition:none}}
+
+/* footer link strokes (2026-12-14). The light-mode fix had pointed these at the theme's
+   faint --line, which is nearly invisible on the dark page, and it also dropped the strokes
+   from the two link rows entirely. Every footer link row now draws its own hairline at
+   divider strength: light line on the dark page, dark line on the pale page. */
+:root{--foot-line:rgba(255,255,255,.30)}
+html.theme-light{--foot-line:rgba(17,24,39,.30)}
+footer #foot-line a,footer #foot-soc a,footer #foot-learn a,footer #foot-policy a{color:inherit;text-decoration:none;border-bottom:1px solid var(--foot-line)}
+footer #foot-line a:hover,footer #foot-soc a:hover,footer #foot-learn a:hover,footer #foot-policy a:hover{color:#fff;border-bottom-color:#8fa2ff}
+html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:hover,html.theme-light footer #foot-learn a:hover,html.theme-light footer #foot-policy a:hover{color:#2F4FD8;border-bottom-color:#2F4FD8}
