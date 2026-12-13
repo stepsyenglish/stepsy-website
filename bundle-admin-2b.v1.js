@@ -180,7 +180,7 @@ if (!window.STEPSY_LAT) {
       lv_teacher: 'المدرس', lv_from: 'من تاريخ', lv_to: 'لتاريخ', lv_reason: 'السبب', lv_status: 'الحالة',
       leave_none: 'مفيش طلبات إجازة', leave_none_sub: 'أول ما مدرس يطلب إجازة هتلاقيها هنا.',
       leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
-      leave_set: 'الإجازة اتحدثت', leave_fail: 'التحديث مشي — جرّب تاني',
+      leave_approve: 'يعتمد الإجازات', leave_set: 'الإجازة اتحدثت', leave_fail: 'التحديث مشي — جرّب تاني',
       st_nothing: 'مفيش مستحق', st_upcoming: 'قادم', st_overdue: 'متأخر', st_unknown: 'محتاج مراجعة',
       role_confirm: 'تشيل الدور ده؟', role_refused: 'مش مسموح تغيّر دور المالك',
       name_en: 'الاسم بالإنجليزي', name_en_hint: 'مقترح تلقائي من الاسم العربي — عدّله لو مش مظبوط',
@@ -307,7 +307,7 @@ if (!window.STEPSY_LAT) {
       lv_teacher: 'Teacher', lv_from: 'From', lv_to: 'To', lv_reason: 'Reason', lv_status: 'Status',
       leave_none: 'No leave requests', leave_none_sub: 'A teacher leave request lands here.',
       leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
-      leave_set: 'Leave updated', leave_fail: 'The update did not go through — try again',
+      leave_approve: 'Approves leave', leave_set: 'Leave updated', leave_fail: 'The update did not go through — try again',
       st_nothing: 'Nothing due', st_upcoming: 'Upcoming', st_overdue: 'Overdue', st_unknown: 'Needs review',
       role_confirm: 'Remove this role?', role_refused: 'Only an owner can change an owner role',
       name_en: 'Name in English', name_en_hint: 'Suggested from the Arabic name — edit it if it is wrong',
@@ -858,6 +858,23 @@ if (!window.STEPSY_LAT) {
       if (r && r.error) { toast(t('save_failed'), true); return; }
       if (on) { if (!financeGrant(userId)) (ST.userPerms = ST.userPerms || []).push({ user_id: userId, permission: 'finance.view_totals' }); }
       else { ST.userPerms = (ST.userPerms || []).filter(function (x) { return !(x.user_id === userId && x.permission === 'finance.view_totals'); }); }
+      dropCache(); try { render(); } catch (e) {}
+    });
+  }
+
+  /* leave.approve granted per account, like the two above: the database reads the same
+     user_permissions rows, so the switch only mirrors what the server already enforces */
+  function leaveGrant(userId) {
+    return (ST.userPerms || []).some(function (x) { return x.user_id === userId && x.permission === 'leave.approve'; });
+  }
+  function setLeave(userId, on) {
+    var q1 = on
+      ? sb.from('user_permissions').insert({ user_id: userId, permission: 'leave.approve' })
+      : sb.from('user_permissions').delete().eq('user_id', userId).eq('permission', 'leave.approve');
+    return q1.then(function (r) {
+      if (r && r.error) { toast(t('save_failed'), true); return; }
+      if (on) { if (!leaveGrant(userId)) (ST.userPerms = ST.userPerms || []).push({ user_id: userId, permission: 'leave.approve' }); }
+      else { ST.userPerms = (ST.userPerms || []).filter(function (x) { return !(x.user_id === userId && x.permission === 'leave.approve'); }); }
       dropCache(); try { render(); } catch (e) {}
     });
   }
@@ -2462,11 +2479,12 @@ if (!window.STEPSY_LAT) {
         var fin = financeGrant(u.id);
         var self = ST.me && ST.me.id === u.id;
         if (!mayUp || (self && readOnly())) {
-          return '<span style="display:inline-flex;gap:6px;flex-wrap:wrap">' + (on ? tag(t('perm_on'), 'info') : '<span class="ad-m">—</span>') + (fin ? tag(t('finance_on'), 'info') : '<span class="ad-m">—</span>') + '</span>';
+          return '<span style="display:inline-flex;gap:6px;flex-wrap:wrap">' + (on ? tag(t('perm_on'), 'info') : '<span class="ad-m">—</span>') + (fin ? tag(t('finance_on'), 'info') : '<span class="ad-m">—</span>') + (leaveGrant(u.id) ? tag(t('leave_approve'), 'info') : '<span class="ad-m">—</span>') + '</span>';
         }
         return '<span style="display:inline-flex;gap:10px;flex-wrap:wrap">' +
           '<label class="ad-kv" style="gap:6px"><input type="checkbox" data-do="uperm-toggle" data-id="' + esc(u.id) + '"' + (on ? ' checked' : '') + '> ' + esc(t('personal_data')) + '</label>' +
           '<label class="ad-kv" style="gap:6px"><input type="checkbox" data-do="fperm-toggle" data-id="' + esc(u.id) + '"' + (fin ? ' checked' : '') + '> ' + esc(t('finance_totals')) + '</label>' +
+          '<label class="ad-kv" style="gap:6px"><input type="checkbox" data-do="lperm-toggle" data-id="' + esc(u.id) + '"' + (leaveGrant(u.id) ? ' checked' : '') + '> ' + esc(t('leave_approve')) + '</label>' +
           '</span>';
       }
       var rows2 = ST.admins.map(function (u) {
@@ -3089,6 +3107,11 @@ if (!window.STEPSY_LAT) {
       var fon = !!el.checked;
       if (readOnly() && fuid === ((ST.me && ST.me.id) || '')) { el.checked = !fon; toast(t('no_perm'), true); return; }
       setFinance(fuid, fon);
+    } else if (d === 'lperm-toggle') {
+      var luid = el.getAttribute('data-id') || '';
+      var lon = !!el.checked;
+      if (readOnly() && luid === ((ST.me && ST.me.id) || '')) { el.checked = !lon; toast(t('no_perm'), true); return; }
+      setLeave(luid, lon);
     } else if (d === 'team-set-role') {
       if (!sel.value) return;
       setAccountRole(id, sel.value);
