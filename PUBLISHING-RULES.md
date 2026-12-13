@@ -8,8 +8,9 @@ commit, with every check green. If a check fails, nothing goes live.
 1. **One source.** `/downloads/repo` (git) is the only thing ever published. No fetched copy of the
    live site, no second tree, no "canonical" folder. `deploy-branch.sh` builds its upload tree from
    the repo only, and repo-only files (publish tooling, notes, README) are never uploaded.
-2. **Snapshot to Drive after every successful publish.** Tar the repo and upload it to the "STEPSY"
-   Drive folder, so the code never exists only in one agent's workspace.
+2. **Snapshot to Drive after every successful publish.** Tar the repo and upload it to the
+   "STEPSY/Website" Drive folder (id 128Uu1aZx7PnrI3DmdeSH23chYG79UU5r, on mostafaredda23@gmail.com),
+   so the code never exists only in one agent's workspace.
 3. **Pre-publish check.** `git status` must be clean; the tree must be committed; the file count and
    the functions/ count are printed before the upload.
 4. **Preview first, production second.** Deploy to the `preview-test` branch, verify the pages and
