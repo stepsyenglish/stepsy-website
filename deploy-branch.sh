@@ -14,6 +14,7 @@ tar cf - --exclude=.git . | ( cd "$OUT" && tar xf - )
 rm -rf "$OUT/.git" "$OUT/publish.mjs" "$OUT/preview-test.mjs" "$OUT/deploy-branch.sh" \
        "$OUT/checks.mjs" "$OUT/checks.json" "$OUT/PUBLISHING-RULES.md" "$OUT/README.md" \
        "$OUT"/NOTES-*.md "$OUT/tools" "$OUT/repo-snapshot"*
+rm -rf "$OUT/.wrangler"
 echo "tree: $(find "$OUT" -type f | wc -l) files, functions: $(find "$OUT/functions" -type f 2>/dev/null | wc -l)"
 cd "$OUT"
 npx --yes wrangler@4 pages deploy . --project-name stepsy --branch "$BRANCH" --commit-dirty=true 2>&1 | tail -6

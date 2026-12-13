@@ -5,7 +5,7 @@ BASE=https://stepsyenglish.com
 TREE=/downloads/deploy-tree
 cd "$TREE" || exit 2
 bad=0; n=0
-find . -type f -not -path "./functions/*" | sed 's|^\./||' | sort > /tmp/pc-list.txt
+find . -type f -not -path "./functions/*" -not -path "./.wrangler/*" | sed 's|^\./||' | sort > /tmp/pc-list.txt
 while IFS= read -r f; do
   n=$((n+1))
   case "$f" in
