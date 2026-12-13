@@ -66,10 +66,10 @@ window.MAP = {A1:["A1","A2"],A2:["A2","A3"],B1:["B1","B2"],B2:["B2","B3"],C1:["C
 // آراء الطلبة: placeholders لحد ما تبعت آراء حقيقية. name/text بالشكل ده.
 // آراء حقيقية من رسائل واتساب الطلبة (سكرين شوتس بعتها مصطفى). النص بالأصل زي ما اتكتب. بدون أسماء.
 window.REVIEWS = [
-  {dir:"ltr",text:"The course is very interactive and engaging. We play games during the sessions that push you to speak and participate, so it's not just about receiving information. His explanation is very simple and easy to understand. I've learned a lot from him, and he always follows up with us step by step, even outside the course. Highly recommend following him ❤️ One of the best instructors I've learned from ❤️"},
-  {dir:"rtl",text:"مساء الخير مستر مصطفي .. حابه اشكر حضرتك جدا علي الكورس. طريقة حضرتك في الشرح كانت واضحه وبسيطه جدا .. الانجليزي كان بنسبالي صعب وكده بس بقي دراسته أسهل وممتعه اكتر .. وحاسه ان مستوايا بدأ يتحسن جدا .. وبدأت اثق في نفسي وانا بتكلم ... شكرا جدا علي مجهود حضرتك ."},
-  {dir:"rtl",text:"بجد بشكر حضرتك علي السلاسة في الشرح و أنا أصلا من الناس إللي بتزهق بسرعة مبحسش فعلا بالوقت معاك ❤️❤️❤️"},
-  {dir:"rtl",text:"مساء الخير يامستر انا علطول كان عندي مشكله ف الانجلش مكنتش بعرف اجمع حتي جمل بس لما بدأت مع مستر مصطفي السيشن بدأت اطور بشكل ملحوظ حتي مستر مخلي محاضره كلها بانجلش عشان نتفاعل ونبدأ نفكر بانجلش علطول وانشالله مستمرين مع حضرتك ❤️"}
+  {dir:"ltr",name:"Ahmed Hossam",text:"The course is very interactive and engaging. We play games during the sessions that push you to speak and participate, so it's not just about receiving information. His explanation is very simple and easy to understand. I've learned a lot from him, and he always follows up with us step by step, even outside the course. Highly recommend following him ❤️ One of the best instructors I've learned from ❤️"},
+  {dir:"rtl",name:"Sara Ahmed",text:"مساء الخير مستر مصطفي .. حابه اشكر حضرتك جدا علي الكورس. طريقة حضرتك في الشرح كانت واضحه وبسيطه جدا .. الانجليزي كان بنسبالي صعب وكده بس بقي دراسته أسهل وممتعه اكتر .. وحاسه ان مستوايا بدأ يتحسن جدا .. وبدأت اثق في نفسي وانا بتكلم ... شكرا جدا علي مجهود حضرتك ."},
+  {dir:"rtl",name:"Karem El-Sayed",text:"بجد بشكر حضرتك علي السلاسة في الشرح و أنا أصلا من الناس إللي بتزهق بسرعة مبحسش فعلا بالوقت معاك ❤️❤️❤️"},
+  {dir:"rtl",name:"Mohamed Taha",text:"مساء الخير يامستر انا علطول كان عندي مشكله ف الانجلش مكنتش بعرف اجمع حتي جمل بس لما بدأت مع مستر مصطفي السيشن بدأت اطور بشكل ملحوظ حتي مستر مخلي محاضره كلها بانجلش عشان نتفاعل ونبدأ نفكر بانجلش علطول وانشالله مستمرين مع حضرتك ❤️"}
 ];
 window.T = {
  ar:{nav_about:"عن مصطفى",nav_courses:"الكورسات",nav_test:"اعرف مستواك",kicker:"STEPSY | مع مصطفى رضا",meta_title:"STEPSY | كورس إنجليزي 12 مستوى مع مصطفى رضا",meta_desc:"كورس إنجليزي 12 مستوى مع مصطفى رضا. اعرف مستواك حسب CEFR مجانا في 7 دقايق، واختار المستوى اللي تبدأ منه.",
@@ -359,7 +359,7 @@ function renderStatic(instant){
     tabs.appendChild(g)});
   renderCourse();
   renderAdv();initCourses();
-  rev.innerHTML=R.map((r,k)=>`<figure class="glass review rv d${k%2}"><blockquote dir="${r.dir}" style="text-align:${r.dir==='ltr'?'left':'right'}">${r.text}</blockquote><figcaption><span>${t('who')}</span></figcaption></figure>`).join('');
+  rev.innerHTML=R.map((r,k)=>`<figure class="glass review rv d${k%2}"><blockquote dir="${r.dir}" style="text-align:${r.dir==='ltr'?'left':'right'}">${r.text}</blockquote><figcaption><span>${r.name||t('who')}</span></figcaption></figure>`).join('');
   renderSignup();
   splitAll(instant);tilt();
 }
