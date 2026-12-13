@@ -902,7 +902,7 @@
       : ('الحساب ده حساب ' + NM[role] + '، وديناك على صفحة ' + PG[role] + '.');
     el.style.cssText = 'position:fixed;z-index:70;left:50%;transform:translateX(-50%);top:' + (window.innerWidth < 720 ? 78 : 146) + 'px;box-sizing:border-box;max-width:560px;width:calc(100% - 24px);padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);background:#232a4d;border:1px solid rgba(143,162,255,.4);color:#eef1fa';
     wrap.appendChild(el);
-    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 20000);
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 90000);
   }
   function applyProfile(p) {
     me = p;
