@@ -5,7 +5,7 @@ BASE="${1:-https://stepsyenglish.com}"
 TREE=/downloads/deploy-tree
 cd "$TREE" || exit 2
 bad=0; n=0
-find . -type f -not -path "./functions/*" -not -path "./.wrangler/*" | sed 's|^\./||' | sort > /tmp/pc-list.txt
+find . -type f -not -path "./functions/*" -not -path "./.wrangler/*" -not -name "_headers" -not -name "_redirects" | sed 's|^\./||' | sort > /tmp/pc-list.txt
 while IFS= read -r f; do
   n=$((n+1))
   case "$f" in
@@ -20,5 +20,5 @@ while IFS= read -r f; do
       ;;
   esac
 done < <(head -400 /tmp/pc-list.txt)
-echo "postcheck: $n files checked, $bad failed (functions/ excluded: Pages compiles them)"
+echo "postcheck: $n files checked, $bad failed (functions/ excluded: Pages compiles them; _headers/_redirects excluded: Pages consumes them)"
 [ "$bad" = "0" ] || exit 1
