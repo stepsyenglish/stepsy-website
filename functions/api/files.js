@@ -69,7 +69,10 @@ async function handleGet(env, token, url, user) {
   let row = null;
   const list = CANDIDATES[b];
   for (let i = 0; i < list.length; i++) {
-    const rows = await rest(token, list[i][0] + '?' + list[i][1] + '=eq.' + encodeURIComponent(p) + '&select=id,storage,student_id&limit=1');
+    /* only the student-owned buckets carry student_id; asking for it on materials (which has no
+       such column) made the lookup fail and every material download answer 403 */
+    const cols = OWNED[b] ? 'id,storage,student_id' : 'id,storage';
+    const rows = await rest(token, list[i][0] + '?' + list[i][1] + '=eq.' + encodeURIComponent(p) + '&select=' + cols + '&limit=1');
     if (rows && rows.length) { row = rows[0]; break; }
   }
   if (!row) return j(403, { error: 'forbidden' });
