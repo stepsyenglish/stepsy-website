@@ -2666,13 +2666,19 @@ if (!window.STEPSY_LAT) {
 
   /* ---------------- actions ---------------- */
   function convertSignup(id) {
-    /* a lead becomes an account through the student form, pre-filled from what they sent us:
-       the admin sees every field before anything is created, and no email has to exist first */
     var s = ST.signups.filter(function (y) { return y.id === id; })[0];
     if (!s) return;
-    if (typeof addStudentModal !== 'function') { toast(t('error'), true); return; }
-    addStudentModal();
-    setTimeout(function () { nsFill(id); }, 80);
+    if (!s.email) { addStudentModal(); setTimeout(function () { nsFill(id); }, 80); return; }
+    ask(t('convert_q', { n: s.name || '' }), t('convert'), function () {
+      if (MOCK) { s.converted_user_id = 'x'; s.status = 'converted'; toast(t('converted')); render(); return; }
+      var pwd = randPass();
+      sb.rpc('convert_signup_request', { p_id: id, p_email: s.email, p_password: pwd }).then(function (r) {
+        if (r.error) { toast(t('error') + ' ' + (r.error.message || ''), true); return; }
+        sb.auth.resetPasswordForEmail(s.email, { redirectTo: location.origin + '/reset' }).then(function () {
+          toast(t('converted')); refresh();
+        });
+      });
+    });
   }
   function openReq(id) {
     var r = ST.requests.filter(function (x) { return x.id === id; })[0];
