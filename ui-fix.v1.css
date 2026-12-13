@@ -1,0 +1,146 @@
+/* STEPSY ui fixes v1 - loaded last on every page.
+   1. light/dark switch in the top bar, next to the language pill
+   2. light mode: the "are you sure?" dialog is readable
+   3. light mode: drawer icons stay visible
+   4. the student shell's bottom bars clear the browser's own bottom toolbar */
+
+/* 1. theme switch in the bar */
+header.nav .nav-in #themeBtn{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;
+  border-radius:999px!important;border:1px solid rgba(255,255,255,.35)!important;
+  background:transparent!important;color:#FFFFFF!important;cursor:pointer;flex:0 0 auto;
+}
+header.nav .nav-in .nav-end #themeBtn{order:3!important}
+header.nav .nav-in #themeBtn svg{display:block;width:18px;height:18px}
+header.nav .nav-in #themeBtn:hover{border-color:rgba(255,255,255,.6)!important}
+@media(max-width:420px){
+  header.nav .nav-in #themeBtn{width:32px!important;height:32px!important;min-width:32px!important}
+  header.nav .nav-in #themeBtn svg{width:17px;height:17px}
+}
+
+/* 2. dialogs: readable in both modes, and every button keeps a visible label.
+   In light mode the dialog card used to stay navy while the text colour went dark
+   (#4B5563 on #0A0E1C) and the solid button was white-on-white (base .btn paints
+   background:#fff with color:var(--navy), and --navy is #FFFFFF in light mode). */
+html.theme-light .pt-modal-in,
+html.theme-light .pa1-sheet,
+html.theme-light .sx-sheet,
+html.theme-light .pa1-sheet-c{
+  background:#FFFFFF!important;border-color:rgba(17,24,39,.14)!important;
+  box-shadow:0 30px 80px rgba(17,24,39,.22)!important;color:#111827!important;
+}
+html.theme-light .pt-modal-in h2,
+html.theme-light .pt-modal-in h3,
+html.theme-light .pt-modal-in h4,
+html.theme-light .pa1-sheet h2,
+html.theme-light .pa1-sheet h3,
+html.theme-light .pa1-sheet-h h2,
+html.theme-light .sx-sheet h2,
+html.theme-light .sx-sheet h3{color:#111827!important}
+html.theme-light .pt-modal-in p,
+html.theme-light .pt-modal-in .pt-m,
+html.theme-light .pt-modal-in .pt-k,
+html.theme-light .pt-modal-in .pt-note,
+html.theme-light .pt-modal-in .pt-hint,
+html.theme-light .pt-modal-in .pt-sub,
+html.theme-light .pt-modal-in .pt-lv,
+html.theme-light .pt-modal-in .nb-t,
+html.theme-light .pt-modal-in .nb-time,
+html.theme-light .pa1-sheet p,
+html.theme-light .pa1-sheet .pt-m,
+html.theme-light .pa1-sheet .pt-k,
+html.theme-light .sx-sheet p,
+html.theme-light .sx-sheet .sx-k{color:#374151!important}
+html.theme-light .pt-modal-in .pt-v,
+html.theme-light .pt-modal-in b,
+html.theme-light .pt-modal-in strong{color:#111827!important}
+html.theme-light .pt-modal-in .pt-in,
+html.theme-light .pt-modal-in input,
+html.theme-light .pt-modal-in textarea,
+html.theme-light .pt-modal-in select,
+html.theme-light .pa1-sheet .pt-in,
+html.theme-light .pa1-sheet input,
+html.theme-light .sx-sheet input{
+  background:#FFFFFF!important;color:#111827!important;border-color:rgba(17,24,39,.18)!important;
+}
+html.theme-light .pt-modal-in .pt-msg{background:rgba(47,79,216,.08)!important;color:#1F2A44!important}
+html.theme-light .pt-modal-in .pt-row,
+html.theme-light .pt-modal-in .pt-table th,
+html.theme-light .pt-modal-in .pt-table td,
+html.theme-light .pa1-sheet .pt-row{border-color:rgba(17,24,39,.14)!important;color:#111827!important}
+html.theme-light .pt-modal-in .nb-row{border-color:rgba(17,24,39,.14)!important}
+/* solid buttons inside a dialog: dark fill, white label; ghost: transparent with dark label */
+html.theme-light .pt-modal-in .btn,
+html.theme-light .pt-modal-in button.btn,
+html.theme-light .pt-modal-in a.btn,
+html.theme-light .pa1-sheet .btn,
+html.theme-light .sx-sheet .btn,
+html.theme-light .sx-sheet button.btn{
+  background:#111827!important;color:#FFFFFF!important;border-color:#111827!important;
+}
+html.theme-light .pt-modal-in .btn.ghost,
+html.theme-light .pt-modal-in button.btn.ghost,
+html.theme-light .pt-modal-in a.btn.ghost,
+html.theme-light .pa1-sheet .btn.ghost,
+html.theme-light .sx-sheet .btn.ghost{
+  background:transparent!important;color:#111827!important;border-color:rgba(17,24,39,.32)!important;
+}
+html.theme-light .pt-modal-in .btn.danger,
+html.theme-light .pa1-sheet .btn.danger,
+html.theme-light .sx-sheet .btn.danger{background:#C23B31!important;color:#FFFFFF!important;border-color:#C23B31!important}
+/* dark mode: the white pill keeps a dark label and the card keeps light text, stated
+   explicitly so no later stylesheet can leave a label the same colour as its fill. */
+html:not(.theme-light) .pt-modal-in .btn:not(.ghost):not(.danger),
+html:not(.theme-light) .pa1-sheet .btn:not(.ghost):not(.danger),
+html:not(.theme-light) .sx-sheet .btn:not(.ghost):not(.danger){color:#0B1020!important}
+html:not(.theme-light) .pt-modal-in h2,
+html:not(.theme-light) .pt-modal-in h3,
+html:not(.theme-light) .pa1-sheet h2,
+html:not(.theme-light) .sx-sheet h2{color:#EEF1FA!important}
+html:not(.theme-light) .pt-modal-in p,
+html:not(.theme-light) .pt-modal-in .pt-m,
+html:not(.theme-light) .pt-modal-in .pt-k,
+html:not(.theme-light) .pa1-sheet .pt-m,
+html:not(.theme-light) .pa1-sheet .pt-k{color:#9AA4C4!important}
+html:not(.theme-light) .pt-modal-in .btn.ghost,
+html:not(.theme-light) .pa1-sheet .btn.ghost,
+html:not(.theme-light) .sx-sheet .btn.ghost{color:#FFFFFF!important;border-color:rgba(255,255,255,.38)!important}
+
+/* 3. light mode: drawer icons */
+html.theme-light .mn-drawer .mn-links a .mn-ic{background:rgba(47,79,216,.12)!important;color:#1B2340!important}
+html.theme-light .mn-drawer .mn-links a .mn-ic svg{color:#1B2340!important;stroke:currentColor!important}
+.mn-links a .mn-ic svg{color:inherit}
+
+/* 4. on a phone the tab bar sits under the main bar at the top of the screen, so no
+   browser toolbar can ever cover it; the next-session bar keeps the bottom on its own */
+@media(max-width:719px){
+  body.sx-ready .pt-main{height:var(--vv-h,100dvh)!important}
+  body.sx-ready .sx-nav{
+    top:calc(var(--nav-bottom,76px) + 8px)!important;
+    bottom:auto!important;
+    border-radius:0 0 16px 16px;
+    box-shadow:0 12px 26px rgba(0,0,0,.28);
+  }
+  /* content starts under the main bar and the tab bar */
+  body.sx-ready .pt-main{padding-top:calc(var(--nav-bottom,76px) + 84px + env(safe-area-inset-top,0px))!important}
+  /* the next-session bar is alone at the bottom now, lifted clear of the browser toolbar */
+  body.sx-ready #stickyNext{bottom:calc(var(--vv-inset,0px))!important;z-index:80!important}
+  body.sx-ready .sx-main{padding-bottom:calc(78px + var(--vv-inset,0px) + env(safe-area-inset-bottom,0px))!important}
+  body.sx-ready .st-wrap{bottom:calc(86px + var(--vv-inset,0px))!important}
+}
+
+/* 5. the student shell scrolls inside .sx-main, so window.scrollY stays 0 and the
+   bar's wordmark (faded in by --navlogo) never appears; show it on the shell. */
+body.sx-ready header.nav .brand{opacity:1!important}
+
+/* 6. on a phone the bar has four controls on the left (menu, language, theme) plus the
+   wordmark in the centre; keep them from touching by tightening the row and the wordmark */
+@media(max-width:480px){
+  header.nav .nav-in{column-gap:6px!important;grid-template-columns:auto minmax(0,1fr) auto!important}
+  header.nav .nav-in .nav-end{gap:6px!important}
+  header.nav .nav-in #themeBtn{width:30px!important;height:30px!important;min-width:30px!important}
+  header.nav .nav-in #themeBtn svg{width:16px;height:16px}
+  /* the wordmark centres in the space that is actually free, not in the whole bar */
+  header.nav .nav-in .brand{width:auto!important;max-width:104px!important;min-width:0!important;justify-self:center!important}
+}

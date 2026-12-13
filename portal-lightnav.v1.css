@@ -1,0 +1,20 @@
+/* STEPSY - the site header follows the theme on portal pages too (Dec 9 2026).
+   theme.v1.css paints the nav dark navy on a light page; the public home page is fixed by
+   light-fix.v3.css, which the portal pages never load. Same rules here, scoped to html.theme-light,
+   so dark mode is untouched. */
+html.theme-light header::before{background:linear-gradient(#F4F6FC 0%,#F4F6FC 84%,rgba(244,246,252,0))}
+html.theme-light .wrap.nav-in{background:rgba(255,255,255,.88)!important;border-color:rgba(17,24,39,.10)!important;box-shadow:0 10px 26px -20px rgba(17,24,39,.5),inset 0 1px 0 rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
+html.theme-light .nav-in .mn-btn,
+html.theme-light .nav-in .brand,
+html.theme-light .nav-in a,
+html.theme-light .nav-in button{color:#1B2340!important}
+html.theme-light .nav-in .btn.ghost,
+html.theme-light .nav-in .btn.sm{color:#1B2340!important;border-color:rgba(17,24,39,.14)!important;background:rgba(255,255,255,.92)!important}
+html.theme-light .nav-in .btn.ghost:hover,
+html.theme-light .nav-in .btn.sm:hover,
+html.theme-light .nav-in .mn-btn:hover{color:#1B2340!important;border-color:rgba(17,24,39,.26)!important;background:#FFFFFF!important}
+/* the theme switch is styled with an id in ui-fix.v1.css, so it needs the same weight */
+html.theme-light header.nav .nav-in #themeBtn{color:#1B2340!important;border-color:rgba(17,24,39,.16)!important;background:rgba(255,255,255,.92)!important}
+html.theme-light header.nav .nav-in #themeBtn:hover{color:#1B2340!important;border-color:rgba(17,24,39,.3)!important;background:#FFFFFF!important}
+/* the login pill keeps its accent fill, only its ring softens */
+html.theme-light header.nav .nav-in a.nav-login{color:#FFFFFF!important;border-color:rgba(47,79,216,.35)!important;background:linear-gradient(135deg,#2f4fd8,#6b46f0)!important}

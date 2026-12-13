@@ -1,0 +1,11 @@
+.pt-blk>.pt-blk-b::before{content:none!important;display:none!important}
+.pt-grid.eq>.pt-mini{min-width:0}
+@media(min-width:801px){
+  .pt-grid.eq{grid-auto-rows:1fr}
+}
+@media(max-width:800px){
+  .pt-grid.eq{align-items:start}
+  .pt-grid.eq>.pt-mini{display:block}
+  .pt-grid.eq .pt-form{flex:none}
+  .pt-grid.eq .pt-form .btn{margin-top:18px}
+}

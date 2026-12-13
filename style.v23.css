@@ -1,0 +1,8 @@
+/* v23 - best-deal card: same warm gold surface on mobile and desktop */
+.pr-card:has(.best:not(.ghost)){
+  background:
+    linear-gradient(180deg, rgba(255,206,112,.30) 0%, rgba(206,154,46,.22) 100%),
+    #241c0c!important;
+  border:1px solid rgba(244,196,92,.68)!important;
+  box-shadow:none!important;
+}

@@ -1,0 +1,12 @@
+/* v20 - mobile top bar: when the wordmark is hidden (home hero at top), the pill hugs its buttons */
+@media (max-width:800px){
+  body:not(.pt) header.nav .nav-in{
+    width:fit-content!important;
+    margin-inline-start:0!important;
+  }
+  body:not(.pt) header.nav .nav-in .brand{
+    width:calc(var(--navlogo,0) * 88px)!important;
+    overflow:hidden!important;
+    transition:width .25s!important;
+  }
+}

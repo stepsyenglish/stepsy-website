@@ -1,0 +1,36 @@
+/* STEPSY homepage header login button (v1).
+   On the public homepage the top-right header button is "دخول / Log in" instead of
+   "الرئيسية / Home" (you are already home). It wears the same accent treatment as the
+   drawer's login row: accent gradient, white label, soft lift. Works in dark and light
+   themes, AR and EN, and stays compact on phones. */
+header.nav .nav-in a.nav-login{
+  border:1px solid rgba(255,255,255,.22)!important;
+  background:linear-gradient(135deg,#2f4fd8,#6b46f0)!important;
+  color:#fff!important;
+  font-weight:800;
+  letter-spacing:.2px;
+  padding:9px 18px!important;
+  border-radius:999px!important;
+  opacity:1!important;
+  box-shadow:0 12px 24px -14px rgba(47,79,216,.95),0 0 0 1px rgba(255,255,255,.06) inset;
+  transition:transform .2s var(--ease,ease),box-shadow .2s var(--ease,ease),filter .2s var(--ease,ease)
+}
+header.nav .nav-in a.nav-login:hover,
+header.nav .nav-in a.nav-login:focus-visible{
+  background:linear-gradient(135deg,#2f4fd8,#6b46f0)!important;
+  border-color:rgba(255,255,255,.36)!important;
+  filter:brightness(1.08);
+  transform:translateY(-1px);
+  box-shadow:0 16px 28px -14px rgba(47,79,216,1),0 0 0 1px rgba(255,255,255,.10) inset
+}
+html.theme-light header.nav .nav-in a.nav-login{
+  border-color:rgba(47,79,216,.42)!important;
+  box-shadow:0 12px 22px -14px rgba(47,79,216,.8),0 0 0 1px rgba(255,255,255,.10) inset
+}
+@media (max-width:430px){
+  header.nav .nav-in a.nav-login{padding:8px 14px!important;font-size:14px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  header.nav .nav-in a.nav-login{transition:none}
+  header.nav .nav-in a.nav-login:hover,header.nav .nav-in a.nav-login:focus-visible{transform:none}
+}

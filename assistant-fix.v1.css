@@ -1,0 +1,10 @@
+/* STEPSY assistant composer: send button always on the RIGHT (WhatsApp style),
+   text field to its left, in Arabic and English, on mobile and desktop.
+   The widget is served from stepsy-agent-v2 worker, so the host page pins the layout. */
+#stForm{ direction: ltr !important; display: flex !important; align-items: center !important; }
+#stForm .st-in{ order: 1 !important; flex: 1 1 auto !important; min-width: 0 !important; }
+#stForm .st-send{ order: 2 !important; flex: 0 0 auto !important; }
+/* text inside the field follows the language, not the button position */
+#stForm .st-in{ direction: rtl; text-align: right; }
+html[lang="en"] #stForm .st-in,
+html[dir="ltr"] #stForm .st-in{ direction: ltr; text-align: left; }

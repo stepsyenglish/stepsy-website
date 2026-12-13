@@ -1,0 +1,84 @@
+/* STEPSY phone field v2 - the admin look for the phone input that phonefield.v1.js mounts.
+   Geometry is copied from the public signup pill at 390px: row 51px high, 8px gap between the
+   country button and the input, 999px radius on both, input padding 13px 14px at 15px,
+   button padding 0 12px. Colours follow the admin's own theme so it still looks like an admin
+   field; only the shape is borrowed from the signup form. */
+.pf-wrap { position: relative; }
+.pf-wrap .ph { display: flex; align-items: stretch; gap: 8px; direction: ltr; min-height: 51px; }
+
+/* the button wears the same clothes as the input beside it */
+.pf-wrap .ccb {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+  min-height: 51px; padding: 0 12px; box-sizing: border-box;
+  border: 1px solid var(--line, rgba(223, 231, 255, .12));
+  border-radius: 999px; background: rgba(255, 255, 255, .05); color: var(--ink, #EEF1FA);
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; direction: ltr;
+  transition: border-color .15s, box-shadow .15s;
+}
+.pf-wrap .ccb:hover { border-color: var(--glow, #8FA2FF); }
+.pf-wrap .ccb:focus-visible { outline: none; border-color: var(--glow, #8FA2FF); box-shadow: 0 0 0 3px rgba(143, 162, 255, .25); }
+.pf-wrap .ccb[aria-expanded="true"] { border-color: var(--glow, #8FA2FF); }
+.pf-wrap .ccf { font-size: 18px; line-height: 1; }
+/* the flag is a pair of regional-indicator characters, not an image. Without an emoji family in
+   the stack a text font wins the fallback and draws them as the two letters "EG"/"US", which is
+   what a Linux browser shows and what showed up in the review screenshots. Name the emoji fonts
+   so the flag is a flag on every platform. */
+.pf-wrap .ccf { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif; }
+.pf-wrap .ccd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-wrap .ccv { opacity: .6; flex: 0 0 14px; }
+
+/* the input keeps the site's colours; the shape is the signup pill's */
+.pf-wrap .ph input {
+  flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box;
+  height: 51px; padding: 13px 14px; border-radius: 999px; font-size: 15px; line-height: 1.4;
+  text-align: left; direction: ltr; font-variant-numeric: tabular-nums;
+}
+.pf-wrap .ph input::placeholder { text-align: left; }
+
+/* a number that does not validate for the selected country, or that belongs to another one */
+.pf-wrap .pf-warn { display: none; margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #FFB4A8; }
+.pf-wrap .pf-warn.on { display: block; }
+.pf-wrap .pf-warn.on.other { color: #FFD48A; }
+.pf-wrap.pf-bad .ph input { border-color: #E5484D; box-shadow: 0 0 0 3px rgba(229, 72, 77, .16); }
+.pf-wrap.pf-other .ph input { border-color: #D9A23B; }
+
+.pf-wrap .ccp {
+  position: absolute; z-index: 60; inset-inline: 0; top: calc(100% + 6px);
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: min(58vh, 380px); padding: 8px;
+  background: var(--navy, #101733);
+  border: 1px solid var(--line, rgba(143, 162, 255, .45));
+  border-radius: 14px; color: var(--ink, #EEF1FA);
+  box-shadow: 0 18px 50px rgba(4, 8, 20, .45);
+}
+.pf-wrap .ccp[hidden] { display: none; }
+.pf-wrap .ccp.ccp-up { top: auto; bottom: calc(100% + 6px); }
+.pf-wrap .ccq {
+  width: 100%; box-sizing: border-box; margin: 0; min-height: 40px;
+  padding: 0 14px; border: 1px solid var(--line, rgba(255, 255, 255, .14));
+  border-radius: 12px; background: rgba(255, 255, 255, .04); color: inherit;
+  font: inherit; font-size: 14px; text-align: start; outline: none;
+}
+.pf-wrap .ccq:focus { border-color: var(--glow, #8FA2FF); }
+.pf-wrap .ccl {
+  list-style: none; margin: 0; padding: 0; overflow: auto;
+  max-height: 300px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.pf-wrap .ccl li {
+  display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px;
+  font-size: 15px; cursor: pointer;
+}
+.pf-wrap .ccl li .ccnm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-wrap .ccl li .ccd { color: var(--mute, #9AA4C4); font-size: 14px; }
+.pf-wrap .ccl li:hover { background: rgba(255, 255, 255, .07); }
+.pf-wrap .ccl li[aria-selected="true"] { background: rgba(143, 162, 255, .16); }
+.pf-wrap .ccl li.ccn { cursor: default; color: var(--mute, #9AA4C4); justify-content: center; }
+
+/* light theme */
+html.theme-light .pf-wrap .ccb { background: #fff; border-color: rgba(17, 24, 39, .18); color: #111827; }
+html.theme-light .pf-wrap .ccp { background: #fff; border-color: rgba(17, 24, 39, .18); color: #111827; box-shadow: 0 18px 50px rgba(16, 24, 48, .22); }
+html.theme-light .pf-wrap .ccq { background: #fff; border-color: rgba(17, 24, 39, .18); }
+html.theme-light .pf-wrap .ccl li:hover { background: #eef1f9; }
+html.theme-light .pf-wrap .ccl li[aria-selected="true"] { background: #e6ecfb; }
+html.theme-light .pf-wrap .pf-warn { color: #B42318; }
+html.theme-light .pf-wrap .pf-warn.on.other { color: #92400E; }

@@ -1,0 +1,25 @@
+/* pricing: the currency is its own flex item and always moves with the number.
+   The whole price row grows on hover/tap, so the label can never be covered by the number. */
+.pr-now{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  flex-wrap:wrap;
+  column-gap:.34em;
+  row-gap:2px;
+  padding:0 6px;
+  max-width:100%;
+  transition:transform var(--t,.55s) var(--e,cubic-bezier(.2,.8,.2,1)) .06s;
+}
+.pr-now b{flex:0 0 auto;min-width:0;white-space:nowrap}
+.pr-now .pr-cur{flex:0 0 auto;white-space:nowrap}
+/* the dollar sign stays the size and colour of the number it belongs to
+   (same font-size rules as .pr-now b so the two always match) */
+.pr-now .pr-cur--num{font-size:clamp(20px,5.2vw,58px);font-weight:inherit;letter-spacing:inherit;color:inherit}
+@supports (container-type:inline-size){.pr-now .pr-cur--num{font-size:clamp(16px,22cqw,58px)}}
+/* LTR order for dollar prices so the sign stays on the left of the number */
+.pr-now.pr-us{direction:ltr}
+/* grow the row, not the number alone: the label travels with it */
+.pr-card:is(:hover,.touch) .pr-now{transform:translateY(-4px) scale(1.1)}
+.pr-card:is(:hover,.touch) .pr-now b{transform:none;text-shadow:0 0 28px rgba(143,162,255,.55)}
+@media(prefers-reduced-motion:reduce){.pr-now{transition:none}}

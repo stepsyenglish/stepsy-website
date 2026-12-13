@@ -1,0 +1,5 @@
+/* cursor v1 - smaller ring around the pointer; the dot itself is unchanged */
+.cur-ring{width:26px!important;height:26px!important}
+.cur-ring.act{width:42px!important;height:42px!important}
+/* keep the custom cursor visible above any modal/overlay, and never block clicks */
+.cur-dot,.cur-ring{z-index:2147483400!important;pointer-events:none!important}

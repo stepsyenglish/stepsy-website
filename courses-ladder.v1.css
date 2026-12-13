@@ -1,0 +1,248 @@
+/* STEPSY — courses ladder (static rebuild of the design preview).
+   Palette, type and radii follow the site's own tokens; no new colours. */
+.ldr {
+  --ldr-line: rgba(223, 231, 255, 0.12);
+  --ldr-mute: #9aa4c4;
+  --ldr-gold: #ffd75e;
+  --ldr-gold-line: rgba(255, 215, 94, 0.55);
+  --ldr-gold-ring: rgba(255, 215, 94, 0.18);
+  --ldr-gold-glow: rgba(255, 215, 94, 0.1);
+  --ldr-glass: linear-gradient(145deg, rgba(27, 35, 64, 0.62), rgba(10, 14, 30, 0.8));
+  --ldr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 18px;
+}
+.ldr-sub {
+  margin: 10px 0 0;
+  max-width: 62ch;
+  font-size: clamp(13.5px, 1.15vw, 16px);
+  line-height: 1.8;
+  color: var(--ldr-mute);
+}
+.ldr-hint {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--ldr-mute);
+}
+.ldr-stairs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  align-items: end;
+  margin: 12px 0 0;
+  border-bottom: 1px solid rgba(223, 231, 255, 0.18);
+}
+.ldr-stair {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 120px;
+  padding: 12px 14px;
+  border-radius: 16px 16px 6px 6px;
+  border: 1px solid var(--ldr-line);
+  background: var(--ldr-glass);
+  color: inherit;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  text-decoration: none;
+  transition: border-color 0.35s var(--ldr-ease), box-shadow 0.35s var(--ldr-ease), transform 0.35s var(--ldr-ease);
+}
+.ldr-stair:nth-child(2) { height: 158px; }
+.ldr-stair:nth-child(3) { height: 196px; }
+.ldr-stair:nth-child(4) { height: 234px; }
+.ldr-stair:hover,
+.ldr-stair:focus-visible {
+  border-color: rgba(143, 162, 255, 0.55);
+  transform: translateY(-3px);
+  outline: none;
+}
+.ldr-stair-tag {
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ldr-mute);
+}
+.ldr-stair-b { display: flex; flex-direction: column; gap: 2px; }
+.ldr-range {
+  font-family: 'IBM Plex Sans', 'Cairo', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.ldr-stage { font-size: 15px; font-weight: 700; }
+
+/* the stairs set data-stage from JS so a tap never navigates to the anchor
+   (the page used to jump); :target stays as the no-JS fallback */
+.ldr-ladder[data-stage="0"] .ldr-stair:nth-child(1),
+.ldr-ladder[data-stage="1"] .ldr-stair:nth-child(2),
+.ldr-ladder[data-stage="2"] .ldr-stair:nth-child(3),
+.ldr-ladder[data-stage="3"] .ldr-stair:nth-child(4),
+.ldr-ladder:not([data-stage]):has(#level-1:target, #level-2:target, #level-3:target) .ldr-stair:nth-child(1),
+.ldr-ladder:not([data-stage]):has(#level-4:target, #level-5:target, #level-6:target) .ldr-stair:nth-child(2),
+.ldr-ladder:not([data-stage]):has(#level-7:target, #level-8:target, #level-9:target) .ldr-stair:nth-child(3),
+.ldr-ladder:not([data-stage]):has(#level-10:target, #level-11:target, #level-12:target) .ldr-stair:nth-child(4),
+.ldr-ladder:not([data-stage]):not(:has(:target)) .ldr-stair:nth-child(1) {
+  border-color: var(--ldr-gold-line);
+  box-shadow: 0 0 0 1px var(--ldr-gold-ring), 0 18px 40px var(--ldr-gold-glow);
+}
+.ldr-ladder[data-stage="0"] .ldr-stair:nth-child(1) .ldr-range,
+.ldr-ladder[data-stage="1"] .ldr-stair:nth-child(2) .ldr-range,
+.ldr-ladder[data-stage="2"] .ldr-stair:nth-child(3) .ldr-range,
+.ldr-ladder[data-stage="3"] .ldr-stair:nth-child(4) .ldr-range,
+.ldr-ladder:not([data-stage]):has(#level-1:target, #level-2:target, #level-3:target) .ldr-stair:nth-child(1) .ldr-range,
+.ldr-ladder:not([data-stage]):has(#level-4:target, #level-5:target, #level-6:target) .ldr-stair:nth-child(2) .ldr-range,
+.ldr-ladder:not([data-stage]):has(#level-7:target, #level-8:target, #level-9:target) .ldr-stair:nth-child(3) .ldr-range,
+.ldr-ladder:not([data-stage]):has(#level-10:target, #level-11:target, #level-12:target) .ldr-stair:nth-child(4) .ldr-range,
+.ldr-ladder:not([data-stage]):not(:has(:target)) .ldr-stair:nth-child(1) .ldr-range {
+  color: var(--ldr-gold);
+}
+
+.ldr-panel { display: none; }
+.ldr-ladder[data-stage="0"] .ldr-panel:nth-child(1),
+.ldr-ladder[data-stage="1"] .ldr-panel:nth-child(2),
+.ldr-ladder[data-stage="2"] .ldr-panel:nth-child(3),
+.ldr-ladder[data-stage="3"] .ldr-panel:nth-child(4),
+.ldr-ladder:not([data-stage]):has(#level-1:target, #level-2:target, #level-3:target) .ldr-panel:nth-child(1),
+.ldr-ladder:not([data-stage]):has(#level-4:target, #level-5:target, #level-6:target) .ldr-panel:nth-child(2),
+.ldr-ladder:not([data-stage]):has(#level-7:target, #level-8:target, #level-9:target) .ldr-panel:nth-child(3),
+.ldr-ladder:not([data-stage]):has(#level-10:target, #level-11:target, #level-12:target) .ldr-panel:nth-child(4),
+.ldr-ladder:not([data-stage]):not(:has(:target)) .ldr-panel:nth-child(1) {
+  display: block;
+}
+
+.ldr-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.ldr-card {
+  position: relative;
+  padding: 16px 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--ldr-line);
+  background: var(--ldr-glass);
+  scroll-margin-top: 90px;
+}
+.ldr-card:target { border-color: var(--ldr-gold-line); }
+.ldr-pill {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 162, 255, 0.3);
+  background: rgba(143, 162, 255, 0.14);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ldr-card h3 {
+  margin: 10px 0 4px;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.ldr-lead {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--ldr-mute);
+}
+.ldr-card ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.ldr-card li { margin: 3px 0; }
+.ldr-hash {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--ldr-line);
+  color: var(--ldr-mute);
+  font-family: 'IBM Plex Sans', 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ldr-hash:hover,
+.ldr-hash:focus-visible { color: var(--ldr-gold); border-color: var(--ldr-gold-line); outline: none; }
+.ldr-free { margin: 14px 0 0; font-size: 13.5px; font-weight: 600; }
+.ldr-ph {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* the old course UI inside the price accordions stays in the DOM for the
+   existing scripts, but is never shown */
+#tabs, #course-box, #adv-tabs, #adv-box { display: none !important; }
+#acc-basic .acc-h, #acc-adv .acc-h { display: none !important; }
+#acc-basic .acc-b, #acc-adv .acc-b { display: block !important; max-height: none !important; overflow: visible !important; }
+#acc-basic, #acc-adv { padding: 0; }
+/* one price panel per row so the advanced panel reads as its own panel below the ladder */
+#courses .acc-list { grid-template-columns: 1fr !important; }
+
+@media (max-width: 720px) {
+  .ldr-stairs { gap: 7px; margin-top: 20px; }
+  .ldr-stair { height: 84px; padding: 8px; border-radius: 12px 12px 4px 4px; gap: 6px; }
+  .ldr-stair:nth-child(2) { height: 106px; }
+  .ldr-stair:nth-child(3) { height: 128px; }
+  .ldr-stair:nth-child(4) { height: 150px; }
+  .ldr-stair-tag { display: none; }
+  .ldr-range { font-size: 19px; }
+  .ldr-stage { font-size: 11.5px; line-height: 1.35; font-weight: 600; }
+  .ldr-cards { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+  .ldr-card { padding: 13px 14px 14px; }
+  .ldr-card h3 { font-size: 17px; margin: 8px 0 2px; }
+  .ldr-card ul { font-size: 13.5px; line-height: 1.7; }
+  .ldr-pill { font-size: 11.5px; padding: 1px 10px; }
+  .ldr-lead { font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldr-stair, .ldr-hash { transition: none !important; }
+  .ldr-stair:hover, .ldr-stair:focus-visible { transform: none; }
+}
+
+/* one prices panel with two range groups */
+#pricing .ldr-ph { margin: 18px 0 8px; }
+#pricing .ldr-ph#ldrBasicH { margin-top: 2px; }
+#courses .acc-b .pr-grid.pr-adv { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 760px; margin: 14px auto 0 !important; }
+@media (max-width: 800px) { #courses .acc-b .pr-grid.pr-adv { grid-template-columns: 1fr !important; max-width: 420px; } }
+/* list markers follow the list's own direction, mixed-language points included */
+.ldr-card ul { list-style: none; padding-inline-start: 0; }
+.ldr-card li { position: relative; padding-inline-start: 18px; }
+.ldr-card li[dir="ltr"] { direction: ltr; text-align: left; }
+.ldr-card li::before { content: "\2022"; position: absolute; inset-inline-start: 2px; top: 0; color: inherit; opacity: .85; }
+.ldr-card li bdi { unicode-bidi: isolate; }
+#courses .acc-b p.wa-row { text-align: center !important; }
+
+/* ---- light mode -------------------------------------------------------
+   The ladder was drawn on dark glass only, so with .theme-light on <html>
+   the surfaces stayed dark while the text flipped to ink: unreadable.
+   These rules only touch html.theme-light; the dark look is unchanged. */
+html.theme-light .ldr {
+  --ldr-line: rgba(17, 24, 39, 0.12);
+  --ldr-mute: #4b5563;
+  --ldr-gold: #8a5b00;
+  --ldr-gold-line: rgba(138, 91, 0, 0.55);
+  --ldr-gold-ring: rgba(138, 91, 0, 0.16);
+  --ldr-gold-glow: rgba(138, 91, 0, 0.1);
+  --ldr-glass: linear-gradient(145deg, #ffffff, #f1f4fc);
+}
+html.theme-light .ldr-stair { box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08); }
+html.theme-light .ldr-stair:hover,
+html.theme-light .ldr-stair:focus-visible { box-shadow: 0 18px 40px rgba(17, 24, 39, 0.12); }
+html.theme-light .ldr-card { box-shadow: 0 10px 24px rgba(17, 24, 39, 0.06); }
+/* the prices toggle sits on a pale blue pill in light mode, so its label
+   has to be ink, not the dark-theme white */
+html.theme-light #courses .pr-toggle { color: #111827; border-color: rgba(47, 79, 216, 0.28); background: rgba(47, 79, 216, 0.08); }
+html.theme-light #courses .pr-toggle:hover { background: rgba(47, 79, 216, 0.14); }

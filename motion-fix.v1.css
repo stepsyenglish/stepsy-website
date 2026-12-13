@@ -1,0 +1,24 @@
+/* STEPSY — motion fix.
+   Owner's rule: scroll reveals run once on the way down and stay visible;
+   no card tilts, rotates, skews or uses perspective; the text is readable and
+   never clipped at any moment of the animation, so nothing fades the copy. */
+.rv{
+  opacity:1!important;
+  transform:translateY(12px)!important;
+  transition:transform .35s ease-out!important;
+}
+.rv.in{transform:none!important}
+/* nothing on a card may lean, spin or sit in 3D */
+.ldr-card,.ldr-stair,.pr-card,.acc,.acc-list,.signup,.num-card,.lv,.faq-box{
+  transform-style:flat!important;perspective:none!important;
+}
+/* the struck-through old price keeps its size but no rotation */
+.pr-card:is(:hover,.touch) .pr-old s,
+.pr-card .pr-old s{transform:scale(1.06)!important}
+/* FAQ and prices panels: the copy stays fully visible while the panel opens */
+#courses .acc-b,#courses .pr-panel{opacity:1!important;transition:max-height .26s ease-out,margin-top .26s ease-out!important}
+/* an anchored card never lands under the sticky header */
+[id^="level-"],[id^="course-"],[id^="adv-"],#courses .acc,#pricing .pr-card,.faq-item{scroll-margin-top:96px}
+@media(prefers-reduced-motion:reduce){
+  .rv{transform:none!important;transition:none!important}
+}

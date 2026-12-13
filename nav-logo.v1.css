@@ -1,0 +1,8 @@
+/* nav-logo.v1 - optical centring for the nav logo.
+   The bar is a 3-track grid (pills | logo | «دخول»). Its side tracks size to their content, which
+   differs (three pills vs one pill), so the middle track and the logo inside it sit right of the
+   bar's optical centre on narrow widths. Equal 1fr side tracks put the logo on the bar's centre at
+   every width; the pills and the login pill stay pinned to the edges exactly where they were. */
+header.nav .nav-in{grid-template-columns:1fr auto 1fr!important}
+header.nav .nav-in>.nav-end{justify-self:start!important}
+header.nav .nav-in>#navLogin{justify-self:end!important}

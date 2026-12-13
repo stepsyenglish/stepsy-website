@@ -1,0 +1,15 @@
+/* v42: admin tables as stacked cards, role-choice page */
+.pt-table td.pt-act{display:table-cell;white-space:normal}
+.pt-table td.pt-act .btn{margin:2px}
+.pt-table.pt-gtable{min-width:0;width:100%;display:block}
+.pt-gtable thead{display:none}
+.pt-gtable tbody{display:block}
+.pt-gtable tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:14px 0;border-bottom:1px solid rgba(223,231,255,.09)}
+.pt-gtable tr:last-child{border-bottom:0}
+.pt-gtable td{display:block;padding:0;border:0;white-space:normal;min-width:0}
+.pt-gtable td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.pt-gtable td .pt-in,.pt-gtable td select{width:100%;max-width:none;box-sizing:border-box}
+.pt-gtable td.pt-act{grid-column:1/-1;display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}
+.pt-roles{display:grid;gap:12px;margin-top:22px}
+.pt-role{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:17px;text-decoration:none}
+.pt-skel-t{margin:4px 0 0;font-size:13px}

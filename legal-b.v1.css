@@ -1,0 +1,291 @@
+/* ui-fix.v1.css */
+/* STEPSY ui fixes v1 - loaded last on every page.
+   1. light/dark switch in the top bar, next to the language pill
+   2. light mode: the "are you sure?" dialog is readable
+   3. light mode: drawer icons stay visible
+   4. the student shell's bottom bars clear the browser's own bottom toolbar */
+
+/* 1. theme switch in the bar */
+header.nav .nav-in #themeBtn{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;
+  border-radius:999px!important;border:1px solid rgba(255,255,255,.35)!important;
+  background:transparent!important;color:#FFFFFF!important;cursor:pointer;flex:0 0 auto;
+}
+header.nav .nav-in .nav-end #themeBtn{order:3!important}
+header.nav .nav-in #themeBtn svg{display:block;width:18px;height:18px}
+header.nav .nav-in #themeBtn:hover{border-color:rgba(255,255,255,.6)!important}
+@media(max-width:420px){
+  header.nav .nav-in #themeBtn{width:32px!important;height:32px!important;min-width:32px!important}
+  header.nav .nav-in #themeBtn svg{width:17px;height:17px}
+}
+
+/* 2. dialogs: readable in both modes, and every button keeps a visible label.
+   In light mode the dialog card used to stay navy while the text colour went dark
+   (#4B5563 on #0A0E1C) and the solid button was white-on-white (base .btn paints
+   background:#fff with color:var(--navy), and --navy is #FFFFFF in light mode). */
+html.theme-light .pt-modal-in,
+html.theme-light .pa1-sheet,
+html.theme-light .sx-sheet,
+html.theme-light .pa1-sheet-c{
+  background:#FFFFFF!important;border-color:rgba(17,24,39,.14)!important;
+  box-shadow:0 30px 80px rgba(17,24,39,.22)!important;color:#111827!important;
+}
+html.theme-light .pt-modal-in h2,
+html.theme-light .pt-modal-in h3,
+html.theme-light .pt-modal-in h4,
+html.theme-light .pa1-sheet h2,
+html.theme-light .pa1-sheet h3,
+html.theme-light .pa1-sheet-h h2,
+html.theme-light .sx-sheet h2,
+html.theme-light .sx-sheet h3{color:#111827!important}
+html.theme-light .pt-modal-in p,
+html.theme-light .pt-modal-in .pt-m,
+html.theme-light .pt-modal-in .pt-k,
+html.theme-light .pt-modal-in .pt-note,
+html.theme-light .pt-modal-in .pt-hint,
+html.theme-light .pt-modal-in .pt-sub,
+html.theme-light .pt-modal-in .pt-lv,
+html.theme-light .pt-modal-in .nb-t,
+html.theme-light .pt-modal-in .nb-time,
+html.theme-light .pa1-sheet p,
+html.theme-light .pa1-sheet .pt-m,
+html.theme-light .pa1-sheet .pt-k,
+html.theme-light .sx-sheet p,
+html.theme-light .sx-sheet .sx-k{color:#374151!important}
+html.theme-light .pt-modal-in .pt-v,
+html.theme-light .pt-modal-in b,
+html.theme-light .pt-modal-in strong{color:#111827!important}
+html.theme-light .pt-modal-in .pt-in,
+html.theme-light .pt-modal-in input,
+html.theme-light .pt-modal-in textarea,
+html.theme-light .pt-modal-in select,
+html.theme-light .pa1-sheet .pt-in,
+html.theme-light .pa1-sheet input,
+html.theme-light .sx-sheet input{
+  background:#FFFFFF!important;color:#111827!important;border-color:rgba(17,24,39,.18)!important;
+}
+html.theme-light .pt-modal-in .pt-msg{background:rgba(47,79,216,.08)!important;color:#1F2A44!important}
+html.theme-light .pt-modal-in .pt-row,
+html.theme-light .pt-modal-in .pt-table th,
+html.theme-light .pt-modal-in .pt-table td,
+html.theme-light .pa1-sheet .pt-row{border-color:rgba(17,24,39,.14)!important;color:#111827!important}
+html.theme-light .pt-modal-in .nb-row{border-color:rgba(17,24,39,.14)!important}
+/* solid buttons inside a dialog: dark fill, white label; ghost: transparent with dark label */
+html.theme-light .pt-modal-in .btn,
+html.theme-light .pt-modal-in button.btn,
+html.theme-light .pt-modal-in a.btn,
+html.theme-light .pa1-sheet .btn,
+html.theme-light .sx-sheet .btn,
+html.theme-light .sx-sheet button.btn{
+  background:#111827!important;color:#FFFFFF!important;border-color:#111827!important;
+}
+html.theme-light .pt-modal-in .btn.ghost,
+html.theme-light .pt-modal-in button.btn.ghost,
+html.theme-light .pt-modal-in a.btn.ghost,
+html.theme-light .pa1-sheet .btn.ghost,
+html.theme-light .sx-sheet .btn.ghost{
+  background:transparent!important;color:#111827!important;border-color:rgba(17,24,39,.32)!important;
+}
+html.theme-light .pt-modal-in .btn.danger,
+html.theme-light .pa1-sheet .btn.danger,
+html.theme-light .sx-sheet .btn.danger{background:#C23B31!important;color:#FFFFFF!important;border-color:#C23B31!important}
+/* dark mode: the white pill keeps a dark label and the card keeps light text, stated
+   explicitly so no later stylesheet can leave a label the same colour as its fill. */
+html:not(.theme-light) .pt-modal-in .btn:not(.ghost):not(.danger),
+html:not(.theme-light) .pa1-sheet .btn:not(.ghost):not(.danger),
+html:not(.theme-light) .sx-sheet .btn:not(.ghost):not(.danger){color:#0B1020!important}
+html:not(.theme-light) .pt-modal-in h2,
+html:not(.theme-light) .pt-modal-in h3,
+html:not(.theme-light) .pa1-sheet h2,
+html:not(.theme-light) .sx-sheet h2{color:#EEF1FA!important}
+html:not(.theme-light) .pt-modal-in p,
+html:not(.theme-light) .pt-modal-in .pt-m,
+html:not(.theme-light) .pt-modal-in .pt-k,
+html:not(.theme-light) .pa1-sheet .pt-m,
+html:not(.theme-light) .pa1-sheet .pt-k{color:#9AA4C4!important}
+html:not(.theme-light) .pt-modal-in .btn.ghost,
+html:not(.theme-light) .pa1-sheet .btn.ghost,
+html:not(.theme-light) .sx-sheet .btn.ghost{color:#FFFFFF!important;border-color:rgba(255,255,255,.38)!important}
+
+/* 3. light mode: drawer icons */
+html.theme-light .mn-drawer .mn-links a .mn-ic{background:rgba(47,79,216,.12)!important;color:#1B2340!important}
+html.theme-light .mn-drawer .mn-links a .mn-ic svg{color:#1B2340!important;stroke:currentColor!important}
+.mn-links a .mn-ic svg{color:inherit}
+
+/* 4. on a phone the tab bar sits under the main bar at the top of the screen, so no
+   browser toolbar can ever cover it; the next-session bar keeps the bottom on its own */
+@media(max-width:719px){
+  body.sx-ready .pt-main{height:var(--vv-h,100dvh)!important}
+  body.sx-ready .sx-nav{
+    top:calc(var(--nav-bottom,76px) + 8px)!important;
+    bottom:auto!important;
+    border-radius:0 0 16px 16px;
+    box-shadow:0 12px 26px rgba(0,0,0,.28);
+  }
+  /* content starts under the main bar and the tab bar */
+  body.sx-ready .pt-main{padding-top:calc(var(--nav-bottom,76px) + 84px + env(safe-area-inset-top,0px))!important}
+  /* the next-session bar is alone at the bottom now, lifted clear of the browser toolbar */
+  body.sx-ready #stickyNext{bottom:calc(var(--vv-inset,0px))!important;z-index:80!important}
+  body.sx-ready .sx-main{padding-bottom:calc(78px + var(--vv-inset,0px) + env(safe-area-inset-bottom,0px))!important}
+  body.sx-ready .st-wrap{bottom:calc(86px + var(--vv-inset,0px))!important}
+}
+
+/* 5. the student shell scrolls inside .sx-main, so window.scrollY stays 0 and the
+   bar's wordmark (faded in by --navlogo) never appears; show it on the shell. */
+body.sx-ready header.nav .brand{opacity:1!important}
+
+/* 6. on a phone the bar has four controls on the left (menu, language, theme) plus the
+   wordmark in the centre; keep them from touching by tightening the row and the wordmark */
+@media(max-width:480px){
+  header.nav .nav-in{column-gap:6px!important;grid-template-columns:auto minmax(0,1fr) auto!important}
+  header.nav .nav-in .nav-end{gap:6px!important}
+  header.nav .nav-in #themeBtn{width:30px!important;height:30px!important;min-width:30px!important}
+  header.nav .nav-in #themeBtn svg{width:16px;height:16px}
+  /* the wordmark centres in the space that is actually free, not in the whole bar */
+  header.nav .nav-in .brand{width:auto!important;max-width:104px!important;min-width:0!important;justify-self:center!important}
+}
+
+/* light-fix.v2.css */
+/* STEPSY light mode fixes v1 - public site (index, legal, policy, login, reset).
+   Loaded last on the page. Dark mode is untouched: every rule is scoped to html.theme-light.
+
+   Why: the public pages were designed dark and paint their text with literal white
+   (#fff / rgba(255,255,255,.x)) instead of the theme variables, so switching to the
+   light background left whole blocks white-on-white: the two hero buttons, the
+   animated wordmark, the three stat bubbles, the unselected tabs, every quiz answer,
+   the sign-up heading, the country picker and the social buttons. */
+
+/* ---------- hero ---------- */
+html.theme-light #heroLogo{color:#1B2340}                     /* the wordmark is currentColor */
+html.theme-light .cta a.btn{
+  background:#1B2340!important;color:#FFFFFF!important;border-color:#1B2340!important;
+  box-shadow:0 10px 26px rgba(27,35,64,.22)!important;
+}
+html.theme-light .cta a.btn.ghost{
+  background:transparent!important;color:#111827!important;border-color:rgba(17,24,39,.30)!important;
+  box-shadow:none!important;
+}
+html.theme-light .cta a.btn.ghost:hover{border-color:rgba(17,24,39,.55)!important}
+/* the four "how it works" cards carry a dark gradient surface; on the light page that
+   turned into four dark blocks with dark text inside them */
+html.theme-light .feat{
+  background-image:none!important;background:#FFFFFF!important;
+  border-color:rgba(17,24,39,.10)!important;box-shadow:0 8px 24px rgba(17,24,39,.07)!important;
+}
+html.theme-light .feat .num{color:#6B7488!important}
+html.theme-light .feat b{color:#111827}
+html.theme-light .feat small{color:#4B5563}
+
+/* ---------- stat bubbles ---------- */
+html.theme-light .stats b,
+html.theme-light .stats b span,
+html.theme-light .stats .count,
+html.theme-light .stats .unit{color:#111827!important}
+html.theme-light .stats .st-sub{color:#4B5563!important}
+html.theme-light .stats .certs{color:#374151!important}
+html.theme-light .stats .st-extra{color:#4B5563!important}
+
+/* ---------- tabs (courses levels, pricing plans, geo) ---------- */
+html.theme-light .tab[aria-selected="false"],
+html.theme-light .geo-b[aria-selected="false"]{
+  color:#111827!important;background:transparent!important;border-color:rgba(17,24,39,.22)!important;
+}
+html.theme-light .tab[aria-selected="true"]{
+  background:#2F57C8!important;color:#FFFFFF!important;border-color:#2F57C8!important;
+}
+html.theme-light .geo-b[aria-selected="true"]{
+  background:#FFFFFF!important;color:#1B2340!important;border-color:#1B2340!important;
+}
+
+/* ---------- level test ---------- */
+html.theme-light #quiz .opt{
+  color:#111827!important;background:#FFFFFF!important;border-color:rgba(17,24,39,.16)!important;
+  box-shadow:0 1px 2px rgba(17,24,39,.05);
+}
+html.theme-light #quiz .opt:hover{border-color:rgba(47,87,200,.65)!important}
+html.theme-light #quiz .opt.is-ok{border-color:#12855A!important;background:rgba(18,133,90,.10)!important;color:#0B5B3D!important}
+html.theme-light #quiz .opt.is-no{border-color:#C23B31!important;background:rgba(194,59,49,.08)!important;color:#8E2A22!important}
+html.theme-light #quiz .q-meta{color:#4B5563!important}
+html.theme-light #quiz .btn{color:#111827!important;border-color:rgba(17,24,39,.28)!important;background:transparent!important}
+html.theme-light #quiz #next{background:#1B2340!important;color:#FFFFFF!important;border-color:#1B2340!important}
+html.theme-light #quiz #next:disabled{background:rgba(17,24,39,.10)!important;color:rgba(17,24,39,.68)!important;border-color:transparent!important}
+
+/* ---------- reviews ---------- */
+html.theme-light .review blockquote{color:#1F2937!important}
+html.theme-light .review::after{background:rgba(27,35,64,.10)!important}
+html.theme-light .review figcaption,
+html.theme-light .review .rv-by{color:#4B5563!important}
+
+/* ---------- sign-up form ---------- */
+html.theme-light .signup h3{
+  color:#111827!important;background:rgba(47,79,216,.08)!important;border-color:rgba(47,79,216,.22)!important;
+}
+html.theme-light .signup .agree a{color:#2F4FD8!important}
+html.theme-light .signup input::placeholder{color:#6B7280!important}
+html.theme-light .ccb{
+  color:#111827!important;background:#FFFFFF!important;border-color:rgba(17,24,39,.18)!important;
+}
+html.theme-light .ccb .ccf,
+html.theme-light .ccb .ccd{color:#111827!important}
+
+/* ---------- social row + whatsapp ---------- */
+html.theme-light #soc-row a.btn,
+html.theme-light #soc-row .btn.ghost{
+  color:#111827!important;border-color:rgba(17,24,39,.22)!important;background:transparent!important;
+}
+html.theme-light #soc-row a.btn:hover{border-color:rgba(17,24,39,.5)!important}
+/* white on WhatsApp green is 1.98:1; keep the green, darken the label instead */
+html.theme-light .btn.wa{background:#25D366!important;color:#06301B!important;border-color:#25D366!important}
+html.theme-light .btn.wa svg,
+html.theme-light .btn.wa span{color:#06301B!important}
+html.theme-light .btn.wa:hover{background:#1FBE5A!important}
+
+/* ---------- footer / legal ---------- */
+html.theme-light .foot,
+html.theme-light #foot-copy,
+html.theme-light #foot-line{color:#4B5563!important}
+
+/* ---------- v2: light-mode ambience (hero halo, background orbs and bubbles) ----------
+   The halo (.lb) and the orbs/bubbles are painted with white/light-indigo alphas that only
+   read on the dark background, so in light mode they washed out completely. Same shapes,
+   re-tinted with the light theme's own --glow (#2F4FD8) so they show without hurting text. */
+html.theme-light .lb{background:rgba(47,79,216,.06)!important;border:1px solid rgba(47,79,216,.30)!important;box-shadow:0 0 70px rgba(47,79,216,.20),0 12px 44px rgba(47,79,216,.10)!important}
+html.theme-light .orb{opacity:.50}
+html.theme-light .o1{background:radial-gradient(circle,#5B72F0,transparent 70%)!important}
+html.theme-light .o2{background:radial-gradient(circle,#3B4FB8,transparent 70%)!important}
+html.theme-light .o3{background:radial-gradient(circle,#7C8FF5,transparent 70%)!important;opacity:.40}
+html.theme-light .bb{background:radial-gradient(circle at 30% 28%,rgba(47,79,216,.13),rgba(47,79,216,.05) 55%,rgba(47,79,216,.015))!important;border:1.5px solid rgba(47,79,216,.16)!important}
+
+/* promo-code field: it is the only signup field wrapped in a pill (.pcw) with a gift icon inside.
+   In light mode the wrapper kept its dark-mode glass background (white-on-white) while the inner
+   input painted itself white with the global light input rule, so the field read as a narrow,
+   cut-off white box with the icon behind the text. Make the wrapper the field, and let the inner
+   input be transparent, exactly like the name / whatsapp / email fields. */
+html.theme-light .signup .pcw{
+  background:#fff;
+  border:1px solid rgba(17,24,39,.3);
+  border-radius:999px;
+  height:50px;
+  padding:0 18px;
+}
+html.theme-light .signup .pcw:focus-within{
+  border-color:#3b52d6;
+  box-shadow:0 0 0 3px rgba(59,82,214,.18);
+}
+html.theme-light .signup .pcw input{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:10px 0;
+  height:auto;
+  min-height:0;
+}
+html.theme-light .signup .pcw .pci{color:#6B7280}
+html.theme-light .signup .pcw:focus-within .pci{color:#3b52d6}
+html.theme-light .signup .pcw:has(input.bad){
+  border-color:#dc2626;
+  box-shadow:0 0 0 3px rgba(220,38,38,.15);
+}
+html.theme-light .signup .pcw input.bad{border:0!important;box-shadow:none!important}

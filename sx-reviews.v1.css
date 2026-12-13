@@ -1,0 +1,62 @@
+/* STEPSY — student reviews filmstrip (final build).
+   One full-width strip of compact cards that drifts on its own, pauses on touch,
+   and can be dragged. Reads window.REVIEWS so the site keeps one source of truth. */
+.sx{position:relative;z-index:2;margin-top:6px}
+.sx *{box-sizing:border-box}
+
+.sx-strip{position:relative;overflow:hidden;padding:10px 0 6px;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+.sx-strip-inner{display:flex;gap:20px;width:max-content;will-change:transform}
+.sx-strip-inner.is-dragging{cursor:grabbing}
+.sx-card{position:relative;flex:0 0 auto;margin:0;width:340px;min-height:250px;padding:26px 26px 20px;border-radius:34px;display:flex;flex-direction:column;gap:16px;opacity:.92;transition:opacity .2s var(--ease)}
+@media(hover:hover){.sx-card:hover{opacity:1}}
+.sx-card blockquote{margin:0;font-size:15px;line-height:1.95;color:var(--ink);font-weight:400;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+[dir=rtl] .sx-card blockquote{line-height:2}
+.sx-card.is-long blockquote{font-size:14px;line-height:1.9}
+.sx-q{position:absolute;top:8px;inset-inline-start:18px;font-family:Georgia,'Times New Roman',serif;font-size:52px;line-height:1;color:var(--glow);opacity:.26;pointer-events:none}
+.sx-foot{display:flex;align-items:center;gap:9px;margin-top:auto;color:var(--mute);font-size:13px;font-weight:500}
+.sx-fade{position:absolute;top:0;bottom:0;width:104px;z-index:3;pointer-events:none}
+.sx-fade.l{left:0;background:linear-gradient(90deg,var(--bg),rgba(7,11,24,0))}
+.sx-fade.r{right:0;background:linear-gradient(270deg,var(--bg),rgba(7,11,24,0))}
+.sx-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:13px;margin-top:12px}
+.sx-hint-i{width:16px;height:16px;opacity:.8}
+.sx-hint-t{opacity:.85}
+/* arrows: over the edge fades on desktop, in the row under the strip on mobile */
+.sx-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;padding:0;border-radius:50%;-webkit-tap-highlight-color:transparent;
+  border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;opacity:.88;
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09);
+  transition:opacity .18s var(--ease),transform .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
+.sx-arrow svg{width:20px;height:20px;opacity:.95;transform:none}
+[dir=rtl] .sx-arrow svg{transform:scaleX(-1)}
+@media(hover:hover){.sx-arrow:hover{opacity:1;transform:scale(1.07);border-color:rgba(143,162,255,.5)}}
+.sx-arrow:active{transform:scale(.94)}
+.sx-arrow:focus-visible{outline:2px solid var(--glow);outline-offset:3px;opacity:1}
+.sx-arrow[disabled]{opacity:.3;pointer-events:none;cursor:default}
+html.theme-light .sx-arrow{box-shadow:0 12px 28px rgba(24,34,72,.18),inset 0 1px 0 rgba(255,255,255,.7)}
+
+html.theme-light .sx-card blockquote{color:#1F2937}
+html.theme-light .sx-fade.l{background:linear-gradient(90deg,#F4F6FC,rgba(244,246,252,0))}
+html.theme-light .sx-fade.r{background:linear-gradient(270deg,#F4F6FC,rgba(244,246,252,0))}
+html.theme-light .sx-q{color:#2a3566;opacity:.2}
+
+@media(min-width:801px){
+  .sx-arrow{position:absolute;top:var(--sx-nav-top,120px);z-index:4}
+  .sx-prev{inset-inline-start:16px}
+  .sx-next{inset-inline-end:16px}
+}
+
+@media(max-width:800px){
+  .sx-hint{gap:10px;margin-top:14px}
+  .sx-arrow{width:40px;height:40px;opacity:1}
+  .sx-arrow svg{width:18px;height:18px}
+  .sx-strip .sx-card{width:78vw;min-height:230px;padding:22px 20px 18px;border-radius:28px}
+  .sx-card blockquote{font-size:14.5px;line-height:1.95;-webkit-line-clamp:7}
+  .sx-card.is-long blockquote{font-size:13.5px;line-height:1.9}
+  .sx-fade{width:30px}
+  .sx-q{font-size:44px;top:4px;inset-inline-start:14px}
+}
+
+/* reduced motion is handled in the script: no drift, instant one-card steps */
+@media(prefers-reduced-motion:reduce){
+  .sx-arrow{transition:none}
+}

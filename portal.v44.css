@@ -1,0 +1,10 @@
+/* v44: admin first screen + clickable stat numbers.
+   The section search and the new student search sit side by side on one row and
+   wrap on a phone; the stat cards that carry a number become buttons that open
+   the section they count. Nothing else is restyled here. */
+.pt-adm-search{display:flex;flex-wrap:wrap;gap:10px}
+.pt-adm-search input{flex:1 1 240px;width:auto}
+.pt-num-link{cursor:pointer}
+.pt-num-link:hover{border-color:rgba(143,162,255,.55)}
+.pt-num-link:focus-visible{outline:2px solid rgba(143,162,255,.7);outline-offset:3px}
+@media (hover:none){.pt-num-link:hover{border-color:inherit}}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STEPSY | دخول</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="theme.v1.js?v=45a16339"></script>
+<link rel="stylesheet" href="/bundle-login.v1.css?v=0bc37bf5">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1B2340">
+
+<script src="theme-bar.v1.js?v=d01e946e"></script>
+
+<link rel="preconnect" href="https://gragwxrldlovyncaawye.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://gragwxrldlovyncaawye.supabase.co">
+
+
+<link rel="stylesheet" href="/tap.v1.css?v=0adf6152">
+<link rel="stylesheet" href="/pwa-fix.v1.css?v=e44a3e24">
+<link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
+<link rel="stylesheet" href="/eye-right.v1.css?v=8ab24ac8">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
+</head>
+<body class="pt pt-auth">
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="nav-end">
+    <button type="button" class="mn-btn" id="mnBtn" aria-label="القائمة" aria-expanded="false" aria-controls="mnDrawer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" class="btn sm ghost" id="lang">EN</button>
+    </div>
+    <a href="/" class="btn sm ghost nav-home" data-p="menu_home"></a>
+    <a href="/" class="brand" aria-label="STEPSY" data-logo="nav"></a>
+  </div>
+</header>
+
+<main class="pt-main">
+  <div class="wrap">
+    <section class="glass pt-card pt-login">
+      <h1 class="pt-h" id="lpTitle" data-p="login_h"></h1>
+      <p class="pt-sub" id="lpSub" data-p="login_sub"></p>
+      <div class="lp-tabs" role="tablist" aria-label="role">
+        <button type="button" class="lp-tab on" role="tab" aria-selected="true" data-role="student" data-p="role_student"></button>
+        <button type="button" class="lp-tab" role="tab" aria-selected="false" data-role="teacher" data-p="role_teacher"></button>
+        <button type="button" class="lp-tab" role="tab" aria-selected="false" data-role="admin" data-p="role_admin"></button>
+      </div>
+      <form class="pt-form" method="post" action="/api/login" novalidate>
+      <input type="hidden" name="_native" value="1">
+      <input type="hidden" name="tab" id="lpTab" value="student">
+        <label><span data-p="f_email"></span><input type="text" name="email" dir="ltr" placeholder="STU-1001 / name@email.com" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+        <label><span data-p="f_pass"></span><input type="password" name="password" dir="ltr" autocomplete="current-password"></label>
+        <button class="btn" type="submit" data-p="f_login"></button>
+      </form>
+      <p class="pt-msg" id="lpMsg" role="alert" aria-live="polite" style="display:none"></p>
+    </section>
+    <div class="pt-foot"><a href="/" data-p="foot_site"></a><a href="/legal" data-p="login_foot"></a></div>
+  </div>
+</main>
+
+<div class="mn-scrim" id="mnScrim"></div>
+<aside class="mn-drawer" id="mnDrawer" aria-hidden="true" inert>
+  <div class="mn-head">
+    <span class="brand" data-logo="nav"></span>
+    <button type="button" class="mn-x" id="mnClose" aria-label="إغلاق">×</button>
+  </div>
+  <nav class="mn-links">
+    <a href="/"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span data-p="menu_home"></span></a>
+<div class="mn-sep" aria-hidden="true" style="height:1px;background:rgba(255,255,255,.16);margin:6px 8px"></div>
+    <a href="/student"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span data-p="role_student"></span></a>
+    <a href="/teacher"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span data-p="role_teacher"></span></a>
+    <a href="/admin"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span data-p="role_admin"></span></a>
+  </nav>
+</aside>
+
+<script src="logo.v3.js?v=2b979482"></script>
+<script>try{document.querySelectorAll('[data-logo]').forEach(function(e){e.innerHTML=window.STEPSY_LOGO(e.dataset.logo)});window.STEPSY_LAYOUT()}catch(e){}</script>
+<script src="portal.v6.js?v=b1f9295b"></script>
+<script src="legal.v3.js?v=e1b89511"></script>
+<script src="login.v2.js?v=f7cc8854"></script>
+<script src="supabase.v2.js?v=41d8bb73"></script>
+<script src="login-page.v1.js?v=cc00e315"></script>
+<script src="loginguard.v1.js?v=e5d4f089"></script>
+<script src="digits.v1.js?v=02b88d84"></script>
+<script src="pwbadge.v1.js?v=2bf850cc"></script>
+<script src="pw-eye.v1.js?v=b4037940"></script>
+<script src="/title-lang.v1.js?v=b82b53db"></script>
+</body>
+</html>

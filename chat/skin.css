@@ -1,0 +1,114 @@
+/* STEPSY chat — one structure, two themes: Ink for dark, Paper for light.
+   Both use the site's own tokens (navy base, STEPSY blue #2F4FD8 / glow #8FA2FF,
+   gold #ffd479 as accent only, IBM Plex Sans Arabic) and follow the site's light/dark
+   handling: dark by default, html.theme-light for light.
+   Theme follows the site: html.theme-light picks Paper, otherwise Ink. */
+
+html{--plex:"IBM Plex Sans Arabic","IBM Plex Sans","Cairo","Segoe UI",Tahoma,system-ui,sans-serif}
+body{font-family:var(--plex)}
+
+/* ============================ DIRECTION A — INK ============================ */
+/* navy base, glass list, blue bubbles, gold only for attention */
+html:not(.theme-light){
+  --brand:#2F4FD8;--brand-2:#8FA2FF;
+  --bg-list:rgba(27,35,64,.72);--bg-thread:#070B18;
+  --bar:rgba(7,11,24,.72);
+  --line:rgba(223,231,255,.12);
+  --muted:#9AA4C4;
+  --bubble-theirs:#1B2340;--bubble-mine:#2F4FD8;
+  --ink:#EEF1FA;--gold:#ffd479;--shadow:0 1px 2px rgba(0,0,0,.35);
+  --edge:3px;
+}
+html:not(.theme-light) body{
+  background:radial-gradient(1200px 600px at 70% -10%,#1b2440 0%,#0b1020 55%,#070a14 100%);
+  color:var(--ink);
+}
+html:not(.theme-light) .list-pane{
+  background:linear-gradient(180deg,rgba(27,35,64,.78),rgba(11,16,32,.86));
+  backdrop-filter:blur(14px);
+}
+html:not(.theme-light) .bar{background:var(--bar);color:var(--ink)}
+html:not(.theme-light) .bar h1{font-weight:700;letter-spacing:.01em}
+html:not(.theme-light) .icon{background:rgba(143,162,255,.08);border-color:var(--line);color:#DFE7FF}
+html:not(.theme-light) .chip{background:rgba(255,212,121,.14);color:var(--gold)}
+html:not(.theme-light) .threads li{border-bottom:1px solid rgba(223,231,255,.07)}
+html:not(.theme-light) .threads li:active{background:rgba(143,162,255,.08)}
+html:not(.theme-light) .threads li[aria-selected="true"]{background:rgba(47,79,216,.18);
+  box-shadow:inset var(--edge) 0 0 var(--gold)}
+html:not(.theme-light) .avatar{background:linear-gradient(160deg,#2F4FD8,#1B2340);
+  border:1px solid rgba(143,162,255,.35)}
+html:not(.theme-light) .row-title{color:var(--ink)}
+html:not(.theme-light) .row-preview{color:#8E99BC}
+html:not(.theme-light) .row-time{color:#7C87A8}
+html:not(.theme-light) .badge{background:var(--gold);color:#0b1020}
+html:not(.theme-light) .messages{background:
+  radial-gradient(900px 500px at 50% -20%,rgba(47,79,216,.22),transparent 60%),
+  radial-gradient(700px 400px at 100% 110%,rgba(143,162,255,.10),transparent 60%)}
+html:not(.theme-light) .day{background:rgba(143,162,255,.14);color:#C9D3F2;box-shadow:none}
+html:not(.theme-light) .msg{box-shadow:var(--shadow)}
+html:not(.theme-light) .msg.theirs{background:var(--bubble-theirs);border:1px solid rgba(223,231,255,.10);color:var(--ink)}
+html:not(.theme-light) .msg.mine{background:linear-gradient(150deg,#2F4FD8,#2440B8);color:#fff;border:1px solid rgba(143,162,255,.35)}
+html:not(.theme-light) .msg .who{color:var(--brand-2)}
+html:not(.theme-light) .msg.mine .stamp{color:rgba(255,255,255,.72)}
+html:not(.theme-light) .msg.theirs .stamp{color:#8E99BC}
+html:not(.theme-light) .msg.failed{background:rgba(255,143,143,.16);border-color:rgba(255,143,143,.5)}
+html:not(.theme-light) .composer{background:var(--bar);border-top-color:var(--line)}
+html:not(.theme-light) .composer textarea{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink)}
+html:not(.theme-light) .composer textarea::placeholder{color:#7C87A8}
+html:not(.theme-light) .send{background:var(--brand);box-shadow:0 6px 18px rgba(47,79,216,.45)}
+html:not(.theme-light) .new-pill{background:var(--brand);color:#fff}
+html:not(.theme-light) .attach-strip{background:rgba(7,11,24,.6);border-top-color:var(--line);color:#8E99BC}
+html:not(.theme-light) .thread-empty{color:#8E99BC}
+html:not(.theme-light) .notice{background:rgba(255,143,143,.12);color:#ffb3ac;border-top-color:rgba(255,143,143,.3)}
+html:not(.theme-light) .banner{background:rgba(255,212,121,.12);border-bottom-color:rgba(255,212,121,.3);color:#ffe6ad}
+html:not(.theme-light) .msg .imgchip{background:rgba(143,162,255,.16);color:#C9D3F2}
+
+/* ============================ DIRECTION B — PAPER ============================ */
+/* light-first: white surfaces, STEPSY blue carries identity, gold stays rare */
+html.theme-light{
+  --brand:#2F4FD8;--brand-2:#2F4FD8;
+  --bg-list:#FFFFFF;--bg-thread:#F4F6FC;--bar:#FFFFFF;
+  --line:#E4E9F7;--muted:#55617A;
+  --bubble-theirs:#FFFFFF;--bubble-mine:#2F4FD8;
+  --ink:#111827;--gold:#ffd479;--shadow:0 1px 2px rgba(27,35,64,.08);
+  --edge:3px;
+}
+html.theme-light body{background:#F4F6FC;color:#111827}
+html.theme-light .list-pane{background:#fff;border-inline-end:1px solid #E4E9F7}
+html.theme-light .bar{background:#fff;border-bottom:1px solid #E4E9F7;color:#111827}
+html.theme-light .bar h1{font-weight:800;letter-spacing:0}
+html.theme-light .icon{background:#fff;border-color:#E4E9F7;color:#1B2340}
+html.theme-light .chip{background:#EEF2FF;color:#2F4FD8}
+html.theme-light .threads li{border-bottom:1px solid #F1F4FB}
+html.theme-light .threads li:active{background:#F7F9FE}
+html.theme-light .threads li[aria-selected="true"]{background:#EEF2FF;
+  box-shadow:inset var(--edge) 0 0 #2F4FD8}
+html.theme-light .avatar{background:linear-gradient(160deg,#2F4FD8,#6B84FF);border:0}
+html.theme-light .row-title{color:#1B2340}
+html.theme-light .row-preview{color:#55617A}
+html.theme-light .row-time{color:#7A869F}
+html.theme-light .badge{background:#2F4FD8;color:#fff}
+html.theme-light .badge:not(:empty){background:#2F4FD8}
+html.theme-light .messages{background:
+  linear-gradient(#F4F6FC,#F4F6FC),
+  repeating-linear-gradient(0deg,rgba(47,79,216,.045) 0 1px,transparent 1px 26px)}
+html.theme-light .messages{background-attachment:local}
+html.theme-light .day{background:#E4E9F7;color:#4B5563;box-shadow:none}
+html.theme-light .msg{border-radius:14px}
+html.theme-light .msg.theirs{background:#fff;border:1px solid #E4E9F7;color:#1B2340;
+  border-start-start-radius:4px}
+html.theme-light .msg.mine{background:#2F4FD8;color:#fff;border:0;border-start-end-radius:4px;
+  box-shadow:0 2px 8px rgba(47,79,216,.22)}
+html.theme-light .msg .who{color:#2F4FD8}
+html.theme-light .msg.mine .stamp{color:rgba(255,255,255,.75)}
+html.theme-light .msg.theirs .stamp{color:#7A869F}
+html.theme-light .msg.failed{background:#FEF2F2;border-color:#FECACA}
+html.theme-light .composer{background:#fff;border-top:1px solid #E4E9F7}
+html.theme-light .composer textarea{background:#F7F9FE;border-color:#E4E9F7;color:#111827}
+html.theme-light .send{background:#2F4FD8;box-shadow:0 6px 16px rgba(47,79,216,.28)}
+html.theme-light .new-pill{background:#2F4FD8}
+html.theme-light .attach-strip{background:#fff;border-top:1px solid #E4E9F7;color:#55617A}
+html.theme-light .thread-empty{color:#7A869F}
+html.theme-light .notice{background:#FEF2F2;color:#991B1B;border-top-color:#FECACA}
+html.theme-light .banner{background:#FFF8E6;border-bottom-color:#FFE9AE;color:#6B5510}
+html.theme-light .msg .imgchip{background:#EEF2FF;color:#2F4FD8}

@@ -1,0 +1,5 @@
+/* show/hide password pill: solid background so it stays readable on any field colour (incl. Chrome autofill) */
+.pt-pwin .pt-eye,.pt-form .pt-eye{background:#1d2547!important;color:#eef1ff!important;border:1px solid rgba(143,162,255,.55)!important;opacity:1!important;font-weight:700!important;text-shadow:none!important}
+.pt-pwin .pt-eye:hover,.pt-form .pt-eye:hover{background:#27315f!important;color:#fff!important}
+html.theme-light .pt-pwin .pt-eye,html.theme-light .pt-form .pt-eye{background:#e8ecff!important;color:#1f2a5a!important;border:1px solid rgba(47,79,216,.5)!important}
+html.theme-light .pt-pwin .pt-eye:hover,html.theme-light .pt-form .pt-eye:hover{background:#d9e0ff!important;color:#101a44!important}

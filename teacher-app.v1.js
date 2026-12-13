@@ -1,0 +1,1117 @@
+/* STEPSY — teacher app v1. Teacher page only (teacher.html).
+   Own file: it does not touch portal-live.*.js, so the student and admin pages are unaffected.
+   Four screens (النهاردة / طلابي / الواجبات / حسابي) built from live Supabase data:
+   today's sessions, a 3-step attendance sheet, groups + roster, homework grading out of 10,
+   and the monthly earnings card (held sessions only; cancelled and unrecorded are not paid). */
+(function () {
+  if (!/teacher/.test(location.pathname)) return;
+
+  var SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
+  var SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+  var LANG_KEY = 'stepsy-lang';
+  var GRADE_MAX = 10;
+  /* the grade box takes a typed number from any keyboard: Arabic-Indic (٨) and Persian digits are
+     converted to Latin before saving, and the 10..0 list next to it fills the same box (10 first,
+     the grade teachers give most). */
+  function normDigits(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+      .replace(/[\u066B\u060C,]/g, '.')
+      .replace(/[^0-9.]/g, '');
+  }
+  function gradeOpts(cur) {
+    var h = '<option value="">—</option>';
+    for (var i = GRADE_MAX; i >= 0; i--) {
+      h += '<option value="' + i + '"' + (cur != null && Number(cur) === i ? ' selected' : '') + '>' + i + '</option>';
+    }
+    return h;
+  }
+
+  /* one client for the whole page: portal-live builds its own, so wrap createClient and hand
+     every caller the same instance (two GoTrueClient instances race on the same storage key) */
+  var SBX = (function () {
+    var made = {}, cur = null;
+    function wrap(lib) {
+      if (!lib || typeof lib.createClient !== 'function' || lib.createClient.__thShared) return lib;
+      var orig = lib.createClient;
+      var fn = function (url, key) {
+        var k = String(url) + '|' + String(key);
+        if (!made[k]) made[k] = orig.apply(lib, arguments);
+        return made[k];
+      };
+      fn.__thShared = 1;
+      try { lib.createClient = fn; } catch (e) {}
+      return lib;
+    }
+    if (window.supabase) cur = wrap(window.supabase);
+    else {
+      try {
+        Object.defineProperty(window, 'supabase', {
+          configurable: true,
+          get: function () { return cur; },
+          set: function (v) { cur = wrap(v); }
+        });
+      } catch (e) {}
+    }
+    return {
+      adopt: function () { if (window.supabase) cur = wrap(window.supabase); return cur; },
+      ready: function () { return !!(cur && typeof cur.createClient === 'function'); },
+      get: function (u, k) { return cur ? cur.createClient(u, k) : null; }
+    };
+  })();
+
+  var S = {
+    ar: {
+      nav_today: 'النهاردة', nav_students: 'طلابي', nav_hw: 'الواجبات', nav_me: 'حسابي',
+      role: 'مدرس', greet_m: 'صباح الخير', greet_e: 'مساء الخير',
+      today_h: 'حصص النهاردة', upcoming_h: 'حصص جاية', none_today: 'مفيش حصص النهاردة',
+      none_upcoming: 'مفيش حصص مجدولة جاية',
+      bn_open_k: 'حصتك النهاردة', bn_open_sub: '{g} · {t}', bn_open_btn: 'افتح كشف الحضور',
+      bn_grade_k: 'تسليمات مستنية تصحيح', bn_grade_sub: 'عندك {n} تسليم مستني درجة', bn_grade_btn: 'صحّح دلوقتي',
+      bn_missed_k: 'حصص فاتت من غير تسجيل', bn_missed_sub: '{n} حصة عدّت ولسه متسجلتش', bn_missed_btn: 'سجّلها',
+      bn_calm_k: 'كل حاجة متسجلة', bn_calm_sub: 'مفيش حاجة مستنية منك دلوقتي',
+      k_today: 'حصص النهاردة', k_students: 'طلابي', k_tograde: 'للتصحيح', k_due: 'مستحقات الشهر',
+      status_scheduled: 'مجدولة', status_held: 'اتسجلت', status_cancelled: 'ملغية', status_done: 'خلصت', status_postponed: 'مؤجلة',
+      act_sheet: 'كشف الحضور', act_grade: 'تصحيح', act_open: 'افتح',
+      groups_h: 'الجروبات', group_students: 'طالب', no_groups: 'مفيش جروبات مربوطة بحسابك',
+      back: 'رجوع', students_h: 'الطلاب', score: 'سكوري', progress: 'التقدم', level: 'المستوى',
+      k_held_month: '{n} مسجّلة الشهر ده',
+      hw_h: 'الواجبات', hw_all: 'الكل', hw_todo: 'للتصحيح', hw_none: 'مفيش واجبات', hw_none_todo: 'مفيش واجب مستني تصحيح',
+      hw_sub_count: '{a} من {b} سلّموا', hw_ungraded: '{n} للتصحيح', hw_due: 'آخر ميعاد {d}', hw_nosubs: 'مستني تسليم', na_day: 'اليوم', na_month: 'الشهر', na_year: 'السنة', na_hour: 'الساعة', na_min: 'الدقيقة', na_ampm: 'ص/م', na_due_pick: 'اختار الميعاد', dp_prev: 'الشهر اللي فات', dp_next: 'الشهر اللي جاي', dp_today: 'النهاردة', dp_tomorrow: 'بكرة', dp_week: 'الأسبوع الجاي', dp_other: 'وقت تاني', dp_done: 'تمام',
+      subs_h: 'التسليمات', sub_none: 'مفيش تسليمات على الواجب ده', sub_pending: 'مستني تصحيح', sub_draft: 'ماسلمش',
+      grade: 'الدرجة', comment: 'تعليق للطالب', save: 'حفظ', saved: 'اتحفظ', grade_req: 'اختار الدرجة الأول',
+      unset: 'مسح الدرجة', unset_q: 'تمسح الدرجة وترجع الواجب للطالب؟ الكومنت اللي فوق هيتبعتله كسبب (اختياري).', unset_yes: 'امسح وارجعه', unset_no: 'لأ', unset_done: 'الدرجة اتشالت والواجب رجع للطالب', unset_fail: 'مقدرناش نمسح الدرجة، جرّب تاني', returned_tag: 'رجع للطالب',
+      out_of: 'من {n}',
+      me_h: 'حسابي', me_rate: 'سعر الحصة', me_code: 'الكود', me_groups: 'جروبات',
+      earn_h: 'مستحقات الشهر', earn_sessions: 'حصص اتسجلت', earn_hours: 'ساعات', hour1: 'ساعة', group1: 'جروب', student1: 'طالب', earn_cancel: 'حصص ملغية (مش محسوبة)',
+      earn_est: 'تقديري — لسه متسجلش في كشف الرواتب', earn_payroll: 'من كشف الرواتب', earn_none: 'لسه مفيش حصص مسجلة الشهر ده',
+      earn_paid: 'مدفوع', earn_due: 'متبقي', egp: 'ج.م', earn_rows: 'آخر الحصص', no_rows: 'مفيش حصص مسجلة',
+      leave_h: 'طلبات إجازتي', leave_none: 'مفيش طلبات', leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
+      out: 'تسجيل الخروج', sheet_h: 'كشف حضور', sheet_sub: '{g} · {t}', sheet_hint: 'الطلاب حاضرين افتراضيًا. دوس على الطالب اللي غاب.',
+      present: 'حاضر', absent: 'غايب', save_sheet: 'احفظ الحضور', sheet_ok: 'اتسجل الحضور والحصة اتحسبت',
+      err: 'مش قادرين نجيب البيانات دلوقتي', retry: 'حاول تاني', loading: 'بنجهز…',
+      err_net: 'النت قطع وإحنا بنجيب بياناتك', err_net_sub: 'مفيش حاجة ضاعت — دوس «حاول تاني» أو حدّث الصفحة.',
+      all_present: 'كله حاضر',
+      na_new: 'واجب جديد', na_h: 'واجب جديد',
+      na_group: 'الجروب', na_title: 'عنوان الواجب', na_instr: 'تعليمات (اختياري)',
+      na_due: 'آخر ميعاد', na_file: 'مرفق (اختياري)', na_save: 'انشر الواجب', na_cancel: 'إلغاء',
+      na_need_group: 'اختار الجروب', na_need_title: 'اكتب عنوان الواجب', na_need_due: 'حدد آخر ميعاد',
+      na_file_big: 'الملف أكبر من 5 ميجا', na_file_type: 'الملف لازم يكون صورة أو PDF',
+      na_uploading: 'بنرفع الملف…', na_created: 'الواجب اتنشر',
+      as_del: 'حذف الواجب', as_del_q: 'تحذف الواجب؟ هيختفي من عند كل الطلاب ومش هينفع ترجعه.', as_del_yes: 'احذف', as_del_no: 'سيبه',
+      as_del_blocked: 'في طلاب سلّموا، فمش هينفع تحذف الواجب.', as_del_done: 'اتحذف الواجب', as_del_fail: 'مش هينفع نحذفه',
+      na_hint: 'الطلاب هيشوفوه في واجباتهم على طول، وتقدر تصحح التسليمات من نفس الشاشة.'
+    },
+    en: {
+      nav_today: 'Today', nav_students: 'My students', nav_hw: 'Homework', nav_me: 'Account',
+      role: 'Teacher', greet_m: 'Good morning', greet_e: 'Good evening',
+      today_h: "Today's sessions", upcoming_h: 'Upcoming', none_today: 'No sessions today',
+      none_upcoming: 'No upcoming sessions',
+      bn_open_k: 'Your session today', bn_open_sub: '{g} · {t}', bn_open_btn: 'Open attendance',
+      bn_grade_k: 'Submissions to grade', bn_grade_sub: '{n} waiting for a grade', bn_grade_btn: 'Grade now',
+      bn_missed_k: 'Sessions not recorded', bn_missed_sub: '{n} passed without a record', bn_missed_btn: 'Record them',
+      bn_calm_k: 'Everything is recorded', bn_calm_sub: 'Nothing is waiting for you',
+      k_today: "Today's sessions", k_students: 'My students', k_tograde: 'To grade', k_due: 'Due this month',
+      status_scheduled: 'Scheduled', status_held: 'Recorded', status_cancelled: 'Cancelled', status_done: 'Done', status_postponed: 'Postponed',
+      act_sheet: 'Attendance', act_grade: 'Grade', act_open: 'Open',
+      groups_h: 'Groups', group_students: 'students', no_groups: 'No groups are linked to your account',
+      back: 'Back', students_h: 'Students', score: 'Score', progress: 'Progress', level: 'Level',
+      k_held_month: '{n} recorded this month',
+      hw_h: 'Homework', hw_all: 'All', hw_todo: 'To grade', hw_none: 'No homework', hw_none_todo: 'Nothing waiting for a grade',
+      hw_sub_count: '{a} of {b} submitted', hw_ungraded: '{n} to grade', hw_due: 'Due {d}', hw_nosubs: 'Awaiting submissions', na_day: 'Day', na_month: 'Month', na_year: 'Year', na_hour: 'Hour', na_min: 'Minute', na_ampm: 'am/pm', na_due_pick: 'Pick a time', dp_prev: 'Previous month', dp_next: 'Next month', dp_today: 'Today', dp_tomorrow: 'Tomorrow', dp_week: 'Next week', dp_other: 'Other time', dp_done: 'Done',
+      subs_h: 'Submissions', sub_none: 'No submissions for this homework', sub_pending: 'Waiting for a grade', sub_draft: 'Not submitted',
+      grade: 'Grade', comment: 'Comment', save: 'Save', saved: 'Saved', grade_req: 'Pick a grade first',
+      unset: 'Remove grade', unset_q: 'Remove the grade and send the homework back? The comment above goes to the student as the reason (optional).', unset_yes: 'Remove and return', unset_no: 'Cancel', unset_done: 'Grade removed, homework returned to the student', unset_fail: 'Could not remove the grade, try again', returned_tag: 'Returned',
+      out_of: 'out of {n}',
+      me_h: 'Account', me_rate: 'Rate per session', me_code: 'Code', me_groups: 'Groups',
+      earn_h: 'This month', earn_sessions: 'Sessions recorded', earn_hours: 'Hours', hour1: 'hour', group1: 'group', student1: 'student', earn_cancel: 'Cancelled (not paid)',
+      earn_est: 'Estimate — not in the payroll sheet yet', earn_payroll: 'From the payroll sheet', earn_none: 'No recorded sessions this month',
+      earn_paid: 'Paid', earn_due: 'Remaining', egp: 'EGP', earn_rows: 'Recent sessions', no_rows: 'No recorded sessions',
+      leave_h: 'My leave requests', leave_none: 'No requests', leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
+      out: 'Log out', sheet_h: 'Attendance', sheet_sub: '{g} · {t}', sheet_hint: 'Everyone starts present. Tap a student who was absent.',
+      present: 'Present', absent: 'Absent', save_sheet: 'Save attendance', sheet_ok: 'Attendance saved and the session counted',
+      err: "We can't load your data right now", retry: 'Try again', loading: 'Loading…',
+      err_net: 'The connection dropped while loading your data', err_net_sub: 'Nothing is lost — tap Try again or refresh the page.',
+      all_present: 'All present',
+      na_new: 'New assignment', na_h: 'New assignment',
+      na_group: 'Group', na_title: 'Title', na_instr: 'Instructions (optional)',
+      na_due: 'Deadline', na_file: 'Attachment (optional)', na_save: 'Publish', na_cancel: 'Cancel',
+      na_need_group: 'Pick a group', na_need_title: 'Enter a title', na_need_due: 'Set a deadline',
+      na_file_big: 'The file is over 5 MB', na_file_type: 'Use an image or a PDF',
+      na_uploading: 'Uploading…', na_created: 'Assignment published',
+      as_del: 'Delete assignment', as_del_q: 'Delete this assignment? It disappears for every student and cannot be restored.', as_del_yes: 'Delete', as_del_no: 'Keep it',
+      as_del_blocked: 'Students have submitted, so this assignment cannot be deleted.', as_del_done: 'Assignment deleted', as_del_fail: 'Could not delete it',
+      na_hint: 'Students see it in their homework right away, and you grade the submissions from the same screen.'
+    }
+  };
+  function lang() { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+  function t(k, v) {
+    var d = S[lang()] || S.ar, s = d[k] || S.ar[k] || k;
+    if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); });
+    return s;
+  }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function num(n) { return (Number(n) || 0).toLocaleString('en-US'); }
+  function money(n) { return num(Math.round((Number(n) || 0) * 100) / 100); }
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+  /* every time shown on the site is 12-hour with ص/م (Egypt time), never 24-hour */
+  function hhmm(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (d.getHours() === 0 && d.getMinutes() === 0) return '';
+    var ap = d.getHours() >= 12 ? (lang() === 'en' ? 'PM' : 'م') : (lang() === 'en' ? 'AM' : 'ص');
+    var h12 = d.getHours() % 12; if (!h12) h12 = 12;
+    return h12 + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+  }
+  function hhmmOr(iso, alt) { return hhmm(iso) || alt || ''; }
+  /* groups.start_time is a text column ("18:00"); show it 12-hour like every other time */
+  function h12text(v) {
+    if (!v) return '';
+    var m = String(v).match(/^(\d{1,2}):(\d{2})/);
+    if (!m) return String(v);
+    var h = Number(m[1]);
+    var ap = h >= 12 ? (lang() === 'en' ? 'PM' : 'م') : (lang() === 'en' ? 'AM' : 'ص');
+    var hh = h % 12; if (!hh) hh = 12;
+    return hh + ':' + m[2] + ' ' + ap;
+  }
+  function dayLabel(iso) {
+    var d = new Date(iso), now = new Date();
+    var days = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+    var daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var monEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var same = d.toDateString() === now.toDateString();
+    if (same) return lang() === 'en' ? 'Today' : 'النهاردة';
+    var tm = new Date(now.getTime() + 864e5);
+    if (d.toDateString() === tm.toDateString()) return lang() === 'en' ? 'Tomorrow' : 'بكرة';
+    return lang() === 'en'
+      ? daysEn[d.getDay()] + ' ' + d.getDate() + ' ' + monEn[d.getMonth()]
+      : days[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+  }
+  function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+
+  var sb = null, root = null, uid = null, me = null, view = 'today', groupOpen = null, hwOpen = null, hwTab = 'todo';
+  var D = { groups: [], levels: [], students: {}, scores: {}, sessions: [], assignments: [], subs: [], leave: [], payroll: [], ready: false };
+
+  /* ---------- data ---------- */
+  function q(p) {
+    return p.then(function (r) {
+      if (r && r.error) throw r.error;
+      return (r && r.data) || [];
+    });
+  }
+  /* one round trip for the whole teacher page: teacher_bootstrap_v2() serves these reads */
+  var TBOOT = null;
+  function tboot() {
+    if (!TBOOT) {
+      TBOOT = new Promise(function (res) {
+        var tries = 0;
+        (function go() {
+          if (sb && typeof sb.rpc === 'function') {
+            sb.rpc('teacher_bootstrap_v2').then(function (r) { res((r && !r.error && r.data) || null); }, function () { res(null); });
+            return;
+          }
+          if (++tries > 50) { res(null); return; }
+          setTimeout(go, 100);
+        })();
+      });
+    }
+    return TBOOT;
+  }
+  try { window.__teacherBoot = tboot; } catch (e) {}
+  function pickArr(key, fb) {
+    return tboot().then(function (b) { if (b && b[key] !== undefined) { window.__tbselHit = (window.__tbselHit || 0) + 1; return b[key] || []; } window.__tbselMiss = (window.__tbselMiss || 0) + 1; return q(fb()); }, function () { return q(fb()); });
+  }
+  function loadAll() {
+    var levelsP = pickArr('levels', function () { return sb.from('levels').select('no,code,name_en,course'); }).catch(function () { return []; });
+    var groupsP = q(sb.from('groups').select('id,name,level,duration_min,days,start_time,teacher_id').eq('teacher_id', uid).order('name'));
+    return Promise.all([groupsP, levelsP]).then(function (rl) {
+      var gs = rl[0];
+      D.levels = rl[1] || [];
+      D.groups = gs || [];
+      var ids = D.groups.map(function (g) { return g.id; });
+      if (!ids.length) { D.ready = true; return; }
+      var now = new Date();
+      var from = new Date(now.getTime() - 21 * 864e5);
+      var to = new Date(now.getTime() + 21 * 864e5);
+      return Promise.all([
+        q(sb.from('sessions').select('id,group_id,starts_at,status,topic,held_on,cancel_reason').in('group_id', ids).gte('starts_at', from.toISOString()).lte('starts_at', to.toISOString()).order('starts_at')),
+        q(sb.from('assignments').select('id,group_id,session_id,title,due_at,instructions,url').in('group_id', ids).order('due_at', { ascending: false })),
+        q(sb.from('students').select('id,group_id,level,level_no,progress').in('group_id', ids)),
+        q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at').eq('teacher_id', uid).order('created_at', { ascending: false })).catch(function () { return []; }),
+        q(sb.from('teacher_payroll').select('*').eq('teacher_id', uid)).catch(function () { return []; })
+      ]).then(function (r) {
+        D.sessions = r[0] || [];
+        D.assignments = r[1] || [];
+        D.subs = [];
+        D.leave = r[3] || [];
+        D.payroll = r[4] || [];
+        var st = r[2] || [];
+        st.forEach(function (s) { (D.students[s.group_id] = D.students[s.group_id] || []).push(s); });
+        var aids = D.assignments.map(function (a) { return a.id; });
+        var namesP = st.length ? q(sb.rpc('people_directory')) : Promise.resolve([]);
+        var scoreP = st.length ? q(sb.from('student_scores').select('student_id,score,ratings_count').in('student_id', st.map(function (s) { return s.id; }))).catch(function () { return []; }) : Promise.resolve([]);
+        var subsP = aids.length ? q(sb.from('submissions').select('id,assignment_id,student_id,grade,feedback,graded_at,graded_by,submitted_at,text,file_path').in('assignment_id', aids)).catch(function () { return []; }) : Promise.resolve([]);
+        return Promise.all([namesP, scoreP, subsP]);
+      }).then(function (r) {
+        (r[0] || []).forEach(function (p) { D.names = D.names || {}; D.names[p.id] = p; });
+        (r[1] || []).forEach(function (s) { D.scores[s.student_id] = s; });
+        D.subs = r[2] || [];
+        D.ready = true;
+      });
+    });
+  }
+  function nameOf(id) {
+    var p = (D.names || {})[id];
+    if (!p) return '—';
+    return lang() === 'en' && p.name_en ? p.name_en : (p.full_name || '—');
+  }
+  function groupOf(id) { for (var i = 0; i < D.groups.length; i++) if (D.groups[i].id === id) return D.groups[i]; return null; }
+  function gname(id) { var g = groupOf(id); return g ? g.name : '—'; }
+  /* the course and level a group sits in: groups.level holds the levels.code (A1..C3, AC1..AC3),
+     so the levels table says which course it belongs to and where it sits inside that course. */
+  function lvlNo(id) {
+    var g = groupOf(id) || {}, code = String(g.level || '').trim().toUpperCase(), i, row = null;
+    for (i = 0; i < (D.levels || []).length; i++) {
+      if (String(D.levels[i].code || '').trim().toUpperCase() === code) { row = D.levels[i]; break; }
+    }
+    if (row && Number(row.no)) return Number(row.no);
+    var list = D.students[id] || [];
+    if (list.length) return Number(list[0].level_no || list[0].level) || 0;
+    return 0;
+  }
+  function lvlSpan(id) {
+    var k = lvlNo(id);
+    if (!k) return '';
+    var adv = k >= 10, inC = adv ? k - 9 : k, size = adv ? 3 : 9;
+    var cname = adv ? 'Advanced Conversation' : 'Basic Course';
+    return '<bdi dir="ltr" style="white-space:nowrap">' + cname + '</bdi> · ' + (lang() === 'en' ? 'Level ' + inC + ' of ' + size : 'المستوى ' + inC + ' من ' + size);
+  }
+  function durationOf(gid) { var g = groupOf(gid); return Number((g && g.duration_min) || 60); }
+  /* one source of truth for "waiting for a grade": a submission counts only when its homework is
+     in this teacher's list, so the header counter, the tab and the row badge cannot disagree */
+  function ungraded() {
+    var ids = {};
+    (D.assignments || []).forEach(function (a) { ids[a.id] = 1; });
+    return D.subs.filter(function (s) { return s.grade == null && s.submitted_at && ids[s.assignment_id]; });
+  }
+  function todaySessions() {
+    var a = startOfDay(new Date()), b = new Date(a.getTime() + 864e5);
+    return D.sessions.filter(function (s) { var d = new Date(s.starts_at); return d >= a && d < b; });
+  }
+  function upcoming() {
+    var now = new Date();
+    return D.sessions.filter(function (s) { return new Date(s.starts_at) >= now && s.status === 'scheduled'; }).slice(0, 6);
+  }
+  function missed() {
+    var now = new Date(), cut = new Date(now.getTime() - 14 * 864e5);
+    return D.sessions.filter(function (s) { var d = new Date(s.starts_at); return d < now && d > cut && s.status === 'scheduled'; });
+  }
+  function heldThisMonth() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    return D.sessions.filter(function (s) {
+      var d = new Date(s.held_on || s.starts_at);
+      return s.status === 'held' && d.getFullYear() === y && d.getMonth() === m;
+    });
+  }
+  function cancelledThisMonth() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    return D.sessions.filter(function (s) { var d = new Date(s.starts_at); return s.status === 'cancelled' && d.getFullYear() === y && d.getMonth() === m; });
+  }
+  function earnings() {
+    var held = heldThisMonth();
+    var hours = held.reduce(function (a, s) { return a + durationOf(s.group_id) / 60; }, 0);
+    var rate = Number((me && me.rate_per_session) || 0);
+    var mode = (me && me.pay_mode) || 'per_session';
+    var now = new Date(), key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var row = (D.payroll || []).filter(function (p) { return String(p.month || '').slice(0, 7) === key; })[0];
+    var amount = 0, source = 'est';
+    if (mode === 'hourly' && me && me.hourly_rate) amount = hours * Number(me.hourly_rate);
+    else if (mode === 'salaried' && me && me.monthly_salary) amount = Number(me.monthly_salary) + Number(me.overtime_amount || 0);
+    else amount = held.length * rate;
+    if (row && row.due != null) { amount = Number(row.due); source = 'payroll'; }
+    return { held: held, hours: hours, amount: amount, source: source, row: row || null, mode: mode, rate: rate };
+  }
+
+  /* ---------- shell ---------- */
+  var IC = {
+    today: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    students: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19.5c0-3.1 2.5-5.2 5.5-5.2s5.5 2.1 5.5 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 6.2a3 3 0 0 1 0 5.6M17.5 19.5c0-2.2-.7-3.9-1.9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    hw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5H6v14h8M17 12H9M14 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  var VIEWS = ['today', 'students', 'hw', 'me'];
+
+  function navHtml() {
+    return [['today', 'nav_today', IC.today], ['students', 'nav_students', IC.students], ['hw', 'nav_hw', IC.hw], ['me', 'nav_me', IC.me]]
+      .map(function (x) { return '<button type="button" data-go="' + x[0] + '"' + (x[0] === view ? ' class="on"' : '') + '>' + x[2] + '<span>' + esc(t(x[1])) + '</span></button>'; }).join('');
+  }
+
+  function buildShell() {
+    if (root) return root;
+    root = el('<div class="sx">' +
+      '<nav class="sx-nav" id="thNav" aria-label="' + esc(t('nav_today')) + '">' + navHtml() + '</nav>' +
+      '<main class="sx-main" id="thMain">' +
+      '<section class="sx-screen on" data-view="today"><div id="thToday"></div></section>' +
+      '<section class="sx-screen" data-view="students"><div id="thStudents"></div></section>' +
+      '<section class="sx-screen" data-view="hw"><div id="thHw"></div></section>' +
+      '<section class="sx-screen" data-view="me"><div id="thMe"></div></section>' +
+      '</main></div>');
+    var main = document.querySelector('.pt-main');
+    (main || document.body).appendChild(root);
+    document.body.classList.add('th-ready');
+    root.querySelector('#thNav').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-go]');
+      if (b) go(b.getAttribute('data-go'));
+    });
+    root.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-go]');
+      if (g && !g.closest('#thNav')) { go(g.getAttribute('data-go')); return; }
+      var grp = e.target.closest('[data-group]');
+      if (grp) { groupOpen = grp.getAttribute('data-group'); view = 'students'; paint(); return; }
+      var back = e.target.closest('[data-back]');
+      if (back) { groupOpen = null; hwOpen = null; paint(); return; }
+      var att = e.target.closest('[data-att]');
+      if (att) { openSheet(att.getAttribute('data-att')); return; }
+      var hw = e.target.closest('[data-hw]');
+      if (hw) { hwOpen = hw.getAttribute('data-hw'); view = 'hw'; paint(); return; }
+      var tab = e.target.closest('[data-tab]');
+      if (tab) { hwTab = tab.getAttribute('data-tab'); paint(); return; }
+      if (e.target.closest('[data-newhw]')) { openNewHw(); return; }
+      var adl = e.target.closest('[data-asdel]');
+      if (adl) { var c = document.getElementById('thAsDel'); if (c) { c.hidden = false; adl.hidden = true; } return; }
+      if (e.target.closest('[data-asdelno]')) {
+        var c2 = document.getElementById('thAsDel'), b2 = root.querySelector('[data-asdel]');
+        if (c2) c2.hidden = true; if (b2) b2.hidden = false; return;
+      }
+      var ady = e.target.closest('[data-asdelyes]');
+      if (ady) { delAssign(ady.getAttribute('data-asdelyes'), ady); return; }
+      var out = e.target.closest('#thOut');
+      if (out) { var lo = document.getElementById('liveOut'); if (lo) lo.click(); else sb.auth.signOut().then(function () { location.reload(); }); }
+      var rt = e.target.closest('[data-retry]');
+      if (rt) { boot(true); }
+    });
+    return root;
+  }
+
+  function go(v) {
+    if (VIEWS.indexOf(v) < 0) v = 'today';
+    if (v !== 'students') groupOpen = null;
+    if (v !== 'hw') hwOpen = null;
+    view = v;
+    try { history.replaceState(null, '', location.pathname + location.search + (v === 'today' ? '' : '#' + v)); } catch (e) {}
+    paint();
+    var m = root.querySelector('#thMain'); if (m) m.scrollTop = 0;
+  }
+
+  function skel() { return '<div class="sx-skel"><i></i><i></i><i></i></div>'; }
+  function errBox() { return '<div class="th-err"><p>' + esc(t('err_net')) + '</p><p style="margin:6px 0 0;font-size:12px;opacity:.8">' + esc(t('err_net_sub')) + '</p><button class="sx-btn sec" type="button" data-retry>' + esc(t('retry')) + '</button></div>'; }
+  function empty(msg) { return '<p class="sx-empty">' + esc(msg) + '</p>'; }
+
+  /* ---------- screen: today ---------- */
+  function bannerHtml() {
+    var today = todaySessions().filter(function (s) { return s.status === 'scheduled'; });
+    var ug = ungraded(), ms = missed();
+    if (today.length) {
+      var s = today[0];
+      return '<div class="sx-banner"><p class="sx-k">' + IC.cal + esc(t('bn_open_k')) + '</p>' +
+        '<h2>' + esc(hhmm(s.starts_at)) + ' · ' + esc(gname(s.group_id)) + '</h2>' +
+        '<p>' + esc(t('bn_open_sub', { g: gname(s.group_id), t: hhmm(s.starts_at) })) + '</p>' +
+        '<button class="sx-btn pri" type="button" data-att="' + esc(s.id) + '">' + esc(t('bn_open_btn')) + '</button></div>';
+    }
+    if (ug.length) {
+      return '<div class="sx-banner warn"><p class="sx-k">' + IC.pen + esc(t('bn_grade_k')) + '</p>' +
+        '<h2>' + esc(t('bn_grade_sub', { n: num(ug.length) })) + '</h2>' +
+        '<p>' + esc((D.assignments.filter(function (a) { return a.id === ug[0].assignment_id; })[0] || {}).title || '') + '</p>' +
+        '<button class="sx-btn pri" type="button" data-go="hw">' + esc(t('bn_grade_btn')) + '</button></div>';
+    }
+    if (ms.length) {
+      return '<div class="sx-banner warn"><p class="sx-k">' + IC.cal + esc(t('bn_missed_k')) + '</p>' +
+        '<h2>' + esc(t('bn_missed_sub', { n: num(ms.length) })) + '</h2>' +
+        '<p>' + esc(gname(ms[0].group_id) + ' · ' + dayLabel(ms[0].starts_at)) + '</p>' +
+        '<button class="sx-btn pri" type="button" data-att="' + esc(ms[0].id) + '">' + esc(t('bn_missed_btn')) + '</button></div>';
+    }
+    return '<div class="sx-banner calm"><p class="sx-k">' + IC.check + esc(t('bn_calm_k')) + '</p>' +
+      '<h2>' + esc(t('bn_calm_sub')) + '</h2></div>';
+  }
+  function statusTag(s) {
+    if (s === 'held') return '<span class="th-tag ok">' + esc(t('status_held')) + '</span>';
+    if (s === 'cancelled') return '<span class="th-tag warn">' + esc(t('status_cancelled')) + '</span>';
+    return '<span class="th-tag">' + esc(t('status_' + s) || s) + '</span>';
+  }
+  function sessionRow(s) {
+    var canAtt = s.status === 'scheduled';
+    return '<div class="th-row"><div class="th-row-t"><b>' + esc(hhmm(s.starts_at)) + ' · ' + esc(gname(s.group_id)) + (lvlSpan(s.group_id) ? ' · ' + lvlSpan(s.group_id) : '') + '</b>' +
+      '<small>' + esc(s.topic || dayLabel(s.starts_at)) + '</small></div>' + statusTag(s.status) +
+      (canAtt ? '<button class="sx-act" type="button" data-att="' + esc(s.id) + '">' + esc(t('act_sheet')) + '</button>' : '') + '</div>';
+  }
+  function paintToday() {
+    var host = root.querySelector('#thToday');
+    if (!D.ready) { host.innerHTML = skel(); return; }
+    var held = heldThisMonth(), earn = earnings(), ug = ungraded(), today = todaySessions();
+    var studentsCount = Object.keys(D.students).reduce(function (a, k) { return a + D.students[k].length; }, 0);
+    var hour = new Date().getHours();
+    host.innerHTML =
+      '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc((hour < 12 ? t('greet_m') : t('greet_e')) + (lang() === 'en' ? ', ' : '، ') + ((me && me.full_name) || '')) + '</h1>' +
+      '<p>' + esc(t('role')) + ' · ' + esc(dayLabel(new Date().toISOString())) + '</p></div></div>' +
+      bannerHtml() +
+      '<div class="sx-cards">' +
+      '<div class="sx-card"><span class="sx-k">' + esc(t('k_today')) + '</span><b>' + num(today.length) + '</b><small>' + esc(held.length ? t('k_held_month', { n: num(held.length) }) : '') + '</small></div>' +
+      '<div class="sx-card"><span class="sx-k">' + esc(t('k_students')) + '</span><b>' + num(studentsCount) + '</b><small>' + num(D.groups.length) + ' ' + esc(t(D.groups.length === 1 ? 'group1' : 'groups_h')) + '</small></div>' +
+      '<div class="sx-card"><span class="sx-k">' + esc(t('k_tograde')) + '</span><b>' + num(ug.length) + '</b><small>' + esc(t('nav_hw')) + '</small></div>' +
+      '<div class="sx-card"><span class="sx-k">' + esc(t('k_due')) + '</span><b>' + money(earn.amount) + '</b><small>' + esc(t('egp')) + ' · ' + esc(earn.source === 'payroll' ? t('earn_payroll') : t('earn_est')) + '</small></div>' +
+      '</div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('today_h')) + '</h2></div>' +
+      (today.length ? today.map(sessionRow).join('') : empty(t('none_today'))) + '</div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('upcoming_h')) + '</h2></div>' +
+      (upcoming().length ? upcoming().map(sessionRow).join('') : empty(t('none_upcoming'))) + '</div>';
+  }
+
+  /* ---------- screen: students ---------- */
+  function paintStudents() {
+    var host = root.querySelector('#thStudents');
+    if (!D.ready) { host.innerHTML = skel(); return; }
+    if (!D.groups.length) { host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(t('nav_students')) + '</h1></div></div>' + empty(t('no_groups')); return; }
+    if (groupOpen) {
+      var g = groupOf(groupOpen), list = (D.students[groupOpen] || []);
+      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(g ? g.name : '') + '</h1><p>' + esc((g && g.level) || '') + ' · ' + num(list.length) + ' ' + esc(t(list.length === 1 ? 'student1' : 'group_students')) + '</p></div>' +
+        '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
+        (list.length ? '<div class="th-rows">' + list.map(function (s) {
+          var sc = D.scores[s.id];
+          var pct = Math.max(0, Math.min(100, Number(s.progress) || 0));
+          return '<div class="th-row"><div class="th-row-t"><b>' + esc(nameOf(s.id)) + '</b>' +
+            '<small>' + esc(t('level')) + ' ' + esc((s.level || '') + (s.level_no ? ' ' + s.level_no : '')) + (sc && sc.score != null ? ' · ' + esc(t('score')) + ' ' + num(sc.score) + '/100' : '') + '</small>' +
+            '<span class="sx-bar"><i style="width:' + pct + '%"></i></span></div>' +
+            '<span class="th-hours">' + pct + '%</span></div>';
+        }).join('') + '</div>' : empty(t('none_today')));
+      return;
+    }
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(t('nav_students')) + '</h1><p>' + num(D.groups.length) + ' ' + esc(t(D.groups.length === 1 ? 'group1' : 'groups_h')) + '</p></div></div>' +
+      '<div class="th-groups">' + D.groups.map(function (g) {
+        var n = (D.students[g.id] || []).length;
+        return '<button class="sx-card th-gcard" type="button" data-group="' + esc(g.id) + '"><span class="sx-k">' + esc(g.level || '') + '</span>' +
+          '<b>' + esc(g.name) + '</b><small>' + (lvlSpan(g.id) ? lvlSpan(g.id) + ' · ' : '') + num(n) + ' ' + esc(t(n === 1 ? 'student1' : 'group_students')) + (g.start_time ? ' · ' + esc(h12text(g.start_time)) : '') + '</small></button>';
+      }).join('') + '</div>';
+  }
+
+  /* ---------- screen: homework ---------- */
+  function subsFor(aid) { return D.subs.filter(function (s) { return s.assignment_id === aid; }); }
+  function asSay(txt, okv) {
+    var m = document.getElementById('thAsMsg');
+    if (!m) return;
+    m.textContent = txt || '';
+    m.className = 'fl-msg' + (txt ? ' on' : '') + (okv ? ' ok' : '');
+  }
+  /* a teacher deletes an assignment they posted by mistake. The database refuses it once a
+     submission exists, so an empty select() answer means it is not ours to delete. */
+  function delAssign(id, btn) {
+    if (!sb || !id) return;
+    btn.disabled = true;
+    sb.from('assignments').delete().eq('id', id).select('id').then(function (r) {
+      btn.disabled = false;
+      if (r && r.error) { console.error(r.error); asSay(t('as_del_fail')); return; }
+      if (!(r && r.data && r.data.length)) { asSay(t('as_del_blocked')); return; }
+      D.assignments = D.assignments.filter(function (x) { return x.id !== id; });
+      hwOpen = null; paint();
+      toast(t('as_del_done'));
+    }, function () { btn.disabled = false; asSay(t('as_del_fail')); });
+  }
+
+  function paintHw() {
+    var host = root.querySelector('#thHw');
+    if (!D.ready) { host.innerHTML = skel(); return; }
+    if (hwOpen) {
+      var a = D.assignments.filter(function (x) { return x.id === hwOpen; })[0] || {};
+      var subs = subsFor(hwOpen);
+      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(a.title || t('subs_h')) + '</h1><p>' + esc(gname(a.group_id)) + (a.due_at ? ' · ' + esc(t('hw_due', { d: dayLabel(a.due_at) })) : '') + '</p></div>' +
+        '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
+        /* deleting an assignment is offered only while nobody has submitted: a delete would take
+           the students' work with it, so once there are submissions the teacher is told why not */
+        (a.id ? '<div class="fl-wd" style="text-align:end;margin:0 0 12px">' + (subs.length
+          ? '<span class="fl-hint">' + esc(t('as_del_blocked')) + '</span>'
+          : '<button class="fl-wd-btn" type="button" data-asdel="' + esc(a.id) + '">' + esc(t('as_del')) + '</button>' +
+            '<div class="fl-wd-c" id="thAsDel" hidden style="text-align:start"><p class="fl-wd-q">' + esc(t('as_del_q')) + '</p>' +
+            '<div class="fl-wd-row"><button class="fl-wd-yes" type="button" data-asdelyes="' + esc(a.id) + '">' + esc(t('as_del_yes')) + '</button>' +
+            '<button class="fl-wd-no" type="button" data-asdelno="1">' + esc(t('as_del_no')) + '</button></div></div>') + '</div>' : '') +
+        '<p class="fl-msg" id="thAsMsg" role="status" aria-live="polite"></p>' +
+        (subs.length ? subs.map(function (s) {
+          var graded = s.grade != null;
+          /* grade removed but graded_by kept = the teacher sent it back; that is how the student's
+             app tells "returned" apart from "never graded" without a schema change */
+          var returned = !graded && !!s.graded_by;
+          /* the same test the counter uses: a row only "waits for a grade" once it was submitted */
+          var pend = !graded && !returned && !!s.submitted_at;
+          return '<div class="sx-block" data-sub="' + esc(s.id) + '"><div class="sx-block-h"><h2>' + esc(nameOf(s.student_id)) + '</h2>' +
+            '<span class="th-tag' + (graded ? ' ok' : '') + '">' + esc(graded ? num(s.grade) + '/' + GRADE_MAX : (returned ? t('returned_tag') : (pend ? t('sub_pending') : t('sub_draft')))) + '</span>' +
+            (s.file_path ? '<button class="sx-act" type="button" data-dl="' + esc(s.id) + '">' + esc(lang() === 'en' ? 'Download file' : 'تنزيل الملف') + '</button>' : '') + '</div>' +
+            (s.text ? '<p class="th-note">' + esc(String(s.text).slice(0, 220)) + '</p>' : '') +
+            '<div class="th-row" style="border-top:0;padding-top:0">' +
+            '<select class="th-in" data-grade="' + esc(s.id) + '" aria-label="' + esc(t('grade')) + '" style="width:104px;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;text-align:center">' + gradeOpts(graded ? s.grade : null) + '</select>' +
+            '<input class="th-in" data-fb="' + esc(s.id) + '" type="text" placeholder="' + esc(t('comment')) + '" value="' + esc(s.feedback || '') + '" style="flex:1 1 auto;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit">' +
+            '<button class="sx-act" type="button" data-save="' + esc(s.id) + '">' + esc(t('save')) + '</button>' +
+            /* a saved grade can be taken back: the comment box above doubles as the reason the
+               student sees, and leaving it empty sends the generic "upload it again" message */
+            (graded ? '<button class="sx-act" type="button" data-unset="' + esc(s.id) + '">' + esc(t('unset')) + '</button>' : '') +
+            '<span class="fl-wd-c" data-unsetc="' + esc(s.id) + '" hidden><button class="fl-wd-yes" type="button" data-unsetyes="' + esc(s.id) + '">' + esc(t('unset_yes')) + '</button><button class="fl-wd-no" type="button" data-unsetno="1">' + esc(t('unset_no')) + '</button></span>' +
+            '</div></div>';
+        }).join('') : empty(t('sub_none')));
+      return;
+    }
+    var rows = D.assignments.map(function (a) {
+      var subs = subsFor(a.id), ug = subs.filter(function (s) { return s.grade == null && s.submitted_at; }).length;
+      var total = (D.students[a.group_id] || []).length;
+      return { a: a, subs: subs, ug: ug, total: total };
+    });
+    var pendingAll = rows.reduce(function (n, x) { return n + x.ug; }, 0);
+    rows = rows.filter(function (x) { return hwTab === 'all' || x.ug > 0; });
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(t('hw_h')) + '</h1><p>' + num(pendingAll) + ' ' + esc(t('k_tograde')) + '</p></div>' +
+      '<button class="sx-btn pri fl-new" type="button" data-newhw>' + IC.plus + esc(t('na_new')) + '</button></div>' +
+      '<div class="th-tabs"><button class="th-tab' + (hwTab === 'todo' ? ' on' : '') + '" type="button" data-tab="todo">' + esc(t('hw_todo')) + '</button>' +
+      '<button class="th-tab' + (hwTab === 'all' ? ' on' : '') + '" type="button" data-tab="all">' + esc(t('hw_all')) + '</button></div>' +
+      (rows.length ? '<div class="th-rows">' + rows.map(function (x) {
+        return '<button class="th-row" type="button" data-hw="' + esc(x.a.id) + '" style="width:100%;text-align:start;background:transparent;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;cursor:pointer">' +
+          '<div class="th-row-t"><b>' + esc(x.a.title || '') + '</b><small>' + esc(gname(x.a.group_id)) + (lvlSpan(x.a.group_id) ? ' · ' + lvlSpan(x.a.group_id) : '') + ' · ' + esc(t('hw_sub_count', { a: num(x.subs.length), b: num(x.total) })) + (x.a.due_at ? ' · ' + esc(t('hw_due', { d: dayLabel(x.a.due_at) })) : '') + '</small></div>' +
+          (x.ug ? '<span class="th-tag warn">' + esc(t('hw_ungraded', { n: num(x.ug) })) + '</span>'
+            : (x.subs.length ? '<span class="th-tag ok">' + esc(t('status_done')) + '</span>'
+              : '<span class="th-tag">' + esc(t('hw_nosubs')) + '</span>')) + '</button>';
+      }).join('') + '</div>' : empty(t(hwTab === 'todo' ? 'hw_none_todo' : 'hw_none')));
+  }
+
+  /* ---------- new assignment ----------
+     The Homework tab could only read: there was no control anywhere on the page for a teacher
+     to set a group a piece of homework. This is that control: a sheet with group, title,
+     instructions, deadline and an optional attachment, written through the same insert the
+     admin side already uses, so the student page picks it up like any other assignment. */
+  var newHw = null;
+  var HW_FILE_MAX = 5 * 1024 * 1024;
+  var HW_FILE_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
+
+  function sessTok() {
+    return sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      return (s && s.access_token) || null;
+    }, function () { return null; });
+  }
+  /* the portal's own file gateway: /api/files with the caller's access token */
+  function uploadFile(bucket, path, file, cb) {
+    sessTok().then(function (tok) {
+      if (!tok) { cb({ message: 'no session' }); return; }
+      var fd = new FormData();
+      fd.append('bucket', bucket); fd.append('path', path); fd.append('file', file, file.name || 'file');
+      fetch('/api/files', { method: 'POST', headers: { Authorization: 'Bearer ' + tok }, body: fd })
+        .then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }, function () { return { ok: r.ok, j: {} }; });
+        })
+        .then(function (x) { if (x.ok) cb(null, path); else cb(x.j.error || { message: 'upload failed' }); },
+          function (e) { cb({ message: String(e) }); });
+    });
+  }
+  function safeName(n) { return String(n || 'file').replace(/[^\w.\-]+/g, '_').slice(-80); }
+  /* keep a copy on the teacher's device: same gateway as the upload, bytes fetched with the
+     signed-in token and handed to the browser as a normal file download */
+  function dlSub(sid, btn) {
+    var s = D.subs.filter(function (x) { return x.id === sid; })[0];
+    if (!s || !s.file_path) { toast(lang() === 'en' ? 'No file on this submission' : 'التسليم ده من غير ملف'); return; }
+    if (btn) btn.disabled = true;
+    sessTok().then(function (tok) {
+      if (!tok) { if (btn) btn.disabled = false; toast(lang() === 'en' ? 'Download failed' : 'التحميل فشل'); return; }
+      fetch('/api/files?b=submissions&p=' + encodeURIComponent(s.file_path) + '&dl=1', { headers: { Authorization: 'Bearer ' + tok } })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
+        .then(function (b) {
+          var nm = (nameOf(s.student_id) || 'student') + ' - ' + String(s.file_path).split('/').pop();
+          var ou = URL.createObjectURL(b);
+          var a = document.createElement('a');
+          a.href = ou; a.download = nm; a.target = '_blank'; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(ou); }, 180000);
+          if (btn) btn.disabled = false;
+        }, function () { if (btn) btn.disabled = false; toast(lang() === 'en' ? 'Download failed' : 'التحميل فشل'); });
+    });
+  }
+  function dtLocal(v) { if (!v) return null; var d = new Date(v); return isNaN(d.getTime()) ? null : d.toISOString(); }
+  /* The due date used to be Chrome's own datetime-local box: unclear, English, 24-hour. This is
+     the site's own calendar: one field that shows the formatted due, and a small calendar under it
+     (day grid, month arrows, today / tomorrow / next week, quick times, then "تمام"). Under 720px
+     it opens as a sheet from the bottom instead of a popover. */
+  var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var DAYS_AR = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  var DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var WD_AR = ['أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+  var WD_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  var dueState = null;
+
+  function startOfDay(d) { var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
+  function dueDefault() {
+    var n = new Date();
+    return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate(), h: 10, mi: 0, ap: 'am', set: false };
+  }
+  function dueDate() {
+    if (!dueState) return null;
+    var hh = dueState.h % 12; if (dueState.ap === 'pm') hh += 12;
+    var dt = new Date(dueState.y, dueState.m, dueState.d, hh, dueState.mi, 0, 0);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  function dueText() {
+    var dt = dueDate();
+    if (!dt) return t('na_due_pick');
+    var days = lang() === 'en' ? DAYS_EN : DAYS_AR, MN = lang() === 'en' ? MONTHS_EN : MONTHS_AR;
+    return days[dt.getDay()] + ' ' + dt.getDate() + ' ' + MN[dt.getMonth()] + ' · ' + hhmm(dt.toISOString());
+  }
+  function dueSyncField() {
+    var btn = newHw && newHw.querySelector('#naDueTxt');
+    if (btn) btn.textContent = dueText();
+  }
+  function dueQuick(days) {
+    var n = new Date(); n.setDate(n.getDate() + (days || 0));
+    dueState.y = n.getFullYear(); dueState.m = n.getMonth(); dueState.d = n.getDate(); dueState.set = true;
+    dueRender(); dueSyncField();
+  }
+  function dueSetTime(h, mi, ap) { dueState.h = h; dueState.mi = mi; dueState.ap = ap; dueState.set = true; dueRender(); dueSyncField(); }
+  function dueRender() {
+    var pop = newHw && newHw.querySelector('#naDuePop');
+    if (!pop || !dueState) return;
+    var MN = lang() === 'en' ? MONTHS_EN : MONTHS_AR, WD = lang() === 'en' ? WD_EN : WD_AR;
+    var first = new Date(dueState.y, dueState.m, 1);
+    var start = first.getDay();                       /* Egypt weeks start on Sunday */
+    var daysIn = new Date(dueState.y, dueState.m + 1, 0).getDate();
+    var today = startOfDay(new Date());
+    var cells = '', i, dayNo, dt;
+    for (i = 0; i < start; i++) cells += '<span class="th-dp-e th-dp-pad"></span>';
+    for (dayNo = 1; dayNo <= daysIn; dayNo++) {
+      dt = new Date(dueState.y, dueState.m, dayNo);
+      var past = dt < today;
+      var on = (dayNo === dueState.d);
+      var isToday = dt.getTime() === today.getTime();
+      cells += '<button type="button" class="th-dp-e' + (on ? ' on' : '') + (isToday ? ' today' : '') + '"' +
+        (past ? ' disabled' : '') + ' data-dpd="' + dayNo + '">' + dayNo + '</button>';
+    }
+    var hours = '', mins = '';
+    for (i = 1; i <= 12; i++) hours += '<option value="' + i + '"' + (i === dueState.h ? ' selected' : '') + '>' + i + '</option>';
+    for (i = 0; i < 60; i += 5) { var mm = (i < 10 ? '0' : '') + i; mins += '<option value="' + i + '"' + (i === dueState.mi ? ' selected' : '') + '>' + mm + '</option>'; }
+    pop.innerHTML =
+      '<div class="th-dp-h"><button type="button" class="th-dp-nav" data-dpn="-1" aria-label="' + esc(t('dp_prev')) + '">‹</button>' +
+      '<b>' + esc(MN[dueState.m]) + ' ' + dueState.y + '</b>' +
+      '<button type="button" class="th-dp-nav" data-dpn="1" aria-label="' + esc(t('dp_next')) + '">›</button></div>' +
+      '<div class="th-dp-quick"><button type="button" data-dpq="0">' + esc(t('dp_today')) + '</button>' +
+      '<button type="button" data-dpq="1">' + esc(t('dp_tomorrow')) + '</button>' +
+      '<button type="button" data-dpq="7">' + esc(t('dp_week')) + '</button></div>' +
+      '<div class="th-dp-wd">' + WD.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' +
+      '<div class="th-dp-grid">' + cells + '</div>' +
+      '<div class="th-dp-time"><span class="th-dp-lbl">' + esc(t('na_due')) + '</span>' +
+      '<button type="button" class="th-dp-t' + (dueState.h === 6 && dueState.ap === 'pm' ? ' on' : '') + '" data-dpt="6,0,pm">6:00 ' + (lang() === 'en' ? 'PM' : 'م') + '</button>' +
+      '<button type="button" class="th-dp-t' + (dueState.h === 8 && dueState.ap === 'pm' ? ' on' : '') + '" data-dpt="8,0,pm">8:00 ' + (lang() === 'en' ? 'PM' : 'م') + '</button>' +
+      '<button type="button" class="th-dp-t' + (dueState.h === 10 && dueState.ap === 'pm' ? ' on' : '') + '" data-dpt="10,0,pm">10:00 ' + (lang() === 'en' ? 'PM' : 'م') + '</button>' +
+      '<button type="button" class="th-dp-t th-dp-more" data-dpmor="1">' + esc(t('dp_other')) + '</button></div>' +
+      '<div class="th-dp-ex" id="naDueEx"' + (dueState.ex ? '' : ' hidden') + '>' +
+      '<select id="naDueH" aria-label="' + esc(t('na_hour')) + '">' + hours + '</select>' +
+      '<select id="naDueMin" aria-label="' + esc(t('na_min')) + '">' + mins + '</select>' +
+      '<select id="naDueAP" aria-label="' + esc(t('na_ampm')) + '"><option value="am"' + (dueState.ap === 'am' ? ' selected' : '') + '>' + (lang() === 'en' ? 'AM' : 'ص') + '</option><option value="pm"' + (dueState.ap === 'pm' ? ' selected' : '') + '>' + (lang() === 'en' ? 'PM' : 'م') + '</option></select></div>' +
+      '<div class="th-dp-f"><button type="button" class="sx-act" id="naDueOk">' + esc(t('dp_done')) + '</button></div>';
+  }
+  function dueOpen() {
+    var pop = newHw && newHw.querySelector('#naDuePop'), btn = newHw && newHw.querySelector('#naDueBtn');
+    if (!pop) return;
+    if (!dueState) dueState = dueDefault();
+    dueRender();
+    pop.hidden = false;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    /* the sheet scrolls, so an absolutely placed calendar would be cut off: place it fixed under
+       the field, and flip it above when the space below is too small */
+    if (btn && window.innerWidth > 720) {
+      var r = btn.getBoundingClientRect(), h = pop.offsetHeight || 360, w = pop.offsetWidth || 302;
+      var top = r.bottom + 8;
+      if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
+      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      pop.style.top = top + 'px';
+      pop.style.bottom = 'auto';
+    } else if (pop.style) {
+      pop.style.left = pop.style.top = '';
+    }
+  }
+  function dueClose() {
+    var pop = newHw && newHw.querySelector('#naDuePop'), btn = newHw && newHw.querySelector('#naDueBtn');
+    if (pop) pop.hidden = true; if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function openNewHw() {
+    if (!D.groups.length) { toast(t('no_groups')); return; }
+    if (!newHw) {
+      newHw = el('<div class="sx-sheet" id="thNewHw"><div class="sx-scrim" data-close></div><div class="sx-panel">' +
+        '<div class="sx-panel-h"><h2 id="thNewH"></h2><button class="sx-ic" type="button" data-close aria-label="' + esc(t('na_cancel')) + '">×</button></div>' +
+        '<div class="sx-panel-b" id="thNewB"></div></div></div>');
+      document.body.appendChild(newHw);
+      newHw.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]')) { closeNewHw(); return; }
+        var go = e.target.closest('#thNewGo');
+        if (go) { saveNewHw(go); return; }
+        if (e.target.closest('#naDueBtn')) { dueOpen(); return; }
+        if (!e.target.closest('#naDuePop')) { dueClose(); return; }
+        var nav = e.target.closest('[data-dpn]');
+        if (nav) {
+          var step = Number(nav.getAttribute('data-dpn'));
+          var nm = dueState.m + step, ny = dueState.y;
+          if (nm < 0) { nm = 11; ny--; } else if (nm > 11) { nm = 0; ny++; }
+          dueState.m = nm; dueState.y = ny; dueRender(); return;
+        }
+        var q = e.target.closest('[data-dpq]');
+        if (q) { dueQuick(Number(q.getAttribute('data-dpq'))); return; }
+        var day = e.target.closest('[data-dpd]');
+        if (day) {
+          dueState.d = Number(day.getAttribute('data-dpd'));
+          if (dueState.d > new Date(dueState.y, dueState.m + 1, 0).getDate()) dueState.d = new Date(dueState.y, dueState.m + 1, 0).getDate();
+          dueState.set = true; dueRender(); dueSyncField(); return;
+        }
+        var tt = e.target.closest('[data-dpt]');
+        if (tt) {
+          var parts = tt.getAttribute('data-dpt').split(',');
+          dueSetTime(Number(parts[0]), Number(parts[1]), parts[2]); return;
+        }
+        if (e.target.closest('[data-dpmor]')) {
+          dueState.ex = true; dueRender(); return;
+        }
+        if (e.target.closest('#naDueOk')) { dueSyncField(); dueClose(); return; }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && newHw && newHw.querySelector('#naDuePop') && !newHw.querySelector('#naDuePop').hidden) dueClose();
+      });
+      window.addEventListener('resize', function () { if (newHw && newHw.querySelector('#naDuePop')) dueClose(); });
+      document.addEventListener('scroll', function (e) {
+        var pop = newHw && newHw.querySelector('#naDuePop');
+        if (pop && !pop.hidden && !(e.target && e.target.closest && e.target.closest('#naDuePop'))) dueClose();
+      }, true);
+      newHw.addEventListener('change', function (e) {
+        if (!e.target.closest('#naDueEx')) return;
+        var h = Number((newHw.querySelector('#naDueH') || {}).value) || 12;
+        var mi = Number((newHw.querySelector('#naDueMin') || {}).value) || 0;
+        var ap = (newHw.querySelector('#naDueAP') || {}).value || 'am';
+        dueSetTime(h, mi, ap);
+      });
+    }
+    newHw.querySelector('#thNewH').textContent = t('na_h');
+    dueState = dueDefault();
+    setTimeout(function () { dueSyncField(); dueClose(); }, 0);
+    newHw.querySelector('#thNewB').innerHTML =
+      '<label class="fl-field"><span>' + esc(t('na_group')) + '</span><select class="fl-in" id="naGroup">' +
+        D.groups.map(function (g) {
+          return '<option value="' + esc(g.id) + '">' + esc(g.name) + (g.level ? ' · ' + esc(g.level) : '') + '</option>';
+        }).join('') + '</select></label>' +
+      '<label class="fl-field"><span>' + esc(t('na_title')) + '</span><input class="fl-in" id="naTitle" type="text" maxlength="120" autocomplete="off"></label>' +
+      '<label class="fl-field"><span>' + esc(t('na_instr')) + '</span><textarea class="fl-in" id="naInstr" rows="3" maxlength="1200"></textarea></label>' +
+      '<div class="fl-field"><span>' + esc(t('na_due')) + '</span>' +
+        '<button type="button" class="fl-in th-due-btn" id="naDueBtn" aria-haspopup="dialog" aria-expanded="false">' +
+        '<span id="naDueTxt"></span><span class="th-due-ic">' + IC.cal + '</span></button>' +
+        '<div class="th-dp" id="naDuePop" role="dialog" aria-modal="false" hidden></div></div>' +
+      '<label class="fl-field"><span>' + esc(t('na_file')) + '</span><input class="fl-in" id="naFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></label>' +
+      '<p class="fl-hint">' + esc(t('na_hint')) + '</p>' +
+      '<button class="sx-btn pri" type="button" id="thNewGo" style="width:100%">' + esc(t('na_save')) + '</button>' +
+      '<p class="fl-msg" id="naMsg" role="status" aria-live="polite"></p>';
+    newHw.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+    try { newHw.querySelector('#naTitle').focus(); } catch (e) {}
+  }
+  function closeNewHw() {
+    if (newHw) newHw.classList.remove('open');
+    document.documentElement.style.overflow = '';
+  }
+  function naSay(txt, okv) {
+    var m = newHw && newHw.querySelector('#naMsg');
+    if (!m) return;
+    m.textContent = txt || '';
+    m.className = 'fl-msg' + (txt ? ' on' : '') + (okv ? ' ok' : ' err');
+  }
+  function saveNewHw(btn) {
+    var gEl = newHw.querySelector('#naGroup'), tEl = newHw.querySelector('#naTitle'),
+        iEl = newHw.querySelector('#naInstr'), dEl = newHw.querySelector('#naDue'), fEl = newHw.querySelector('#naFile');
+    var gid = gEl && gEl.value;
+    var title = (tEl && tEl.value || '').trim();
+    var dtDue = dueDate();
+    var due = dtDue ? dtDue.toISOString() : null;
+    var f = fEl && fEl.files && fEl.files[0];
+    if (!gid) { naSay(t('na_need_group')); return; }
+    if (!title) { naSay(t('na_need_title')); return; }
+    if (!due) { naSay(t('na_need_due')); return; }
+    if (f && f.size > HW_FILE_MAX) { naSay(t('na_file_big')); return; }
+    if (f && HW_FILE_TYPES.indexOf(f.type) === -1) { naSay(t('na_file_type')); return; }
+    btn.disabled = true;
+    var insert = function (path) {
+      sb.from('assignments').insert({
+        group_id: gid,
+        title: title,
+        instructions: (iEl && iEl.value || '').trim() || null,
+        due_at: due,
+        session_id: null,
+        url: null,
+        file_path: path || null,
+        storage: path ? 'r2' : 'supabase',
+        created_by: uid
+      }).select('id,group_id,session_id,title,due_at,instructions,url,file_path').then(function (r) {
+        btn.disabled = false;
+        if (r && r.error) { console.error(r.error); naSay(t('err')); return; }
+        var row = (r && r.data && r.data[0]) || null;
+        hwTab = 'all';
+        closeNewHw();
+        toast(t('na_created'));
+        if (row) { D.assignments = [row].concat(D.assignments); paint(); }
+        else boot(true);   /* the insert landed but the row did not come back: re-read the list */
+      }, function () { btn.disabled = false; naSay(t('err')); });
+    };
+    if (f) {
+      naSay(t('na_uploading'), true);
+      uploadFile('materials', uid + '/' + gid + '/assignments/' + Date.now() + '-' + safeName(f.name), f, function (err, path) {
+        if (err) { btn.disabled = false; naSay(t('err')); return; }
+        insert(path);
+      });
+    } else insert(null);
+  }
+
+  /* ---------- screen: account ---------- */
+  function paintMe() {
+    var host = root.querySelector('#thMe');
+    if (!D.ready) { host.innerHTML = skel(); return; }
+    var e = earnings(), held = e.held, canc = cancelledThisMonth();
+    var modeLbl = { hourly: t('earn_hours'), per_session: t('me_rate'), salaried: t('earn_h') }[e.mode] || t('me_rate');
+    var leave = D.leave || [];
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc((me && me.full_name) || t('me_h')) + '</h1>' +
+      '<p>' + esc(t('role')) + ((me && me.person_code) ? ' · ' + esc(me.person_code) : '') + '</p></div></div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('earn_h')) + '</h2><span class="th-tag">' + esc(e.source === 'payroll' ? t('earn_payroll') : t('earn_est')) + '</span></div>' +
+      '<div class="th-earn"><b>' + money(e.amount) + '</b><small>' + esc(t('egp')) + '</small></div>' +
+      '<div class="th-line"><span>' + esc(t('earn_sessions')) + '</span><span>' + num(held.length) + '</span></div>' +
+      '<div class="th-line"><span>' + esc(t('earn_hours')) + '</span><span>' + num(Math.round(e.hours * 10) / 10) + '</span></div>' +
+      '<div class="th-line"><span>' + esc(t('earn_cancel')) + '</span><span>' + num(canc.length) + '</span></div>' +
+      (e.row && e.row.paid != null ? '<div class="th-line"><span>' + esc(t('earn_paid')) + '</span><span>' + money(e.row.paid) + '</span></div>' : '') +
+      (held.length ? '' : '<p class="th-note" style="margin-top:8px">' + esc(t('earn_none')) + '</p>') + '</div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('earn_rows')) + '</h2></div>' +
+      (held.length ? held.slice().sort(function (a, b) { return new Date(b.starts_at) - new Date(a.starts_at); }).slice(0, 10).map(function (s) {
+        var hrs = durationOf(s.group_id) / 60;
+        var amt = e.mode === 'hourly' ? hrs * Number((me && me.hourly_rate) || 0) : (e.mode === 'salaried' ? 0 : e.rate);
+        return '<div class="th-row"><div class="th-row-t"><b>' + esc(dayLabel(s.starts_at)) + ' · ' + esc(gname(s.group_id)) + '</b><small>' + esc((hhmm(s.starts_at) ? hhmm(s.starts_at) + ' · ' : '') + num(Math.round(hrs * 10) / 10) + ' ' + (hrs <= 1 ? t('hour1') : t('earn_hours'))) + '</small></div>' +
+          (e.mode === 'salaried' ? '<span class="th-hours">' + esc(t('earn_h')) + '</span>' : '<span class="th-num">' + money(amt) + '</span>') + '</div>';
+      }).join('') : empty(t('no_rows'))) + '</div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('leave_h')) + '</h2></div>' +
+      (leave.length ? leave.slice(0, 6).map(function (l) {
+        var st = l.status || 'open';
+        var cls = st === 'done' ? ' ok' : (st === 'rejected' ? ' warn' : '');
+        return '<div class="th-row"><div class="th-row-t"><b dir="ltr">' + esc(String(l.starts_on || '')) + (l.ends_on ? ' → ' + esc(String(l.ends_on)) : '') + '</b><small>' + esc(l.reason || '') + '</small></div>' +
+          '<span class="th-tag' + cls + '">' + esc(t('leave_' + st) || st) + '</span></div>';
+      }).join('') : empty(t('leave_none'))) + '</div>' +
+      '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="thOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>';
+  }
+
+  function paint() {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.sx-screen'), function (s) {
+      s.classList.toggle('on', s.getAttribute('data-view') === view);
+    });
+    var nav = root.querySelector('#thNav');
+    if (nav) nav.innerHTML = navHtml();
+    if (view === 'today') paintToday();
+    else if (view === 'students') paintStudents();
+    else if (view === 'hw') paintHw();
+    else paintMe();
+    bindInputs();
+  }
+  function bindInputs() {
+    if (!root || root.__thBound) return;
+    root.__thBound = 1;
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-save]');
+      if (b) { saveGrade(b.getAttribute('data-save'), b); return; }
+      var dl = e.target.closest('[data-dl]');
+      if (dl) { dlSub(dl.getAttribute('data-dl'), dl); return; }
+      var un = e.target.closest('[data-unset]');
+      if (un) {
+        var sid0 = un.getAttribute('data-unset');
+        var box = root.querySelector('[data-unsetc="' + sid0 + '"]');
+        if (box) box.hidden = false;
+        if (un.parentNode) un.hidden = true;
+        return;
+      }
+      var unNo = e.target.closest('[data-unsetno]');
+      if (unNo) {
+        var wrap0 = unNo.closest('.th-row') || root;
+        Array.prototype.forEach.call(wrap0.querySelectorAll('[data-unsetc]'), function (b) { b.hidden = true; });
+        Array.prototype.forEach.call(wrap0.querySelectorAll('[data-unset]'), function (b) { b.hidden = false; });
+        return;
+      }
+      var unYes = e.target.closest('[data-unsetyes]');
+      if (unYes) { unsetGrade(unYes.getAttribute('data-unsetyes'), unYes); return; }
+    });
+    /* picking a grade from the list saves it straight away: the teacher should not have to pick
+       and then press save for the same number */
+    root.addEventListener('change', function (e) {
+      var sel = e.target.closest('[data-grade]');
+      if (!sel || sel.value === '') return;
+      saveGrade(sel.getAttribute('data-grade'), null);
+    });
+  }
+  function saveGrade(sid, btn) {
+    var gEl = root.querySelector('[data-grade="' + sid + '"]');
+    var fEl = root.querySelector('[data-fb="' + sid + '"]');
+    var g = gEl && gEl.value !== '' ? Number(gEl.value) : NaN;
+    var fb = fEl ? String(fEl.value || '').trim() : '';
+    if (isNaN(g) || g < 0 || g > GRADE_MAX) { toast(t('grade_req')); return; }
+    if (btn) btn.disabled = true;
+    q(sb.from('submissions').update({ grade: g, feedback: fb, graded_by: uid, graded_at: new Date().toISOString() }).eq('id', sid).select('id,grade,feedback,graded_at'))
+      .then(function (rows) {
+        /* merge, do not replace: the select returns only id/grade/feedback/graded_at,
+           so replacing the row would drop assignment_id and student_id and the card would vanish */
+        D.subs = D.subs.map(function (s) { return s.id === sid ? Object.assign({}, s, rows[0] || {}, { grade: g, feedback: fb }) : s; });
+        toast(t('saved')); paint();
+      })
+      .catch(function () { if (btn) btn.disabled = false; toast(t('err')); });
+  }
+
+  /* remove a saved grade and send the homework back: the row keeps graded_by (so the student's
+     page can tell "returned" from "never graded"), the grade and graded_at go back to null, and
+     the comment box above is used as the reason. audit_log already records every update with the
+     old row in before and the new one in after, so who/when/old grade are all on the record. */
+  function unsetGrade(sid, btn) {
+    var fEl = root.querySelector('[data-fb="' + sid + '"]');
+    var why = fEl ? String(fEl.value || '').trim() : '';
+    if (btn) btn.disabled = true;
+    q(sb.from('submissions').update({ grade: null, feedback: why, graded_by: uid, graded_at: null }).eq('id', sid).select('id,grade,feedback,graded_at,graded_by'))
+      .then(function (rows) {
+        D.subs = D.subs.map(function (s) {
+          return s.id === sid ? Object.assign({}, s, rows[0] || {}, { grade: null, feedback: why, graded_at: null, graded_by: uid }) : s;
+        });
+        toast(t('unset_done')); paint();
+      })
+      .catch(function () { if (btn) btn.disabled = false; toast(t('unset_fail')); });
+  }
+
+  /* ---------- attendance sheet (3 steps: open → mark absentees → save) ---------- */  var sheet = null, sheetState = {};
+  function openSheet(sid) {
+    var s = D.sessions.filter(function (x) { return x.id === sid; })[0];
+    if (!s) return;
+    var list = D.students[s.group_id] || [];
+    sheetState = { sid: sid, absent: {} };
+    if (!sheet) {
+      sheet = el('<div class="sx-sheet" id="thSheet"><div class="sx-scrim" data-close></div><div class="sx-panel">' +
+        '<div class="sx-panel-h"><h2 id="thSheetH"></h2><button class="sx-ic" type="button" data-close aria-label="×">×</button></div>' +
+        '<div class="sx-panel-b" id="thSheetB"></div><div class="sx-panel-f" id="thSheetF"></div></div></div>');
+      document.body.appendChild(sheet);
+      sheet.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]')) { sheet.classList.remove('open'); return; }
+        var tg = e.target.closest('[data-stu]');
+        if (tg) {
+          var id = tg.getAttribute('data-stu');
+          sheetState.absent[id] = !sheetState.absent[id];
+          tg.classList.toggle('absent', !!sheetState.absent[id]);
+          var lab = tg.querySelector('.th-tg');
+          if (lab) lab.textContent = sheetState.absent[id] ? t('absent') : t('present');
+          return;
+        }
+        if (e.target.closest('#thSheetSave')) saveSheet(e.target.closest('#thSheetSave'));
+      });
+    }
+    sheet.querySelector('#thSheetH').textContent = t('sheet_h');
+    sheet.querySelector('#thSheetB').innerHTML =
+      '<p class="th-note">' + esc(t('sheet_sub', { g: gname(s.group_id), t: dayLabel(s.starts_at) + ' ' + hhmm(s.starts_at) })) + '</p>' +
+      '<p class="th-note">' + esc(t('sheet_hint')) + '</p>' +
+      '<div class="th-sheet-list">' + (list.length ? list.map(function (st) {
+        return '<div class="th-att" data-stu="' + esc(st.id) + '"><b>' + esc(nameOf(st.id)) + '</b><button class="th-tg" type="button">' + esc(t('present')) + '</button></div>';
+      }).join('') : '<p class="sx-empty">' + esc(t('no_groups')) + '</p>') + '</div>';
+    sheet.querySelector('#thSheetF').innerHTML = '<button class="sx-btn pri" type="button" id="thSheetSave" style="width:100%">' + esc(t('save_sheet')) + '</button>';
+    sheet.classList.add('open');
+  }
+  function saveSheet(btn) {
+    var sid = sheetState.sid;
+    var s = D.sessions.filter(function (x) { return x.id === sid; })[0];
+    var list = D.students[s.group_id] || [];
+    var rows = list.map(function (st) {
+      return { student_id: st.id, status: sheetState.absent[st.id] ? 'absent' : 'present', homework_done: false };
+    });
+    btn.disabled = true;
+    /* same write path the portal uses, so the session flips to held and the rows land in one step */
+    sb.rpc('save_session', {
+      p_group_id: s.group_id, p_starts_at: s.starts_at, p_topic: s.topic || null,
+      p_recording_url: s.recording_url || null, p_rating: s.rating || null, p_rows: rows
+    }).then(function (r) {
+      if (r && r.error) { btn.disabled = false; toast(t('err')); return; }
+      D.sessions = D.sessions.map(function (x) { return x.id === sid ? Object.assign({}, x, { status: 'held', held_on: new Date(s.starts_at).toISOString().slice(0, 10) }) : x; });
+      sheet.classList.remove('open');
+      toast(t('sheet_ok'));
+      paint();
+    }, function () { btn.disabled = false; toast(t('err')); });
+  }
+  function toast(msg) {
+    var box = document.getElementById('thToast');
+    if (!box) { box = el('<div class="th-toast" id="thToast"></div>'); document.body.appendChild(box); }
+    box.textContent = msg;
+    box.classList.add('on');
+    clearTimeout(box.__t);
+    box.__t = setTimeout(function () { box.classList.remove('on'); }, 2600);
+  }
+
+  /* ---------- boot ---------- */
+  function waitLive(cb) {
+    var n = 0;
+    (function tick() {
+      if (window.supabase && window.supabase.createClient && !window.supabase.createClient.__thShared) SBX.adopt();
+      var live = document.getElementById('live');
+      if (live && SBX.ready()) return cb();
+      if (n++ > 500) return;
+      setTimeout(tick, 200);
+    })();
+  }
+
+  function boot(retry) {
+    if (retry) { D = { groups: [], students: {}, scores: {}, sessions: [], assignments: [], subs: [], leave: [], payroll: [], ready: false }; paint(); }
+    var host = root.querySelector('#thToday');
+    if (host && !D.ready) host.innerHTML = skel();
+    loadAll().then(function () { paint(); }).catch(function (err) {
+      /* the first load can lose the race with the session token: retry once on its own
+         before telling the teacher something went wrong */
+      if (!retry) { setTimeout(function () { try { boot(true); } catch (e) {} }, 1200); return; }
+      D.ready = true;
+      var h = root.querySelector('#thToday');
+      if (h) h.innerHTML = errBox();
+    });
+  }
+
+  waitLive(function () {
+    sb = SBX.get(SB_URL, SB_KEY);
+    try { if (sb) window.__sxClient = sb; } catch (e) {}
+    sb.auth.getSession().then(function (r) {
+      var sess = r && r.data && r.data.session;
+      if (!sess) return;
+      uid = sess.user.id;
+      var profP = pickArr('profile', function () { return sb.from('profiles').select('id,full_name,name_en,role,person_code,email').eq('id', uid).limit(1); }).catch(function () { return []; });
+      var rateP = pickArr('teacher_row', function () { return sb.from('teachers').select('id,rate_per_session').eq('id', uid); }).catch(function () { return []; });
+      Promise.all([profP, rateP]).then(function (rr) {
+        me = rr[0][0] || {};
+        var tr = (rr[1] || [])[0] || {};
+        if (tr.rate_per_session != null) me.rate_per_session = tr.rate_per_session;
+        if (String(me.role || '').toLowerCase() !== 'teacher') return; /* admin/student pages keep their own view */
+        buildShell();
+        var h = root.querySelector('#thToday'); if (h) h.innerHTML = skel();
+        var start = (location.hash || '').replace('#', '');
+        if (VIEWS.indexOf(start) >= 0) view = start;
+        paint();
+        boot();
+        /* the portal rebuilds its own view on a language or theme switch and clears .pt-main,
+           which takes our shell with it: put it back as soon as it disappears */
+        function remount() {
+          if (!document.body.classList.contains('th-ready') && !root) return;
+          if (document.getElementById('thNav')) return;
+          root = null;
+          document.body.classList.remove('th-ready');
+          buildShell();
+          paint();
+        }
+        try { new MutationObserver(remount).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+        var n = 0;
+        var iv = setInterval(function () { remount(); if (++n > 120) clearInterval(iv); }, 700);
+        try {
+          new MutationObserver(function () { paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+        } catch (e) {}
+      });
+    }, function () {});
+  });
+})();

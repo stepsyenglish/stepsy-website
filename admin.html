@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="lf-login">
+<head>
+<meta name="stepsy-build" content="20c19417">
+<script src="/build-guard.v1.js?v=b7dacbc1"></script>
+<script src="login-boot.v1.js?v=7550695a"></script>
+<script src="sx-client.v1.js?v=80c3c7de"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="/supabase.v2.js?v=cf704aeb" as="script">
+<link rel="preconnect" href="https://gragwxrldlovyncaawye.supabase.co" crossorigin>
+<title>STEPSY | Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<script>try{var L=localStorage.getItem("stepsy-lang")==="en"?"en":"ar";document.documentElement.lang=L;document.documentElement.dir=L==="en"?"ltr":"rtl";}catch(e){}</script>
+<script src="theme.v1.js?v=d00ac62e"></script>
+<script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||"";if(k.indexOf("sb-")===0&&k.indexOf("auth-token")>-1&&(localStorage.getItem(k)||"").length>20){document.documentElement.className+=" lf-hold";break}}}catch(e){}</script>
+<link rel="stylesheet" href="/bundle-admin.v1.css?v=b50c77c6">
+<link rel="stylesheet" href="/portal-sections.v1.css?v=01ca51ed">
+<link rel="stylesheet" href="/phonefield.v1.css?v=77bfcae7">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1B2340">
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+<script src="name-lat.v1.js?v=39cdf8a3"></script>
+<script src="bundle-admin-1.v1.js?v=b7248cbc"></script>
+
+<style id="lf-stable">
+/* the login card keeps its final size from the very first paint: the rows the portal adds
+   a moment later (back link, show-password, remember, forgot) fill reserved space instead
+   of growing the card, so it never jumps on refresh, role change or language change */
+html.lf-login .pt-login{min-height:541px}
+html.lf-login .pt-form{min-height:307px}
+html[lang="en"].lf-login .pt-login{min-height:561px}
+@media (max-width:700px){
+  html.lf-login .pt-login{min-height:540px}
+  html.lf-login .pt-form{min-height:298px}
+  html[lang="en"].lf-login .pt-login{min-height:560px}
+}
+</style>
+<script>
+window.__admErr='';window.__admErrSrc='';window.__admRej=[];window.__admDiag=window.__admDiag||{steps:[],errs:[]};
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;var m=String((r&&(r.message||r))||r);var st=String((r&&r.stack)||'');var own=null;try{own=admOwn(m+' '+st);}catch(x){}
+if(own===false){try{var d0=window.__admDiag;d0.foreign=d0.foreign||[];if(d0.foreign.length<10)d0.foreign.push({where:'unhandledrejection',step:window.__admStep||'',msg:m,stack:st.split('\n').slice(0,4).join('\n')});}catch(x){}if(!window.__admExtErr)window.__admExtErr=m;return;}
+try{var d=window.__admDiag;if(d.errs.length<12)d.errs.push({where:'unhandledrejection',step:window.__admStep||'',msg:m,stack:st.split('\n').slice(0,12).join('\n')});}catch(x){}if(!window.__admErr){window.__admErr=m;window.__admErrSrc=st.split('\n')[1]||'';}if(window.__admRej.length<3)window.__admRej.push(m);},true);
+window.addEventListener('error',function(e){var r=e.error;var m=String((e&&e.message)||(r&&r.message)||'');if(!m)return;var st=String((r&&r.stack)||'');var fn=String((e&&e.filename)||'');var own=null;try{own=admOwn(m+' '+st+' '+fn);}catch(x){}
+if(own===false){try{var d0=window.__admDiag;d0.foreign=d0.foreign||[];if(d0.foreign.length<10)d0.foreign.push({where:'error',step:window.__admStep||'',msg:m,stack:(fn||st).split('\n').slice(0,4).join('\n')});}catch(x){}if(!window.__admExtErr)window.__admExtErr=m;return;}
+try{var d2=window.__admDiag;if(d2.errs.length<12)d2.errs.push({where:'error',step:window.__admStep||'',msg:m,stack:st.split('\n').slice(0,12).join('\n')});}catch(x){}if(!window.__admErr){window.__admErr=m;window.__admErrSrc=fn+':'+(e.lineno||'');}},true);
+window.__admViewErr='';window.__admScriptErr='';window.__admExtErr='';window.__admStep='page start';window.__admNet=[];
+/* v3: an error only counts as "the page failed" when it comes from our own files.
+   Browser extensions and third-party scripts share the page's JS context, so their
+   rejections land on these same listeners. One of those used to be printed as the
+   page's own error (and could pull the failure card up over a working dashboard).
+   Own = the stack or filename names one of our scripts, or our own origin. */
+var ADM_OWN=/bundle-admin|admin\.html|login-boot|sx-client|login-fit|no-blank|logo\.v3|theme\.v1/;
+function admOwn(txt){
+  txt=String(txt||'');
+  if(!txt) return null;                    /* unknown: caller decides */
+  if(txt.indexOf('chrome-extension://')>=0||txt.indexOf('moz-extension://')>=0||txt.indexOf('safari-web-extension://')>=0) return false;
+  if(txt.indexOf('stepsy-agent-v2.stepsyenglish.workers.dev')>=0) return false;
+  if(ADM_OWN.test(txt)) return true;
+  try{ if(txt.indexOf(location.origin)===0) return true; }catch(e){}
+  return false;
+}
+function admNote(msg,src,own){
+  if(own===false){
+    if(!window.__admExtErr) window.__admExtErr=msg+' ('+src+')';
+    return;
+  }
+  if(!window.__admErr){ window.__admErr=msg; window.__admErrSrc=src; }
+}
+window.addEventListener('error',function(e){
+  if(e && e.target && (e.target.src||e.target.href)){
+    var u=String(e.target.src||e.target.href);
+    try{ if(u.indexOf(location.origin)!==0){ window.__admExtErr='external script blocked: '+u; return; } }catch(err){}
+    window.__admScriptErr='failed to load '+u;return;
+  }
+  var file=String((e&&e.filename)||'');
+  var msg=(e&&e.message)||'';
+  admNote(msg+' @ '+file.split('/').pop()+':'+((e&&e.lineno)||''), file.split('/').pop()||'inline', admOwn(file||msg));
+},true);
+window.addEventListener('unhandledrejection',function(e){
+  var r=e&&e.reason, msg=String((r&&(r.message||r.msg))||r||'');
+  var stack=String((r&&r.stack)||'');
+  admNote('promise rejected: '+msg, (stack.split('\n')[1]||'').trim().slice(0,120), admOwn(stack||msg));
+});
+(function(){var f=window.fetch;window.fetch=function(u,o){
+  var url=(typeof u==='string')?u:(u&&u.url)||'';
+  var pr=f.apply(this,arguments);
+  pr.then(function(r){window.__admNet.push(r.status+' '+String(url).replace(location.origin,'').slice(0,90));if(window.__admNet.length>6)window.__admNet.shift();},
+          function(){window.__admNet.push('network error '+String(url).slice(0,90));if(window.__admNet.length>6)window.__admNet.shift();});
+  return pr;};})();
+</script>
+
+<link rel="stylesheet" href="/motion-fix.v1.css?v=95368bd7">
+<link rel="stylesheet" href="/assistant-gap.v1.css?v=2194b488">
+<link rel="stylesheet" href="/eye-right.v1.css?v=1aa776ff">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=0f8e153a">
+<style>
+/* Keep the Add Group actions tappable while its mobile modal is open. */
+@media (max-width: 719px) {
+  body:has(#adModal.on [data-do="create-group"]) .st-wrap { visibility: hidden; }
+}
+</style>
+</head>
+<body class="pt pt-auth">
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="nav-end">
+    <button type="button" class="mn-btn" id="mnBtn" aria-label="القائمة" aria-expanded="false" aria-controls="mnDrawer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" class="btn sm ghost" id="lang">EN</button>
+    </div>
+    <a href="/admin" class="btn sm ghost nav-home" data-p="menu_home"></a>
+    <a href="/" class="brand" aria-label="STEPSY" data-logo="nav"></a>
+  </div>
+</header>
+
+<main class="pt-main">
+  <div class="wrap">
+
+    <section class="glass pt-card pt-login">
+      <h1 class="pt-h" data-p="ad_h"></h1>
+      <p class="pt-sub" data-p="ad_sub"></p>
+      <form class="pt-form" method="post" action="/api/login" novalidate>
+        <input type="hidden" name="_native" value="1">
+        <input type="hidden" name="tab" value="admin">
+        <label><span data-p="f_email"></span><input type="text" name="email" dir="ltr" placeholder="ADM-1001 / name@email.com" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+        <label><span data-p="f_pass"></span><input type="password" name="password" dir="ltr" autocomplete="current-password"></label>
+        <button class="btn" type="submit" data-p="f_login"></button>
+      </form>
+      <p class="pt-hint" data-p="st_hint"></p>
+    </section>
+    <script>/* a sign-in must land on a page with no password field: browsers only offer to save
+       when the login form is gone from the page the submit landed on */
+    try{var _t=localStorage.getItem('sb-gragwxrldlovyncaawye-auth-token');
+      if(_t&&_t.length>10){var _c=document.querySelector('.pt-login'),_f=_c&&_c.querySelector('form');
+        if(_f&&_f.parentNode)_f.parentNode.removeChild(_f);}}catch(e){}</script>
+
+    <div class="pt-foot"><a href="/" data-p="foot_site"></a></div>
+  </div>
+</main>
+<div class="lf-pre" id="lfPre" aria-hidden="true"><div class="lf-pre-logo"><i class="lb"></i><div data-logo="pre"></div></div><div class="lf-pre-title">STEPSY · TAKE THE NEXT STEP</div><div class="lf-pre-sub" id="lfPreSub"></div><div class="lf-pre-track"><i></i></div><div class="lf-pre-num"><span id="lfPreNum">0</span>%</div></div><script>(function(){try{window.__lfCounted=1;var en=localStorage.getItem("stepsy-lang")==="en";var s=document.getElementById("lfPreSub");if(s&&!s.textContent)s.textContent=en?"Preparing your learning path...":"بنجهز مسارك التعليمي...";var n=0,b=document.getElementById("lfPreNum");setInterval(function(){n=Math.min(92,n+Math.ceil(Math.random()*11));if(b)b.textContent=n;},70);}catch(e){}})();</script>
+
+<div class="mn-scrim" id="mnScrim"></div>
+<aside class="mn-drawer" id="mnDrawer" aria-hidden="true" inert>
+  <div class="mn-head">
+    <span class="brand" data-logo="nav"></span>
+    <button type="button" class="mn-x" id="mnClose" aria-label="إغلاق">×</button>
+  </div>
+  <nav class="mn-links">
+    <a href="/"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span data-p="menu_home"></span></a>
+<div class="mn-sep" aria-hidden="true" style="height:1px;background:rgba(255,255,255,.16);margin:6px 8px"></div>
+    <a href="/student"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span data-p="role_student"></span></a>
+    <a href="/teacher"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span data-p="role_teacher"></span></a>
+    <a href="/admin" class="on"><span class="mn-ic"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span data-p="role_admin"></span></a>
+  </nav>
+</aside>
+
+<script src="logo.v3.js?v=771f786a"></script>
+<script>try{document.querySelectorAll('[data-logo]').forEach(function(e){e.innerHTML=window.STEPSY_LOGO(e.dataset.logo)});window.STEPSY_LAYOUT()}catch(e){}</script>
+<script src="bundle-admin-2a.v1.js?v=93f5e3a5"></script>
+<script src="admin-rpc-code.v1.js?v=8fb3f3eb"></script>
+
+
+
+
+
+<script src="/cc.v3.js?v=ba834542"></script>
+<script src="/phonefield.v1.js?v=bda3ac8e"></script>
+<script src="submissions-tab.v1.js?v=4bbc8a3f"></script>
+<script src="bundle-admin-2b.v1.js?v=c419b459"></script>
+
+
+
+
+<script>(function(){function go(){var s=document.createElement("script");s.src="https://stepsy-agent-v2.stepsyenglish.workers.dev/widget.js";s.setAttribute("data-api","https://stepsy-agent-v2.stepsyenglish.workers.dev/api/chat");s.setAttribute("data-page","admin");s.setAttribute("data-login","/login.html");document.body.appendChild(s)}function later(){setTimeout(go,2500)}if(document.readyState==="complete")later();else addEventListener("load",later)})();</script>
+<script src="login-fit.v1.js?v=dc94998f"></script>
+<script>
+function adPainted(){var r=document.querySelector('.ad-app');return !!(r && (r.innerText||'').trim().length>40);}
+var __admWatch=null;
+function adHasSession(){try{var v=localStorage.getItem('sb-gragwxrldlovyncaawye-auth-token');return !!(v&&v.length>20);}catch(e){return true;}}
+function adDiag(){
+  var lines=[];
+  lines.push('step: '+(window.__admStep||'unknown'));
+  lines.push('script: '+(window.__admScriptErr||'loaded'));
+  lines.push('external script: '+(window.__admExtErr||'none'));
+  lines.push('error: '+(window.__admErr||'none'));
+  var __f=((window.__admDiag||{}).foreign)||[];
+  if(__f.length) lines.push('ignored foreign errors: '+__f.length+' ('+(__f[0].msg||'').slice(0,80)+')');
+  lines.push('error source: '+(window.__admErrSrc||'none'));
+  var __d=window.__admDiag||{steps:[],errs:[]};
+  lines.push('trail: '+(__d.steps.slice(-12).join(' > ')||'none'));
+  for(var __i=0;__i<Math.min(__d.errs.length,3);__i++){var __e=__d.errs[__i];
+    lines.push('#'+(__i+1)+' at '+__e.where+' (step: '+__e.step+')');
+    lines.push('   msg: '+__e.msg);
+    lines.push('   stack: '+(__e.stack||'').split('\n').slice(0,6).join(' | '));
+  }
+  if(window.__admViewErr) lines.push('view error: '+window.__admViewErr);
+  lines.push('requests: '+((window.__admNet||[]).join(' | ')||'none yet'));
+  lines.push('session in this browser: '+(function(){try{return localStorage.getItem('sb-gragwxrldlovyncaawye-auth-token')?'yes':'no'}catch(e){return 'unreadable'}})());
+  lines.push('supabase sdk: '+(window.supabase?'present':'missing'));
+  lines.push('shell: '+(adPainted()?'up':'missing')+' / view: '+(adViewPainted()?'up':'empty'));
+  lines.push('url: '+location.href);
+  return lines.join('\n');
+}
+function adRealFailure(){
+  /* only our own code can make this a page failure; a foreign error is recorded, never fatal */
+  if(window.__admErr){
+    var __own=null; try{ __own=admOwn(String(window.__admErr)+' '+String(window.__admErrSrc||'')); }catch(e){}
+    if(__own!==false) return true;
+  }
+  if(window.__admScriptErr) return true;
+  var n=window.__admNet||[];
+  for(var i=0;i<n.length;i++){ if(/network error/.test(n[i])||/^[45]\d\d /.test(n[i])) return true; }
+  return false;
+}
+function adRetry(){
+  var c=document.getElementById('admFailCard'); if(c) c.remove();
+  window.__admErr=''; window.__admScriptErr=''; window.__admNet=[]; window.__admStep='retry requested';
+  /* a boot that never settled leaves __admBooting set, and boot() refuses to start while it is.
+     Clear it (and its 25s safety timer) so the retry is a real second attempt, not a no-op. */
+  if(Date.now()-(window.__admBootAt||0)>12000){ window.__admBooting=0; try{ clearTimeout(window.__admBootLock); }catch(e){} }
+  /* a soft retry only helps when nothing was built. If the shell is there but its view is
+     empty, boot() returns early on the existing root and changes nothing, so reload for real. */
+  var __shell=document.getElementById('adApp');
+  var __view=document.getElementById('adView');
+  if(__shell && document.body.contains(__shell) && (!__view || !(__view.innerText||'').trim())){ location.reload(); return; }
+  if(typeof window.__adReload==='function'){ try{ window.__adReload(); }catch(e){ window.__admErr=String((e&&e.message)||e); } }
+  adArmWatch();
+}
+function adFailCard(){
+  /* the page is only really up when the shell AND its view painted */
+  if((adPainted()&&adViewPainted())||!adHasSession()) return;
+  var old=document.getElementById('admFailCard'); if(old) old.remove();
+  var d=document.createElement('div');
+  d.id='admFailCard';d.style.cssText='max-width:620px;margin:28px auto;box-sizing:border-box;width:calc(100% - 24px);padding:16px 18px;border-radius:14px;border:1px solid rgba(226,86,74,.55);background:rgba(226,86,74,.10);color:#fff;font:14px/1.7 system-ui;direction:rtl;text-align:right';
+  d.innerHTML='<b>الصفحة ما اتحملتش.</b><br>اضغط «إعادة المحاولة» ونجيب البيانات تاني من غير ما تسيب الصفحة. لو فضلت فاضية، حدّث الصفحة (Ctrl+Shift+R) وابعتلنا التفاصيل اللي تحت.';
+  var b=document.createElement('button');
+  b.type='button';b.id='admRetry';b.textContent='إعادة المحاولة';
+  b.style.cssText='margin:12px 0 0;padding:10px 20px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;cursor:pointer';
+  b.onclick=function(){ b.disabled=true; b.textContent='بنجرب تاني…'; adRetry(); };
+  d.appendChild(b);
+  var e=document.createElement('pre');
+  e.style.cssText='margin:10px 0 0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-height:280px;overflow:auto;font-size:12px;opacity:.85;direction:ltr;text-align:left';
+  e.textContent=adDiag();
+  d.appendChild(e);document.body.appendChild(d);
+}
+function adViewPainted(){var v=document.getElementById('adView');return !!(v&&(v.innerText||'').trim().length>0);}
+function adArmWatch(){
+  var stage=window.__admStage||0;
+  if(window.__admArmTimer) clearTimeout(window.__admArmTimer);
+  if(__admWatch){ clearInterval(__admWatch); __admWatch=null; }
+  window.__admArmTimer=setTimeout(function(){
+    /* the page is up only when the shell AND its view painted: a mounted shell with an empty
+       view used to look healthy to this check and stayed silent for ever. */
+    if(adPainted()&&adViewPainted()) return;
+    if(!adHasSession()) return;
+    /* slow first fetch is normal here: retry once, silently, before telling anyone it failed */
+    if(stage===0){ window.__admStage=1; adRetry(); return; }
+    /* a stalled boot used to stay silent right here: nothing thrown and no bad reply, so no card
+       ever appeared and the page sat on its header with an empty body for ever. After the silent
+       retry the card is shown either way: it names the step it is stuck on and retries for real. */
+    adFailCard();
+    __admWatch=setInterval(function(){
+      if(adPainted()&&adViewPainted()){ clearInterval(__admWatch); __admWatch=null; var c=document.getElementById('admFailCard'); if(c) c.remove(); }
+    },600);
+  }, stage===0?15000:10000);
+}
+/* v2: a watcher that outlives the retry path, so a card drawn for any reason is
+   removed as soon as the dashboard has actually painted */
+setInterval(function(){var c=document.getElementById('admFailCard');if(c&&adPainted()&&adViewPainted())c.remove();},500);
+adArmWatch();
+</script>
+<script src="bundle-admin-3.v1.js?v=10e74360"></script>
+
+
+
+<script src="no-blank.v1.js?v=7967355b"></script>
+<script src="/role-notice.v1.js?v=3996d3a5" defer></script>
+<script src="/logout-fix.v1.js?v=7376d7df"></script>
+<script src="/login-native.v1.js?v=0dd960af"></script>
+</body>
+</html>

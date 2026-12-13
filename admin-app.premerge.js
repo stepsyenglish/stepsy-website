@@ -1,0 +1,2777 @@
+/* Latin spelling helper, inlined so this page does not depend on name-lat.v1.js */
+if (!window.STEPSY_LAT) {
+/* STEPSY — suggested Latin spelling of an Arabic name (v1).
+   Runs entirely in the browser: no API, no network, no cost.
+   1) A small dictionary of the names that show up most often in the portal gives the spelling
+      people actually use (محمد -> Mohamed, not "mhmd").
+   2) Anything not in the dictionary goes through a letter map, with short vowels inserted so the
+      result is readable instead of a consonant cluster.
+   The result is only a suggestion: the student (or the admin) can correct it, and the Arabic
+   name is never touched. */
+(function () {
+  var DICT = {
+    'احمد': 'Ahmed', 'أحمد': 'Ahmed', 'محمد': 'Mohamed', 'محمود': 'Mahmoud', 'مصطفى': 'Mostafa',
+    'مصطفي': 'Mostafa', 'رضا': 'Reda', 'مريم': 'Mariam', 'كريم': 'Karim', 'علي': 'Ali', 'عمر': 'Omar',
+    'حسن': 'Hassan', 'حسين': 'Hussein', 'يوسف': 'Yousef', 'ابراهيم': 'Ibrahim', 'إبراهيم': 'Ibrahim',
+    'خالد': 'Khaled', 'سارة': 'Sara', 'ساره': 'Sara', 'فاطمة': 'Fatma', 'فاطمه': 'Fatma',
+    'هدى': 'Hoda', 'نور': 'Nour', 'سلمى': 'Salma', 'ياسمين': 'Yasmine', 'منى': 'Mona', 'مني': 'Mona',
+    'دينا': 'Dina', 'رنا': 'Rana', 'هبة': 'Heba', 'شريف': 'Sherif', 'طارق': 'Tarek', 'وليد': 'Walid',
+    'اسلام': 'Islam', 'إسلام': 'Islam', 'عمرو': 'Amr', 'اسامة': 'Osama', 'أسامة': 'Osama',
+    'مازن': 'Mazen', 'زياد': 'Ziad', 'ادهم': 'Adham', 'أدهم': 'Adham', 'مروان': 'Marwan',
+    'يحيى': 'Yehia', 'عبدالله': 'Abdullah', 'عبد الله': 'Abdullah', 'عبدالرحمن': 'Abdelrahman',
+    'عبد الرحمن': 'Abdelrahman', 'عبدالعزيز': 'Abdelaziz', 'عبد العزيز': 'Abdelaziz',
+    'مينا': 'Mina', 'بيشوي': 'Bishoy', 'جرجس': 'Girgis', 'ماجد': 'Maged', 'نادين': 'Nadine',
+    'رامي': 'Ramy', 'رامى': 'Ramy', 'شادي': 'Shady', 'شادى': 'Shady', 'تامر': 'Tamer', 'هشام': 'Hisham',
+    'ايمن': 'Ayman', 'أيمن': 'Ayman', 'اشرف': 'Ashraf', 'أشرف': 'Ashraf', 'سامح': 'Sameh',
+    'ايمان': 'Eman', 'إيمان': 'Eman', 'اميرة': 'Amira', 'أميرة': 'Amira', 'نهى': 'Noha',
+    'مي': 'Mai', 'مى': 'Mai', 'روان': 'Rawan', 'جنى': 'Jana', 'حبيبة': 'Habiba', 'ملك': 'Malak',
+    'عادل': 'Adel', 'فتحي': 'Fathy', 'فتحى': 'Fathy', 'صبري': 'Sabry', 'صبرى': 'Sabry',
+    'عبد': 'Abd', 'الرحمن': 'Elrahman', 'رحمن': 'Rahman', 'سعيد': 'Saeed', 'سمير': 'Samir',
+    'نبيل': 'Nabil', 'مجدي': 'Magdy', 'مجدى': 'Magdy', 'رمضان': 'Ramadan', 'شعبان': 'Shaban',
+    'عاطف': 'Atef', 'صلاح': 'Salah', 'فؤاد': 'Fouad', 'كمال': 'Kamal', 'جمال': 'Gamal',
+    'حسام': 'Hossam', 'زكي': 'Zaki', 'زكى': 'Zaki', 'فارس': 'Fares', 'ايمن': 'Ayman',
+    'رانيا': 'Rania', 'شيماء': 'Shaimaa', 'ايه': 'Aya', 'آية': 'Aya', 'اية': 'Aya',
+    'محمود': 'Mahmoud', 'سيد': 'Sayed', 'السيد': 'Elsayed', 'عبدالفتاح': 'Abdelfattah',
+    'حمدي': 'Hamdy', 'حمدى': 'Hamdy', 'سهام': 'Soham', 'ايمان': 'Eman', 'اسراء': 'Esraa',
+    'نورهان': 'Nourhan', 'سوسن': 'Sawsan', 'منال': 'Manal', 'هند': 'Hend', 'أسماء': 'Asmaa', 'اسماء': 'Asmaa', 'رضوى': 'Radwa', 'ندى': 'Nada', 'لمياء': 'Lamia'
+  };
+  var MAP = {
+    'ا': 'a', 'أ': 'a', 'إ': 'e', 'آ': 'aa', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'g', 'ح': 'h',
+    'خ': 'kh', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd',
+    'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm',
+    'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y', 'ى': 'a', 'ة': 'a', 'ء': '', 'ئ': 'e', 'ؤ': 'o', 'لا': 'la'
+  };
+  var VOWELS = 'aeiou';
+
+  function cap(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w; }
+
+  function mapWord(w) {
+    var out = '', i, ch;
+    for (i = 0; i < w.length; i++) {
+      ch = w.charAt(i);
+      if (MAP[ch] !== undefined) out += MAP[ch];
+      else if (/[\u064B-\u0652\u0640]/.test(ch)) continue;   /* diacritics and tatweel */
+      else out += ch;
+    }
+    /* break up consonant runs so the result can be read: e after the first of three
+       consonants, o in the first run of a word */
+    out = out.replace(/([bcdfghjklmnpqrstvwxyz])([bcdfghjklmnpqrstvwxyz])([bcdfghjklmnpqrstvwxyz])/g, '$1e$2$3');
+    out = out.replace(/^aa/, 'a');
+    out = out.replace(/^([bcdfghjklmnpqrstvwxyz])([bcdfghjklmnpqrstvwxyz])(?![aeiou])/, function (m, a, b) {
+      return a + 'a' + b;
+    });
+    out = out.replace(/^([bcdfghjklmnpqrstvwxyz])([bcdfghjklmnpqrstvwxyz])/, function (m, a, b) {
+      return a + 'o' + b;
+    });
+    return out;
+  }
+
+  function one(token) {
+    var key = token.trim();
+    if (!key) return '';
+    if (DICT[key]) return DICT[key];
+    var bare = key.replace(/^ال/, '');
+    if (DICT[bare]) return DICT[bare];
+    return cap(mapWord(key));
+  }
+
+  window.STEPSY_LAT = function (arabic) {
+    if (!arabic) return '';
+    var s = String(arabic).trim();
+    if (!/[\u0600-\u06FF]/.test(s)) return s;            /* already Latin */
+    if (DICT[s]) return DICT[s];                          /* whole name known as one entry */
+    return s.split(/\s+/).map(one).filter(Boolean).join(' ');
+  };
+
+  /* Display name: Arabic interface keeps the stored Arabic name; English interface shows the
+     stored English spelling, or the suggested Latin spelling when none is stored. */
+  window.STEPSY_DN = function (full, nameEn) {
+    if (!full) return full;
+    var l = 'ar';
+    try { if (localStorage.getItem('stepsy-lang') === 'en') l = 'en'; } catch (e) {}
+    if (l !== 'en') return full;
+    var en = nameEn && String(nameEn).trim();
+    if (en) return en;
+    return window.STEPSY_LAT ? window.STEPSY_LAT(full) : full;
+  };
+})();
+
+}
+/* STEPSY — admin page v1 (admin.html only).
+   A rebuild of the admin screen around the jobs an admin actually does, not around the
+   sixteen accordions the old page stacked on top of each other. It talks to the same
+   Supabase tables and RPCs the old page used, so nothing in the database changes.
+   Loaded after portal-live.js, which still owns sign-in and the shared Supabase client. */
+(function () {
+  var isAdmin = /\/admin(\.html)?$/.test(location.pathname) || window.ADMIN_PREVIEW;
+  if (!isAdmin) return;
+
+  var MOCK = window.ADMIN_MOCK || null;
+  var SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
+  var SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+
+  /* ---------------- language ---------------- */
+  var S = {
+    ar: {
+      app: 'لوحة الإدارة',
+      nav_home: 'الرئيسية', nav_students: 'الطلاب', nav_teachers: 'المدرسين', nav_groups: 'المجموعات',
+      nav_requests: 'الطلبات', nav_money: 'الفلوس', nav_content: 'المحتوى', nav_reports: 'التقارير', nav_settings: 'الإعدادات',
+      more: 'المزيد', all_sections: 'كل الأقسام', logout: 'خروج', owner: 'مالك', admin: 'إدارة',
+
+      add: 'إضافة', save: 'حفظ', cancel: 'إلغاء', close: 'إغلاق', open: 'فتح', edit: 'تعديل', remove: 'إزالة',
+      search_ph: 'دوّر على طالب أو مدرس أو مجموعة…', search_short: 'دوّر…',
+      loading: 'بيحمّل…', no_data: 'مفيش حاجة هنا', error: 'حصلت مشكلة، جرّب تاني', saved: 'اتحفظ',
+      confirm: 'متأكد؟', yes: 'أيوه', no: 'لأ', actions: 'إجراءات', status: 'الحالة', date: 'التاريخ',
+      name: 'الاسم', email: 'الإيميل', phone: 'الموبايل', group: 'المجموعة', level: 'المستوى',
+      teacher: 'المدرس', student: 'الطالب', students: 'الطلاب', teachers: 'المدرسين', groups: 'المجموعات',
+      amount: 'المبلغ', month: 'الشهر', notes: 'ملاحظات', reason: 'السبب', optional: 'اختياري',
+      all: 'الكل', filter: 'فلترة', export_csv: 'نزّل CSV', total: 'الإجمالي', today: 'النهاردة',
+      code: 'الكود', progress: 'التقدم', payment: 'الدفع', preview_note: 'دي معاينة ببيانات تجريبية. مفيش أي تغيير في الداتابيز.',
+
+      /* home */
+      hi: 'أهلاً {n}', home_sub: 'دي نظرة سريعة على البوابة النهاردة.',
+      attn_h: 'محتاج انتباهك', attn_none: 'مفيش حاجة محتاجة انتباهك دلوقتي. تمام.',
+      activity_h: 'آخر النشاط', quick_h: 'إجراءات سريعة',
+      st_students: 'طلاب نشطين', st_groups: 'مجموعات شغالة', st_requests: 'طلبات جديدة', st_due: 'مستحق الشهر',
+      st_students_note: 'من {n} مسجل', st_groups_note: 'على 9 مستويات', st_requests_note: 'مستنية ردك', st_due_note: 'لسه متحصّلش', all_months: 'كل الشهور',
+      attn_signups: '{n} طلب تسجيل جديد', attn_signups_sub: 'محتاجين مراجعة وتحويل لحساب',
+      attn_receipts: '{n} إيصال مستني تأكيد', attn_receipts_sub: 'الطلبة رفعوا إيصالات الدفع',
+      attn_late: '{n} طالب متأخر في الدفع', attn_late_sub: 'عليهم مستحقات من الشهر ده أو اللي فات',
+      attn_reqs: '{n} طلب من الطلبة مفتوح', attn_reqs_sub: 'طلبات إجازة أو استفسار مستنية رد',
+      attn_rate: '{n} مدرس محتاج تقييم', attn_rate_sub: 'لسه ماتقيّموش الشهر ده',
+      go: 'افتح', go_requests: 'اعرض الطلبات', go_money: 'راجع الفلوس', go_students: 'شوف الطلاب', go_rate: 'قيّم',
+
+      /* students */
+      students_sub: '{n} طالب مسجل على البوابة',
+      add_student: 'أضف طالب', search_students: 'دوّر بالاسم أو الإيميل أو الكود…',
+      f_group: 'كل المجموعات', f_course: 'كل الكورسات', course: 'الكورس', level_in_course: 'المستوى في الكورس', f_level: 'كل المستويات', f_pay: 'كل حالات الدفع',
+      th_student: 'الطالب', th_group: 'المجموعة', th_level: 'المستوى', th_progress: 'التقدم', th_pay: 'آخر دفعة',
+      paid: 'مدفوع', partial: 'جزئي', due: 'متأخر', none_pay: 'مفيش دفعة',
+      empty_students: 'مفيش طالب مطابق للفلتر ده', empty_students_sub: 'جرّب تشيل الفلتر أو تدوّر باسم تاني.',
+      no_students: 'لسه مفيش طلاب', no_students_sub: 'أول ما تضيف طالب هيتظهر هنا.',
+      panel_student: 'ملف الطالب', basics: 'البيانات', group_level: 'المجموعة والمستوى',
+      move_group: 'نقل لمجموعة', suspend: 'تعليق الحساب', activate: 'تنشيط الحساب', reset_link: 'رابط تعيين كلمة السر',
+      last_payments: 'آخر الدفعات', record_payment: 'سجّل دفعة', no_payments: 'مفيش دفعات مسجلة',
+      save_changes: 'حفظ التعديلات', pick_group: 'اختار المجموعة الأول', moved: 'الطالب اتنقل',
+      acct_saved: 'بيانات الحساب اتحدثت', reset_sent: 'رابط تعيين كلمة السر اتبعت', confirm_suspend: 'تقفل حساب {n}؟ مش هيقدر يدخل البوابة.',
+      confirm_activate: 'ترجّع حساب {n}؟', show_inactive: 'اعرض الموقوفين',
+
+      /* teachers */
+      teachers_sub: '{n} مدرس على البوابة', add_teacher: 'أضف مدرس',
+      th_teacher: 'المدرس', th_rate: 'أجر الحصة', th_sessions: 'حصص الشهر', th_rating: 'التقييم',
+      rate: 'قيّم', suspend_t: 'تعليق', activate_t: 'تنشيط',
+      empty_teachers: 'لسه مفيش مدرسين', empty_teachers_sub: 'أضف مدرس من الزرار فوق.',
+      rate_title: 'تقييم {n}', rate_hint: 'التقييم بيتحسب في ترتيب المدرسين ومكافآتهم.',
+      rate_att: 'الالتزام والانتظام', rate_teach: 'جودة الشرح', rate_comm: 'التواصل مع الطلبة', rate_note: 'ملاحظة (اختياري)',
+
+      /* groups */
+      groups_sub: '{n} مجموعة على البوابة', add_group: 'أضف مجموعة',
+      g_students: '{n} طالب', g_schedule: 'الميعاد', g_teacher: 'المدرس', g_link: 'لينك الحصة',
+      no_groups: 'لسه مفيش مجموعات', no_groups_sub: 'أضف أول مجموعة وابدأ تضيف طلاب فيها.',
+      edit_group: 'بيانات المجموعة', gen_month: 'ولّد حصص الشهر', gen_done: 'اتولدت {n} حصة', roster: 'طلاب المجموعة',
+      zoom_link: 'لينك زووم',
+
+      /* requests */
+      requests_sub: 'كل اللي مستني ردك، في مكان واحد', tab_signups: 'تسجيل جديد', tab_student_reqs: 'طلبات الطلبة',
+      th_city: 'المدينة', th_test: 'المستوى المبدئي', th_type: 'النوع', th_body: 'الطلب',
+      st_new: 'جديد', st_contacted: 'اتكلمنا معاه', st_rejected: 'مرفوض', st_converted: 'بقى حساب', st_open: 'مفتوح', st_done: 'اتنفذ',
+      convert: 'حوّله لحساب', convert_q: 'نعمل حساب لـ {n}؟ هنبعتله رابط يعيّن كلمة السر.', converted: 'اتعمل الحساب',
+      wa: 'واتساب', signup_none: 'مفيش طلبات تسجيل جديدة', signup_none_sub: 'أول ما حد يسجل من الموقع هتلاقيه هنا.',
+      req_none: 'مفيش طلبات مفتوحة', req_none_sub: 'طلبات الإجازة والاستفسار بتوصل هنا.',
+      panel_request: 'تفاصيل الطلب', rq_student: 'الطالب', rq_type: 'نوع الطلب', rq_date: 'تاريخ الطلب', rq_body: 'نص الطلب', rq_status: 'الحالة', rq_handled: 'اتعامل معاه', rq_none_body: 'الطلب ده مفيش معاه نص.',
+      name_en: 'الاسم بالإنجليزي', name_en_hint: 'مقترح تلقائي من الاسم العربي — عدّله لو مش مظبوط',
+      rq_new_names: 'الأسماء المطلوبة',
+      type_name_change: 'تغيير اسم',
+      mark_done: 'اتنفذ', reject: 'رفض', need_email: 'الطلب مالوش إيميل، مينفعش يتحوّل لحساب',
+
+      /* money */
+      money_sub: 'التحصيل والإيصالات ومستحقات المدرسين', tab_payments: 'دفعات الطلبة', tab_payroll: 'مستحقات المدرسين', tab_receipts: 'الإيصالات',
+      receipts_none: 'مفيش إيصالات مرفوعة لسه', receipts_none_sub: 'أول ما طالب يرفع إيصال تحويل، أو ترفعه إنت من صف الدفعة، هيظهر هنا.', receipts_sub: 'الإيصال اللي اتدفع بيه، جنب حالة الدفع',
+      pay_paid: 'اتحصّل', pay_partial: 'جزئي', pay_due: 'متأخر', pay_wait: 'إيصالات مستنية',
+      th_period: 'الشهر', th_method: 'طريقة الدفع', th_due: 'مستحق', th_paid_on: 'تاريخ التحصيل',
+      confirm_pay: 'تأكيد الدفعة', open_receipt: 'الإيصال', upload_receipt: 'ارفع إيصال', replace_receipt: 'استبدل الإيصال', receipt_saved: 'الإيصال اتحفظ', receipt_big: 'الملف أكبر من ٥ ميجا', receipt_type: 'ارفع صورة JPG أو PNG أو PDF', remind: 'تذكير واتساب', record_pay: 'تسجيل الدفعة',
+      mark_paid: 'اتدفع النهاردة',
+      bulk_sel: 'مختار {n}', bulk_group: 'نقل لمجموعة', bulk_level: 'تحديد المستوى', bulk_apply: 'تطبيق', bulk_clear: 'إلغاء التحديد', bulk_pick: 'اختار مجموعة أو مستوى الأول', bulk_reason: 'تعديل بالجملة من صفحة الطلاب', recent_h: 'آخر طلاب فتحتهم', owes_h: 'مستحق عليهم الشهر ده', owes_none: 'مفيش مستحقات على حد الشهر ده', next_action: 'الخطوة الجاية', na_owes: 'عليه {m}', na_wait: 'إيصال مستني تأكيدك', na_ok: 'مفيش مستحقات عليه',
+      empty_pay: 'مفيش دفعات مطابقة', empty_pay_sub: 'غيّر الفلتر أو سجّل دفعة جديدة.',
+      load_fail: 'في بيانات مش رجعت من السيرفر — دي مش كل حاجة.', reload: 'تحديث',
+      pay_confirm_q: 'تأكيد إن الدفعة وصلت؟', pay_recorded: 'الدفعة اتسجلت',
+      payroll_note: 'المستحق = عدد الحصص × أجر الحصة', th_sessions_n: 'الحصص', th_due_amt: 'المستحق',
+      pay_teacher: 'علّم إنه اتدفع', payroll_paid: 'مدفوع', payroll_none: 'مفيش مستحقات الشهر ده',
+      remind_msg: 'تذكير ودّي: دفعة شهر {period} ({amount} جنيه) لسه مستنية. لو حوّلت خلاص ابعتلنا صورة التحويل. شكراً!',
+
+      /* content */
+      content_sub: 'الإعلانات والرسايل التلقائية', tab_anns: 'الإعلانات', tab_reminders: 'الرسايل التلقائية',
+      new_ann: 'إعلان جديد', ann_title: 'العنوان', ann_body: 'نص الإعلان', ann_aud: 'مين يشوفه',
+      aud_all: 'الكل', aud_students: 'الطلاب', aud_teachers: 'المدرسين', aud_group: 'مجموعة', aud_level: 'مستوى',
+      publish_now: 'انشره دلوقتي', publish_later: 'وقت النشر', pin: 'ثبّت', unpin: 'شيل التثبيت',
+      archive: 'أرشف', restore: 'رجّعه', pinned: 'مثبت', archived: 'مؤرشف', scheduled: 'مجدول',
+      no_anns: 'مفيش إعلانات', no_anns_sub: 'اكتب أول إعلان من الزرار فوق.',
+      ann_published: 'الإعلان اتنشر', rem_save: 'حفظ الرسايل', rem_run: 'شغّل التذكيرات دلوقتي',
+      rem_hint: 'دي الرسايل اللي البوت بيبعتها لوحده. عدّل النص واحفظ.',
+      rem_s1: 'تذكير حصة بعد ساعة', rem_pay: 'تذكير دفعة متأخرة', rem_ren: 'تذكير تجديد',
+
+      /* reports */
+      reports_sub: 'أرقام البوابة، جاهزة للتنزيل', rep_att: 'الحضور حسب المجموعة', rep_abs: 'أكتر الطلبة غياب',
+      rep_sales: 'المبيعات بالشهر', rep_scores: 'ترتيب المدرسين', rep_audit: 'سجل التعديلات',
+      th_group: 'المجموعة', th_sessions: 'الحصص', th_present: 'حضر', th_late: 'متأخر', th_absent: 'غاب', th_pct: 'النسبة',
+      th_new: 'طلاب جداد', th_renew: 'تجديدات', th_collected: 'المتحصل', th_month: 'الشهر',
+      th_who: 'مين', th_action: 'عمل إيه', th_entity: 'على إيه', th_at: 'امتى',
+      audit_filter_actor: 'كل الناس', audit_from: 'من تاريخ', audit_to: 'لتاريخ', apply: 'طبّق',
+      no_audit: 'مفيش تعديلات في الفترة دي', no_rows: 'مفيش بيانات', no_rows_sub: 'الأرقام هتظهر أول ما يبقى فيه حركة على البوابة.',
+
+      /* settings */
+      settings_sub: 'الفريق والصلاحيات', tab_team: 'الفريق', tab_perms: 'الصلاحيات',
+      team_hint: 'كل واحد في الفريق واخد دور. الدور بيحدد هو يقدر يعمل إيه.',
+      add_role: 'أضف دور', role_saved: 'الدور اتحدث', team_you: 'أنت',
+      team_role: 'الدور', team_roles: 'الأدوار', tscore_rated: 'عدد التقييمات',
+      perm_limited: 'شايف الأقسام المسموح لدورك بيها بس. الباقي بيتظبط من الإعدادات عند المالك.',
+      perms_hint: 'علّم على الصلاحية عشان تدّيها للدور. المالك دايمًا عنده كل حاجة.',
+      perm_reset: 'رجّع الافتراضي', perm_saved: 'الصلاحية اتحدثت', perm_owner_ro: 'ثابت للمالك',
+      no_perm: 'مش مسموح لك بالإجراء ده',
+      roles: { owner: 'مالك', manager: 'مدير', supervisor: 'مشرف', operations: 'تشغيل', finance: 'حسابات', marketing: 'تسويق', support: 'دعم' },
+      role_student: 'طالب', role_teacher: 'مدرس', role_admin: 'إدارة'
+    },
+    en: {
+      app: 'Admin',
+      nav_home: 'Home', nav_students: 'Students', nav_teachers: 'Teachers', nav_groups: 'Groups',
+      nav_requests: 'Requests', nav_money: 'Money', nav_content: 'Content', nav_reports: 'Reports', nav_settings: 'Settings',
+      more: 'More', all_sections: 'All sections', logout: 'Log out', owner: 'Owner', admin: 'Admin',
+
+      add: 'Add', save: 'Save', cancel: 'Cancel', close: 'Close', open: 'Open', edit: 'Edit', remove: 'Remove',
+      search_ph: 'Find a student, teacher or group…', search_short: 'Search…',
+      loading: 'Loading…', no_data: 'Nothing here', error: 'Something went wrong, try again', saved: 'Saved',
+      confirm: 'Are you sure?', yes: 'Yes', no: 'No', actions: 'Actions', status: 'Status', date: 'Date',
+      name: 'Name', email: 'Email', phone: 'Phone', group: 'Group', level: 'Level',
+      teacher: 'Teacher', student: 'Student', students: 'Students', teachers: 'Teachers', groups: 'Groups',
+      amount: 'Amount', month: 'Month', notes: 'Notes', reason: 'Reason', optional: 'optional',
+      all: 'All', filter: 'Filter', export_csv: 'Export CSV', total: 'Total', today: 'Today',
+      code: 'Code', progress: 'Progress', payment: 'Payment', preview_note: 'Preview with sample data. Nothing in the database changes.',
+
+      hi: 'Hi {n}', home_sub: "Here's the portal at a glance today.",
+      attn_h: 'Needs your attention', attn_none: 'Nothing needs you right now. All clear.',
+      activity_h: 'Recent activity', quick_h: 'Quick actions',
+      st_students: 'Active students', st_groups: 'Running groups', st_requests: 'New requests', st_due: 'Due this month',
+      st_students_note: 'of {n} enrolled', st_groups_note: 'across 9 levels', st_requests_note: 'waiting on you', st_due_note: 'not collected yet', all_months: 'All months',
+      attn_signups: '{n} new sign-up requests', attn_signups_sub: 'Review them and turn them into accounts',
+      attn_receipts: '{n} receipts to confirm', attn_receipts_sub: 'Students uploaded payment receipts',
+      attn_late: '{n} students behind on payment', attn_late_sub: 'They owe this month or the last one',
+      attn_reqs: '{n} open student requests', attn_reqs_sub: 'Leave and question requests waiting for a reply',
+      attn_rate: '{n} teachers to rate', attn_rate_sub: 'Not rated this month yet',
+      go: 'Open', go_requests: 'See requests', go_money: 'Review money', go_students: 'See students', go_rate: 'Rate',
+
+      students_sub: '{n} students enrolled', add_student: 'Add student', search_students: 'Search by name, email or ID…',
+      f_group: 'All groups', f_course: 'All courses', course: 'Course', level_in_course: 'Level in course', f_level: 'All levels', f_pay: 'All payment states',
+      th_student: 'Student', th_group: 'Group', th_level: 'Level', th_progress: 'Progress', th_pay: 'Last payment',
+      paid: 'Paid', partial: 'Partial', due: 'Behind', none_pay: 'No payment',
+      empty_students: 'No student matches this filter', empty_students_sub: 'Clear the filter or search another name.',
+      no_students: 'No students yet', no_students_sub: 'The first student you add shows up here.',
+      panel_student: 'Student file', basics: 'Details', group_level: 'Group and level',
+      move_group: 'Move to another group', suspend: 'Suspend account', activate: 'Activate account', reset_link: 'Password reset link',
+      last_payments: 'Recent payments', record_payment: 'Record a payment', no_payments: 'No payments recorded',
+      save_changes: 'Save changes', pick_group: 'Pick a group first', moved: 'Student moved',
+      acct_saved: 'Account updated', reset_sent: 'Password reset link sent', confirm_suspend: 'Close {n}’s account? They will not be able to sign in.',
+      confirm_activate: 'Reopen {n}’s account?', show_inactive: 'Show suspended',
+
+      teachers_sub: '{n} teachers on the portal', add_teacher: 'Add teacher',
+      th_teacher: 'Teacher', th_rate: 'Rate / session', th_sessions: 'Sessions this month', th_rating: 'Rating',
+      rate: 'Rate', suspend_t: 'Suspend', activate_t: 'Activate',
+      empty_teachers: 'No teachers yet', empty_teachers_sub: 'Add a teacher with the button above.',
+      rate_title: 'Rate {n}', rate_hint: 'Ratings feed the teacher leaderboard and bonuses.',
+      rate_att: 'Reliability', rate_teach: 'Teaching quality', rate_comm: 'Communication', rate_note: 'Note (optional)',
+
+      groups_sub: '{n} groups on the portal', add_group: 'Add group',
+      g_students: '{n} students', g_schedule: 'Schedule', g_teacher: 'Teacher', g_link: 'Class link',
+      no_groups: 'No groups yet', no_groups_sub: 'Create the first group, then add students to it.',
+      edit_group: 'Group details', gen_month: 'Generate month sessions', gen_done: '{n} sessions created', roster: 'Students in this group',
+      zoom_link: 'Zoom link',
+
+      requests_sub: 'Everything waiting on your reply, in one place', tab_signups: 'New sign-ups', tab_student_reqs: 'Student requests',
+      th_city: 'City', th_test: 'Entry level', th_type: 'Type', th_body: 'Request',
+      st_new: 'New', st_contacted: 'Contacted', st_rejected: 'Rejected', st_converted: 'Account made', st_open: 'Open', st_done: 'Done',
+      convert: 'Turn into account', convert_q: 'Create an account for {n}? They get a link to set a password.', converted: 'Account created',
+      wa: 'WhatsApp', signup_none: 'No new sign-up requests', signup_none_sub: 'The moment someone signs up on the site they land here.',
+      req_none: 'No open requests', req_none_sub: 'Leave and question requests arrive here.',
+      panel_request: 'Request details', rq_student: 'Student', rq_type: 'Request type', rq_date: 'Requested', rq_body: 'Request text', rq_status: 'Status', rq_handled: 'Handled', rq_none_body: 'This request has no text.',
+      name_en: 'Name in English', name_en_hint: 'Suggested from the Arabic name — edit it if it is wrong',
+      rq_new_names: 'Requested names',
+      type_name_change: 'Name change',
+      mark_done: 'Done', reject: 'Reject', need_email: 'This request has no email, so it cannot become an account',
+
+      money_sub: 'Collections, receipts and teacher pay', tab_payments: 'Student payments', tab_payroll: 'Teacher pay', tab_receipts: 'Receipts',
+      receipts_none: 'No receipts uploaded yet', receipts_none_sub: 'When a student uploads a transfer receipt, or you add one on a payment row, it shows here.', receipts_sub: 'The receipt used to pay, next to its payment status',
+      pay_paid: 'Collected', pay_partial: 'Partial', pay_due: 'Behind', pay_wait: 'Receipts to confirm',
+      th_period: 'Month', th_method: 'Method', th_due: 'Due', th_paid_on: 'Paid on',
+      confirm_pay: 'Confirm payment', open_receipt: 'Receipt', upload_receipt: 'Add receipt', replace_receipt: 'Replace receipt', receipt_saved: 'Receipt saved', receipt_big: 'File is larger than 5 MB', receipt_type: 'Upload a JPG, PNG or PDF', remind: 'WhatsApp reminder', record_pay: 'Record payment',
+      mark_paid: 'Mark paid today',
+      bulk_sel: '{n} selected', bulk_group: 'Assign group', bulk_level: 'Set level', bulk_apply: 'Apply', bulk_clear: 'Clear', bulk_pick: 'Pick a group or a level first', bulk_reason: 'Bulk change from the students page', recent_h: 'Recently opened', owes_h: 'Who owes this month', owes_none: 'Nobody owes for this month', next_action: 'Next action', na_owes: 'owes {m}', na_wait: 'A receipt is waiting for your confirmation', na_ok: 'No payment due',
+      empty_pay: 'No payments match', empty_pay_sub: 'Change the filter or record a new payment.',
+      load_fail: 'Some data did not load from the server — this is not everything.', reload: 'Refresh',
+      pay_confirm_q: 'Confirm the money arrived?', pay_recorded: 'Payment recorded',
+      payroll_note: 'Due = sessions × rate per session', th_sessions_n: 'Sessions', th_due_amt: 'Due',
+      pay_teacher: 'Mark as paid', payroll_paid: 'Paid', payroll_none: 'Nothing due this month',
+      remind_msg: 'Quick reminder: the payment for {period} ({amount} EGP) is still open. If you already transferred it, send us the receipt. Thank you!',
+
+      content_sub: 'Announcements and automatic messages', tab_anns: 'Announcements', tab_reminders: 'Automatic messages',
+      new_ann: 'New announcement', ann_title: 'Title', ann_body: 'Announcement text', ann_aud: 'Who sees it',
+      aud_all: 'Everyone', aud_students: 'Students', aud_teachers: 'Teachers', aud_group: 'A group', aud_level: 'A level',
+      publish_now: 'Publish now', publish_later: 'Publish at', pin: 'Pin', unpin: 'Unpin',
+      archive: 'Archive', restore: 'Restore', pinned: 'Pinned', archived: 'Archived', scheduled: 'Scheduled',
+      no_anns: 'No announcements', no_anns_sub: 'Write the first one with the button above.',
+      ann_published: 'Announcement published', rem_save: 'Save messages', rem_run: 'Run reminders now',
+      rem_hint: 'These are the messages the bot sends on its own. Edit the text and save.',
+      rem_s1: 'Session in one hour', rem_pay: 'Late payment', rem_ren: 'Renewal soon',
+
+      reports_sub: 'The portal’s numbers, ready to download', rep_att: 'Attendance by group', rep_abs: 'Most absent students',
+      rep_sales: 'Sales by month', rep_scores: 'Teacher leaderboard', rep_audit: 'Audit log',
+      th_group: 'Group', th_sessions: 'Sessions', th_present: 'Present', th_late: 'Late', th_absent: 'Absent', th_pct: 'Rate',
+      th_new: 'New students', th_renew: 'Renewals', th_collected: 'Collected', th_month: 'Month',
+      th_who: 'Who', th_action: 'Did what', th_entity: 'On what', th_at: 'When',
+      audit_filter_actor: 'Everyone', audit_from: 'From', audit_to: 'To', apply: 'Apply',
+      no_audit: 'No changes in this period', no_rows: 'No data', no_rows_sub: 'Numbers appear once there is activity on the portal.',
+
+      settings_sub: 'Team and permissions', tab_team: 'Team', tab_perms: 'Permissions',
+      team_hint: 'Everyone on the team holds a role. The role decides what they can do.',
+      add_role: 'Add role', role_saved: 'Role updated', team_you: 'you',
+      team_role: 'Role', team_roles: 'Roles', tscore_rated: 'Ratings',
+      perm_limited: 'You see only the sections your role allows. An owner can change that in Settings.',
+      perms_hint: 'Tick a permission to give it to that role. The owner always has everything.',
+      perm_reset: 'Reset to default', perm_saved: 'Permission updated', perm_owner_ro: 'Fixed for owner',
+      no_perm: 'You are not allowed to do that',
+      roles: { owner: 'Owner', manager: 'Manager', supervisor: 'Supervisor', operations: 'Operations', finance: 'Finance', marketing: 'Marketing', support: 'Support' },
+      role_student: 'Student', role_teacher: 'Teacher', role_admin: 'Admin'
+    }
+  };
+
+  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ar'; }
+  function t(k, v) {
+    var s = (S[lang()] && S[lang()][k] != null) ? S[lang()][k] : (S.ar[k] != null ? S.ar[k] : k);
+    if (typeof s !== 'string') return s;
+    if (v) Object.keys(v).forEach(function (key) { s = s.split('{' + key + '}').join(v[key]); });
+    return s;
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  function n0(v) { return Number(v || 0).toLocaleString(lang() === 'ar' ? 'en-US' : 'en-US'); }
+  function money(v) { return n0(v) + ' ' + (lang() === 'ar' ? 'ج.م' : 'EGP'); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function dateOf(v) {
+    if (!v) return null;
+    if (v instanceof Date) return isNaN(v) ? null : v;
+    var d = new Date(v);
+    return isNaN(d) ? null : d;
+  }
+  function fmtDate(v) {
+    var d = dateOf(v); if (!d) return '';
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  /* every time shown on the site is 12-hour with ص/م (Egypt time), never 24-hour */
+  function h12(d) {
+    var ap = d.getHours() >= 12 ? (lang() === 'ar' ? 'م' : 'PM') : (lang() === 'ar' ? 'ص' : 'AM');
+    var hh = d.getHours() % 12; if (!hh) hh = 12;
+    return hh + ':' + pad(d.getMinutes()) + ' ' + ap;
+  }
+  function fmtDT(v) {
+    var d = dateOf(v); if (!d) return '';
+    return fmtDate(d) + ' · ' + h12(d);
+  }
+  function relTime(v) {
+    var d = dateOf(v); if (!d) return '';
+    var diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 90) return lang() === 'ar' ? 'دلوقتي' : 'just now';
+    if (diff < 3600) { var m = Math.round(diff / 60); return lang() === 'ar' ? 'من ' + m + ' دقيقة' : m + 'm ago'; }
+    if (diff < 86400) { var h = Math.round(diff / 3600); return lang() === 'ar' ? 'من ' + h + ' ساعة' : h + 'h ago'; }
+    if (diff < 86400 * 7) { var dd = Math.round(diff / 86400); return lang() === 'ar' ? 'من ' + dd + ' يوم' : dd + 'd ago'; }
+    return fmtDate(d);
+  }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function monthISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function monthLabel(iso) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    var i = Number(m[2]) - 1;
+    if (i < 0 || i > 11) return String(iso || '');
+    return (lang() === 'ar' ? MONTHS_AR[i] : MONTHS_EN[i]) + ' ' + m[1];
+  }
+  function initials(name) {
+    var p = String(name || '').trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || '')[0] || '') + ((p[1] || '')[0] || '');
+  }
+  function schedText(s) {
+    if (!s) return '';
+    var out = String(s);
+    out = out.replace(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\b\.?/gi, function (m) {
+      var ar = { sunday: 'الأحد', monday: 'الاتنين', tuesday: 'التلات', wednesday: 'الأربع', thursday: 'الخميس', friday: 'الجمعة', saturday: 'السبت', sun: 'الأحد', mon: 'الاتنين', tues: 'التلات', tue: 'التلات', wed: 'الأربع', thurs: 'الخميس', thur: 'الخميس', thu: 'الخميس', fri: 'الجمعة', sat: 'السبت' };
+      return lang() === 'ar' ? (ar[m.toLowerCase().replace(/\./g, '')] || m) : m;
+    });
+    return out;
+  }
+
+  var IC = {
+    home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6"/><path d="M16 4.5a3 3 0 0 1 0 6"/><path d="M18 14.6c2.1.6 3.5 2.1 3.5 4.4"/>',
+    teach: '<path d="M3 6.5h13a2 2 0 0 1 2 2V19H5a2 2 0 0 1-2-2z"/><path d="M6 3.5h11a2 2 0 0 1 2 2V17"/><path d="M7 10h7M7 14h5"/>',
+    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    inbox: '<path d="M3.5 12.5 6 5.5h12l2.5 7v5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 12.5h5l1 2h5l1-2h5"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/>',
+    megaphone: '<path d="M4 10v4a1 1 0 0 0 1 1h2l7 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',
+    chart: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
+    cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.4l2 1.2M17.4 15.4l2 1.2M4.6 16.6l2-1.2M17.4 8.6l2-1.2"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M4 12.5l5 5 11-11"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+    out: '<path d="M15 12H4"/><path d="M8 8l-4 4 4 4"/><path d="M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>',
+    dots: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    wallet: '<path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M3.5 9.5h13"/>',
+    warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',
+    star: '<path d="M12 4l2.5 5.2 5.5.8-4 3.9 1 5.6L12 16.9 6.9 19.5l1-5.6-4-3.9 5.5-.8z"/>'
+  };
+  function ic(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
+
+  /* ---------------- state ---------------- */
+  var sb = null, root = null, toastEl = null;
+  var ST = {
+    me: null, perms: [], view: 'home', loaded: false,
+    students: [], teachers: [], admins: [], groups: [], payments: [], signups: [], requests: [],
+    anns: [], audit: [], rates: [], teamRoles: {}, permsMatrix: null, reminders: null,
+    attendance: [], absentees: [], sales: [], payroll: [], leaderboard: [],
+    f: { q: '', group: '', level: '', pay: '', tab: '', actor: '', from: '', to: '', period: '', pstat: '' },
+    panel: null, sel: {}, rf: null
+  };
+
+  /* report filters remembered per section */
+  var RF_KEY = 'stepsy-rep-filters';
+  function rfLoad() {
+    var d = {};
+    try { d = JSON.parse(localStorage.getItem(RF_KEY) || '{}') || {}; } catch (e) { d = {}; }
+    ST.rf = {
+      attendance: { group: (d.attendance && d.attendance.group) || '' },
+      sales: { from: (d.sales && d.sales.from) || '', to: (d.sales && d.sales.to) || '' },
+      audit: { actor: (d.audit && d.audit.actor) || '', from: (d.audit && d.audit.from) || '', to: (d.audit && d.audit.to) || '' }
+    };
+    return ST.rf;
+  }
+  function rf() { return ST.rf || rfLoad(); }
+  function rfSet(sec, key, val) {
+    var R = rf();
+    if (!R[sec]) R[sec] = {};
+    R[sec][key] = val;
+    try { localStorage.setItem(RF_KEY, JSON.stringify(R)); } catch (e) {}
+  }
+  function rfAny(o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); }
+  function can(p) {
+    if (ST.me && ST.me.admin_role === 'owner') return true;
+    if (MOCK) return true;
+    return ST.perms.indexOf(p) >= 0;
+  }
+
+  /* ---------------- data ---------------- */
+  var QFAIL = [];
+  function q(p) { return p.then(function (r) { if (r && r.error) QFAIL.push(String((r.error && r.error.message) || (r.error && r.error.code) || 'error')); return (r && r.data) || []; }, function (e) { QFAIL.push(String((e && e.message) || e || 'network')); return []; }); }
+  function rows(x) { return Array.isArray(x) ? x : (x ? [x] : []); }
+
+  /* ---- data loading: two waves ----
+     Wave 1 is everything the shell and the people screens need. Wave 2 is money, requests,
+     content, reports and the permission matrix. The shell paints after wave 1 and repaints once
+     wave 2 lands, so the admin waits for ~7 queries instead of all 20. Same data either way. */
+  var LOADERS = [
+    /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
+    /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id').order('created_at'); },
+    /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session'); },
+    /* 3 groups */ function () { return sb.from('groups').select('id,name,level,schedule,teacher_id,join_url').order('name'); },
+    /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
+    /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code').order('created_at', { ascending: false }).limit(120); },
+    /* 6 requests */ function () { return sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at,new_name_ar,new_name_en').order('created_at', { ascending: false }).limit(200); },
+    /* 7 announcements */ function () { return sb.from('announcements').select('id,title,body,audience,group_id,level_no,pinned,archived,publish_at,created_at').order('created_at', { ascending: false }).limit(80); },
+    /* 8 audit */ function () { return sb.from('audit_log').select('at,actor,action,entity,entity_id').order('at', { ascending: false }).limit(120); },
+    /* 9 user_roles */ function () { return sb.from('user_roles').select('user_id,role'); },
+    /* 10 role_permissions */ function () { return sb.from('role_permissions').select('role,permission'); },
+    /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
+    /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key'); },
+    /* 13 reminders */ function () { return sb.from('settings').select('key,value').eq('key', 'reminders'); },
+    /* 14 attendance */ function () { return sb.from('attendance_by_group').select('*'); },
+    /* 15 absentees */ function () { return sb.from('attendance_absentees').select('*').limit(8); },
+    /* 16 sales */ function () { return sb.from('sales_by_month').select('*').limit(12); },
+    /* 17 payroll */ function () { return sb.from('teacher_payroll').select('*'); },
+    /* 18 leaderboard */ function () { return sb.rpc('teacher_leaderboard'); },
+    /* 19 my_perms */ function () { return sb.rpc('my_perms'); }
+  ];
+  var FIRST_WAVE = { 0: 1, 1: 1, 2: 1, 3: 1, 9: 1, 13: 1, 19: 1 };
+
+  function applyFirst(slots) {
+    var profs = rows(slots[0]), studs = rows(slots[1]), trs = rows(slots[2]);
+    var sBy = {}; studs.forEach(function (s) { sBy[s.id] = s; });
+    var tBy = {}; trs.forEach(function (x) { tBy[x.id] = x; });
+    ST.students = profs.filter(function (p) { return p.role === 'student'; }).map(function (p) {
+      var s = sBy[p.id] || {};
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, level: s.level || 1, progress: s.progress || 0, group_id: s.group_id || null };
+    });
+    ST.teachers = profs.filter(function (p) { return p.role === 'teacher'; }).map(function (p) {
+      var x = tBy[p.id] || {};
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, rate: x.rate_per_session || 0 };
+    });
+    var roleMap = {};
+    rows(slots[9]).forEach(function (x) { (roleMap[x.user_id] = roleMap[x.user_id] || []).push(x.role); });
+    ST.admins = profs.filter(function (p) { return p.role === 'admin'; }).map(function (p) {
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, admin_role: p.admin_role, active: p.active !== false, roles: roleMap[p.id] || [] };
+    });
+    ST.groups = rows(slots[3]);
+    ST.perms = rows(slots[19]);
+    if (slots[13]) ST.reminders = (rows(slots[13])[0] || {}).value || null;
+  }
+
+  function applySecond(slots) {
+    if (slots[4]) ST.payments = rows(slots[4]);
+    if (slots[5]) ST.signups = rows(slots[5]);
+    if (slots[6]) ST.requests = rows(slots[6]);
+    if (slots[7]) ST.anns = rows(slots[7]);
+    if (slots[8]) ST.audit = rows(slots[8]);
+    if (slots[10] || slots[11] || slots[12]) ST.permsMatrix = { on: rows(slots[10]), def: rows(slots[11]), cat: rows(slots[12]) };
+    if (slots[14]) ST.attendance = rows(slots[14]);
+    if (slots[15]) ST.absentees = rows(slots[15]);
+    if (slots[16]) ST.sales = rows(slots[16]);
+    if (slots[17]) ST.payroll = rows(slots[17]);
+    if (slots[18]) ST.leaderboard = rows(slots[18]);
+    ST.dataReady = true;
+  }
+
+  function loadAll() {
+    if (MOCK) return Promise.resolve(applyMock());
+    QFAIL = [];
+    var slots = [];
+    var first = [], second = [];
+    LOADERS.forEach(function (f, i) { (FIRST_WAVE[i] ? first : second).push(i); });
+    function wave(idxs) {
+      return Promise.all(idxs.map(function (i) {
+        return q(LOADERS[i]()).then(function (r) { slots[i] = r; });
+      }));
+    }
+    /* one wave, not two: the dashboard used to fetch the first seven tables, paint, then fetch the
+       other thirteen and paint again, which doubled the wait for no visible gain. Everything goes
+       out together now and the screen is painted once. */
+    return wave(LOADERS.map(function (_, i) { return i; })).then(function () {
+      applyFirst(slots);
+      ST.loaded = true;
+      ST.qfail = QFAIL.length;
+      /* a load that runs before the session token settles comes back all-empty; retry once
+         so the portal never shows a plausible but empty dashboard */
+      if (QFAIL.length && !ST.retried) { ST.retried = true; setTimeout(function () { try { refresh(); } catch (e) {} }, 1500); }
+      if (!QFAIL.length) ST.retried = false;
+      try { window.__admFirst = Math.round(performance.now()); } catch (e) {}
+      applySecond(slots);
+      ST.qfail = QFAIL.length;
+      try { window.__admRest = Math.round(performance.now()); } catch (e) {}
+      if (document.querySelector('#adPanel.on, #adModal.on')) paintBadges(); else render();
+      return ST;
+    });
+  }
+
+  function applyMock() {
+    var m = MOCK;
+    ST.me = m.me; ST.students = m.students; ST.teachers = m.teachers; ST.admins = m.admins; ST.groups = m.groups;
+    ST.payments = m.payments; ST.signups = m.signups; ST.requests = m.requests; ST.anns = m.anns; ST.audit = m.audit;
+    ST.permsMatrix = m.permsMatrix || { on: [], def: [], cat: [] };
+    ST.reminders = m.reminders || null;
+    ST.attendance = m.attendance || []; ST.absentees = m.absentees || []; ST.sales = m.sales || [];
+    ST.payroll = m.payroll || []; ST.leaderboard = m.leaderboard || []; ST.perms = [];
+    /* preview only: ?sim=<role> shows the page as an admin with that role */
+    var sim = '';
+    try { sim = new URLSearchParams(location.search).get('sim') || ''; } catch (e) {}
+    if (sim && sim !== 'owner') {
+      var src = (m.permsMatrix && m.permsMatrix.on) || [];
+      ST.perms = src.filter(function (x) { return x.role === sim; }).map(function (x) { return { permission: x.permission }; });
+      ST.me = Object.assign({}, ST.me, { admin_role: sim, roles: [sim] });
+    }
+    ST.loaded = true;
+    ST.dataReady = true;
+    return ST;
+  }
+
+  function groupName(id) { var g = ST.groups.filter(function (x) { return x.id === id; })[0]; return g ? g.name : ''; }
+  /* Displayed name: Arabic interface keeps the stored Arabic name; English interface shows the
+     English spelling the admin typed, or the automatic Latin spelling when none is stored.
+     Same rule the old admin page, the teacher page and the student page use. */
+  function dn(o) {
+    if (!o) return '';
+    var full = o.full_name || o.name || o.teacher_name || '';
+    if (!full) return '';
+    if (window.STEPSY_DN) return window.STEPSY_DN(full, o.name_en);
+    var en = o.name_en && String(o.name_en).trim();
+    if (lang() === 'en') return en || (window.STEPSY_LAT ? window.STEPSY_LAT(full) : full);
+    return full;
+  }
+  function teacherName(id) { var x = ST.teachers.filter(function (y) { return y.id === id; })[0]; return x ? (dn(x) || x.email) : ''; }
+  function studentById(id) { return ST.students.filter(function (x) { return x.id === id; })[0] || null; }
+  function lastPay(sid) {
+    var list = ST.payments.filter(function (p) { return p.student_id === sid; });
+    return list[0] || null;
+  }
+  function payState(sid) { var p = lastPay(sid); return p ? (p.status || 'due') : 'due'; }
+
+  /* ---------------- chrome helpers ---------------- */
+  function toast(msg, bad) {
+    if (!toastEl) { toastEl = document.getElementById('adToast'); }
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.className = 'ad-toast on' + (bad ? ' bad' : '');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(function () { toastEl.className = 'ad-toast' + (bad ? ' bad' : ''); }, 2600);
+  }
+  function openPanel(title, sub, body, foot) {
+    var p = document.getElementById('adPanel');
+    p.innerHTML = '<div class="ad-panel-h"><div><h3>' + esc(title) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' +
+      '<button class="ad-x" type="button" data-do="panel-close" aria-label="' + esc(t('close')) + '">×</button></div>' +
+      '<div class="ad-panel-b">' + body + '</div>' +
+      (foot ? '<div class="ad-panel-f">' + foot + '</div>' : '');
+    document.getElementById('adScrim').classList.add('on');
+    p.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    var f = p.querySelector('input,select,textarea,button');
+    if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function closePanel() {
+    var p = document.getElementById('adPanel');
+    if (!p) return;
+    p.classList.remove('on');
+    document.getElementById('adScrim').classList.remove('on');
+    document.body.style.overflow = '';
+    ST.panel = null;
+  }
+  function openModal(title, hint, body, foot) {
+    var m = document.getElementById('adModal');
+    document.getElementById('adModalIn').innerHTML = '<div class="ad-modal-h"><h3>' + esc(title) + '</h3>' +
+      '<button class="ad-x" type="button" data-do="modal-close" aria-label="' + esc(t('close')) + '">\u00d7</button></div>' +
+      (hint ? '<p class="ad-hint">' + esc(hint) + '</p>' : '') + body +
+      '<div class="ad-modal-f">' + (foot || '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('close')) + '</button>') + '</div>';
+    m.classList.add('on');
+    var f = m.querySelector('input,select,textarea');
+    if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function closeModal() { var m = document.getElementById('adModal'); if (m) m.classList.remove('on'); }
+  function ask(text, yesLabel, onYes, danger) {
+    openModal(t('confirm'), text, '',
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('no')) + '</button>' +
+      '<button class="ad-btn ' + (danger ? 'danger' : '') + '" type="button" id="adYes">' + esc(yesLabel || t('yes')) + '</button>');
+    document.getElementById('adYes').addEventListener('click', function () { closeModal(); onYes(); });
+  }
+  function field(label, inner, hint) {
+    return '<label class="ad-field"><span>' + esc(label) + '</span>' + inner + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</label>';
+  }
+  function tag(text, kind) { return '<span class="ad-tag ' + (kind || 'mute') + '">' + esc(text) + '</span>'; }
+  function payTag(st) {
+    if (st === 'paid') return tag(t('paid'), 'ok');
+    if (st === 'partial') return tag(t('partial'), 'warn');
+    if (st === 'pending_review') return tag(t('pay_wait'), 'info');
+    return tag(t('due'), 'bad');
+  }
+  function empty(title, sub, icon) {
+    return '<div class="ad-empty">' + ic(icon || 'inbox') + '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>';
+  }
+  function skel() { return '<div class="ad-skel" aria-hidden="true"><i></i><i></i><i></i></div>'; }
+  function csv(name, head, body) {
+    var rows2 = [head].concat(body);
+    var text = rows2.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------------- navigation ---------------- */
+  var NAV = [
+    { id: 'home', k: 'nav_home', i: 'home', perm: '' },
+    { id: 'students', k: 'nav_students', i: 'users', perm: 'students' },
+    { id: 'teachers', k: 'nav_teachers', i: 'teach', perm: 'teachers' },
+    { id: 'groups', k: 'nav_groups', i: 'grid', perm: 'groups' },
+    { id: 'requests', k: 'nav_requests', i: 'inbox', perm: 'requests' },
+    { id: 'money', k: 'nav_money', i: 'cash', perm: 'payments' },
+    { id: 'content', k: 'nav_content', i: 'megaphone', perm: 'announcements' },
+    { id: 'reports', k: 'nav_reports', i: 'chart', perm: 'reports' },
+    { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' }
+  ];
+  var BOTTOM = ['home', 'students', 'requests', 'money'];
+
+  function badgeFor(id) {
+    if (id === 'requests') {
+      return ST.signups.filter(function (s) { return s.status === 'new'; }).length +
+        ST.requests.filter(function (r) { return r.status === 'open'; }).length;
+    }
+    if (id === 'money') return ST.payments.filter(function (p) { return p.status === 'pending_review'; }).length;
+    return 0;
+  }
+
+  /* Section visibility. Fail-open on purpose: if the permission list is missing or
+     uses prefixes this build does not know, every section stays visible, exactly
+     like the page does today. The database still enforces the real rules. */
+  function allow(prefix) {
+    if (!prefix) return true;
+    if (ST.me && ST.me.admin_role === 'owner') return true;
+    if (!ST.perms || !ST.perms.length) return true;
+    return ST.perms.some(function (x) {
+      var k = String((x && x.permission) || x || '');
+      return k === prefix || k.indexOf(prefix + '.') === 0;
+    });
+  }
+  function visibleNav() {
+    return NAV.filter(function (n) { return allow(n.perm); });
+  }
+  function permOf(id) {
+    var n = NAV.filter(function (x) { return x.id === id; })[0];
+    return n ? n.perm : '';
+  }
+  function ok(id) { return allow(permOf(id)); }
+
+  function syncHdr() {
+    var n = document.querySelector('.nav');
+    if (n) {
+      var card = n.querySelector('.nav-in') || n;
+      var r = card.getBoundingClientRect();
+      /* clear the bar's real bottom edge, and line up with its inner card, not the full-width wrapper */
+      document.documentElement.style.setProperty('--ad-hdr', Math.round(r.bottom + 10) + 'px');
+      document.documentElement.style.setProperty('--ad-inset', Math.round(r.left) + 'px');
+    }
+  }
+  window.addEventListener('resize', syncHdr);
+
+  function buildShell() {
+    if (root) return root;
+    var vis = visibleNav();
+    var navHtml = vis.map(function (n) {
+      return '<button type="button" data-go="' + n.id + '">' + ic(n.i) + '<span>' + esc(t(n.k)) + '</span><i class="ad-nb ad-hide"></i></button>';
+    }).join('');
+    var botIds = BOTTOM.filter(function (id) { return vis.some(function (n) { return n.id === id; }); });
+    if (!botIds.length) botIds = ['home'];
+    var botHtml = botIds.map(function (id) {
+      var n = NAV.filter(function (x) { return x.id === id; })[0];
+      return '<button type="button" data-go="' + id + '">' + ic(n.i) + '<span>' + esc(t(n.k)) + '</span><i class="ad-nb ad-hide"></i></button>';
+    }).join('') + '<button type="button" data-do="more">' + ic('dots') + '<span>' + esc(t('more')) + '</span></button>';
+
+    var shellHtml = '<div class="ad-app" id="adApp">' +
+      '<aside class="ad-side">' +
+        '<div class="ad-side-h"><span>' + esc(t('app')) + '</span></div>' +
+        '<nav class="ad-nav" id="adNav" aria-label="' + esc(t('app')) + '">' + navHtml + '</nav>' +
+        '<div class="ad-side-foot"><div class="ad-user" id="adUser"></div>' +
+        (vis.length < NAV.length ? '<p class="ad-hint" style="margin:8px 0 0">' + esc(t('perm_limited')) + '</p>' : '') +
+        '<button class="ad-btn sec sm" type="button" id="adOut" style="width:100%;margin-top:8px">' + ic('out') + '<span>' + esc(t('logout')) + '</span></button></div>' +
+      '</aside>' +
+      '<div class="ad-main">' +
+        '<div class="ad-top">' +
+          '<div class="ad-title-row"><div><h1 id="adH1"></h1><p id="adSub"></p></div><div class="ad-title-actions" id="adActs"></div></div>' +
+          '<div class="ad-search">' + ic('search') + '<input id="adQ" type="search" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" aria-label="' + esc(t('search_ph')) + '"><div id="adQres" style="position:relative"></div></div>' +
+        '</div>' +
+        '<div id="adView"></div>' +
+      '</div>' +
+    '</div>' +
+    '<nav class="ad-bot" id="adBot" aria-label="' + esc(t('app')) + '">' + botHtml + '</nav>' +
+    '<div class="ad-scrim" id="adScrim"></div>' +
+    '<div class="ad-panel" id="adPanel" role="dialog" aria-modal="true"></div>' +
+    '<div class="ad-modal" id="adModal" role="dialog" aria-modal="true"><div class="ad-modal-in" id="adModalIn"></div></div>' +
+    '<div class="ad-toast" id="adToast" role="status" aria-live="polite"></div>' +
+    '<div class="ad-sheet" id="adSheet"><div class="ad-sheet-in"><div class="ad-sheet-h"><h3>' + esc(t('all_sections')) + '</h3><button class="ad-sheet-x" type="button" data-do="sheet-close" aria-label="' + esc(t('close') || 'إغلاق') + '">\u00d7</button></div><nav class="ad-nav" id="adSheetNav">' + navHtml + '</nav></div></div>';
+
+    var holder = document.createElement('div');
+    holder.innerHTML = shellHtml;
+    syncHdr();
+    var main = document.querySelector('.pt-main') || document.body;
+    while (holder.firstChild) main.appendChild(holder.firstChild);
+    root = document.getElementById('adApp');
+    /* overlays live on <body>: inside .pt-main they would sit under the fixed site header */
+    ['adBot', 'adScrim', 'adPanel', 'adModal', 'adToast', 'adSheet'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) document.body.appendChild(n);
+    });
+    document.body.classList.add('ad-ready');
+    /* the login layout is keyed off html.lf-login and nothing took it off once the app was up,
+       so login-fit.v1.css kept styling a page that is not a login page any more. Drop the
+       class and the preloader with it; the app owns the page from here. */
+    document.documentElement.classList.remove('lf-login');
+    ['lfPre', 'lfPreSub'].forEach(function (id) { var n = document.getElementById(id); if (n && n.parentNode) n.parentNode.removeChild(n); });
+    /* the old admin page is rendered by portal-live into .pt-main and can run a second pass
+       after us (its own profile fetch), which replaces our markup. Keep our shell on <body>
+       in its own host and hide the legacy container, then re-attach if anything removes us. */
+    var host = document.getElementById('adHost');
+    if (!host) { host = document.createElement('div'); host.id = 'adHost'; document.body.appendChild(host); }
+    host.appendChild(root);
+    var hideLegacy = function () {
+      var m = document.querySelector('.pt-main');
+      if (m && m.style.display !== 'none') m.style.display = 'none';
+      var lv = document.getElementById('live');
+      if (lv && lv.style.display !== 'none') lv.style.display = 'none';
+    };
+    hideLegacy();
+    if (!window.__adGuard) {
+      window.__adGuard = setInterval(function () {
+        hideLegacy();
+        if (!document.getElementById('adApp')) document.body.appendChild(root);
+      }, 400);
+    }
+
+    document.getElementById('adUser').innerHTML = '<span class="ad-av">' + esc(initials(ST.me && dn(ST.me)) || 'A') + '</span>' +
+      '<div><b>' + esc((ST.me && dn(ST.me)) || '') + '</b><span>' + esc((t('roles') || {})[ST.me && ST.me.admin_role] || t('admin')) + '</span></div>';
+
+    document.getElementById('adOut').addEventListener('click', function () {
+      var lo = document.getElementById('liveOut');
+      if (lo) lo.click();
+      else if (sb) sb.auth.signOut().then(function () { location.reload(); });
+    });
+
+    document.addEventListener('click', onClick);
+    document.addEventListener('focusin', function (e) {
+      if (e.target && e.target.id === 'adQ' && !e.target.value) { try { showRecent(); } catch (err) { } }
+    });
+    document.addEventListener('change', onChange);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeModal(); closePanel(); closeSheet(); hideQ(); }
+      if (e.key === '/' && ['INPUT', 'TEXTAREA'].indexOf(document.activeElement.tagName) < 0) {
+        e.preventDefault(); var qq = document.getElementById('adQ'); if (qq) qq.focus();
+      }
+    });
+    var qi = document.getElementById('adQ');
+    var qt = null;
+    qi.addEventListener('input', function () { clearTimeout(qt); var v = this.value.trim(); qt = setTimeout(function () { globalSearch(v); }, 160); });
+    qi.addEventListener('focus', function () { if (this.value.trim()) globalSearch(this.value.trim()); });
+
+    var start = (location.hash || '').replace(/^#\/?/, '');
+    go(NAV.some(function (n) { return n.id === start; }) ? start : 'home');
+    return root;
+  }
+
+  function closeSheet() { var s = document.getElementById('adSheet'); if (s) s.classList.remove('on'); }
+  function hideQ() { var r = document.getElementById('adQres'); if (r) r.innerHTML = ''; }
+
+  function go(v) {
+    if (!visibleNav().some(function (n) { return n.id === v; })) v = 'home';
+    ST.view = v;
+    try { history.replaceState(null, '', location.pathname + location.search + (v === 'home' ? '' : '#/' + v)); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-go') === v);
+    });
+    closePanel(); hideQ();
+    render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function paintBadges() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+      var n = badgeFor(b.getAttribute('data-go'));
+      var nb = b.querySelector('.ad-nb');
+      if (!nb) return;
+      nb.textContent = n || '';
+      nb.classList.toggle('ad-hide', !n);
+    });
+  }
+
+  /* ---------------- global search ---------------- */
+  function globalSearch(v) {
+    var box = document.getElementById('adQres');
+    if (!box) return;
+    if (!v) { box.innerHTML = ''; return; }
+    var needle = v.toLowerCase();
+    function hit(s) { return String(s || '').toLowerCase().indexOf(needle) >= 0; }
+    var allS = ok('students') ? ST.students.filter(function (s) { return hit(s.full_name) || hit(dn(s)) || hit(s.email) || hit(s.person_code) || hit(s.phone); }) : [];
+    var allT = ok('teachers') ? ST.teachers.filter(function (s) { return hit(s.full_name) || hit(dn(s)) || hit(s.email) || hit(s.person_code); }) : [];
+    var allG = ok('groups') ? ST.groups.filter(function (s) { return hit(s.name) || hit(s.level); }) : [];
+    /* one clear match: open that person's file straight away instead of a list of one */
+    if (v.length >= 2 && (allS.length + allT.length + allG.length) === 1) {
+      var one = allS[0] || allT[0] || allG[0];
+      box.innerHTML = '';
+      var qel = document.getElementById('adQ');
+      if (qel) qel.blur();
+      if (allS[0]) openStudent(one.id); else if (allT[0]) openTeacher(one.id); else openGroup(one.id);
+      return;
+    }
+    var studs = allS.slice(0, 5), teas = allT.slice(0, 4), grps = allG.slice(0, 4);
+    var h = '';
+    if (!studs.length && !teas.length && !grps.length) {
+      h = '<div class="ad-empty" style="padding:14px"><b>' + esc(lang() === 'ar' ? 'مفيش نتايج' : 'No matches') + '</b><span>' + esc(lang() === 'ar' ? 'جرّب اسم تاني، أو إيميل، أو كود الطالب.' : 'Try another name, an email, or a student ID.') + '</span></div>';
+    }
+    function section(title, list, kind) {
+      if (!list.length) return '';
+      return '<div class="ad-sec-title" style="margin:8px 0 4px">' + esc(title) + '</div>' + list.map(function (x) {
+        return '<button type="button" class="ad-row" style="width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer" data-do="' + kind + '-open" data-id="' + esc(x.id) + '">' +
+          '<span class="ad-grow"><b>' + esc(dn(x) || x.name) + '</b> <span class="ad-m">' + esc(x.person_code || x.level || '') + '</span></span>' +
+          '<span class="ad-m">' + esc(x.email || groupName(x.teacher_id) || '') + '</span></button>';
+      }).join('');
+    }
+    h += section(t('students'), studs, 'student') + section(t('teachers'), teas, 'teacher') + section(t('groups'), grps, 'group');
+    box.innerHTML = '<div class="ad-card" style="max-height:60vh;overflow:auto;padding:10px 14px">' + h + '</div>';
+  }
+
+  /* ---------------- render dispatch ---------------- */
+  function render() {
+    paintBadges();
+    var v = ST.view, H = document.getElementById('adH1'), SUB = document.getElementById('adSub'), ACT = document.getElementById('adActs'), VW = document.getElementById('adView');
+    if (!VW) return;
+    if (!ST.loaded) {
+      H.textContent = t('app'); SUB.textContent = ''; ACT.innerHTML = ''; VW.innerHTML = '<div class="ad-card">' + skel() + '</div>';
+      return;
+    }
+    var out = { h: '', sub: '', acts: '', html: '' };
+    if (v === 'home') out = viewHome();
+    else if (v === 'students') out = viewStudents();
+    else if (v === 'teachers') out = viewTeachers();
+    else if (v === 'groups') out = viewGroups();
+    else if (v === 'requests') out = viewRequests();
+    else if (v === 'money') out = viewMoney();
+    else if (v === 'content') out = viewContent();
+    else if (v === 'reports') out = viewReports();
+    else if (v === 'settings') out = viewSettings();
+    H.textContent = out.h; SUB.textContent = out.sub || ''; ACT.innerHTML = out.acts || '';
+    VW.innerHTML = out.html;
+    if (ST.qfail) {
+      var warn = el('<div class="ad-card" style="padding:9px 14px;font-size:12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>' + esc(t('load_fail')) + '</span><button class="ad-btn sec sm" type="button" data-do="ad-reload">' + esc(t('reload')) + '</button></div>');
+      VW.insertBefore(warn, VW.firstChild);
+    }
+    if (MOCK) {
+      var n = el('<div class="ad-card" style="padding:9px 14px;font-size:12px;color:var(--mute)">' + esc(t('preview_note')) + '</div>');
+      VW.insertBefore(n, VW.firstChild);
+    }
+  }
+
+  function teachersToRate() {
+    var lb = {};
+    ST.leaderboard.forEach(function (x) { lb[x.teacher_id || x.id] = x; });
+    return ST.teachers.filter(function (x) {
+      if (x.active === false) return false;
+      var r = lb[x.id];
+      return !r || !Number(r.rated || r.ratings || 0);
+    });
+  }
+
+  /* ---------------- home ---------------- */
+  function viewHome() {
+    var active = ST.students.filter(function (s) { return s.active !== false; });
+    var newSignups = ST.signups.filter(function (s) { return s.status === 'new'; });
+    var openReqs = ST.requests.filter(function (r) { return r.status === 'open'; });
+    var receipts = ST.payments.filter(function (p) { return p.status === 'pending_review'; });
+    var late = active.filter(function (s) { return payState(s.id) !== 'paid'; });
+    var dueSum = late.reduce(function (a, s) { var p = lastPay(s.id); return a + Number((p && p.amount) || 0); }, 0);
+    var hour = new Date().getHours();
+    var greet = hour < 12 ? (lang() === 'ar' ? 'صباح الخير' : 'Good morning') : (lang() === 'ar' ? 'مساء الخير' : 'Good evening');
+    var first = String((ST.me && dn(ST.me)) || '').split(' ')[0];
+
+    var attn = [];
+    if (newSignups.length && ok('requests')) attn.push({ i: 'inbox', b: t('attn_signups', { n: newSignups.length }), s: t('attn_signups_sub'), a: t('go_requests'), do: 'go', id: 'requests' });
+    if (receipts.length && ok('money')) attn.push({ i: 'wallet', b: t('attn_receipts', { n: receipts.length }), s: t('attn_receipts_sub'), a: t('go_money'), do: 'go', id: 'money' });
+    if (late.length && ok('students')) attn.push({ i: 'cash', b: t('attn_late', { n: late.length }), s: t('attn_late_sub'), a: t('go_students'), do: 'go', id: 'students' });
+    if (openReqs.length && ok('requests')) attn.push({ i: 'bell', b: t('attn_reqs', { n: openReqs.length }), s: t('attn_reqs_sub'), a: t('go_requests'), do: 'go', id: 'requests' });
+    var toRate = teachersToRate();
+    if (toRate.length && ok('teachers')) attn.push({ i: 'star', b: t('attn_rate', { n: toRate.length }), s: t('attn_rate_sub'), a: t('go_rate'), do: 'go', id: 'teachers' });
+
+    var r1 = !!ST.loaded, r2 = !!ST.dataReady;
+    function num(ready, v) { return ready ? n0(v) : '—'; }
+    var statDefs = [];
+    if (ok('students')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="students"><span class="ad-k">' + ic('users') + esc(t('st_students')) + '</span><span class="ad-v ad-num">' + num(r1, active.length) + '</span><span class="ad-note">' + (r1 ? esc(t('st_students_note', { n: n0(active.length) })) : '') + '</span></button>');
+    if (ok('groups')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="groups"><span class="ad-k">' + ic('grid') + esc(t('st_groups')) + '</span><span class="ad-v ad-num">' + num(r1, ST.groups.length) + '</span><span class="ad-note">' + (r1 ? esc(t('st_groups_note')) : '') + '</span></button>');
+    if (ok('requests')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="requests"><span class="ad-k">' + ic('inbox') + esc(t('st_requests')) + '</span><span class="ad-v ad-num">' + num(r2, newSignups.length + openReqs.length) + '</span><span class="ad-note">' + (r2 ? esc(t('st_requests_note')) : '') + '</span>' + ((r2 && (newSignups.length + openReqs.length)) ? '<i class="ad-pin">' + (newSignups.length + openReqs.length) + '</i>' : '') + '</button>');
+    if (ok('money')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="money"><span class="ad-k">' + ic('cash') + esc(t('st_due')) + '</span><span class="ad-v ad-num">' + (r2 ? n0(dueSum) + '<small>' + esc(lang() === 'ar' ? 'ج.م' : 'EGP') + '</small>' : '—') + '</span><span class="ad-note">' + (r2 ? esc(t('st_due_note')) : '') + '</span></button>');
+    var stats = statDefs.length ? '<div class="ad-stats">' + statDefs.join('') + '</div>' : '';
+
+    var attnHtml = !r2 ? skel() : (attn.length ? '<div class="ad-attn">' + attn.map(function (a) {
+      return '<div class="ad-attn-row"><span class="ad-ic">' + ic(a.i) + '</span>' +
+        '<span class="ad-tx"><b>' + esc(a.b) + '</b><span>' + esc(a.s) + '</span></span>' +
+        '<button class="ad-btn sec sm" type="button" data-do="' + a.do + '" data-id="' + a.id + '">' + esc(a.a) + '</button></div>';
+    }).join('') + '</div>' : empty(t('attn_none'), '', 'check'));
+
+    var actHtml = !r2 ? skel() : (ST.audit.length ? '<div class="ad-rows">' + ST.audit.slice(0, 7).map(function (a) {
+      var who = dn(ST.admins.filter(function (x) { return x.id === a.actor; })[0]) || (lang() === 'ar' ? 'النظام' : 'System');
+      return '<div class="ad-row"><span class="ad-grow"><b>' + esc(who) + '</b> <span class="ad-m">' + esc(humanAction(a)) + '</span></span><span class="ad-when">' + esc(relTime(a.at)) + '</span></div>';
+    }).join('') + '</div>' : empty(t('no_audit'), '', 'clock'));
+
+    var qbtns = [];
+    if (ok('students')) qbtns.push('<button class="ad-btn" type="button" data-do="add-student">' + ic('plus') + esc(t('add_student')) + '</button>');
+    if (ok('teachers')) qbtns.push('<button class="ad-btn sec" type="button" data-do="add-teacher">' + esc(t('add_teacher')) + '</button>');
+    if (ok('groups')) qbtns.push('<button class="ad-btn sec" type="button" data-do="add-group">' + esc(t('add_group')) + '</button>');
+    if (ok('content')) qbtns.push('<button class="ad-btn sec" type="button" data-do="add-ann">' + esc(t('new_ann')) + '</button>');
+    var quick = qbtns.length ? '<div class="ad-flex">' + qbtns.join('') + '</div>' : '';
+
+    return {
+      h: greet + (lang() === 'ar' ? '، ' : ', ') + (first || ''), sub: t('home_sub'), acts: '',
+      html: stats +
+        '<div class="ad-2col" style="margin-top:16px">' +
+          '<div class="ad-card"><div class="ad-card-h"><h2>' + esc(t('attn_h')) + '</h2>' + ((r2 && attn.length) ? tag(String(attn.length), 'bad') : '') + '</div>' + attnHtml + '</div>' +
+          ((allow('reports') || allow('audit')) ? '<div class="ad-card"><div class="ad-card-h"><h2>' + esc(t('activity_h')) + '</h2><button class="ad-btn sec sm ad-more" type="button" data-do="go" data-id="reports">' + esc(t('rep_audit')) + '</button></div>' + actHtml + '</div>' : '') +
+        '</div>' +
+        (quick ? '<div class="ad-card" style="margin-top:16px"><div class="ad-card-h"><h2>' + esc(t('quick_h')) + '</h2></div>' + quick + '</div>' : '')
+    };
+  }
+
+  var ENT_AR = { profiles: 'حساب', students: 'طالب', teachers: 'مدرس', groups: 'مجموعة', payments: 'دفعة', signup_requests: 'تسجيل جديد', requests: 'طلب', announcements: 'إعلان', role_permissions: 'صلاحيات', user_roles: 'أدوار', teacher_ratings: 'تقييم', settings: 'إعدادات', audit_log: 'سجل' };
+  var ENT_EN = { profiles: 'Account', students: 'Student', teachers: 'Teacher', groups: 'Group', payments: 'Payment', signup_requests: 'Signup', requests: 'Request', announcements: 'Announcement', role_permissions: 'Permissions', user_roles: 'Roles', teacher_ratings: 'Rating', settings: 'Settings', audit_log: 'Audit' };
+  function entLabel(a) {
+    var k = String((a && a.entity) || '');
+    var m = lang() === 'ar' ? ENT_AR : ENT_EN;
+    return m[k] || k || '—';
+  }
+
+  function humanAction(a) {
+    var m = {
+      'payment.confirm': lang() === 'ar' ? 'أكّد دفعة' : 'confirmed a payment',
+      'payment.record': lang() === 'ar' ? 'سجّل دفعة' : 'recorded a payment',
+      'student.move': lang() === 'ar' ? 'نقل طالب' : 'moved a student',
+      'student.update': lang() === 'ar' ? 'عدّل بيانات طالب' : 'updated a student',
+      'signup.convert': lang() === 'ar' ? 'حوّل طلب تسجيل لحساب' : 'converted a sign-up',
+      'announcement.create': lang() === 'ar' ? 'نشر إعلان' : 'posted an announcement',
+      'role.update': lang() === 'ar' ? 'عدّل صلاحيات' : 'changed permissions',
+      'teacher.rate': lang() === 'ar' ? 'قيّم مدرس' : 'rated a teacher'
+    };
+    return m[a.action] || a.action || '';
+  }
+
+  /* ---------------- students ---------------- */
+  function studentFiltered() {
+    var qq = (ST.f.q || '').toLowerCase();
+    return ST.students.filter(function (s) {
+      if (ST.f.hideInactive !== false && s.active === false && !ST.f.showInactive) return true; /* handled below */
+      return true;
+    }).filter(function (s) {
+      if (!ST.f.showInactive && s.active === false) return false;
+      if (qq && !(String(dn(s) || '').toLowerCase().indexOf(qq) >= 0 || String(s.email || '').toLowerCase().indexOf(qq) >= 0 || String(s.person_code || '').toLowerCase().indexOf(qq) >= 0)) return false;
+      if (ST.f.group && s.group_id !== ST.f.group) return false;
+      if (ST.f.course && courseOf(s.level) !== ST.f.course) return false;
+      if (ST.f.level && String(s.level) !== String(ST.f.level)) return false;
+      if (ST.f.pay && payState(s.id) !== ST.f.pay) return false;
+      return true;
+    });
+  }
+
+  var COURSE_SIZE = { basic: 9, advanced: 3 };
+  function courseOf(no) { no = Number(no) || 0; return no >= 10 ? 'advanced' : 'basic'; }
+  function courseLevelOf(no) { no = Number(no) || 0; return no >= 10 ? no - 9 : no; }
+  function courseName(c) { return c === 'advanced' ? 'Advanced Conversation' : 'Basic Course'; }
+  function levelText(no) { no = Number(no) || 0; if (!no) return '-'; var c = courseOf(no); return courseName(c) + ' · ' + courseLevelOf(no) + '/' + COURSE_SIZE[c]; }
+  function levelOpts(from, to, sel) { var h = ''; for (var i = from; i <= to; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + (i > 9 ? (i - 9) + ' / 3' : i + ' / 9') + '</option>'; return h; }
+  window.__adCourse = function (c) { var sel = document.getElementById('sfLevel'); if (!sel) return; sel.innerHTML = c === 'advanced' ? levelOpts(10, 12, 10) : levelOpts(1, 9, 1); };
+  window.__adCourseNS = function (c) { var sel = document.getElementById('nsLevel'); if (!sel) return; sel.innerHTML = c === 'advanced' ? levelOpts(10, 12, 10) : levelOpts(1, 9, 1); };
+
+  function viewStudents() {
+    var list = studentFiltered();
+    var levels = [];
+    for (var i = 1; i <= 12; i++) levels.push(i);
+    var selIds = Object.keys(ST.sel || {});
+    var bulkBar = selIds.length ? '<div class="ad-bulk">' +
+      '<b>' + esc(t('bulk_sel', { n: selIds.length })) + '</b>' +
+      '<select id="bulkGroup"><option value="">' + esc(t('bulk_group')) + '</option>' + ST.groups.map(function (g) {
+        return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>';
+      }).join('') + '</select>' +
+      '<select id="bulkLevel"><option value="">' + esc(t('bulk_level')) + '</option>' + levels.map(function (l) {
+        return '<option value="' + l + '">' + l + '</option>';
+      }).join('') + '</select>' +
+      '<button class="ad-btn sm" type="button" data-do="bulk-apply">' + esc(t('bulk_apply')) + '</button>' +
+      '<button class="ad-btn sec sm" type="button" data-do="bulk-clear">' + esc(t('bulk_clear')) + '</button>' +
+      '</div>' : '';
+    var filters = '<div class="ad-filters">' +
+      '<input id="adStuQ" type="search" placeholder="' + esc(t('search_students')) + '" value="' + esc(ST.f.q || '') + '" style="flex:1 1 220px">' +
+      '<select data-f="course"><option value="">' + esc(t('f_course')) + '</option>' + ['basic', 'advanced'].map(function (c) {
+        return '<option value="' + c + '"' + (ST.f.course === c ? ' selected' : '') + '>' + courseName(c) + '</option>';
+      }).join('') + '</select>' +
+      '<select data-f="level" dir="ltr" style="text-align:right"><option value="">' + esc(t('f_level')) + '</option>' + levels.filter(function (l) { return !ST.f.course || courseOf(l) === ST.f.course; }).map(function (l) {
+        return '<option value="' + l + '"' + (String(ST.f.level) === String(l) ? ' selected' : '') + '>' + levelText(l) + '</option>';
+      }).join('') + '</select>' +
+      '<select data-f="group"><option value="">' + esc(t('f_group')) + '</option>' + ST.groups.map(function (g) {
+        return '<option value="' + esc(g.id) + '"' + (ST.f.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+      }).join('') + '</select>' +
+      '<select data-f="pay"><option value="">' + esc(t('f_pay')) + '</option>' +
+        ['paid', 'partial', 'due'].map(function (p) { return '<option value="' + p + '"' + (ST.f.pay === p ? ' selected' : '') + '>' + esc(t(p)) + '</option>'; }).join('') +
+      '</select>' +
+      '<label class="ad-flex" style="gap:6px;font-size:12.5px;color:var(--mute)"><input type="checkbox" data-f="showInactive"' + (ST.f.showInactive ? ' checked' : '') + '> ' + esc(t('show_inactive')) + '</label>' +
+      '</div>';
+
+    var head = '<tr><th class="ad-selcol"><input type="checkbox" data-do="stu-sel-all" aria-label="' + esc(t('bulk_sel', { n: '' })) + '"></th><th>' + esc(t('th_student')) + '</th><th>' + esc(t('th_group')) + '</th><th>' + esc(t('th_level')) + '</th><th>' + esc(t('th_progress')) + '</th><th>' + esc(t('th_pay')) + '</th><th class="ad-act"></th></tr>';
+    var body = list.map(function (s) {
+      var st = payState(s.id);
+      return '<tr data-do="student-open" data-id="' + esc(s.id) + '">' +
+        '<td class="ad-selcol"><input type="checkbox" data-do="stu-sel" data-id="' + esc(s.id) + '"' + (ST.sel && ST.sel[s.id] ? ' checked' : '') + ' aria-label="' + esc(dn(s)) + '"></td>' +
+        '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub">' + esc(s.person_code || '') + (s.email ? ' · ' + esc(s.email) : '') + (s.active === false ? ' · ' + esc(t('archived')) : '') + '</span></td>' +
+        '<td>' + esc(groupName(s.group_id) || '—') + '</td>' +
+        '<td>' + esc(levelText(s.level)) + '</td>' +
+        '<td><span class="ad-progress"><i style="width:' + Math.max(0, Math.min(100, s.progress || 0)) + '%"></i></span> <span class="ad-m ad-num">' + (s.progress || 0) + '%</span></td>' +
+        '<td>' + payTag(st) + '</td>' +
+        '<td class="ad-act"><button class="ad-btn sec sm" type="button" data-do="student-open" data-id="' + esc(s.id) + '">' + esc(t('open')) + '</button></td></tr>';
+    }).join('');
+
+    var cards = list.map(function (s) {
+      var st = payState(s.id);
+      return '<div class="ad-mcard" data-do="student-open" data-id="' + esc(s.id) + '">' +
+        '<div class="ad-mcard-top"><input type="checkbox" data-do="stu-sel" data-id="' + esc(s.id) + '"' + (ST.sel && ST.sel[s.id] ? ' checked' : '') + ' aria-label="' + esc(dn(s)) + '"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(st) + '</div>' +
+        '<div class="ad-kv"><span>' + esc(t('code')) + ': <b class="ad-ltr">' + esc(s.person_code || '—') + '</b></span>' +
+        '<span>' + esc(t('group')) + ': <b>' + esc(groupName(s.group_id) || '—') + '</b></span>' +
+        '<span>' + esc(t('level')) + ': <b>' + esc(levelText(s.level)) + '</b></span></div></div>';
+    }).join('');
+
+    var bodyHtml = list.length
+      ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+        '<div class="ad-cards-mobile">' + cards + '</div>'
+      : empty(ST.f.q || ST.f.group || ST.f.level || ST.f.pay ? t('empty_students') : t('no_students'), ST.f.q || ST.f.group || ST.f.level || ST.f.pay ? t('empty_students_sub') : t('no_students_sub'), 'users');
+
+    return {
+      h: t('nav_students'), sub: t('students_sub', { n: n0(ST.students.filter(function (s) { return s.active !== false; }).length) }),
+      acts: '<button class="ad-btn" type="button" data-do="add-student">' + ic('plus') + esc(t('add_student')) + '</button>' +
+        '<button class="ad-btn sec" type="button" data-do="students-csv">' + esc(t('export_csv')) + '</button>',
+      html: '<div class="ad-card">' + bulkBar + filters + bodyHtml + '</div>'
+    };
+  }
+
+  function bulkApply() {
+    var ids = Object.keys(ST.sel || {});
+    if (!ids.length) return;
+    var gid = (document.getElementById('bulkGroup') || {}).value || '';
+    var lvl = (document.getElementById('bulkLevel') || {}).value || '';
+    if (!gid && !lvl) { toast(t('bulk_pick'), true); return; }
+    if (MOCK) { toast(t('saved')); ST.sel = {}; render(); return; }
+    var jobs = ids.map(function (id) {
+      var s = studentById(id) || {};
+      if (gid && gid !== s.group_id) {
+        return sb.rpc('admin_move_student', { uid: id, new_group: gid, reason: t('bulk_reason') });
+      }
+      return Promise.resolve();
+    });
+    Promise.all(jobs).then(function () {
+      if (!lvl) { toast(t('saved')); ST.sel = {}; refresh(); return null; }
+      return Promise.all(ids.map(function (id) {
+        var s = studentById(id) || {};
+        return sb.rpc('admin_update_student', { uid: id, p_level: Number(lvl), p_group: gid || s.group_id || null });
+      })).then(function () { toast(t('saved')); ST.sel = {}; refresh(); });
+    }, function () { toast(t('error'), true); });
+  }
+
+  function recentIds() {
+    try { return JSON.parse(localStorage.getItem('stepsy-recent') || '[]') || []; } catch (e) { return []; }
+  }
+  function pushRecent(id) {
+    try {
+      var a = recentIds().filter(function (x) { return x !== id; });
+      a.unshift(id);
+      localStorage.setItem('stepsy-recent', JSON.stringify(a.slice(0, 5)));
+    } catch (e) { }
+  }
+  /* the search box offers the last five student files he opened, so a repeat visit is one tap */
+  function showRecent() {
+    var box = document.getElementById('adQres');
+    if (!box) return;
+    var list = recentIds().map(function (id) { return studentById(id); }).filter(Boolean);
+    if (!list.length) return;
+    box.innerHTML = '<div class="ad-sec-title" style="margin:8px 0 4px">' + esc(t('recent_h')) + '</div>' +
+      list.map(function (x) {
+        return '<button type="button" class="ad-row" style="width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:inherit" data-do="student-open" data-id="' + esc(x.id) + '">' +
+          '<span class="ad-grow"><b>' + esc(dn(x)) + '</b> <span class="ad-m ad-ltr">' + esc(x.person_code || '') + '</span></span>' +
+          '<span class="ad-m">' + esc(groupName(x.group_id) || '') + '</span></button>';
+      }).join('');
+  }
+
+  /* Arabic -> Latin suggestion for the English name. It is only a suggestion:
+     the student (or the admin) edits it, and the stored name_en always wins. */
+  var TR_AR = { 'ء': '', 'آ': 'a', 'أ': 'a', 'إ': 'e', 'ا': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'g', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y', 'ى': 'a', 'ة': 'a', 'ؤ': 'o', 'ئ': 'e', 'ٱ': 'a' };
+  function trAr(txt) {
+    var out = String(txt || '').split('').map(function (ch) { return TR_AR[ch] !== undefined ? TR_AR[ch] : ch; }).join('');
+    out = out.replace(/\s+/g, ' ').trim();
+    return out.split(' ').map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }).join(' ');
+  }
+
+  function openStudent(id) {
+    pushRecent(id);
+    var s = studentById(id);
+    if (!s) return;
+    ST.panel = { kind: 'student', id: id };
+    /* one next-action row: the single thing to do about this student right now */
+    var myDue = ST.payments.filter(function (p) { return p.student_id === id && (p.status === 'due' || p.status === 'partial'); });
+    var myWait = ST.payments.filter(function (p) { return p.student_id === id && p.status === 'pending_review'; });
+    var dueSum = myDue.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0);
+    var naRow;
+    if (myDue.length) {
+      naRow = '<div class="ad-row ad-next ad-owes-row"><span class="ad-grow"><b>' + esc(t('na_owes', { m: money(dueSum) })) + '</b>' +
+        (myDue[0].due_on ? ' <span class="ad-m">' + esc(t('th_due')) + ': ' + esc(fmtDate(myDue[0].due_on) || '') + '</span>' : '') + '</span>' +
+        (s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(myDue[0].id) + '">' + esc(t('remind')) + '</button>' : '') +
+        '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(myDue[0].id) + '">' + esc(t('mark_paid')) + '</button></div>';
+    } else if (myWait.length) {
+      naRow = '<div class="ad-row ad-next ad-owes-row"><span class="ad-grow"><b>' + esc(t('na_wait')) + '</b></span>' +
+        '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(myWait[0].id) + '">' + esc(t('confirm_pay')) + '</button></div>';
+    } else {
+      naRow = '<div class="ad-row ad-next ad-owes-row"><span class="ad-grow"><b>' + esc(t('na_ok')) + '</b></span></div>';
+    }
+    var nextAction = '<div class="ad-sec-title">' + esc(t('next_action')) + '</div><div class="ad-rows">' + naRow + '</div>';
+    var pays = ST.payments.filter(function (p) { return p.student_id === id; }).slice(0, 5);
+    var payRows = pays.length ? '<div class="ad-rows">' + pays.map(function (p) {
+      return '<div class="ad-row"><span class="ad-grow"><b class="ad-ltr">' + esc(p.period || '') + '</b> <span class="ad-m">· ' + esc(money(p.amount || 0)) + '</span></span>' + payTag(p.status) + '</div>';
+    }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_payments')) + '</p>';
+
+    var body = nextAction +
+      '<div class="ad-sec-title">' + esc(t('basics')) + '</div>' +
+      field(t('name'), '<input id="sfName" value="' + esc(dn(s)) + '">') +
+      field(t('name_en'), '<input id="sfNameEn" dir="ltr" value="' + esc(s.name_en || trAr(dn(s))) + '"><div class="ad-hint" style="margin:6px 0 0">' + esc(t('name_en_hint')) + '</div>') +
+      '<div class="ad-field-row">' +
+        field(t('phone'), '<input id="sfPhone" dir="ltr" value="' + esc(s.phone || '') + '">') +
+        field(t('code'), '<input value="' + esc(s.person_code || '') + '" disabled>') +
+      '</div>' +
+      field(t('email'), '<input dir="ltr" value="' + esc(s.email || '') + '" disabled>') +
+      '<div class="ad-sec-title">' + esc(t('group_level')) + '</div>' +
+      '<div class="ad-field-row">' +
+        field(t('group'), '<select id="sfGroup"><option value="">' + esc(t('none')) + '</option>' + ST.groups.map(function (g) {
+          return '<option value="' + esc(g.id) + '"' + (s.group_id === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+        }).join('') + '</select>') +
+        field(t('course'), '<select id="sfCourse" onchange="__adCourse(this.value)">' + ['basic', 'advanced'].map(function (c) {
+          return '<option value="' + c + '"' + (courseOf(s.level) === c ? ' selected' : '') + '>' + courseName(c) + '</option>';
+        }).join('') + '</select>') +
+        field(t('level'), '<select id="sfLevel" dir="ltr" style="text-align:right">' + (courseOf(s.level) === 'advanced' ? levelOpts(10, 12, s.level) : levelOpts(1, 9, s.level)) + '</select>') +
+      '</div>' +
+      field(t('reason'), '<input id="sfReason" placeholder="' + esc(t('optional')) + '">', lang() === 'ar' ? 'بيتسجل مع نقل الطالب في سجل التعديلات.' : 'Recorded with the move in the audit log.') +
+      '<div class="ad-sec-title">' + esc(t('last_payments')) + '</div>' + payRows +
+      '<div class="ad-sec-title">' + esc(t('actions')) + '</div>' +
+      '<div class="ad-flex">' +
+        '<button class="ad-btn sec sm" type="button" data-do="student-reset" data-id="' + esc(id) + '">' + esc(t('reset_link')) + '</button>' +
+        '<button class="ad-btn ' + (s.active === false ? '' : 'danger') + ' sm" type="button" data-do="student-active" data-id="' + esc(id) + '">' + esc(s.active === false ? t('activate') : t('suspend')) + '</button>' +
+      '</div>';
+
+    var foot = '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="student-save" data-id="' + esc(id) + '">' + esc(t('save_changes')) + '</button>';
+
+    openPanel(t('panel_student'), (dn(s) || '') + (s.person_code ? ' · ' + s.person_code : ''), body, foot);
+  }
+
+  /* ---------------- teachers ---------------- */
+  function viewTeachers() {
+    var list = ST.teachers;
+    var lb = {};
+    ST.leaderboard.forEach(function (x) { lb[x.teacher_id || x.id] = x; });
+    var rows2 = list.map(function (x) {
+      var r = lb[x.id] || {};
+      var sessions = r.sessions || r.sessions_held || 0;
+      var rating = r.avg || r.rating || 0;
+      return '<tr data-do="teacher-open" data-id="' + esc(x.id) + '">' +
+        '<td><span class="ad-name">' + esc(dn(x)) + '</span><span class="ad-sub">' + esc(x.person_code || '') + (x.phone ? ' · ' + esc(x.phone) : '') + '</span></td>' +
+        '<td class="ad-ltr ad-num">' + esc(money(x.rate || 0)) + '</td>' +
+        '<td class="ad-num">' + n0(sessions) + '</td>' +
+        '<td>' + (Number(rating) ? '<span class="ad-flex">' + ic('star') + '<b class="ad-num">' + Number(rating).toFixed(1) + '</b></span>' : '<span class="ad-m">—</span>') + '</td>' +
+        '<td>' + (x.active === false ? tag(lang() === 'ar' ? 'موقوف' : 'Suspended', 'bad') : tag(lang() === 'ar' ? 'شغال' : 'Active', 'ok')) + '</td>' +
+        '<td class="ad-act"><button class="ad-btn sec sm" type="button" data-do="teacher-rate" data-id="' + esc(x.id) + '">' + esc(t('rate')) + '</button></td></tr>';
+    }).join('');
+    var cards = list.map(function (x) {
+      var r = lb[x.id] || {};
+      return '<div class="ad-mcard" data-do="teacher-open" data-id="' + esc(x.id) + '">' +
+        '<div class="ad-mcard-top"><b>' + esc(dn(x)) + '</b><span class="ad-spacer"></span>' + (x.active === false ? tag(lang() === 'ar' ? 'موقوف' : 'Suspended', 'bad') : tag(lang() === 'ar' ? 'شغال' : 'Active', 'ok')) + '</div>' +
+        '<div class="ad-kv"><span>' + esc(t('th_rate')) + ': <b class="ad-ltr">' + esc(money(x.rate || 0)) + '</b></span>' +
+        '<span>' + esc(t('th_sessions')) + ': <b>' + n0(r.sessions || 0) + '</b></span></div></div>';
+    }).join('');
+
+    return {
+      h: t('nav_teachers'), sub: t('teachers_sub', { n: n0(list.length) }),
+      acts: '<button class="ad-btn" type="button" data-do="add-teacher">' + ic('plus') + esc(t('add_teacher')) + '</button>',
+      html: '<div class="ad-card">' + (list.length
+        ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('th_teacher')) + '</th><th>' + esc(t('th_rate')) + '</th><th>' + esc(t('th_sessions')) + '</th><th>' + esc(t('th_rating')) + '</th><th>' + esc(t('status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div>' +
+          '<div class="ad-cards-mobile">' + cards + '</div>'
+        : empty(t('empty_teachers'), t('empty_teachers_sub'), 'teach')) + '</div>'
+    };
+  }
+
+  function openTeacher(id) {
+    var x = ST.teachers.filter(function (y) { return y.id === id; })[0];
+    if (!x) return;
+    ST.panel = { kind: 'teacher', id: id };
+    var body = '<div class="ad-sec-title">' + esc(t('basics')) + '</div>' +
+      field(t('name'), '<input id="tfName" value="' + esc(dn(x)) + '">') +
+      '<div class="ad-field-row">' + field(t('phone'), '<input id="tfPhone" dir="ltr" value="' + esc(x.phone || '') + '">') +
+      field(t('th_rate'), '<input id="tfRate" type="number" min="0" step="10" dir="ltr" value="' + esc(String(x.rate || 0)) + '">') + '</div>' +
+      field(t('email'), '<input dir="ltr" value="' + esc(x.email || '') + '" disabled>') +
+      '<div class="ad-sec-title">' + esc(t('actions')) + '</div>' +
+      '<div class="ad-flex">' +
+        '<button class="ad-btn sec sm" type="button" data-do="teacher-rate" data-id="' + esc(id) + '">' + esc(t('rate')) + '</button>' +
+        '<button class="ad-btn sec sm" type="button" data-do="teacher-reset" data-id="' + esc(id) + '">' + esc(t('reset_link')) + '</button>' +
+        '<button class="ad-btn ' + (x.active === false ? '' : 'danger') + ' sm" type="button" data-do="teacher-active" data-id="' + esc(id) + '">' + esc(x.active === false ? t('activate_t') : t('suspend_t')) + '</button>' +
+      '</div>';
+    openPanel(t('nav_teachers'), dn(x) || '', body,
+      '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="teacher-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+  }
+
+  function rateModal(id) {
+    var x = ST.teachers.filter(function (y) { return y.id === id; })[0];
+    if (!x) return;
+    function stars(name, label) {
+      var opts = [1, 2, 3, 4, 5].map(function (n) {
+        return '<label style="display:inline-flex;align-items:center;gap:4px;margin-inline-end:10px;font-size:13px"><input type="radio" name="' + name + '" value="' + n + '"' + (n === 5 ? ' checked' : '') + '> ' + n + '</label>';
+      }).join('');
+      return '<div class="ad-field"><span>' + esc(label) + '</span><div>' + opts + '</div></div>';
+    }
+    openModal(t('rate_title', { n: dn(x) }), t('rate_hint'),
+      stars('r_att', t('rate_att')) + stars('r_teach', t('rate_teach')) + stars('r_comm', t('rate_comm')) +
+      field(t('rate_note'), '<input id="rNote">'),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="teacher-rate-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+  }
+
+  /* ---------------- groups ---------------- */
+  function viewGroups() {
+    var cards = ST.groups.map(function (g) {
+      var n = ST.students.filter(function (s) { return s.group_id === g.id && s.active !== false; }).length;
+      return '<button class="ad-gcard" type="button" data-do="group-open" data-id="' + esc(g.id) + '">' +
+        '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + tag(g.level || '—', 'info') + '</div>' +
+        '<span class="ad-m">' + esc(teacherName(g.teacher_id) || t('none')) + ' · ' + esc(t('g_students', { n: n })) + '</span>' +
+        '<span class="ad-m">' + esc(schedText(g.schedule) || '—') + '</span>' +
+        (g.join_url ? '<span class="ad-tag ok" style="align-self:flex-start">' + esc(t('g_link')) + '</span>' : '') +
+        '</button>';
+    }).join('');
+
+    return {
+      h: t('nav_groups'), sub: t('groups_sub', { n: n0(ST.groups.length) }),
+      acts: '<button class="ad-btn" type="button" data-do="add-group">' + ic('plus') + esc(t('add_group')) + '</button>',
+      html: '<div class="ad-card">' + (ST.groups.length ? '<div class="ad-gcards">' + cards + '</div>' : empty(t('no_groups'), t('no_groups_sub'), 'grid')) + '</div>'
+    };
+  }
+
+  function openGroup(id) {
+    var g = ST.groups.filter(function (x) { return x.id === id; })[0];
+    if (!g) return;
+    ST.panel = { kind: 'group', id: id };
+    var roster = ST.students.filter(function (s) { return s.group_id === id; });
+    var body = field(t('name'), '<input id="gfName" dir="ltr" value="' + esc(g.name || '') + '">') +
+      '<div class="ad-field-row">' +
+        field(t('level'), '<input id="gfLevel" dir="ltr" value="' + esc(g.level || '') + '">') +
+        field(t('teacher'), '<select id="gfTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
+          return '<option value="' + esc(x.id) + '"' + (g.teacher_id === x.id ? ' selected' : '') + '>' + esc(dn(x)) + '</option>';
+        }).join('') + '</select>') +
+      '</div>' +
+      field(t('g_schedule'), '<input id="gfSched" value="' + esc(g.schedule || '') + '">', lang() === 'ar' ? 'مثال: السبت والتلات 6م' : 'e.g. Sat & Tue 6pm') +
+      field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">') +
+      '<div class="ad-sec-title">' + esc(t('roster')) + ' (' + roster.length + ')</div>' +
+      (roster.length ? '<div class="ad-rows">' + roster.map(function (s) {
+        return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
+      }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_students')) + '</p>');
+
+    openPanel(t('edit_group'), g.name, body,
+      '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_month')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+  }
+
+  /* ---------------- requests ---------------- */
+  function viewRequests() {
+    var nNew = ST.signups.filter(function (s) { return s.status === 'new'; }).length;
+    var nOpen = ST.requests.filter(function (r) { return r.status === 'open'; }).length;
+    var tab = ST.f.rtab || (nNew ? 'signups' : (nOpen ? 'reqs' : 'signups'));
+    var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
+      '<button type="button" data-f="rtab" data-v="signups" class="' + (tab === 'signups' ? 'on' : '') + '">' + esc(t('tab_signups')) + ' ' + (nNew ? '(' + nNew + ')' : '') + '</button>' +
+      '<button type="button" data-f="rtab" data-v="reqs" class="' + (tab === 'reqs' ? 'on' : '') + '">' + esc(t('tab_student_reqs')) + ' ' + (nOpen ? '(' + nOpen + ')' : '') + '</button>' +
+      '</div>';
+
+    if (tab === 'signups') {
+      var list = ST.signups;
+      var rows2 = list.map(function (s) {
+        var wa = String(s.whatsapp || '').replace(/[^0-9]/g, '');
+        var st = s.status || 'new';
+        return '<tr data-do="signup-open" data-id="' + esc(s.id) + '">' +
+          '<td><span class="ad-name">' + esc(s.name || '') + '</span><span class="ad-sub">' + esc(s.city || '') + '</span></td>' +
+          '<td class="ad-ltr">' + esc(s.whatsapp || '') + '</td>' +
+          '<td>' + esc(s.test_level || '—') + '</td>' +
+          '<td>' + tag(t('st_' + st) || st, st === 'new' ? 'info' : (st === 'converted' ? 'ok' : (st === 'rejected' ? 'bad' : 'mute'))) + '</td>' +
+          '<td class="ad-m">' + esc(fmtDate(s.created_at)) + '</td>' +
+          '<td class="ad-act">' +
+            (wa ? '<a class="ad-btn sec sm" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a>' : '') +
+            (s.converted_user_id ? tag(t('st_converted'), 'ok') : '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(t('convert')) + '</button>') +
+          '</td></tr>';
+      }).join('');
+      var cards = list.map(function (s) {
+        return '<div class="ad-mcard" data-do="signup-open" data-id="' + esc(s.id) + '">' +
+          '<div class="ad-mcard-top"><b>' + esc(s.name || '') + '</b><span class="ad-spacer"></span>' + tag(t('st_' + (s.status || 'new')), 'info') + '</div>' +
+          '<div class="ad-kv"><span class="ad-ltr">' + esc(s.whatsapp || '') + '</span><span>' + esc(s.city || '') + '</span><span>' + esc(s.test_level || '') + '</span></div></div>';
+      }).join('');
+      return {
+        h: t('nav_requests'), sub: t('requests_sub'), acts: '',
+        html: '<div class="ad-card">' + seg + (list.length
+          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('th_test')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
+          : (!ST.loaded ? empty(t('loading'), '', 'inbox') : empty(t('signup_none'), t('signup_none_sub'), 'inbox'))) + '</div>'
+      };
+    }
+
+    var reqs = ST.requests;
+    var rrows = reqs.map(function (r) {
+      var s = studentById(r.student_id) || {};
+      return '<tr data-do="req-open" data-id="' + esc(r.id) + '">' +
+        '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub">' + esc(s.person_code || '') + '</span></td>' +
+        '<td>' + esc(r.type || '') + '</td>' +
+        '<td class="ad-m">' + esc(String(r.body || '').slice(0, 60)) + '</td>' +
+        '<td class="ad-m">' + esc(fmtDate(r.created_at)) + '</td>' +
+        '<td>' + tag(t('st_' + (r.status || 'open')) || r.status, r.status === 'open' ? 'warn' : 'ok') + '</td>' +
+        '<td class="ad-act">' + (r.status === 'open'
+          ? '<button class="ad-btn sm" type="button" data-do="req-done" data-id="' + esc(r.id) + '">' + esc(t('mark_done')) + '</button>' +
+            '<button class="ad-btn sec sm" type="button" data-do="req-reject" data-id="' + esc(r.id) + '">' + esc(t('reject')) + '</button>'
+          : '') + '</td></tr>';
+    }).join('');
+    var rcards = reqs.map(function (r) {
+      var s = studentById(r.student_id) || {};
+      var st = r.status || 'open';
+      return '<div class="ad-mcard" data-do="req-open" data-id="' + esc(r.id) + '">' +
+        '<div class="ad-mcard-top"><b>' + esc(dn(s) || '—') + '</b><span class="ad-spacer"></span>' + tag(t('st_' + st) || st, st === 'open' ? 'warn' : 'ok') + '</div>' +
+        '<div class="ad-kv"><span>' + esc(r.type || '') + '</span><span class="ad-ltr">' + esc(fmtDate(r.created_at)) + '</span></div>' +
+        (r.body ? '<div class="ad-hint" style="margin:6px 0 0">' + esc(String(r.body).slice(0, 90)) + '</div>' : '') +
+        '</div>';
+    }).join('');
+    return {
+      h: t('nav_requests'), sub: t('requests_sub'), acts: '',
+      html: '<div class="ad-card">' + seg + (reqs.length
+        ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('student')) + '</th><th>' + esc(t('th_type')) + '</th><th>' + esc(t('th_body')) + '</th><th>' + esc(t('date')) + '</th><th>' + esc(t('status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rrows + '</tbody></table></div><div class="ad-cards-mobile">' + rcards + '</div>'
+        : empty(t('req_none'), t('req_none_sub'), 'bell')) + '</div>'
+    };
+  }
+
+  /* ---------------- money ---------------- */
+  function payFiltered() {
+    return ST.payments.filter(function (p) {
+      if (ST.f.pstat && p.status !== ST.f.pstat) return false;
+      if (ST.f.period && String(p.period || '').indexOf(ST.f.period) !== 0) return false;
+      return true;
+    });
+  }
+
+  function viewMoney() {
+    var tab = ST.f.mtab || 'payments';
+    var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
+      '<button type="button" data-f="mtab" data-v="payments" class="' + (tab === 'payments' ? 'on' : '') + '">' + esc(t('tab_payments')) + '</button>' +
+      '<button type="button" data-f="mtab" data-v="payroll" class="' + (tab === 'payroll' ? 'on' : '') + '">' + esc(t('tab_payroll')) + '</button>' +
+      '<button type="button" data-f="mtab" data-v="receipts" class="' + (tab === 'receipts' ? 'on' : '') + '">' + esc(t('tab_receipts')) + '</button>' +
+      '</div>';
+
+    if (tab === 'receipts') return viewReceipts(seg);
+
+    if (tab === 'payroll') {
+      var pr = ST.payroll;
+      var prow = pr.map(function (x, i) {
+        return '<tr><td>' + esc(x.month || '') + '</td><td>' + esc(x.teacher_name || teacherName(x.teacher_id) || '') + '</td>' +
+          '<td class="ad-num">' + n0(x.sessions_held || 0) + '</td><td class="ad-ltr ad-num">' + esc(money(x.rate || 0)) + '</td>' +
+          '<td class="ad-ltr ad-num"><b>' + esc(money(x.due || 0)) + '</b></td>' +
+          '<td class="ad-act">' + (x.paid ? tag(t('payroll_paid'), 'ok') : '<button class="ad-btn sm" type="button" data-do="payroll-pay" data-id="' + i + '">' + esc(t('pay_teacher')) + '</button>') + '</td></tr>';
+      }).join('');
+      var prcards = pr.map(function (x, i) {
+        return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(x.teacher_name || teacherName(x.teacher_id) || '') + '</b><span class="ad-spacer"></span>' + (x.paid ? tag(t('payroll_paid'), 'ok') : '') + '</div>' +
+          '<div class="ad-kv" style="margin-top:4px"><span class="ad-ltr">' + esc(x.month || '') + '</span><span>' + esc(n0(x.sessions_held || 0)) + ' ' + esc(t('th_sessions_n')) + '</span><span class="ad-ltr">' + esc(money(x.due || 0)) + '</span></div>' +
+          (x.paid ? '' : '<div class="ad-mcard-acts"><button class="ad-btn sm" type="button" data-do="payroll-pay" data-id="' + i + '">' + esc(t('pay_teacher')) + '</button></div>') + '</div>';
+      }).join('');
+      return {
+        h: t('nav_money'), sub: t('money_sub'), acts: '',
+        html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(t('payroll_note')) + '</p>' +
+          (pr.length ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('th_month')) + '</th><th>' + esc(t('th_teacher')) + '</th><th>' + esc(t('th_sessions_n')) + '</th><th>' + esc(t('th_rate')) + '</th><th>' + esc(t('th_due_amt')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + prow + '</tbody></table></div><div class="ad-cards-mobile">' + prcards + '</div>'
+            : empty(t('payroll_none'), '', 'wallet')) + '</div>'
+      };
+    }
+
+    var all = ST.payments;
+    var nPaid = all.filter(function (p) { return p.status === 'paid'; }).length;
+    var nPart = all.filter(function (p) { return p.status === 'partial'; }).length;
+    var nDue = all.filter(function (p) { return p.status === 'due'; }).length;
+    var nWait = all.filter(function (p) { return p.status === 'pending_review'; }).length;
+    var tiles = '<div class="ad-stats">' +
+      ['paid', 'partial', 'due', 'pending_review'].map(function (k) {
+        var n = k === 'paid' ? nPaid : (k === 'partial' ? nPart : (k === 'due' ? nDue : nWait));
+        var label = k === 'pending_review' ? t('pay_wait') : t(k);
+        return '<button class="ad-stat" type="button" data-f="pstat" data-v="' + (ST.f.pstat === k ? '' : k) + '">' +
+          '<span class="ad-k">' + esc(label) + '</span><span class="ad-v ad-num">' + n0(n) + '</span>' +
+          (ST.f.pstat === k ? '<span class="ad-note">' + esc(lang() === 'ar' ? 'الفلتر شغال — اضغط تشيله' : 'Filter on — tap to clear') + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+
+    var waitList = all.filter(function (p) { return p.status === 'pending_review'; });
+    var waitCard = waitList.length ? '<div class="ad-card" style="margin-top:14px"><div class="ad-card-h"><h2>' + esc(t('pay_wait')) + '</h2>' + tag(String(waitList.length), 'info') + '</div><div class="ad-rows">' +
+      waitList.map(function (p) {
+        var s = studentById(p.student_id) || {};
+        return '<div class="ad-row"><span class="ad-grow"><b>' + esc(dn(s)) + '</b> <span class="ad-m ad-ltr">' + esc(p.period || '') + ' · ' + esc(money(p.amount || 0)) + '</span></span>' +
+          '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' +
+          '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button></div>';
+      }).join('') + '</div></div>' : '';
+
+    /* who owes this month: one row per student with an unpaid payment in the current month,
+       carrying the same reminder and mark-paid actions the table rows use */
+    var curM = new Date().toISOString().slice(0, 7);
+    var owesBy = {};
+    all.forEach(function (p) {
+      if (p.status !== 'due' && p.status !== 'partial') return;
+      if (String(p.period || '').indexOf(curM) !== 0) return;
+      if (!owesBy[p.student_id]) owesBy[p.student_id] = { sid: p.student_id, total: 0, pid: p.id };
+      owesBy[p.student_id].total += Number(p.amount || 0);
+    });
+    var owesList = Object.keys(owesBy).map(function (k) { return owesBy[k]; }).sort(function (a, b) { return b.total - a.total; });
+    var owesTotal = owesList.reduce(function (a, b) { return a + b.total; }, 0);
+    var owesCard = '<div class="ad-card" style="margin-top:14px"><div class="ad-card-h"><h2>' + esc(t('owes_h')) + '</h2>' +
+      tag(owesList.length ? n0(owesList.length) + ' · ' + money(owesTotal) : '0', owesList.length ? 'warn' : 'ok') + '</div><div class="ad-rows">' +
+      (owesList.length ? owesList.map(function (x) {
+        var s = studentById(x.sid) || {};
+        return '<div class="ad-row ad-owes-row"><span class="ad-grow"><b>' + esc(dn(s)) + '</b> <span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></span>' +
+          '<span class="ad-ltr ad-num"><b>' + esc(money(x.total)) + '</b></span>' +
+          (s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(x.pid) + '">' + esc(t('remind')) + '</button>' : '') +
+          '<button class="ad-btn sm" type="button" data-do="pay-mark-student" data-id="' + esc(x.sid) + '">' + esc(t('mark_paid')) + '</button>' +
+          '</div>';
+      }).join('') : '<p class="ad-hint">' + esc(t('owes_none')) + '</p>') + '</div></div>';
+
+    var list = payFiltered();
+    var rows2 = list.map(function (p) {
+      var s = studentById(p.student_id) || {};
+      return '<tr><td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub ad-ltr">' + esc(s.person_code || '') + '</span></td>' +
+        '<td class="ad-ltr"><span>' + esc(p.period || '') + '</span>' + payWhen(p) + '</td>' +
+        '<td class="ad-ltr ad-num">' + esc(money(p.amount || 0)) + '</td>' +
+        '<td>' + esc(p.method || '—') + '</td>' +
+        '<td>' + payTag(p.status) + '</td>' +
+        '<td class="ad-act">' +
+          (p.status === 'pending_review' ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
+          (p.receipt_path ? '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' : '') +
+          (Number(p.amount || 0) > 0 ? '<button class="ad-btn sec sm" type="button" data-do="pay-upload" data-id="' + esc(p.id) + '">' + esc(p.receipt_path ? t('replace_receipt') : t('upload_receipt')) + '</button>' : '') +
+          (p.status !== 'paid' && s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(p.id) + '">' + esc(t('remind')) + '</button>' : '') +
+          (p.status === 'due' || p.status === 'partial' ? '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(p.id) + '">' + esc(t('mark_paid')) + '</button>' : '') +
+        '</td></tr>';
+    }).join('');
+    var pcards = list.map(function (p) {
+      var s = studentById(p.student_id) || {};
+      return '<div class="ad-mcard">' +
+        '<div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(p.status) + '</div>' +
+        '<div class="ad-kv" style="margin-top:4px"><span class="ad-ltr">' + esc(p.period || '') + payWhen(p) + '</span><span class="ad-ltr">' + esc(money(p.amount || 0)) + '</span><span>' + esc(p.method || '—') + '</span></div>' +
+        '<div class="ad-mcard-acts">' +
+          (p.status === 'pending_review' ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
+          (p.receipt_path ? '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' : '') +
+          (Number(p.amount || 0) > 0 ? '<button class="ad-btn sec sm" type="button" data-do="pay-upload" data-id="' + esc(p.id) + '">' + esc(p.receipt_path ? t('replace_receipt') : t('upload_receipt')) + '</button>' : '') +
+          (p.status !== 'paid' && s.phone ? '<button class="ad-btn sec sm" type="button" data-do="pay-remind" data-id="' + esc(p.id) + '">' + esc(t('remind')) + '</button>' : '') +
+          (p.status === 'due' || p.status === 'partial' ? '<button class="ad-btn sm" type="button" data-do="pay-mark-paid" data-id="' + esc(p.id) + '">' + esc(t('mark_paid')) + '</button>' : '') +
+        '</div></div>';
+    }).join('');
+
+    var periods = {};
+    all.forEach(function (p) { var k = String(p.period || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) periods[k] = 1; });
+    var periodKeys = Object.keys(periods).sort().reverse();
+    var filters = '<div class="ad-filters">' +
+      '<select data-f="period"><option value="">' + esc(t('all_months')) + '</option>' +
+        periodKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.period === k ? ' selected' : '') + '>' + esc(monthLabel(k)) + '</option>'; }).join('') +
+      '</select>' +
+      '<select data-f="pstat"><option value="">' + esc(t('all')) + '</option>' +
+        ['paid', 'partial', 'due', 'pending_review'].map(function (k) { return '<option value="' + k + '"' + (ST.f.pstat === k ? ' selected' : '') + '>' + esc(k === 'pending_review' ? t('pay_wait') : t(k)) + '</option>'; }).join('') +
+      '</select></div>';
+
+    return {
+      h: t('nav_money'), sub: t('money_sub'),
+      acts: '<button class="ad-btn" type="button" data-do="record-pay">' + ic('plus') + esc(t('record_pay')) + '</button>',
+      html: '<div class="ad-card">' + seg + tiles + '</div>' + waitCard + owesCard +
+        '<div class="ad-card" style="margin-top:14px">' + filters + (list.length
+          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('student')) + '</th><th>' + esc(t('th_period')) + '</th><th>' + esc(t('amount')) + '</th><th>' + esc(t('th_method')) + '</th><th>' + esc(t('status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + pcards + '</div>'
+          : empty(t('empty_pay'), t('empty_pay_sub'), 'cash')) + '</div>'
+    };
+  }
+
+  /* receipts tab: the receipt a payment was made with, next to its status.
+     the date sits under the period it belongs to, not in a column of its own */
+  function viewReceipts(seg) {
+    var withR = ST.payments.filter(function (p) { return !!p.receipt_path; })
+      .sort(function (a, b) { return String(b.period || '').localeCompare(String(a.period || '')); });
+    var rows2 = withR.map(function (p) {
+      var s = studentById(p.student_id) || {};
+      var when = p.paid_on ? fmtDate(p.paid_on) : (p.due_on ? fmtDate(p.due_on) : '');
+      return '<tr>' +
+        '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub ad-ltr">' + esc(s.person_code || '') + '</span></td>' +
+        '<td class="ad-ltr"><span>' + esc(p.period || '') + '</span>' + (when ? '<span class="ad-sub">' + esc(when) + '</span>' : '') + '</td>' +
+        '<td class="ad-ltr ad-num">' + esc(money(p.amount || 0)) + '</td>' +
+        '<td>' + payTag(p.status) + '</td>' +
+        '<td class="ad-act">' +
+          '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' +
+          (p.status === 'pending_review' ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
+        '</td></tr>';
+    }).join('');
+    var cards = withR.map(function (p) {
+      var s = studentById(p.student_id) || {};
+      var when = p.paid_on ? fmtDate(p.paid_on) : (p.due_on ? fmtDate(p.due_on) : '');
+      return '<div class="ad-mcard">' +
+        '<div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(p.status) + '</div>' +
+        '<div class="ad-kv" style="margin-top:4px"><span class="ad-ltr">' + esc(p.period || '') + '</span><span class="ad-ltr">' + esc(money(p.amount || 0)) + '</span>' + (when ? '<span class="ad-ltr">' + esc(when) + '</span>' : '') + '</div>' +
+        '<div class="ad-mcard-acts">' +
+          '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' +
+          (p.status === 'pending_review' ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
+        '</div></div>';
+    }).join('');
+    return {
+      h: t('nav_money'), sub: t('receipts_sub'), acts: '',
+      html: '<div class="ad-card">' + seg + '</div>' +
+        '<div class="ad-card" style="margin-top:14px">' + (withR.length
+          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('student')) + '</th><th>' + esc(t('th_period')) + '</th><th>' + esc(t('amount')) + '</th><th>' + esc(t('status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
+          : empty(t('receipts_none'), t('receipts_none_sub'), 'wallet')) + '</div>'
+    };
+  }
+
+  /* ---------------- content ---------------- */
+  function viewContent() {
+    var tab = ST.f.ctab || 'anns';
+    var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
+      '<button type="button" data-f="ctab" data-v="anns" class="' + (tab === 'anns' ? 'on' : '') + '">' + esc(t('tab_anns')) + '</button>' +
+      '<button type="button" data-f="ctab" data-v="reminders" class="' + (tab === 'reminders' ? 'on' : '') + '">' + esc(t('tab_reminders')) + '</button>' +
+      '</div>';
+
+    if (tab === 'reminders') {
+      var rem = ST.reminders || {};
+      var kinds = [['s1', t('rem_s1')], ['pay', t('rem_pay')], ['ren', t('rem_ren')]];
+      var body = '<p class="ad-hint">' + esc(t('rem_hint')) + '</p>' + kinds.map(function (k) {
+        return '<div class="ad-sec-title">' + esc(k[1]) + '</div>' +
+          field(t('ann_title'), '<input id="rm_' + k[0] + '_t" value="' + esc(rem[k[0] + '_title'] || '') + '">') +
+          field(t('ann_body'), '<textarea id="rm_' + k[0] + '_b">' + esc(rem[k[0] + '_body'] || '') + '</textarea>');
+      }).join('') +
+      '<div class="ad-flex"><button class="ad-btn" type="button" data-do="rem-save">' + esc(t('rem_save')) + '</button>' +
+      '<button class="ad-btn sec" type="button" data-do="rem-run">' + esc(t('rem_run')) + '</button></div>';
+      return { h: t('nav_content'), sub: t('content_sub'), acts: '', html: '<div class="ad-card">' + seg + body + '</div>' };
+    }
+
+    var list = ST.anns;
+    var rows2 = list.map(function (a) {
+      var aud = a.audience === 'students' ? t('aud_students') : a.audience === 'teachers' ? t('aud_teachers') :
+        a.audience === 'group' ? t('aud_group') + (groupName(a.group_id) ? ': ' + groupName(a.group_id) : '') :
+        a.audience === 'level' ? t('aud_level') + ' ' + (a.level_no || '') : t('aud_all');
+      return '<tr><td><span class="ad-name">' + esc(a.title || '') + '</span><span class="ad-sub">' + esc(String(a.body || '').slice(0, 70)) + '</span></td>' +
+        '<td class="ad-m">' + esc(aud) + '</td>' +
+        '<td>' + (a.pinned ? tag(t('pinned'), 'ok') : '') + ' ' + (a.archived ? tag(t('archived'), 'mute') : '') +
+          (a.publish_at && dateOf(a.publish_at) && dateOf(a.publish_at).getTime() > Date.now() ? ' ' + tag(t('scheduled'), 'warn') : '') + '</td>' +
+        '<td class="ad-m">' + esc(fmtDate(a.publish_at || a.created_at)) + '</td>' +
+        '<td class="ad-act">' +
+          '<button class="ad-btn sec sm" type="button" data-do="ann-pin" data-id="' + esc(a.id) + '">' + esc(a.pinned ? t('unpin') : t('pin')) + '</button>' +
+          '<button class="ad-btn sec sm" type="button" data-do="ann-arch" data-id="' + esc(a.id) + '">' + esc(a.archived ? t('restore') : t('archive')) + '</button>' +
+        '</td></tr>';
+    }).join('');
+    var cards = list.map(function (a) {
+      var aud = a.audience === 'students' ? t('aud_students') : a.audience === 'teachers' ? t('aud_teachers') :
+        a.audience === 'group' ? t('aud_group') : a.audience === 'level' ? t('aud_level') + ' ' + (a.level_no || '') : t('aud_all');
+      return '<div class="ad-mcard">' +
+        '<div class="ad-mcard-top"><b>' + esc(a.title || '') + '</b><span class="ad-spacer"></span>' +
+        (a.pinned ? tag(t('pinned'), 'ok') : '') + (a.archived ? tag(t('archived'), 'mute') : '') + '</div>' +
+        '<div class="ad-kv" style="margin-top:4px"><span>' + esc(aud) + '</span><span>' + esc(fmtDate(a.publish_at || a.created_at)) + '</span></div>' +
+        '<div class="ad-mcard-acts">' +
+          '<button class="ad-btn sec sm" type="button" data-do="ann-pin" data-id="' + esc(a.id) + '">' + esc(a.pinned ? t('unpin') : t('pin')) + '</button>' +
+          '<button class="ad-btn sec sm" type="button" data-do="ann-arch" data-id="' + esc(a.id) + '">' + esc(a.archived ? t('restore') : t('archive')) + '</button>' +
+        '</div></div>';
+    }).join('');
+    return {
+      h: t('nav_content'), sub: t('content_sub'),
+      acts: '<button class="ad-btn" type="button" data-do="add-ann">' + ic('plus') + esc(t('new_ann')) + '</button>',
+      html: '<div class="ad-card">' + seg + (list.length
+        ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('ann_title')) + '</th><th>' + esc(t('ann_aud')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
+        : empty(t('no_anns'), t('no_anns_sub'), 'megaphone')) + '</div>'
+    };
+  }
+
+  function attPct(x) {
+    var v = (x && (x.attendance_pct != null ? x.attendance_pct : x.pct));
+    v = Number(v);
+    return isFinite(v) ? Math.round(v) : 0;
+  }
+  /* ---------------- reports ---------------- */
+  function viewReports() {
+    var R = rf();
+    var attRows = ST.attendance.filter(function (x) { return !R.attendance.group || x.group_id === R.attendance.group; });
+    var salesRows = ST.sales.filter(function (x) {
+      var m = String(x.month || '').slice(0, 7);
+      if (R.sales.from && m < R.sales.from) return false;
+      if (R.sales.to && m > R.sales.to) return false;
+      return true;
+    });
+    var att = attRows.map(function (x) {
+      return '<tr><td>' + esc(x.group_name || groupName(x.group_id) || '') + '</td>' +
+        '<td class="ad-num">' + n0(x.sessions_held || 0) + '</td><td class="ad-num">' + n0(x.present || 0) + '</td>' +
+        '<td class="ad-num">' + n0(x.late || 0) + '</td>' +
+        '<td class="ad-num">' + n0(x.absent || 0) + '</td><td class="ad-num">' + n0(attPct(x)) + '%</td></tr>';
+    }).join('');
+    var sales = salesRows.map(function (x) {
+      return '<tr><td class="ad-ltr">' + esc(x.month || '') + '</td><td class="ad-num">' + n0(x.new_students || 0) + '</td>' +
+        '<td class="ad-num">' + n0(x.renewals || 0) + '</td><td class="ad-ltr ad-num">' + esc(money(x.collected || 0)) + '</td></tr>';
+    }).join('');
+    var lb = ST.leaderboard.map(function (x, i) {
+      return '<tr><td class="ad-num">' + (i + 1) + '</td><td>' + esc(dn(x) || x.teacher_name || '') + '</td>' +
+        '<td class="ad-num">' + n0(x.sessions || x.sessions_held || 0) + '</td>' +
+        '<td class="ad-num">' + (Number(x.avg || x.rating || 0) ? Number(x.avg || x.rating).toFixed(1) : '—') + '</td>' +
+        '<td class="ad-num">' + n0(x.rated || x.ratings || 0) + '</td></tr>';
+    }).join('');
+    var abs = ST.absentees.map(function (x) {
+      return '<div class="ad-row"><span class="ad-grow"><b>' + esc(dn(x) || x.name || '') + '</b> <span class="ad-m">' + esc(x.group_name || '') + '</span></span><span class="ad-tag bad">' + n0(x.absent || x.count || 0) + '</span></div>';
+    }).join('');
+
+    var audit = ST.audit.filter(function (a) {
+      if (R.audit.actor && a.actor !== R.audit.actor) return false;
+      if (R.audit.from && String(a.at || '') < R.audit.from) return false;
+      if (R.audit.to && String(a.at || '') > R.audit.to + 'T23:59') return false;
+      return true;
+    }).slice(0, 40).map(function (a) {
+      var who = dn(ST.admins.filter(function (x) { return x.id === a.actor; })[0]) || (lang() === 'ar' ? 'النظام' : 'System');
+      return '<tr><td class="ad-m">' + esc(fmtDT(a.at)) + '</td><td>' + esc(who) + '</td><td>' + esc(humanAction(a)) + '</td><td class="ad-m">' + esc(entLabel(a)) + (a.entity_id ? ' <span class="ad-ltr">· ' + esc(String(a.entity_id).slice(0, 8)) + '</span>' : '') + '</td></tr>';
+    }).join('');
+
+    var auditFilters = '<div class="ad-filters">' +
+      '<select data-rf="audit:actor"><option value="">' + esc(t('audit_filter_actor')) + '</option>' + ST.admins.map(function (x) {
+        return '<option value="' + esc(x.id) + '"' + (R.audit.actor === x.id ? ' selected' : '') + '>' + esc(dn(x)) + '</option>';
+      }).join('') + '</select>' +
+      '<input type="date" data-rf="audit:from" value="' + esc(R.audit.from || '') + '" aria-label="' + esc(t('audit_from')) + '">' +
+      '<input type="date" data-rf="audit:to" value="' + esc(R.audit.to || '') + '" aria-label="' + esc(t('audit_to')) + '">' +
+      '</div>';
+    var attFilters = '<div class="ad-filters">' +
+      '<select data-rf="attendance:group"><option value="">' + esc(t('f_group')) + '</option>' + ST.groups.map(function (g) {
+        return '<option value="' + esc(g.id) + '"' + (R.attendance.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+      }).join('') + '</select></div>';
+    var salesFilters = '<div class="ad-filters">' +
+      '<input type="month" data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '">' +
+      '<input type="month" data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '">' +
+      '</div>';
+
+    return {
+      h: t('nav_reports'), sub: t('reports_sub'), acts: '',
+      html:
+        '<div class="ad-2col">' +
+          '<div class="ad-card"><div class="ad-card-h"><h2>' + esc(t('rep_att')) + '</h2><button class="ad-btn sec sm ad-more" type="button" data-do="csv-att">' + esc(t('export_csv')) + '</button></div>' + attFilters +
+            (att ? '<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>' + esc(t('th_group')) + '</th><th>' + esc(t('th_sessions')) + '</th><th>' + esc(t('th_present')) + '</th><th>' + esc(t('th_late')) + '</th><th>' + esc(t('th_absent')) + '</th><th>' + esc(t('th_pct')) + '</th></tr></thead><tbody>' + att + '</tbody></table></div>' : empty(t('no_rows'), t('no_rows_sub'), 'chart')) + '</div>' +
+          '<div class="ad-card"><div class="ad-card-h"><h2>' + esc(t('rep_abs')) + '</h2></div>' + (abs || empty(t('no_rows'), '', 'users')) + '</div>' +
+        '</div>' +
+        '<div class="ad-2col" style="margin-top:16px">' +
+          '<div class="ad-card"><div class="ad-card-h"><h2>' + esc(t('rep_sales')) + '</h2><button class="ad-btn sec sm ad-more" type="button" data-do="csv-sales">' + esc(t('export_csv')) + '</button></div>' + salesFilters +
+            (sales ? '<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>' + esc(t('th_month')) + '</th><th>' + esc(t('th_new')) + '</th><th>' + esc(t('th_renew')) + '</th><th>' + esc(t('th_collected')) + '</th></tr></thead><tbody>' + sales + '</tbody></table></div>' : empty(t('no_rows'), t('no_rows_sub'), 'cash')) + '</div>' +
+          '<div class="ad-card"><div class="ad-card-h"><h2>' + esc(t('rep_scores')) + '</h2></div>' +
+            (lb ? '<div class="ad-tablewrap"><table class="ad-table ad-rank"><thead><tr><th>#</th><th>' + esc(t('name')) + '</th><th>' + esc(t('th_sessions')) + '</th><th>' + esc(t('th_rating')) + '</th><th>' + esc(t('tscore_rated') || '') + '</th></tr></thead><tbody>' + lb + '</tbody></table></div>' : empty(t('no_rows'), '', 'star')) + '</div>' +
+        '</div>' +
+        '<div class="ad-card" style="margin-top:16px"><div class="ad-card-h"><h2>' + esc(t('rep_audit')) + '</h2></div>' + auditFilters +
+          (audit ? '<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>' + esc(t('th_at')) + '</th><th>' + esc(t('th_who')) + '</th><th>' + esc(t('th_action')) + '</th><th>' + esc(t('th_entity')) + '</th></tr></thead><tbody>' + audit + '</tbody></table></div>' : empty(t('no_audit'), '', 'clock')) + '</div>'
+    };
+  }
+
+  /* plain-language names for every permission key in permission_catalog (44) */
+  var PERM_EN = {
+  "accounts.reset_password": "Reset anyone's password",
+  "accounts.reset_password.student": "Reset a student's password",
+  "accounts.suspend": "Suspend any account",
+  "accounts.suspend.student": "Suspend a student's account",
+  "admins.create": "Add team members",
+  "audit.view": "See the audit log",
+  "content.manage": "Manage site content",
+  "discounts.create": "Create discounts",
+  "discounts.manage": "Manage discounts",
+  "export.academic": "Export academic data",
+  "export.all": "Export all data",
+  "export.finance": "Export finance data",
+  "export.leads": "Export leads",
+  "export.operations": "Export operations data",
+  "groups.assign_teacher": "Assign teachers to groups",
+  "groups.manage": "Manage groups",
+  "ids.override": "Change student IDs",
+  "leads.view": "See leads",
+  "lessons.content": "Edit lesson content",
+  "payments.record": "Record payments",
+  "payments.refund.approve": "Approve refunds",
+  "payments.refund.request": "Request refunds",
+  "payments.view": "See payments",
+  "payments.view.status": "See payment status",
+  "pricing.manage": "Manage pricing",
+  "ratings.compare": "Compare teacher ratings",
+  "ratings.edit_after_lock": "Change a rating after it is locked",
+  "ratings.write": "Record ratings",
+  "reports.academic": "See academic reports",
+  "reports.all": "See all reports",
+  "reports.finance": "See finance reports",
+  "reports.marketing": "See marketing reports",
+  "reports.operations": "See operations reports",
+  "requests.view": "See student requests",
+  "roles.change": "Change people's roles",
+  "settings.manage": "Manage settings",
+  "signups.assign": "Assign sign-ups",
+  "signups.handle": "Handle sign-ups",
+  "students.assign_group": "Move students between groups",
+  "students.assign_group.request": "Ask for a group change",
+  "students.create": "Add students",
+  "students.view_personal": "See students' personal details",
+  "teachers.create": "Add teachers",
+  "teachers.manage": "Manage teachers"
+};
+  var PERM_AR = {
+  "accounts.reset_password": "يصفّر باسورد أي حد",
+  "accounts.reset_password.student": "يصفّر باسورد طالب",
+  "accounts.suspend": "يوقف أي حساب",
+  "accounts.suspend.student": "يوقف حساب طالب",
+  "admins.create": "يضيف أعضاء للفريق",
+  "audit.view": "يشوف سجل التغييرات",
+  "content.manage": "يتحكم في محتوى الموقع",
+  "discounts.create": "يعمل خصومات",
+  "discounts.manage": "يتحكم في الخصومات",
+  "export.academic": "ينزّل بيانات الدراسة",
+  "export.all": "ينزّل كل البيانات",
+  "export.finance": "ينزّل بيانات الفلوس",
+  "export.leads": "ينزّل بيانات المهتمين",
+  "export.operations": "ينزّل بيانات التشغيل",
+  "groups.assign_teacher": "يوزّع مدرسين على المجموعات",
+  "groups.manage": "يتحكم في المجموعات",
+  "ids.override": "يغيّر أكواد الطلبة",
+  "leads.view": "يشوف المهتمين",
+  "lessons.content": "يعدّل محتوى الدروس",
+  "payments.record": "يسجّل دفعات",
+  "payments.refund.approve": "يوافق على الاسترداد",
+  "payments.refund.request": "يطلب استرداد",
+  "payments.view": "يشوف الدفعات",
+  "payments.view.status": "يشوف حالة الدفع",
+  "pricing.manage": "يتحكم في الأسعار",
+  "ratings.compare": "يقارن تقييمات المدرسين",
+  "ratings.edit_after_lock": "يغيّر تقييم بعد ما يتقفل",
+  "ratings.write": "يسجّل التقييمات",
+  "reports.academic": "يشوف تقارير الدراسة",
+  "reports.all": "يشوف كل التقارير",
+  "reports.finance": "يشوف تقارير الفلوس",
+  "reports.marketing": "يشوف تقارير التسويق",
+  "reports.operations": "يشوف تقارير التشغيل",
+  "requests.view": "يشوف طلبات الطلبة",
+  "roles.change": "يغيّر أدوار الناس",
+  "settings.manage": "يتحكم في الإعدادات",
+  "signups.assign": "يوزّع التسجيلات الجديدة",
+  "signups.handle": "يتعامل مع التسجيلات الجديدة",
+  "students.assign_group": "ينقل طلاب بين المجموعات",
+  "students.assign_group.request": "يطلب نقل طالب لمجموعة",
+  "students.create": "يضيف طلاب",
+  "students.view_personal": "يشوف بيانات الطلاب الشخصية",
+  "teachers.create": "يضيف مدرسين",
+  "teachers.manage": "يتحكم في المدرسين"
+};
+
+  /* ---------------- settings ---------------- */
+  function viewSettings() {
+    var tab = ST.f.stab || 'team';
+    var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
+      '<button type="button" data-f="stab" data-v="team" class="' + (tab === 'team' ? 'on' : '') + '">' + esc(t('tab_team')) + '</button>' +
+      '<button type="button" data-f="stab" data-v="perms" class="' + (tab === 'perms' ? 'on' : '') + '">' + esc(t('tab_perms')) + '</button>' +
+      '</div>';
+    /* which build is this: a person can read the stamp on the settings screen and we can both name it */
+    var BUILD = window.STEPSY_BUILD || null;
+    if (BUILD) seg += '<p class="ad-hint ad-ltr" style="margin:-4px 0 10px">' + esc(String(BUILD.id || '') + (BUILD.at ? ' · ' + BUILD.at : '')) + '</p>';
+
+    if (tab === 'team') {
+      var ROLES = ['owner', 'manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
+      var rows2 = ST.admins.map(function (u) {
+        var chips = (u.roles || []).map(function (r) {
+          var mine = ST.me && ST.me.id === u.id && r === 'owner';
+          return '<span class="ad-tag info" style="margin-inline-end:4px">' + esc((t('roles') || {})[r] || r) +
+            (mine ? ' · ' + esc(t('team_you')) : ' <button type="button" data-do="team-rm-role" data-id="' + esc(u.id) + '" data-role="' + esc(r) + '" style="background:none;border:0;color:inherit;cursor:pointer">×</button>') + '</span>';
+        }).join('') || '<span class="ad-m">—</span>';
+        var addable = ROLES.filter(function (r) { return (u.roles || []).indexOf(r) < 0; });
+        return '<tr><td><span class="ad-name">' + esc(dn(u)) + '</span><span class="ad-sub">' + esc(u.email || '') + '</span></td>' +
+          '<td>' + (u.admin_role ? tag((t('roles') || {})[u.admin_role] || u.admin_role, 'mute') : '') + '</td>' +
+          '<td>' + chips + (addable.length ? ' <select data-do="team-add-role" data-id="' + esc(u.id) + '"><option value="">' + esc(t('add_role')) + '</option>' +
+            addable.map(function (r) { return '<option value="' + r + '">' + esc((t('roles') || {})[r] || r) + '</option>'; }).join('') + '</select>' : '') + '</td></tr>';
+      }).join('');
+      var cards2 = ST.admins.map(function (u) {
+        var chips = (u.roles || []).map(function (r) { return tag((t('roles') || {})[r] || r, 'info'); }).join(' ') || '<span class="ad-m">—</span>';
+        var addable = ROLES.filter(function (r) { return (u.roles || []).indexOf(r) < 0; });
+        return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(dn(u)) + '</b></div>' +
+          '<div class="ad-kv"><span>' + esc(u.email || '') + '</span></div>' +
+          '<div class="ad-kv" style="margin-top:6px">' + chips + '</div>' +
+          (addable.length ? '<div class="ad-mcard-acts"><select data-do="team-add-role" data-id="' + esc(u.id) + '"><option value="">' + esc(t('add_role')) + '</option>' +
+            addable.map(function (r) { return '<option value="' + r + '">' + esc((t('roles') || {})[r] || r) + '</option>'; }).join('') + '</select></div>' : '') + '</div>';
+      }).join('');
+      return {
+        h: t('nav_settings'), sub: t('settings_sub'), acts: '',
+        html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(t('team_hint')) + '</p>' +
+          '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('team_role')) + '</th><th>' + esc(t('team_roles')) + '</th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards2 + '</div></div>'
+      };
+    }
+
+    var m = ST.permsMatrix || { on: [], def: [], cat: [] };
+    var byRole = {};
+    m.cat.forEach(function (c) { byRole[c.permission] = c.group_key || ''; });
+    var onSet = {};
+    m.on.forEach(function (x) { onSet[x.role + '|' + x.permission] = true; });
+    var perms = m.cat.map(function (c) { return c.permission; });
+    if (!perms.length) perms = Array.from(new Set(m.on.map(function (x) { return x.permission; }).concat(m.def.map(function (x) { return x.permission; }))));
+    var roles = ['owner', 'manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
+    var ENT = lang() === 'ar' ? ENT_AR : ENT_EN;
+    var VERB = lang() === 'ar'
+      ? { read: 'يشوف', view: 'يشوف', list: 'يشوف', create: 'يضيف', add: 'يضيف', update: 'يعدّل', edit: 'يعدّل', delete: 'يمسح', remove: 'يمسح', manage: 'يتحكم في', export: 'ينزّل', approve: 'يوافق', assign: 'يوزّع', send: 'يبعت', confirm: 'يأكد', review: 'يراجع' }
+      : { read: 'See', view: 'See', list: 'See', create: 'Add', add: 'Add', update: 'Edit', edit: 'Edit', delete: 'Delete', remove: 'Delete', manage: 'Manage', export: 'Export', approve: 'Approve', assign: 'Assign', send: 'Send', confirm: 'Confirm', review: 'Review' };
+    var OVER = lang() === 'ar'
+      ? { 'accounts.reset_password': 'يصفّر باسورد أي حد', 'ratings.write': 'يسجّل التقييمات', 'ratings.edit_after_lock': 'يغيّر تقييم بعد ما يتقفل', 'reports.audit': 'يشوف سجل التغييرات', 'reports.sales': 'يشوف تقارير الفلوس', 'reports.attendance': 'يشوف تقارير الحضور' }
+      : { 'accounts.reset_password': 'Reset anyone\u2019s password', 'ratings.write': 'Record ratings', 'ratings.edit_after_lock': 'Change a rating after it is locked', 'reports.audit': 'See the audit log', 'reports.sales': 'See the money reports', 'reports.attendance': 'See the attendance reports' };
+    function plainPerm(p) {
+      var M = lang() === 'ar' ? PERM_AR : PERM_EN;
+      if (M[p]) return M[p];
+      if (OVER[p]) return OVER[p];
+      var bits = String(p).split('.');
+      var ent = bits[0], act = bits.slice(1).join('.') || '';
+      var en = ENT[ent] || ent;
+      if (lang() === 'ar') return (VERB[act] || (act ? act.replace(/_/g, ' ') : 'كل حاجة')) + ' ' + en;
+      return (VERB[act] || (act ? act.replace(/_/g, ' ') : 'Everything')) + ' ' + String(en).toLowerCase();
+    }
+    var cards = roles.map(function (r) {
+      var isOwner = r === 'owner';
+      var mineCount = perms.filter(function (p) { return isOwner || onSet[r + '|' + p]; }).length;
+      var rows = perms.map(function (p) {
+        var on = isOwner || !!onSet[r + '|' + p];
+        return '<label class="ad-permrow' + (on ? ' on' : '') + '">' +
+          '<input type="checkbox" data-do="perm-toggle" data-role="' + r + '" data-perm="' + esc(p) + '"' + (on ? ' checked' : '') + (isOwner ? ' disabled' : '') + ' aria-label="' + esc(r + ' ' + p) + '">' +
+          '<span>' + esc(plainPerm(p)) + '</span></label>';
+      }).join('');
+      return '<div class="ad-mcard ad-permcard">' +
+        '<div class="ad-mcard-top"><b>' + esc((t('roles') || {})[r] || r) + '</b><span class="ad-spacer"></span>' +
+        '<span class="ad-tag mute">' + mineCount + ' / ' + perms.length + '</span></div>' +
+        (isOwner ? '<p class="ad-hint" style="margin:6px 0 0">' + esc(t('perm_owner_ro')) + '</p>' : '') +
+        '<div class="ad-permlist">' + rows + '</div></div>';
+    }).join('');
+    return {
+      h: t('nav_settings'), sub: t('settings_sub'), acts: '',
+      html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(t('perms_hint')) + '</p><div class="ad-permcards">' + cards + '</div></div>'
+    };
+  }
+
+  /* ---------------- writes ---------------- */
+  function W(p, okMsg, after) {
+    if (MOCK) { toast(okMsg || t('saved')); if (after) after(); return Promise.resolve(); }
+    return p.then(function (r) {
+      if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
+      toast(okMsg || t('saved'));
+      if (after) after(); else refresh();
+    }, function (e) { console.error(e); toast(t('error'), true); });
+  }
+  function refresh() {
+    return loadAll().then(function () { render(); });
+  }
+
+  function saveStudent(id) {
+    var s = studentById(id); if (!s) return;
+    var name = (document.getElementById('sfName') || {}).value || '';
+    var nameEnEl = document.getElementById('sfNameEn');
+    var nameEn = nameEnEl ? (nameEnEl.value || '').trim() : null;
+    var phone = (document.getElementById('sfPhone') || {}).value || '';
+    var gid = (document.getElementById('sfGroup') || {}).value || null;
+    var lvl = Number((document.getElementById('sfLevel') || {}).value || s.level || 1);
+    var reason = (document.getElementById('sfReason') || {}).value || '';
+    if (MOCK) { s.full_name = name; s.phone = phone; s.group_id = gid; s.level = lvl; toast(t('acct_saved')); closePanel(); render(); return; }
+    var patch = { full_name: name || null, phone: phone || null };
+    if (nameEn !== null) patch.name_en = nameEn || null;
+    sb.from('profiles').update(patch).eq('id', id).then(function (r1) {
+      if (r1.error) { toast(t('error'), true); return; }
+      sb.rpc('admin_update_student', { uid: id, p_level: lvl, p_group: gid }).then(function (r2) {
+        if (r2.error) { toast(t('error'), true); return; }
+        if (gid !== s.group_id && gid) {
+          sb.rpc('admin_move_student', { uid: id, new_group: gid, reason: reason || null }).then(function () {
+            toast(t('acct_saved')); closePanel(); refresh();
+          });
+        } else {
+          toast(t('acct_saved')); closePanel(); refresh();
+        }
+      });
+    });
+  }
+
+  function setActive(id, active, isTeacher) {
+    if (MOCK) {
+      var arr = isTeacher ? ST.teachers : ST.students;
+      var x = arr.filter(function (y) { return y.id === id; })[0]; if (x) x.active = active;
+      toast(t('saved')); closePanel(); render(); return;
+    }
+    sb.rpc('admin_set_active', { uid: id, is_active: active }).then(function (r) {
+      if (r.error) { toast(t('error'), true); return; }
+      toast(t('saved')); closePanel(); refresh();
+    });
+  }
+
+  function sendReset(email) {
+    if (!email) { toast(t('error'), true); return; }
+    if (MOCK) { toast(t('reset_sent')); return; }
+    sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset' }).then(function (r) {
+      if (r && r.error) { toast(t('error'), true); return; }
+      toast(t('reset_sent'));
+    }, function () { toast(t('error'), true); });
+  }
+
+  function rateModalLive(id) {
+    var x = ST.teachers.filter(function (y) { return y.id === id; })[0];
+    if (!x) return;
+    var go2 = function (crit) {
+      var list = (crit && crit.length) ? crit : [{ key: 'attendance', ar: 'الالتزام', en: 'Reliability', weight: 40 }, { key: 'quality', ar: 'جودة الشرح', en: 'Teaching', weight: 40 }, { key: 'communication', ar: 'التواصل', en: 'Communication', weight: 20 }];
+      var html = list.map(function (c) {
+        return field((lang() === 'en' ? (c.en || c.ar) : (c.ar || c.en)) + ' · ' + (c.weight || '') + '%',
+          '<select data-crit="' + esc(c.key) + '">' + [1, 2, 3, 4, 5].map(function (v) {
+            return '<option value="' + v + '"' + (v === 4 ? ' selected' : '') + '>' + v + ' / 5</option>';
+          }).join('') + '</select>');
+      }).join('');
+      openModal(t('rate_title', { n: dn(x) }), t('rate_hint'),
+        html + field(t('rate_note'), '<textarea id="rNote" rows="3"></textarea>'),
+        '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+        '<button class="ad-btn" type="button" data-do="teacher-rate-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+    };
+    if (MOCK) { go2([]); return; }
+    sb.rpc('rating_criteria', { p_role: 'teacher' }).then(function (r) {
+      var crit = (r && !r.error && r.data) || [];
+      if (crit.length) { go2(crit); return; }
+      sb.from('settings').select('value').eq('key', 'rating_criteria_teacher').maybeSingle().then(function (r2) {
+        var v = (r2 && r2.data && r2.data.value) || {};
+        go2(v.criteria || []);
+      }, function () { go2([]); });
+    }, function () { go2([]); });
+  }
+
+  function saveRating(id) {
+    var scores = {};
+    Array.prototype.forEach.call(document.querySelectorAll('[data-crit]'), function (s) { scores[s.getAttribute('data-crit')] = Number(s.value); });
+    var note = (document.getElementById('rNote') || {}).value || '';
+    if (MOCK) { toast(t('saved')); closeModal(); return; }
+    sb.rpc('save_teacher_rating', { p_teacher: id, p_level: 1, p_scores: scores, p_comment: note, p_reason: null }).then(function (r) {
+      if (r.error) { toast(t('error'), true); return; }
+      toast(t('saved')); closeModal(); refresh();
+    });
+  }
+
+  /* ---------------- add dialogs ---------------- */
+  /* ---- country code for the add-student phone box: same list the sign-up form uses ---- */
+  function ccAll() { return (window.CC_ARAB || []).concat(window.CC_REST || []); }
+  function ccDefault() {
+    var list = ccAll();
+    for (var i = 0; i < list.length; i++) { if (list[i].i === 'EG') return list[i]; }
+    return list[0] || { i: 'EG', d: '20', min: 8, max: 10 };
+  }
+  function ccByIso(iso) {
+    var list = ccAll();
+    for (var i = 0; i < list.length; i++) { if (list[i].i === iso) return list[i]; }
+    return ccDefault();
+  }
+  function ccOptionsHtml() {
+    var list = ccAll(), def = ccDefault();
+    if (!list.length) return '<option value="' + def.i + '">+' + def.d + '</option>';
+    return list.map(function (c) {
+      return '<option value="' + esc(c.i) + '"' + (c.i === def.i ? ' selected' : '') + '>' +
+        esc((lang() === 'ar' ? c.ar : c.en) + ' +' + c.d) + '</option>';
+    }).join('');
+  }
+  function nsDigits(v) { return String(v == null ? '' : v).replace(/\D/g, '').replace(/^00/, ''); }
+  /* what actually gets stored: "+20" plus the national digits the admin typed */
+  function nsPhoneValue() {
+    var sel = document.getElementById('nsCC');
+    var box = document.getElementById('nsPhone');
+    var cc = ccByIso(sel ? sel.value : '');
+    var raw = String((box && box.value) || '').trim();
+    if (!raw) return '';
+    var dg = raw.replace(/\D/g, '');
+    if (!dg) return '';
+    if (raw.charAt(0) === '+' || dg.slice(0, 2) === '00') return '+' + dg.replace(/^00/, '');
+    if (dg.indexOf(cc.d) === 0 && dg.length > cc.d.length + 5) return '+' + dg;
+    return '+' + cc.d + dg.replace(/^0+/, '');
+  }
+  /* a sign-up still waiting for an account that matches this phone or email */
+  var NS_SIGNUP = null;
+  function nsMatch() {
+    var tail = nsDigits(nsPhoneValue()).slice(-9);
+    var email = String((document.getElementById('nsEmail') || {}).value || '').trim().toLowerCase();
+    if (!tail && !email) return null;
+    var list = (ST.signups || []).filter(function (s) {
+      if (s.converted_user_id || s.status === 'converted' || s.status === 'rejected') return false;
+      var sp = nsDigits(s.whatsapp);
+      var se = String(s.email || '').trim().toLowerCase();
+      return (!!tail && sp.slice(-9) === tail) || (!!email && se === email);
+    });
+    return list[0] || null;
+  }
+  /* offered, never applied on its own: the admin sees who it is and decides */
+  function nsSuggest() {
+    var box = document.getElementById('nsMatch');
+    if (!box) return;
+    var m = nsMatch();
+    if (!m) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = (lang() === 'ar' ? 'الرقم ده مسجّل في الفورم: ' : 'This number signed up on the form: ') +
+      '<b>' + esc(m.name || '') + '</b>' + (m.city ? ' · ' + esc(m.city) : '') + ' ' +
+      '<button class="ad-btn sm" type="button" data-do="ns-fill" data-id="' + esc(m.id) + '">' +
+      (lang() === 'ar' ? 'استخدم بياناته' : 'Use their details') + '</button>';
+  }
+  function nsFill(id) {
+    var s = (ST.signups || []).filter(function (y) { return y.id === id; })[0];
+    if (!s) return;
+    var nm = document.getElementById('nsName'), em = document.getElementById('nsEmail');
+    var ph = document.getElementById('nsPhone'), sel = document.getElementById('nsCC');
+    if (nm && !nm.value) nm.value = s.name || '';
+    if (em && !em.value) em.value = s.email || '';
+    if (ph && !ph.value && s.whatsapp) {
+      var full = nsDigits(s.whatsapp);
+      var hit = ccAll().filter(function (c) { return full.indexOf(c.d) === 0; })
+        .sort(function (a, b) { return b.d.length - a.d.length; })[0];
+      if (hit && sel) { sel.value = hit.i; ph.value = full.slice(hit.d.length); }
+      else ph.value = String(s.whatsapp || '');
+    }
+    NS_SIGNUP = id;
+    nsSuggest();
+    toast(lang() === 'ar' ? 'البيانات اتحطت، عدّلها زي ما تحب' : 'Details filled in, edit them as you like');
+  }
+
+  function addStudentModal() {
+    var groups = ST.groups.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join('');
+    openModal(t('add_student'), lang() === 'ar' ? 'بعت له الإيميل وكلمة السر، وهو يقدر يدخل من صفحة الطالب.' : 'They sign in on the student page with this email and password.',
+      field(t('name'), '<input id="nsName" required>') +
+      field(t('email'), '<input id="nsEmail" type="email" dir="ltr" required>') +
+      field(t('phone'), '<div style="display:flex;gap:6px;align-items:center"><select id="nsCC" dir="ltr" style="width:9.5rem;flex:none">' + ccOptionsHtml() + '</select><input id="nsPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx" style="flex:1;min-width:6rem"></div><div id="nsMatch" style="display:none;margin-top:6px;font-size:.85em"></div>') +
+      field(t('password'), '<input id="nsPass" dir="ltr" value="' + esc(randPass()) + '">') +
+      field(t('group'), '<select id="nsGroup"><option value="">' + esc(t('none')) + '</option>' + groups + '</select>') +
+      '<div class="ad-field-row">' +
+        field(t('course'), '<select id="nsCourse" onchange="__adCourseNS(this.value)"><option value="basic">' + courseName('basic') + '</option><option value="advanced">' + courseName('advanced') + '</option></select>') +
+        field(t('level'), '<select id="nsLevel" dir="ltr" style="text-align:right">' + levelOpts(1, 9, 1) + '</select>') +
+      '</div>',
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="create-student">' + esc(t('add')) + '</button>');
+    NS_SIGNUP = null;
+    ['nsPhone', 'nsEmail', 'nsCC'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', nsSuggest);
+      el.addEventListener('change', nsSuggest);
+    });
+  }
+  function addTeacherModal() {
+    openModal(t('add_teacher'), lang() === 'ar' ? 'المدرس بيدخل من صفحة المدرس بنفس الإيميل والباسورد.' : 'They sign in on the teacher page with this email and password.',
+      field(t('name'), '<input id="ntName" required>') +
+      field(t('email'), '<input id="ntEmail" type="email" dir="ltr" required>') +
+      '<div class="ad-field-row">' +
+        field(t('phone'), '<input id="ntPhone" type="tel" dir="ltr">') +
+        field(t('password'), '<input id="ntPass" dir="ltr" value="' + esc(randPass()) + '">') +
+      '</div>' + field(t('th_rate'), '<input id="ntRate" type="number" min="0" step="10" dir="ltr" value="150">'),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="create-teacher">' + esc(t('add')) + '</button>');
+  }
+  function addGroupModal() {
+    openModal(t('add_group'), lang() === 'ar' ? 'اسم المجموعة زي اللي في الجدول، مثلاً A2 · G3.' : 'Name it the way it appears in your schedule, e.g. A2 · G3.',
+      field(t('name'), '<input id="ngName" dir="ltr" placeholder="A2 · G3" required>') +
+      '<div class="ad-field-row">' +
+        field(t('level'), '<input id="ngLevel" dir="ltr" placeholder="A2">') +
+        field(t('teacher'), '<select id="ngTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
+          return '<option value="' + esc(x.id) + '">' + esc(dn(x)) + '</option>';
+        }).join('') + '</select>') +
+      '</div>' + field(t('g_schedule'), '<input id="ngSched">', lang() === 'ar' ? 'مثال: السبت والتلات 6م' : 'e.g. Sat & Tue 6pm'),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="create-group">' + esc(t('add')) + '</button>');
+  }
+  function addAnnModal() {
+    openModal(t('new_ann'), lang() === 'ar' ? 'الإعلان بيظهر للطلاب في صفحتهم.' : 'It shows on the student page.',
+      field(t('ann_title'), '<input id="naTitle" required>') +
+      field(t('ann_body'), '<textarea id="naBody" rows="4"></textarea>') +
+      '<div class="ad-field-row">' +
+        field(t('ann_aud'), '<select id="naAud"><option value="all">' + esc(t('aud_all')) + '</option><option value="students">' + esc(t('aud_students')) + '</option><option value="teachers">' + esc(t('aud_teachers')) + '</option></select>') +
+        field(t('publish_later'), '<input id="naWhen" type="datetime-local">') +
+      '</div>',
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="create-ann">' + esc(t('publish_now')) + '</button>');
+  }
+  function recordPayModal(studentId) {
+    var opts = ST.students.filter(function (s) { return s.active !== false; }).map(function (s) {
+      return '<option value="' + esc(s.id) + '"' + (s.id === studentId ? ' selected' : '') + '>' + esc((dn(s) || '') + (s.person_code ? ' · ' + s.person_code : '')) + '</option>';
+    }).join('');
+    openModal(t('record_pay'), lang() === 'ar' ? 'سجّل اللي اتحصّل فعلًا. لو الطالب حوّل ورفع إيصال، هتلاقيه في «إيصالات مستنية».' : 'Record what was actually collected.',
+      field(t('student'), '<select id="npStudent">' + opts + '</select>') +
+      '<div class="ad-field-row">' +
+        field(t('th_period'), '<input id="npPeriod" type="month" value="' + monthISO() + '">') +
+        field(t('amount'), '<input id="npAmount" type="number" min="0" step="50" dir="ltr" value="1200">') +
+      '</div>' +
+      '<div class="ad-field-row">' +
+        field(t('th_method'), '<select id="npMethod"><option value="cash">' + (lang() === 'ar' ? 'كاش' : 'Cash') + '</option><option value="instapay">InstaPay</option><option value="vodafone">Vodafone Cash</option><option value="bank">' + (lang() === 'ar' ? 'تحويل بنكي' : 'Bank transfer') + '</option></select>') +
+        field(t('status'), '<select id="npStatus"><option value="paid">' + esc(t('paid')) + '</option><option value="partial">' + esc(t('partial')) + '</option><option value="due">' + esc(t('due')) + '</option></select>') +
+      '</div>' + field(t('th_paid_on'), '<input id="npPaidOn" type="date" value="' + todayISO() + '">'),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="create-pay">' + esc(t('record_pay')) + '</button>');
+  }
+  function randPass() {
+    var a = new Uint8Array(9);
+    try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) {}
+    var hex = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    return 'S' + hex + 'a9!';
+  }
+  function createAccount(payload) {
+    return sb.auth.getSession().then(function (ss) {
+      var tk = ss && ss.data && ss.data.session ? ss.data.session.access_token : null;
+      if (!tk) return { ok: false, body: 'no_session' };
+      return fetch(SB_URL + '/functions/v1/admin-create-user', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + tk, apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (res) { return res.json().then(function (j) { return { ok: res.ok, body: j }; }, function () { return { ok: res.ok, body: null }; }); });
+    }, function (e) { return { ok: false, body: String(e) }; });
+  }
+
+  /* ---------------- events ---------------- */
+  function onClick(e) {
+    var go2 = e.target.closest('[data-go]');
+    if (go2) { closeSheet(); go(go2.getAttribute('data-go')); return; }
+    /* segmented tab buttons and the money stat cards carry data-f/data-v, not data-do: they were
+       only wired to 'change', which buttons never fire, so tapping a tab did nothing */
+    var fbtn = e.target.closest('button[data-f]');
+    if (fbtn) {
+      var fk = fbtn.getAttribute('data-f'), fv = fbtn.getAttribute('data-v');
+      if (fv === null) return;
+      ST.f[fk] = fv; render(); return;
+    }
+    var b = e.target.closest('[data-do]');
+    if (!b) {
+      if (e.target.id === 'adScrim') closePanel();
+      if (e.target.id === 'adModal') closeModal();
+      if (e.target.id === 'adSheet') closeSheet();
+      return;
+    }
+    var d = b.getAttribute('data-do'), id = b.getAttribute('data-id') || '';
+    /* selects and inputs are the filter controls, so a click on them is not an action. The bulk
+       checkboxes are the exception: they carry their own data-do and must reach the switch. */
+    if ((b.tagName === 'SELECT' || b.tagName === 'INPUT') && d !== 'stu-sel' && d !== 'stu-sel-all') return;
+    switch (d) {
+      /* the attention buttons and the home stat cards all render data-do="go"; without this
+         case every one of them was inert */
+      case 'go': go(id); break;
+      case 'more': document.getElementById('adSheet').classList.add('on'); break;
+      case 'sheet-close': closeSheet(); break;
+      case 'panel-close': closePanel(); break;
+      case 'modal-close': closeModal(); break;
+      case 'student-open': openStudent(id); break;
+      case 'stu-sel': {
+        var sid = b.getAttribute('data-id');
+        ST.sel = ST.sel || {};
+        if (ST.sel[sid]) delete ST.sel[sid]; else ST.sel[sid] = true;
+        render(); break;
+      }
+      case 'stu-sel-all': {
+        var all = studentFiltered(), i2;
+        var every = all.every(function (x) { return ST.sel && ST.sel[x.id]; });
+        ST.sel = {};
+        if (!every) { for (i2 = 0; i2 < all.length; i2++) ST.sel[all[i2].id] = true; }
+        render(); break;
+      }
+      case 'bulk-apply': bulkApply(); break;
+      case 'bulk-clear': ST.sel = {}; render(); break;
+      case 'student-save': saveStudent(id); break;
+      case 'student-active': {
+        var s = studentById(id) || {};
+        var on = s.active === false;
+        ask(t(on ? 'confirm_activate' : 'confirm_suspend', { n: dn(s) }), t(on ? 'activate' : 'suspend'), function () { setActive(id, on, false); }, !on);
+        break;
+      }
+      case 'student-reset': sendReset((studentById(id) || {}).email); break;
+      case 'teacher-open': openTeacher(id); break;
+      case 'teacher-save': {
+        var tt = ST.teachers.filter(function (y) { return y.id === id; })[0] || {};
+        var nm = (document.getElementById('tfName') || {}).value || '';
+        var ph = (document.getElementById('tfPhone') || {}).value || '';
+        var rt = Number((document.getElementById('tfRate') || {}).value || 0);
+        if (MOCK) { tt.full_name = nm; tt.phone = ph; tt.rate = rt; toast(t('saved')); closePanel(); render(); break; }
+        sb.from('profiles').update({ full_name: nm, phone: ph }).eq('id', id).then(function () {
+          sb.rpc('admin_set_teacher_rate', { p_teacher_id: id, p_rate: rt }).then(function (r) {
+            if (r.error) { toast(t('error'), true); return; }
+            toast(t('saved')); closePanel(); refresh();
+          });
+        });
+        break;
+      }
+      case 'teacher-rate': rateModalLive(id); break;
+      case 'teacher-rate-save': saveRating(id); break;
+      case 'teacher-active': {
+        var x = ST.teachers.filter(function (y) { return y.id === id; })[0] || {};
+        var on2 = x.active === false;
+        ask(t(on2 ? 'confirm_activate' : 'confirm_suspend', { n: dn(x) }), t(on2 ? 'activate_t' : 'suspend_t'), function () { setActive(id, on2, true); }, !on2);
+        break;
+      }
+      case 'teacher-reset': sendReset((ST.teachers.filter(function (y) { return y.id === id; })[0] || {}).email); break;
+      case 'group-open': openGroup(id); break;
+      case 'group-save': {
+        var patch = {
+          name: (document.getElementById('gfName') || {}).value || '',
+          level: (document.getElementById('gfLevel') || {}).value || null,
+          teacher_id: (document.getElementById('gfTeacher') || {}).value || null,
+          schedule: (document.getElementById('gfSched') || {}).value || null,
+          join_url: (document.getElementById('gfLink') || {}).value || null
+        };
+        if (MOCK) {
+          var g = ST.groups.filter(function (y) { return y.id === id; })[0]; if (g) Object.keys(patch).forEach(function (k) { g[k] = patch[k]; });
+          toast(t('saved')); closePanel(); render(); break;
+        }
+        W(sb.from('groups').update(patch).eq('id', id), t('saved'), function () { closePanel(); refresh(); });
+        break;
+      }
+      case 'group-gen': {
+        var from = todayISO();
+        var d2 = new Date(); d2.setDate(d2.getDate() + 30);
+        var to = d2.getFullYear() + '-' + pad(d2.getMonth() + 1) + '-' + pad(d2.getDate());
+        ask(t('gen_month') + '؟', t('gen_month'), function () {
+          if (MOCK) { toast(t('gen_done', { n: 8 })); return; }
+          sb.rpc('admin_generate_sessions', { p_group_id: id, p_from: from, p_to: to }).then(function (r) {
+            if (r.error) { toast(t('error'), true); return; }
+            toast(t('gen_done', { n: r.data == null ? 0 : r.data }));
+          });
+        });
+        break;
+      }
+      case 'signup-open': break;
+      case 'req-open': openReq(id); break;
+      case 'signup-convert': convertSignup(id); break;
+      case 'req-done': setReq(id, 'done'); break;
+      case 'req-reject': ask(t('reject') + '؟', t('reject'), function () { setReq(id, 'rejected'); }, true); break;
+      case 'pay-confirm': ask(t('pay_confirm_q'), t('confirm_pay'), function () { confirmPay(id); }); break;
+      case 'pay-receipt': openReceipt(id); break;
+      case 'pay-upload': pickReceipt(id); break;
+      case 'ad-reload': window.__adReload(); break;
+      case 'pay-remind': remindPay(id); break;
+      case 'pay-mark-paid': markPaid(id); break;
+      case 'pay-mark-student': ask(t('pay_mark_q'), t('mark_paid'), function () { markPaidStudent(id); }); break;
+      case 'record-pay': recordPayModal(id); break;
+      case 'create-pay': createPay(); break;
+      case 'payroll-pay': {
+        var row = ST.payroll[Number(id)];
+        if (!row) break;
+        ask(t('pay_teacher') + '؟ ' + (row.teacher_name || '') + ' · ' + money(row.due || 0), t('yes'), function () {
+          if (MOCK) { row.paid = true; toast(t('saved')); render(); return; }
+          sb.rpc('admin_pay_teacher', { p_teacher: row.teacher_id, p_month: row.month }).then(function (r) {
+            if (r.error) { toast(t('error'), true); return; }
+            toast(t('saved')); refresh();
+          }, function () { toast(t('error'), true); });
+        });
+        break;
+      }
+      case 'ann-pin': toggleAnn(id, 'pinned'); break;
+      case 'ann-arch': toggleAnn(id, 'archived'); break;
+      case 'add-ann': addAnnModal(); break;
+      case 'create-ann': createAnn(); break;
+      case 'rem-save': saveReminders(); break;
+      case 'rem-run': ask(t('rem_run') + '؟', t('yes'), function () {
+        if (MOCK) { toast(t('saved')); return; }
+        sb.rpc('run_reminders_admin').then(function (r) { if (r.error) { toast(t('error'), true); return; } toast(t('saved')); });
+      }); break;
+      case 'add-student': addStudentModal(); break;
+      case 'add-teacher': addTeacherModal(); break;
+      case 'add-group': addGroupModal(); break;
+      case 'create-student': createUser('student'); break;
+      case 'ns-fill': nsFill(b.getAttribute('data-id')); break;
+      case 'create-teacher': createUser('teacher'); break;
+      case 'create-group': createGroup(); break;
+      case 'students-csv': {
+        var list = studentFiltered();
+        csv('stepsy-students', [t('name'), t('code'), t('email'), t('phone'), t('group'), t('course'), t('level_in_course'), t('level'), t('progress'), t('payment')], list.map(function (s) {
+          return [s.full_name, s.person_code, s.email, s.phone, groupName(s.group_id), courseName(courseOf(s.level)), courseLevelOf(s.level) + '/' + COURSE_SIZE[courseOf(s.level)], s.level, (s.progress || 0) + '%', t(payState(s.id))];
+        }));
+        break;
+      }
+      case 'csv-att': csv('stepsy-attendance', [t('th_group'), t('th_sessions'), t('th_present'), t('th_late'), t('th_absent'), t('th_pct')], ST.attendance.map(function (x) {
+        return [x.group_name || groupName(x.group_id), x.sessions_held || 0, x.present || 0, x.late || 0, x.absent || 0, attPct(x)];
+      })); break;
+      case 'csv-sales': csv('stepsy-sales', [t('th_month'), t('th_new'), t('th_renew'), t('th_collected')], ST.sales.map(function (x) {
+        return [x.month, x.new_students || 0, x.renewals || 0, x.collected || 0];
+      })); break;
+      case 'team-rm-role': removeRole(id, b.getAttribute('data-role')); break;
+    }
+  }
+
+  function onChange(e) {
+    var rfe = e.target.closest('[data-rf]');
+    if (rfe) {
+      var bits = String(rfe.getAttribute('data-rf')).split(':');
+      rfSet(bits[0], bits[1], rfe.type === 'checkbox' ? rfe.checked : rfe.value);
+      render();
+      return;
+    }
+    var f = e.target.closest('[data-f]');
+    if (f) {
+      var key = f.getAttribute('data-f');
+      if (key === 'rtab' || key === 'mtab' || key === 'ctab' || key === 'stab') ST.f[key] = f.getAttribute('data-v');
+      else if (f.type === 'checkbox') ST.f[key] = f.checked;
+      else ST.f[key] = f.value;
+      if (key === 'q') ST.f.q = f.value;
+      render();
+      return;
+    }
+    var sel = e.target.closest('[data-do]');
+    if (!sel) return;
+    var d = sel.getAttribute('data-do'), id = sel.getAttribute('data-id') || '';
+    if (d === 'signup-status') {
+      if (MOCK) { var s = ST.signups.filter(function (y) { return y.id === id; })[0]; if (s) s.status = sel.value; toast(t('saved')); render(); return; }
+      W(sb.from('signup_requests').update({ status: sel.value }).eq('id', id), t('saved'));
+    } else if (d === 'team-add-role') {
+      if (!sel.value) return;
+      addRole(id, sel.value);
+    } else if (d === 'perm-toggle') {
+      setPerm(sel.getAttribute('data-role'), sel.getAttribute('data-perm'), sel.checked);
+    }
+  }
+
+  /* ---------------- actions ---------------- */
+  function convertSignup(id) {
+    var s = ST.signups.filter(function (y) { return y.id === id; })[0];
+    if (!s) return;
+    if (!s.email) { toast(t('need_email'), true); return; }
+    ask(t('convert_q', { n: s.name || '' }), t('convert'), function () {
+      if (MOCK) { s.converted_user_id = 'x'; s.status = 'converted'; toast(t('converted')); render(); return; }
+      var pwd = randPass();
+      sb.rpc('convert_signup_request', { p_id: id, p_email: s.email, p_password: pwd }).then(function (r) {
+        if (r.error) { toast(t('error') + ' ' + (r.error.message || ''), true); return; }
+        sb.auth.resetPasswordForEmail(s.email, { redirectTo: location.origin + '/reset' }).then(function () {
+          toast(t('converted')); refresh();
+        });
+      });
+    });
+  }
+  function openReq(id) {
+    var r = ST.requests.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    var s = studentById(r.student_id) || {};
+    var st = r.status || 'open';
+    var kv = function (label, val, ltr) {
+      return '<div class="ad-kv"><span>' + esc(label) + '</span><b' + (ltr ? ' class="ad-ltr"' : '') + '>' + val + '</b></div>';
+    };
+    var body = '';
+    body += kv(t('rq_student'), esc(dn(s) || t('nobody')) + (s.person_code ? ' · ' + esc(s.person_code) : ''));
+    body += kv(t('rq_type'), esc(r.type === 'name_change' ? t('type_name_change') : (r.type || '—')));
+    body += kv(t('rq_date'), esc(fmtDT(r.created_at)), true);
+    body += kv(t('rq_status'), tag(t('st_' + st) || st, st === 'open' ? 'warn' : 'ok'));
+    if (r.new_name_ar || r.new_name_en) {
+      body += kv(t('rq_new_names'), esc([r.new_name_ar, r.new_name_en].filter(Boolean).join(' · ')));
+    }
+    if (r.handled_at) body += kv(t('rq_handled'), esc(fmtDT(r.handled_at)), true);
+    body += '<div style="margin-top:12px"><div class="ad-hint" style="margin:0 0 6px">' + esc(t('rq_body')) + '</div>' +
+      '<div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);white-space:pre-wrap;line-height:1.75;word-break:break-word">' +
+      (r.body ? esc(r.body) : '<i style="opacity:.65">' + esc(t('rq_none_body')) + '</i>') + '</div></div>';
+    var foot = st === 'open'
+      ? '<button class="ad-btn" type="button" data-do="req-done" data-id="' + esc(r.id) + '">' + esc(t('mark_done')) + '</button>' +
+        '<button class="ad-btn sec" type="button" data-do="req-reject" data-id="' + esc(r.id) + '">' + esc(t('reject')) + '</button>'
+      : '';
+    openPanel(t('panel_request'), dn(s) || '', body, foot);
+  }
+  function setReq(id, status) {
+    if (MOCK) { var r = ST.requests.filter(function (y) { return y.id === id; })[0]; if (r) r.status = status; toast(t('saved')); render(); return; }
+    var at = new Date().toISOString();
+    var me = (ST.me && ST.me.id) || null;
+    /* take the row back from the write itself: a second read can still return the old status */
+    return sb.from('requests').update({ status: status, handled_by: me, handled_at: at })
+      .eq('id', id).select('id,status,handled_at').then(function (res) {
+        if (res && res.error) { console.error(res.error); toast(t('error'), true); return; }
+        var fresh = (res && res.data && res.data[0]) || { id: id, status: status, handled_at: at };
+        var row = ST.requests.filter(function (y) { return y.id === id; })[0];
+        if (row) { row.status = fresh.status || status; row.handled_at = fresh.handled_at || at; }
+        if (status === 'done' && row && row.type === 'name_change') applyNameChange(row);
+        toast(t('saved')); closePanel(); render();
+      }, function (e) { console.error(e); toast(t('error'), true); });
+  }
+  function confirmPay(id) {
+    if (MOCK) { var p = ST.payments.filter(function (y) { return y.id === id; })[0]; if (p) p.status = 'paid'; toast(t('saved')); render(); return; }
+    sb.rpc('admin_confirm_payment', { p_payment_id: id }).then(function (r) {
+      if (r.error) { toast(t('error'), true); return; }
+      toast(t('saved')); refresh();
+    });
+  }
+  function markPaid(id) {
+    var today = new Date().toISOString().slice(0, 10);
+    if (MOCK) { var p = ST.payments.filter(function (y) { return y.id === id; })[0]; if (p) { p.status = 'paid'; p.paid_on = today; } toast(t('saved')); render(); return; }
+    W(sb.from('payments').update({ status: 'paid', paid_on: today }).eq('id', id), t('saved'), function () { refresh(); });
+  }
+  /* the same one-tap from the owes list: every unpaid row that student has this month */
+  function markPaidStudent(sid) {
+    var today = new Date().toISOString().slice(0, 10);
+    var curM = today.slice(0, 7);
+    var ids = ST.payments.filter(function (p) {
+      return p.student_id === sid && (p.status === 'due' || p.status === 'partial') && String(p.period || '').indexOf(curM) === 0;
+    }).map(function (p) { return p.id; });
+    if (!ids.length) return;
+    if (MOCK) { toast(t('saved')); render(); return; }
+    W(sb.from('payments').update({ status: 'paid', paid_on: today }).in('id', ids), t('saved'), function () { refresh(); });
+  }
+  /* a name-change request only lands on the account when the admin marks it done */
+  function applyNameChange(r) {
+    var patch = {};
+    if (r.new_name_ar) patch.full_name = r.new_name_ar;
+    if (r.new_name_en) patch.name_en = r.new_name_en;
+    if (!Object.keys(patch).length) return;
+    sb.from('profiles').update(patch).eq('id', r.student_id).then(function (res) {
+      if (res.error) { console.error(res.error); toast(t('error'), true); return; }
+      var s = ST.students.filter(function (x) { return x.id === r.student_id; })[0];
+      if (s) { if (patch.full_name) s.full_name = patch.full_name; if (patch.name_en) s.name_en = patch.name_en; }
+      /* the audit row comes from the profiles trigger, which records the acting admin */
+      toast(t('saved')); render();
+    });
+  }
+
+  /* the payment date sits under its period, wherever a period is shown */
+  function payWhen(p) {
+    var d = p.paid_on ? fmtDate(p.paid_on) : (p.due_on ? fmtDate(p.due_on) : '');
+    return d ? '<span class="ad-sub">' + esc(d) + '</span>' : '';
+  }
+
+  function pickReceipt(id) {
+    var p = ST.payments.filter(function (y) { return y.id === id; })[0];
+    if (!p) return;
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/jpeg,image/png,application/pdf';
+    inp.style.display = 'none';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (inp.parentNode) inp.parentNode.removeChild(inp);
+      if (f) uploadReceiptAdmin(f, p);
+    });
+    document.body.appendChild(inp);
+    inp.click();
+  }
+
+  function uploadReceiptAdmin(file, p) {
+    if (file.size > 5 * 1024 * 1024) { toast(t('receipt_big'), true); return; }
+    if (['image/jpeg', 'image/png', 'application/pdf'].indexOf(file.type) < 0) { toast(t('receipt_type'), true); return; }
+    var ext = (String(file.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    var path = p.student_id + '/' + Date.now() + '.' + ext;
+    sb.storage.from('receipts').upload(path, file, { upsert: false, contentType: file.type }).then(function (up) {
+      if (up.error) { console.error(up.error); toast(t('error'), true); return; }
+      sb.from('payments').update({ receipt_path: path }).eq('id', p.id).select('id,receipt_path').then(function (r) {
+        if (r.error) { console.error(r.error); toast(t('error'), true); return; }
+        p.receipt_path = (r.data && r.data[0] && r.data[0].receipt_path) || path;
+        toast(t('receipt_saved')); render();
+      });
+    });
+  }
+
+  function openReceipt(id) {
+    var p = ST.payments.filter(function (y) { return y.id === id; })[0];
+    if (!p || !p.receipt_path) { toast(t('no_data'), true); return; }
+    if (MOCK) { toast(lang() === 'ar' ? 'هيفتح صورة الإيصال من التخزين' : 'Opens the receipt from storage'); return; }
+    sb.storage.from('receipts').createSignedUrl(p.receipt_path, 600).then(function (r) {
+      if (r.error || !r.data) { toast(t('error'), true); return; }
+      window.open(r.data.signedUrl, '_blank', 'noopener');
+    });
+  }
+  function remindPay(id) {
+    var p = ST.payments.filter(function (y) { return y.id === id; })[0];
+    if (!p) return;
+    var s = studentById(p.student_id) || {};
+    var phone = String(s.phone || '').replace(/[^0-9]/g, '');
+    var msg = t('remind_msg', { period: p.period || '', amount: p.amount == null ? '' : p.amount });
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  }
+  function createPay() {
+    var payload = {
+      student_id: (document.getElementById('npStudent') || {}).value,
+      period: (document.getElementById('npPeriod') || {}).value,
+      amount: Number((document.getElementById('npAmount') || {}).value || 0),
+      method: (document.getElementById('npMethod') || {}).value,
+      status: (document.getElementById('npStatus') || {}).value,
+      paid_on: (document.getElementById('npPaidOn') || {}).value || null
+    };
+    if (!payload.student_id) { toast(t('error'), true); return; }
+    if (MOCK) {
+      ST.payments.unshift({ id: 'mock-' + Date.now(), student_id: payload.student_id, period: payload.period, status: payload.status, amount: payload.amount, method: payload.method, paid_on: payload.paid_on, created_at: new Date().toISOString() });
+      toast(t('pay_recorded')); closeModal(); render(); return;
+    }
+    sb.rpc('admin_record_payment', {
+      p_student: payload.student_id, p_period: payload.period, p_amount: payload.amount,
+      p_method: payload.method, p_status: payload.status, p_paid_on: payload.paid_on
+    }).then(function (r) {
+      if (r.error) { console.error(r.error); toast(t('error'), true); return; }
+      toast(t('pay_recorded')); closeModal(); refresh();
+    });
+  }
+  function toggleAnn(id, field2) {
+    var a = ST.anns.filter(function (y) { return y.id === id; })[0];
+    if (!a) return;
+    var patch = {}; patch[field2] = !a[field2];
+    if (MOCK) { a[field2] = !a[field2]; toast(t('saved')); render(); return; }
+    W(sb.from('announcements').update(patch).eq('id', id), t('saved'));
+  }
+  function createAnn() {
+    var payload = {
+      title: (document.getElementById('naTitle') || {}).value || '',
+      body: (document.getElementById('naBody') || {}).value || '',
+      audience: (document.getElementById('naAud') || {}).value || 'all',
+      publish_at: (document.getElementById('naWhen') || {}).value || null
+    };
+    if (!payload.title) { toast(t('error'), true); return; }
+    if (MOCK) {
+      ST.anns.unshift({ id: 'mock-a' + Date.now(), title: payload.title, body: payload.body, audience: payload.audience, created_at: new Date().toISOString(), pinned: false });
+      toast(t('ann_published')); closeModal(); render(); return;
+    }
+    var row = { title: payload.title, body: payload.body, audience: payload.audience };
+    if (payload.publish_at) row.publish_at = new Date(payload.publish_at).toISOString();
+    W(sb.from('announcements').insert(row), t('ann_published'), function () { closeModal(); refresh(); });
+  }
+  function saveReminders() {
+    var out = {};
+    ['s1', 'pay', 'ren'].forEach(function (k) {
+      out[k + '_title'] = (document.getElementById('rm_' + k + '_t') || {}).value || '';
+      out[k + '_body'] = (document.getElementById('rm_' + k + '_b') || {}).value || '';
+    });
+    if (MOCK) { ST.reminders = out; toast(t('saved')); return; }
+    W(sb.from('settings').upsert({ key: 'reminders', value: out }), t('saved'));
+  }
+  function createUser(role) {
+    /* one click, one account: a double-fired handler was creating the user twice and the second
+       call came back with a duplicate-email error over the top of a successful first one */
+    if (window.__creatingUser) return;
+    window.__creatingUser = true;
+    setTimeout(function () { window.__creatingUser = false; }, 20000);
+    var isT = role === 'teacher';
+    var payload = {
+      role: role,
+      full_name: (document.getElementById(isT ? 'ntName' : 'nsName') || {}).value || '',
+      email: (document.getElementById(isT ? 'ntEmail' : 'nsEmail') || {}).value || '',
+      phone: isT ? ((document.getElementById('ntPhone') || {}).value || '') : nsPhoneValue(),
+      password: (document.getElementById(isT ? 'ntPass' : 'nsPass') || {}).value || '',
+      group_id: isT ? null : ((document.getElementById('nsGroup') || {}).value || null),
+      admin_role: null
+    };
+    if (!payload.full_name || !payload.email || !payload.password) { toast(t('error'), true); return; }
+    if (MOCK) {
+      if (isT) ST.teachers.push({ id: 'mock-t' + Date.now(), full_name: payload.full_name, email: payload.email, phone: payload.phone, active: true, rate: Number((document.getElementById('ntRate') || {}).value || 0) });
+      else ST.students.push({ id: 'mock-s' + Date.now(), full_name: payload.full_name, email: payload.email, phone: payload.phone, active: true, level: Number((document.getElementById('nsLevel') || {}).value || 1), progress: 0, group_id: payload.group_id });
+      toast(t('saved')); closeModal(); render(); return;
+    }
+    /* a sign-up row can only become an account through convert_signup_request: a trigger refuses
+       to let anything else set status=converted or the converted_* fields, and that RPC creates the
+       account itself. So when the phone matches a pending sign-up, that is the path we take. */
+    var sig = isT ? null : (NS_SIGNUP || (nsMatch() || {}).id || null);
+    if (sig) {
+      sb.rpc('convert_signup_request', { p_id: sig, p_email: payload.email, p_password: payload.password }).then(function (cr) {
+        if (cr.error || !(cr.data && cr.data.user_id)) {
+          toast(t('error') + ' ' + ((cr.error && cr.error.message) || ''), true);
+          return;
+        }
+        var uid = cr.data.user_id;
+        var lvl = Number((document.getElementById('nsLevel') || {}).value || 1);
+        sb.rpc('admin_update_student', { uid: uid, p_level: lvl, p_group: payload.group_id }).then(function () {
+          sb.from('profiles').update({ full_name: payload.full_name, phone: payload.phone }).eq('id', uid).then(function () {
+            toast(t('saved')); closeModal(); refresh();
+          }, function () { toast(t('saved')); closeModal(); refresh(); });
+        }, function () { toast(t('saved')); closeModal(); refresh(); });
+      });
+      return;
+    }
+    createAccount(payload).then(function (res) {
+      if (!res.ok) { console.error(res.body); toast(t('error'), true); return; }
+      toast(t('saved')); closeModal(); refresh();
+    });
+  }
+  function createGroup() {
+    var row = {
+      name: (document.getElementById('ngName') || {}).value || '',
+      level: (document.getElementById('ngLevel') || {}).value || null,
+      teacher_id: (document.getElementById('ngTeacher') || {}).value || null,
+      schedule: (document.getElementById('ngSched') || {}).value || null
+    };
+    if (!row.name) { toast(t('error'), true); return; }
+    if (MOCK) { ST.groups.push({ id: 'mock-g' + Date.now(), name: row.name, level: row.level, teacher_id: row.teacher_id, schedule: row.schedule }); toast(t('saved')); closeModal(); render(); return; }
+    W(sb.from('groups').insert(row), t('saved'), function () { closeModal(); refresh(); });
+  }
+  function addRole(userId, role) {
+    if (MOCK) {
+      var u = ST.admins.filter(function (x) { return x.id === userId; })[0];
+      if (u) { u.roles = u.roles || []; if (u.roles.indexOf(role) < 0) u.roles.push(role); }
+      toast(t('role_saved')); render(); return;
+    }
+    W(sb.from('user_roles').insert({ user_id: userId, role: role }), t('role_saved'));
+  }
+  function removeRole(userId, role) {
+    if (MOCK) {
+      var u = ST.admins.filter(function (x) { return x.id === userId; })[0];
+      if (u) u.roles = (u.roles || []).filter(function (r) { return r !== role; });
+      toast(t('role_saved')); render(); return;
+    }
+    W(sb.from('user_roles').delete().eq('user_id', userId).eq('role', role), t('role_saved'));
+  }
+  function setPerm(role, perm, on) {
+    if (MOCK) {
+      var m = ST.permsMatrix; m.on = m.on.filter(function (x) { return !(x.role === role && x.permission === perm); });
+      if (on) m.on.push({ role: role, permission: perm });
+      toast(t('perm_saved')); return;
+    }
+    var op = on ? sb.from('role_permissions').insert({ role: role, permission: perm })
+                : sb.from('role_permissions').delete().eq('role', role).eq('permission', perm);
+    W(op, t('perm_saved'));
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    /* v2: one boot at a time. A retry while the first boot is still in flight used to
+       start a second one, and the two could paint over each other (blank page). */
+    if (window.__admBooting) { window.__admBootSkipped = (window.__admBootSkipped || 0) + 1; window.__admStep = 'boot already running'; return; }
+    window.__admBooting = 1; window.__admBoots = (window.__admBoots || 0) + 1; window.__admBootAt = Date.now();
+    clearTimeout(window.__admBootLock);
+    window.__admBootLock = setTimeout(function () { window.__admBooting = 0; }, 25000);
+    if (MOCK) {
+      applyMock();
+      var qp = new URLSearchParams(location.search);
+      var v0 = qp.get('view');
+      if (v0) { try { location.hash = '#/' + v0; } catch (e) {} }
+      buildShell();
+      var pn = qp.get('panel');
+      if (pn) setTimeout(function () {
+        if (pn.indexOf('s:') === 0) openStudent(pn.slice(2));
+        else if (pn.indexOf('g:') === 0) openGroup(pn.slice(2));
+        else if (pn.indexOf('t:') === 0) openTeacher(pn.slice(2));
+      }, 250);
+      return;
+    }
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var lib = window.supabase;
+      window.__admStep = 'waiting for supabase sdk (attempt ' + tries + ')';
+      if (lib && typeof lib.createClient === 'function' && lib.createClient.__sxShared) {
+        window.__admStep = 'sdk ready';
+        clearInterval(iv);
+        sb = (window.__pfWrap || function (x) { return x; })(lib.createClient(SB_URL, SB_KEY));
+        sb.auth.getSession().then(function (r) {
+          var sess = r && r.data && r.data.session;
+          if (!sess) { window.__admStep = 'no session in this browser for this address'; return; }
+          window.__admStep = 'session found, reading profile';
+          sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,terms_accepted_at,lang,person_code').eq('id', sess.user.id).maybeSingle().then(function (pr) {
+            var p = pr && pr.data;
+            if (!p) { window.__admStep = 'profile row not found for this account'; return; }
+            if (p.role !== 'admin') { window.__admStep = 'this account is not an admin (role=' + p.role + ')'; return; }
+            window.__admStep = 'profile ok, loading data';
+            ST.me = p;
+            loadAll().then(function () { window.__admStep = 'building shell'; buildShell(); window.__admBooting = 0; clearTimeout(window.__admBootLock); }, function () { window.__admStep = 'data load failed'; window.__admBooting = 0; clearTimeout(window.__admBootLock); });
+          }, function () {});
+        }, function () {});
+      }
+      if (tries > 120) { clearInterval(iv); window.__admStep = 'gave up waiting for the supabase sdk'; }
+    }, 250);
+  }
+
+  /* one Supabase client for the page: portal-live injects the SDK after this file loads,
+     so wrap createClient as the global lands and hand every caller the same instance */
+  var made = {}, cur = null;
+  /* concurrent reads were serialising behind supabase-js's global auth lock: seven parallel
+     queries measured 5.9s in the page but 1.0s when the same client skipped the lock.
+     Skip the lock only while the stored token is comfortably fresh; near expiry fall back
+     to the real navigator lock so a refresh can never race. */
+  function freshToken() {
+    try {
+      var raw = localStorage.getItem('sb-gragwxrldlovyncaawye-auth-token');
+      if (!raw) return false;
+      var o = JSON.parse(raw);
+      var exp = (o && o.expires_at ? o.expires_at : 0) * 1000;
+      return exp - Date.now() > 180000;
+    } catch (e) { return false; }
+  }
+  function smartLock(name, a, b) {
+    var fn = typeof a === 'function' ? a : b;
+    if (typeof fn !== 'function') return fn;
+    if (freshToken()) return fn();
+    try { if (navigator.locks && navigator.locks.request) return navigator.locks.request(name, fn); } catch (e) {}
+    return fn();
+  }
+  function wrap(lib) {
+    if (!lib || typeof lib.createClient !== 'function' || lib.createClient.__sxShared) return lib;
+    var orig = lib.createClient;
+    var fn = function (url, key, opts) {
+      var k = String(url) + '|' + String(key);
+      if (!made[k]) {
+        opts = opts || {};
+        opts.auth = opts.auth || {};
+        if (!opts.auth.lock) opts.auth.lock = smartLock;
+        made[k] = orig.call(lib, url, key, opts);
+      }
+      return made[k];
+    };
+    fn.__sxShared = 1;
+    try { lib.createClient = fn; } catch (e) {}
+    return lib;
+  }
+  if (window.supabase) cur = wrap(window.supabase);
+  try {
+    Object.defineProperty(window, 'supabase', {
+      configurable: true,
+      get: function () { return cur; },
+      set: function (v) { cur = wrap(v); }
+    });
+  } catch (e) {}
+
+  window.__adReload = function(){ window.__admStep='retry requested'; try{ boot(); }catch(e){ window.__admErr=String((e&&e.message)||e); } };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

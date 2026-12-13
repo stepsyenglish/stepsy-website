@@ -1,0 +1,7 @@
+/* v18 - mobile top bar: keep the pill's contents inside its rounded border */
+@media (max-width:800px){
+  header.nav .nav-in{
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+}

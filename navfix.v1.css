@@ -1,0 +1,34 @@
+/* Stepsy nav fix (v1)
+   Bug: header.nav is position:fixed at top:12px with z-index:50, and .nav-in turns pointer
+   events back on for the whole pill (full content width, 63px tall). The app's tab row
+   (.sx-nav) was plain in-flow content, so once the page scrolled the row slid under the pill
+   and every click on a tab landed on the header instead of the button.
+   Fix, two parts:
+   1) the decorative header wrapper lets clicks fall through, only its real controls stay
+      clickable, so nothing under the header can swallow a click any more;
+   2) on wide screens the tab row is pinned just below the header (83px = 12 top + 63 tall
+      + 8 gap), painted above it with its own background, so it stays visible and reachable
+      while the page scrolls. Phones (<720px) already use a fixed bottom bar
+      (student-shell.v1.css) and are left untouched. */
+@media (min-width:720px){
+  .nav-in{pointer-events:none}
+  .nav-in a,.nav-in button,.nav-in input,.nav-in select{pointer-events:auto}
+  .sx-nav{
+    position:fixed;
+    top:83px;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(1060px,calc(100% - 20px));
+    z-index:60;                 /* above header.nav (50) */
+    background:var(--glass,rgba(12,16,34,.94));
+    -webkit-backdrop-filter:blur(16px);
+    backdrop-filter:blur(16px);
+    border-radius:14px;
+    padding:6px;
+    box-shadow:0 8px 22px rgba(0,0,0,.18);
+  }
+  /* the row left the flow: give the app back the space it used to take */
+  body.sx-ready .sx:has(.sx-nav),body.th-ready .sx:has(.sx-nav){padding-top:var(--sxnb,146px)}
+  /* a section jumped to from a tab keeps clear of the pinned row */
+  .sx-main [id]{scroll-margin-top:calc(var(--sxnb,146px) + 24px)}
+}

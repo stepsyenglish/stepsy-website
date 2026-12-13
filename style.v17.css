@@ -1,0 +1,12 @@
+/* mobile price cards: the currency mark and the number always read as one unit.
+   At <=800px the cards sit three-up (~108px wide) and two older rules stacked the
+   price: @container(max-width:200px) turned .pr-now into a column, and the unit span
+   was forced to display:block. So the dollar sign sat above the number and «جنيه»
+   dropped under it. Here the row stays a single baseline line: the number keeps its
+   size, the unit stays the small muted suffix it is on desktop, and the struck price
+   and «أفضل عرض» badge are untouched. Desktop (>800px) is not affected. */
+@media (max-width:800px){
+  .pr-card .pr-now{flex-wrap:nowrap!important;flex-direction:row!important;align-items:baseline!important;row-gap:0!important;width:100%}
+  .pr-card .pr-now span{display:inline!important;margin-top:0!important}
+  .pr-card .pr-now .pr-cur:not(.pr-cur--num){font-size:clamp(9px,8cqw,13px)!important}
+}

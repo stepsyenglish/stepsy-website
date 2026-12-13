@@ -1,0 +1,59 @@
+/* STEPSY theme support v1 - light mode for the standalone pages (policy.html, verify.html).
+   Every light rule is scoped to html.theme-light, so the dark pages stay as they are.
+   Also carries two contrast fixes that apply in both modes. */
+
+/* ============ policy.html ============ */
+/* the page's original light palette, restored under the light theme */
+html.theme-light{
+  --bg:#f4f6fa; --surface:#ffffff; --surface-2:#eef1f7; --ink:#1c2333;
+  --muted:#55617a; --line:#dde3ee; --accent-soft:#e8ecf6;
+  --warn-bg:#fdf6e3; --warn-line:#e8d48a; --warn-ink:#6b5510;
+  color-scheme: light;
+}
+html.theme-light,html.theme-light body{background:var(--bg);color:var(--ink)}
+/* the dark theme paints these pale gold; on white they are unreadable */
+html.theme-light .num-card .big{color:var(--navy)}
+html.theme-light .toc a .n{color:#8a6a1a}
+html.theme-light .principle{color:var(--warn-ink)}
+html.theme-light .meta-chip{background:#fff}
+html.theme-light .summary{background:var(--navy);color:#eef1f8}
+/* contrast: the green "100% refund" line sits on the navy card (2.87:1 in dark) */
+.row-card.full .what strong{color:#38b877}
+html.theme-light .row-card.full .what strong{color:var(--good)}
+
+/* ============ verify.html ============ */
+html.theme-light{
+  --bg:#F4F6FC; --card:#FFFFFF; --line:rgba(17,24,39,.14); --tx:#111827;
+  --mut:#4B5563; --acc:#2F4FD8;
+}
+html.theme-light body{background:radial-gradient(1200px 600px at 50% -10%,#E7ECFA,#F4F6FC)}
+html.theme-light input{background:#FFFFFF}
+html.theme-light .res.ok .tag{background:rgba(34,197,94,.16);color:#15803d}
+html.theme-light .res.bad .tag{background:rgba(239,68,68,.14);color:#b91c1c}
+html.theme-light .row{border-bottom-color:rgba(17,24,39,.10)}
+/* contrast: white on the old #5b8cff button was 3.16:1 */
+:root{--acc:#3B63E8}
+
+/* ============ the toggle button on both pages ============ */
+#tpTheme{
+  font:inherit; font-size:13px; font-weight:700; line-height:1.2;
+  padding:7px 12px; border-radius:10px; cursor:pointer;
+  background:transparent; border:1px solid rgba(255,255,255,.35); color:#eaf0ff;
+}
+#tpTheme:hover{border-color:rgba(255,255,255,.6)}
+html.theme-light #tpTheme{border-color:rgba(17,24,39,.22); color:#1c2333}
+html.theme-light #tpTheme:hover{border-color:rgba(17,24,39,.45)}
+/* policy.html: the brand strip is a centered navy block */
+.brand:has(>#tpTheme){position:relative}
+.brand>#tpTheme{position:absolute; top:1rem; inset-inline-end:1rem}
+@media (max-width:420px){
+  .brand>#tpTheme{top:.6rem; inset-inline-end:.6rem; padding:5px 9px; font-size:12px}
+}
+/* policy.html: the two "back to home" links are inline-styled #eef1f8 (invisible on white) */
+html.theme-light body>nav a{color:#1B2340!important;border-color:#2F4FD8!important}
+/* verify.html: keep the two header buttons together and on one line */
+.brand-tools{display:flex;gap:8px;align-items:center}
+.brand-tools #tpTheme{white-space:nowrap}
+/* policy.html: the toggle sits on the navy brand strip in both themes */
+.brand>#tpTheme{color:#eaf0ff!important;border-color:rgba(255,255,255,.42)!important}
+.brand>#tpTheme:hover{border-color:rgba(255,255,255,.75)!important}

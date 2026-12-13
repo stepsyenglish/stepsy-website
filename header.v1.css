@@ -1,0 +1,8 @@
+/* header v1 - mobile header polish: equal side gutters, evenly grouped nav buttons */
+@media(max-width:600px){
+  .nav{padding-left:16px!important;padding-right:16px!important}
+  .nav-in{padding-left:0!important;padding-right:0!important;gap:8px!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:nowrap!important}
+  .nav-in>*{margin-left:0!important;margin-right:0!important;flex:0 0 auto!important}
+  .nav-in .brand{margin-left:auto!important;margin-right:0!important;flex:0 1 auto!important;min-width:0}
+  .nav-in .btn.sm.ghost,.nav-in .mn-btn{padding-left:10px!important;padding-right:10px!important;min-width:0}
+}

@@ -1,0 +1,68 @@
+/* STEPSY - teacher page shell across four screen widths.
+   Loaded by teacher.html after bundle-teacher.v1.css, so it wins without touching the bundle.
+
+   The shell was drawn for one size and then patched twice (a phone layout and a desktop
+   layout), which left three faults:
+     1. the pinned tab row is min(1060px, 100% - 20px) wide while the shell is 1000px, so the
+        two never line up above 1080px;
+     2. the shell keeps the phone's 146px top clearance while the row is pinned 83px down,
+        which leaves about 100px of empty screen under the tabs on a laptop;
+     3. at 1024px the shell stops being centred (the desktop rule turns the host's centring
+        off), so the whole page sits against the left edge.
+
+   The four widths the page is now built for:
+     1440  large laptop   shell and tab row both 1060px, stat cards four across
+     1024  small laptop   shell and tab row both 1004px, centred, stat cards two across
+      768  tablet         shell and tab row both 748px, two columns, roomier gutters
+      390  phone          full-bleed row at the top, one column, actions full width
+*/
+
+/* ---------- 720px and up: one width for the row and the content ---------- */
+@media (min-width: 720px) {
+  body.th-ready .sx {
+    width: min(1060px, calc(100% - 20px));
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  /* the tab row is pinned at 83px and is 55px tall: 138px down the page, and the shell
+     starts at 86px, so 72px of clearance puts the first card 20px under the row */
+  body.th-ready { --sxnb: 72px; }
+}
+
+/* ---------- 768px: tablet gutters ---------- */
+@media (min-width: 768px) and (max-width: 1099px) {
+  body.th-ready .sx { padding-inline: 18px; }
+  .sx-banner { padding: 18px 20px 19px; }
+}
+
+/* ---------- 1100px and up: use the width instead of stretching two cards ---------- */
+@media (min-width: 1100px) {
+  .sx-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .th-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- phones: one column, actions that fill the row ---------- */
+@media (max-width: 559px) {
+
+  /* a screen header is a title and an action: when they cannot share a line the action
+     takes the full width underneath instead of hanging under the title's left corner */
+  .sx-hello { flex-wrap: wrap; row-gap: 10px; }
+  .sx-hello .sx-btn.pri,
+  .sx-hello .sx-btn.sec { flex: 1 1 100%; }
+
+  .sx-banner { padding: 15px 15px 16px; border-radius: 20px; }
+  .sx-block { padding: 12px 13px 3px !important; }
+  .th-rows > .th-row { padding: 11px 13px !important; flex-wrap: wrap; row-gap: 8px; }
+  .th-rows > .th-row .th-row-t { flex: 1 1 100%; }
+
+  /* the filter chips scroll sideways rather than squeezing three into 360px */
+  .th-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .th-tabs::-webkit-scrollbar { display: none; }
+  .th-tab { flex: 0 0 auto; }
+
+  /* grading a submission is a select, a comment and a save button: give the comment its
+     own line instead of shrinking it to a few characters */
+  .sx-block > .th-row { flex-wrap: wrap; row-gap: 8px; }
+  .sx-block > .th-row .th-in[data-fb] { flex: 1 1 100% !important; }
+}

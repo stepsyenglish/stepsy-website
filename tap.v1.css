@@ -1,0 +1,173 @@
+/* STEPSY tap targets v1 - audit item 16.
+   Every rule changes the element's own box: no ::after overlays, no transforms.
+   Measured at 390x844 with the same audit the reviewer used. */
+
+/* ---------- shared nav (public pages) ---------- */
+html body header.nav .nav-in .nav-end .mn-btn,
+html body header.nav .nav-in .nav-end #themeBtn{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+html body header.nav .nav-in .nav-end #lang{
+  width:auto!important;min-width:44px!important;min-height:44px!important;height:44px!important;
+  padding-inline:10px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+html body header.nav .nav-in a.brand{display:flex!important;align-items:center!important;min-height:44px!important;box-sizing:border-box!important}
+
+/* ---------- home: pricing tabs and geo pills ---------- */
+#pr-tabs .pr-tab{
+  min-height:45px!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+.geo-b{
+  min-height:45px!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+form.signup .geo.pl-pick{height:53px!important;min-height:53px!important}
+form.signup .geo.pl-pick .geo-b{height:45px!important;min-height:45px!important;padding-block:0!important}
+
+/* ---------- CTA and submit buttons ---------- */
+#course-box .course-cta .btn,#adv-box .course-cta .btn,
+form.signup button[type=submit],.pt-form .btn,body.pt-auth .pt-form .btn{min-height:45px!important;box-sizing:border-box!important}
+form.signup button[type=submit]{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+
+/* ---------- signup consent row ---------- */
+form.signup label.agree{min-height:44px!important;box-sizing:border-box!important}
+form.signup label.agree>input[type=checkbox],
+.sx-signup form.signup label.agree>input[type=checkbox]{
+  width:45px!important;height:45px!important;min-width:45px!important;min-height:45px!important;
+  max-width:45px!important;max-height:45px!important;flex:0 0 45px!important;
+  margin:-11.5px 0!important;padding:0!important;box-sizing:border-box!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='0.75' y='0.75' width='20.5' height='20.5' rx='6.5' fill='%23ffffff' fill-opacity='0.07' stroke='%23c9d3ff' stroke-opacity='0.55' stroke-width='1.5'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:22px 22px!important;
+  cursor:pointer!important;
+}
+form.signup label.agree>input[type=checkbox]:checked,
+.sx-signup form.signup label.agree>input[type=checkbox]:checked{
+  border:0!important;background:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='7' fill='%23ffffff'/%3E%3Cpath d='M5 11.5l4 4 8-8.5' fill='none' stroke='%231b2340' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:22px 22px!important;
+}
+form.signup label.agree>span>a,.sx-signup form.signup label.agree>span>a{
+  display:inline-block!important;padding-block:15px!important;margin-block:-15px!important;line-height:inherit!important;
+}
+
+/* ---------- login ---------- */
+body.pt-auth .lp-tabs .lp-tab,.lp-tabs .lp-tab{
+  min-height:45px!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+.pt-form .pt-eye{min-height:44px!important;min-width:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.pt-forgot button{min-height:44px!important;display:inline-flex!important;align-items:center!important}
+.pt-form label.pt-remember{
+  position:relative!important;display:flex!important;align-items:center!important;
+  min-height:44px!important;padding:0!important;gap:0!important;box-sizing:border-box!important;cursor:pointer!important;
+}
+.pt-form label.pt-remember>span{
+  position:relative!important;display:inline-block!important;padding-inline-start:27px!important;
+  line-height:1.45!important;
+}
+/* the box the eye sees: 18px, thin 1.5px ring, the card's own radius family */
+.pt-form label.pt-remember>span::before{
+  content:"";position:absolute;inset-inline-start:0;top:50%;margin-top:-9px;
+  width:18px;height:18px;border-radius:5px;box-sizing:border-box;
+  border:1.5px solid rgba(201,211,255,.55);background:rgba(255,255,255,.06);
+  transition:background .15s ease,border-color .15s ease;
+}
+/* the tick: two thin strokes, not a glyph */
+.pt-form label.pt-remember>span::after{
+  content:"";position:absolute;inset-inline-start:6px;top:50%;margin-top:-6px;
+  width:5px;height:9px;box-sizing:border-box;
+  border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(40deg);
+  opacity:0;transition:opacity .12s ease;
+}
+.pt-form label.pt-remember>input#rememberEmail{
+  position:absolute!important;inset-inline-start:0!important;top:50%!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  max-width:44px!important;max-height:44px!important;margin:-22px 0 0 0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:none!important;
+  -webkit-appearance:none!important;appearance:none!important;opacity:0!important;
+  cursor:pointer!important;z-index:2!important;
+}
+.pt-form label.pt-remember>input#rememberEmail:checked+span::before{background:#4A6BFF;border-color:#4A6BFF}
+.pt-form label.pt-remember>input#rememberEmail:checked+span::after{opacity:1}
+.pt-form label.pt-remember>input#rememberEmail:focus-visible+span::before{outline:2px solid #8fa2ff;outline-offset:2px}
+html.theme-light .pt-form label.pt-remember>span::before{border-color:rgba(17,24,39,.32);background:#fff}
+html.theme-light .pt-form label.pt-remember>input#rememberEmail:checked+span::before{background:#2F4FD8;border-color:#2F4FD8}
+
+/* ---------- join ---------- */
+.join-brand,.join-back{min-height:44px!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important}
+
+/* ---------- legal / policy / verify / placement ---------- */
+.jump a{min-height:44px!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important}
+#tpTheme,#go{min-height:44px!important;min-width:44px!important;box-sizing:border-box!important}
+.brand-tools #lang{min-width:44px!important;min-height:44px!important;box-sizing:border-box!important}
+a.home{min-height:44px!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important}
+
+/* ---------- legal: inline sentence links ---------- */
+section.pt-card p a{display:inline-block!important;padding-block:12.5px!important;margin-block:-12.5px!important}
+
+/* ---------- narrow header: one deliberate rhythm ----------
+   Below 480px the bar is [☰][عربي][◐] wordmark «دخول». The three controls read as one group
+   (even 4px), the wordmark is centred in the free space between that group and «دخول» so the
+   gap on each side of it is the same, and «دخول» stays pinned to the far end. */
+@media(max-width:480px){
+  header.nav .nav-in{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:0!important}
+  header.nav .nav-in>.nav-end{gap:4px!important}
+  html body header.nav .nav-in a.brand{
+    width:76px!important;max-width:76px!important;min-width:44px!important;
+    justify-self:center!important;justify-content:center!important;margin:0!important;flex:0 1 auto!important;
+  }
+  /* the wordmark keeps its size; the link box around it never drops under 44x44 */
+  html body header.nav .nav-in a.brand>svg{width:76px!important;height:auto!important}
+}
+@media(max-width:380px){
+  html body header.nav .nav-in a.brand{width:62px!important;max-width:62px!important}
+  html body header.nav .nav-in a.brand>svg{width:62px!important}
+}
+@media(max-width:340px){
+  header.nav .nav-in{max-width:calc(100vw - 8px)!important;padding-inline:6px!important}
+  html body header.nav .nav-in a.brand{
+    width:44px!important;max-width:44px!important;min-width:44px!important;
+    justify-content:flex-end!important;margin-inline-end:2px!important;
+  }
+  html body header.nav .nav-in a.brand>svg{width:42px!important}
+}
+
+/* ---------- chat widget composer: send button matches the input box ----------
+   The panel is served by the widget worker; these overrides only style it from our page.
+   The input is 44px tall (10px padding + 22px line box + 1px border); the send button
+   was collapsing to its 23px glyph box, so it is pinned to the same 44px and radius. */
+.st-form{align-items:stretch!important}
+.st-form .st-send,.st-form #stSend{
+  height:44px!important;min-height:44px!important;align-self:stretch!important;
+  border-radius:12px!important;font-size:18px!important;line-height:1!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.st-form .st-in,.st-form #stIn{border-radius:12px!important}
+
+/* English signed-in label «My page» is ~10px wider than «صفحتي» and reached into the
+   wordmark at 360/320. Arabic is untouched; in English only, below 380px the CTA pill
+   gives up its side padding (10px -> 4px) so the brand keeps a real margin. */
+@media(max-width:380px){
+  html[lang="en"] header.nav .nav-in #navLogin{padding-inline:4px!important;white-space:nowrap!important}
+  /* English only: the wordmark leans toward the menu group instead of sitting dead centre,
+     so the CTA pill keeps a real margin at 360/320 where the English label is widest. */
+  html[lang="en"] header.nav .nav-in a.brand{
+    justify-self:start!important;margin-inline-start:8px!important;width:56px!important;max-width:56px!important;min-width:44px!important;
+  }
+  html[lang="en"] header.nav .nav-in a.brand>svg{width:56px!important}
+}
+@media(max-width:340px){
+  /* the 44px box grows toward the menu group, not toward the pill: the wordmark keeps the
+     exact position it had before the box grew, and the box's end edge lands on the wordmark's. */
+  html[lang="en"] header.nav .nav-in a.brand{
+    width:44px!important;max-width:44px!important;min-width:44px!important;
+    margin-inline-start:2px!important;justify-content:flex-end!important;
+  }
+  html[lang="en"] header.nav .nav-in a.brand>svg{width:38px!important}
+  /* English label is the widest thing in the bar; at 320 it gives up 1px of type so the
+     pill pulls back and the wordmark keeps real clearance. */
+  html[lang="en"] header.nav .nav-in #navLogin{font-size:13px!important}
+}

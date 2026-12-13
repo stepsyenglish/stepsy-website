@@ -1,0 +1,76 @@
+/* STEPSY — light-mode fixes for the public home page (v3, Dec 9 2026).
+   Three things read wrong in light mode and nothing here touches dark mode:
+   1) the nav bar was painted dark on a light page, so it looked like a slab floating
+      over the content and its icon buttons disappeared into it;
+   2) the two course cards kept their dark navy fill, and their titles (already dark
+      ink in light mode) were almost unreadable on it;
+   3) the review cards' shadow was clipped by the strip's 6px bottom padding, which
+      turned a soft shadow into a hard grey line under the strip.
+   Every rule is scoped to html.theme-light, so dark mode renders exactly as before. */
+
+/* 1. the nav is a light surface on a light page */
+html.theme-light header::before{
+  background:linear-gradient(#F4F6FC 0%,#F4F6FC 84%,rgba(244,246,252,0))
+}
+html.theme-light .wrap.nav-in{
+  background:rgba(255,255,255,.88)!important;
+  border-color:rgba(17,24,39,.10)!important;
+  box-shadow:0 10px 26px -20px rgba(17,24,39,.5),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.1);
+  backdrop-filter:blur(18px) saturate(1.1)
+}
+html.theme-light .nav-in .mn-btn,
+html.theme-light .nav-in .brand,
+html.theme-light .nav-in a,
+html.theme-light .nav-in button{color:#1B2340!important}
+html.theme-light .nav-in .btn.ghost,
+html.theme-light .nav-in .btn.sm{
+  color:#1B2340!important;
+  border-color:rgba(17,24,39,.14)!important;
+  background:rgba(255,255,255,.92)!important
+}
+html.theme-light .nav-in .btn.ghost:hover,
+html.theme-light .nav-in .btn.sm:hover,
+html.theme-light .nav-in .mn-btn:hover{
+  color:#1B2340!important;
+  border-color:rgba(17,24,39,.26)!important;
+  background:#FFFFFF!important
+}
+/* the theme switch is styled with an id in ui-fix.v1.css, so it needs the same weight */
+html.theme-light header.nav .nav-in #themeBtn{
+  color:#1B2340!important;
+  border-color:rgba(17,24,39,.16)!important;
+  background:rgba(255,255,255,.92)!important
+}
+html.theme-light header.nav .nav-in #themeBtn:hover{
+  color:#1B2340!important;
+  border-color:rgba(17,24,39,.3)!important;
+  background:#FFFFFF!important
+}
+/* the login pill keeps its accent fill, only its ring softens */
+html.theme-light header.nav .nav-in a.nav-login{
+  color:#FFFFFF!important;
+  border-color:rgba(47,79,216,.35)!important;
+  background:linear-gradient(135deg,#2f4fd8,#6b46f0)!important
+}
+
+/* 2. the course cards turn into light cards, so their titles are readable */
+html.theme-light #courses .acc{
+  background:linear-gradient(150deg,#FFFFFF,#F1F4FC)!important;
+  border-color:rgba(17,24,39,.12)!important;
+  box-shadow:0 18px 40px -30px rgba(17,24,39,.55),inset 0 1px 0 #fff!important
+}
+html.theme-light #courses .acc:hover{
+  border-color:rgba(47,79,216,.38)!important;
+  box-shadow:0 24px 48px -30px rgba(47,79,216,.5),inset 0 1px 0 #fff!important
+}
+html.theme-light #courses .acc .acc-i{border-color:rgba(17,24,39,.26)!important;color:#1B2340}
+html.theme-light #courses .acc-t small{color:#4B5563!important}
+
+/* 3. room for the review cards' shadow, and a shadow that belongs on a light page */
+html.theme-light .sx-strip{padding:10px 0 20px}
+html.theme-light .sx-card.glass{
+  border-color:rgba(17,24,39,.10)!important;
+  box-shadow:0 14px 28px -24px rgba(17,24,39,.5),inset 0 1px 0 #fff!important;
+  opacity:1
+}

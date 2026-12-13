@@ -1,0 +1,7 @@
+/* v45: the portal bar now behaves exactly like the public one.
+   On the public pages the wordmark inside the bar is hidden at the top of the
+   page and fades in as you scroll (opacity driven by --navlogo). The portal
+   always showed it, which is the one thing that made the two bars read
+   differently. Same value, same 200-400px range, same fade. Nothing else about
+   the bar changes: same items, same sizes, same gutters. */
+body.pt .nav-in .brand{opacity:var(--navlogo,0)}

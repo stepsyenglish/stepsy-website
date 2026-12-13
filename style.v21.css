@@ -1,0 +1,4 @@
+/* v21 - gold belongs to the best-deal card surface and border only; text stays neutral */
+.pr-card:has(.best:not(.ghost)) h3{color:#1b2340!important}
+.pr-card:has(.best:not(.ghost)) .pr-now b{color:#eef1fa!important}
+.pr-card:has(.best:not(.ghost)) .pr-cur{color:#eef1fa!important}

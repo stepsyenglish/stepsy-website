@@ -1,0 +1,40 @@
+/* STEPSY theme v1 - optional light mode. Default (no .theme-light on <html>) = current dark, untouched. */
+html.theme-light{--bg:#F4F6FC;--navy:#FFFFFF;--navy2:#E4E9F7;--ink:#111827;--mute:#4B5563;--glow:#2F4FD8;--glow-s:rgba(47,79,216,.10);--line:rgba(17,24,39,.14);--glass:linear-gradient(145deg,#FFFFFF,#F1F4FC)}
+html.theme-light,html.theme-light body{background:#F4F6FC;color:#111827}
+html.theme-light header::before{background:linear-gradient(#070B18 0%,#070B18 84%,rgba(7,11,24,0))}
+html.theme-light .glass{background:linear-gradient(145deg,#FFFFFF,#F2F5FD);border-color:rgba(17,24,39,.12);box-shadow:0 10px 30px rgba(17,24,39,.10),inset 0 1px 0 #fff}
+html.theme-light .wrap.nav-in{background:rgba(14,19,40,.78);border-color:rgba(223,231,255,.18)}
+html.theme-light .nav-in .mn-btn,html.theme-light .nav-in .brand,html.theme-light .nav-in a,html.theme-light .nav-in button{color:#FFFFFF}
+html.theme-light .nav-in .btn.ghost,html.theme-light .nav-in .btn.sm{color:#FFFFFF;border-color:rgba(255,255,255,.35);background:transparent}
+html.theme-light .pt-main .btn,html.theme-light .pt-main .btn.sm,html.theme-light .pt-main .btn.ghost{color:#111827;border-color:rgba(17,24,39,.28);background:rgba(17,24,39,.03)}
+html.theme-light .pt-main .btn.solid,html.theme-light .pt-main .btn.primary{color:#111827}
+html.theme-light .pt-blk,html.theme-light .pt-blk-l,html.theme-light .pt-blk-c,html.theme-light .pt-blk-b{color:#111827}
+html.theme-light .pt-blk-h{background:#FFFFFF;border-color:rgba(17,24,39,.14);color:#111827}
+html.theme-light .pt-blk-n{background:rgba(17,24,39,.07);color:#111827}
+html.theme-light .pt-in{background:#FFFFFF;border-color:rgba(17,24,39,.18);color:#111827}
+html.theme-light .pt-tab{background:rgba(47,79,216,.12);color:#111827}
+html.theme-light .pt-msg{background:rgba(47,79,216,.08);color:#1F2A44}
+html.theme-light .pt-bar{background:rgba(17,24,39,.10)}
+html.theme-light .pt-card2{background:#FFFFFF;border-color:rgba(17,24,39,.12)}
+html.theme-light .pt-eye{background:rgba(17,24,39,.06);color:#374151;border-color:rgba(17,24,39,.18)}
+html.theme-light .nb-ic{color:#1B2340}
+html.theme-light .nb-count{background:#E2564A;color:#FFFFFF}
+html.theme-light .pt-link{color:#2F4FD8}
+html.theme-light .pt-table th,html.theme-light .pt-table td,html.theme-light .pt-row{border-color:rgba(17,24,39,.12)}
+html.theme-light .pt-hint,html.theme-light .pt-sub,html.theme-light .pt-k,html.theme-light .pt-m,html.theme-light .pt-tag,html.theme-light .pt-note,html.theme-light .pt-lv{color:#4B5563}
+html.theme-light .mn-drawer{background:linear-gradient(160deg,#FFFFFF,#EDF1FA);color:#111827}
+html.theme-light .mn-drawer *{color:#111827}
+html.theme-light .mn-scrim{background:rgba(17,24,39,.35)}
+#themeToggle{font-weight:600;white-space:nowrap}
+html.theme-light .pt-main .btn,html.theme-light .pt-main button.btn,html.theme-light .pt-main a.btn,html.theme-light .pt-main .btn.ghost,html.theme-light .pt-main .btn.sm{color:#111827!important;border-color:rgba(17,24,39,.28)!important;background:rgba(17,24,39,.03)!important}
+html.theme-light .pt-main .btn.solid,html.theme-light .pt-main .btn.primary{background:#111827!important;color:#FFFFFF!important;border-color:#111827!important}
+html.theme-light .nb-ic,html.theme-light .pt-hello-btns svg{color:#1B2340!important}
+html.theme-light .pt-eye{color:#374151!important}
+/* auth/login pages (light) */
+html.theme-light .pt-card input,html.theme-light .pt-login input,html.theme-light .glass input{background:#FFFFFF!important;border-color:rgba(17,24,39,.18)!important;color:#111827!important}
+html.theme-light input::placeholder,html.theme-light textarea::placeholder{color:#6B7280!important;opacity:1!important}
+html.theme-light .glass .btn,html.theme-light .pt-card .btn,html.theme-light .pt-main .btn{color:#111827!important;border-color:rgba(17,24,39,.28)!important;background:rgba(17,24,39,.03)!important}
+html.theme-light .glass .btn:not(.ghost),html.theme-light .pt-card .btn:not(.ghost){background:#111827!important;color:#FFFFFF!important;border-color:#111827!important}
+html.theme-light .glass .btn.ghost,html.theme-light .pt-card .btn.ghost{background:transparent!important;color:#111827!important}
+html.theme-light .pt-main a{color:#1B2340!important}
+html.theme-light .mn-x{color:#111827!important}

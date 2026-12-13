@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEPSY</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico">
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;align-items:center;justify-content:center;background:#0d1020;color:#eef1fa;
+       font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:15px}
+  .box{display:flex;align-items:center;gap:10px;opacity:.9}
+  .dot{width:9px;height:9px;border-radius:50%;background:#6b8cff;animation:p 1s infinite ease-in-out}
+  @keyframes p{0%,100%{opacity:.25}50%{opacity:1}}
+</style>
+<link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
+</head>
+<body>
+<div class="box"><span class="dot"></span><span id="t">بندخّلك…</span></div>
+<script src="supabase.v2.js?v=41d8bb73"></script>
+<script>
+/* STEPSY — the page the native login POST lands on.
+   /api/login answers the form with a 303 to here plus two short-lived cookies. We take the
+   session out of them, delete them, then go to the page that matches the account's real role.
+   Nothing secret stays in the URL or in history. */
+(function () {
+  var SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
+  var SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+  var en = (document.documentElement.lang === 'en') || /(^|;)\s*stepsy_lang=en/.test(document.cookie);
+  var t = document.getElementById('t');
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; t.textContent = 'Signing you in…'; }
+
+  function get(name) {
+    var m = new RegExp('(?:^|;\\s*)' + name + '=([^;]*)').exec(document.cookie);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function clear(name) {
+    document.cookie = name + '=; Path=/; Max-Age=0; SameSite=Lax; Secure';
+  }
+  function fail() { location.replace('login.html?e=service'); }
+
+  var at = get('sy_at'), rt = get('sy_rt');
+  clear('sy_at'); clear('sy_rt');
+  if (!at || !rt) return fail();
+  if (!window.supabase || !window.supabase.createClient) return fail();
+
+  var tab = '';
+  try { tab = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
+
+  var timer = setTimeout(fail, 15000);
+  var sb = window.supabase.createClient(SB_URL, SB_KEY);
+  sb.auth.setSession({ access_token: at, refresh_token: rt }).then(function (res) {
+    var u = res && res.data && res.data.session && res.data.session.user;
+    if (!u) throw new Error('no-session');
+    return sb.from('profiles').select('role').eq('id', u.id).limit(1).then(function (p) {
+      var real = p && p.data && p.data[0] && p.data[0].role;
+      if (!real) throw new Error('no-role');
+      try {
+        if (tab && tab !== real) {
+          sessionStorage.setItem('stepsy-role-note', real + '|' + tab + '|' + (u.id || '') + '|' + Date.now());
+          var NM = en ? { student: 'a student', teacher: 'a teacher', admin: 'an admin' }
+                      : { student: 'طالب', teacher: 'مدرس', admin: 'إدارة' };
+          var PG = en ? { student: 'student', teacher: 'teacher', admin: 'admin' }
+                      : { student: 'الطالب', teacher: 'المدرس', admin: 'الإدارة' };
+          sessionStorage.setItem('stepsy-msg', en
+            ? ('This is ' + NM[real] + ' account, so we took you to the ' + PG[real] + ' page.')
+            : ('الحساب ده حساب ' + NM[real] + '، وديناك على صفحة ' + PG[real] + '.'));
+        }
+      } catch (e) {}
+      clearTimeout(timer);
+      location.replace(real === 'admin' ? 'admin.html' : (real === 'teacher' ? 'teacher.html' : 'student.html'));
+    });
+  }).catch(function () { clearTimeout(timer); fail(); });
+})();
+</script>
+</body>
+</html>

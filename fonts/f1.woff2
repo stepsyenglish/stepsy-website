@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الصفحة مش موجودة | STEPSY</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B2340">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="stylesheet" href="/style.css">
+<style>
+html,body{min-height:100%}
+body.p404{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 0}
+.p404 .wrap{width:100%}
+.p404 .hero-logo{margin:0 auto 26px}
+.p404 h1{font-size:clamp(26px,5vw,40px);margin:0 0 10px;text-align:center}
+.p404 p{color:var(--mute);text-align:center;margin:0 auto 22px;max-width:520px}
+.p404 .en{font-size:14px;opacity:.85;direction:ltr}
+.p404 .cta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.p404 .num{font-size:clamp(52px,14vw,110px);font-weight:700;line-height:1;text-align:center;color:rgba(143,162,255,.5);margin:0 0 6px;letter-spacing:-2px}
+</style>
+</head>
+<body class="p404">
+<main class="wrap">
+  <div class="hero-logo" role="img" aria-label="STEPSY - Take the next step"><i class="lb"></i><div data-logo="hero"></div></div>
+  <div class="num">404</div>
+  <h1>الصفحة دي مش موجودة</h1>
+  <p>يمكن اللينك قديم أو فيه غلطة في الكتابة. من هنا تقدر ترجع للصفحة الرئيسية وتكمل من مكانك.</p>
+  <p class="en">This page does not exist. Head back to the home page.</p>
+  <div class="cta"><a class="btn" href="/">ارجع للصفحة الرئيسية</a><a class="btn ghost" href="https://wa.me/message/Z7FOYX2NVGAII1" target="_blank" rel="noopener">تواصل معنا</a></div>
+</main>
+<script src="/logo.js"></script>
+<script>document.querySelectorAll('[data-logo]').forEach(function(e){try{e.innerHTML=window.STEPSY_LOGO(e.dataset.logo)}catch(x){}})</script>
+</body>
+</html>

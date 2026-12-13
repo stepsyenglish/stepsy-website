@@ -1,0 +1,13 @@
+/* hero fold-fit: everything down to the two CTA buttons visible without scrolling
+   on short laptop screens (1366x768 and shorter), in Arabic and English.
+   Sizes are fluid in vh, capped at the current design values, so 1440x900 and
+   taller render exactly as before and only short viewports scale down.
+   Mobile (<=800px) is untouched: this block only applies from 801px up. */
+@media (min-width:801px){
+  .hero{padding-top:min(118px,13.11vh)}
+  .hero .eyebrow{margin-bottom:min(20px,2.22vh)}
+  .hero-logo{max-width:min(620px,68.9vh);padding:min(38px,4.22vh) min(46px,5.11vh);margin-bottom:min(30px,3.33vh)}
+  .hero h1{font-size:clamp(34px,min(6.4vw,8.44vh),76px);margin-bottom:min(18px,2vh)}
+  .hero .lead{font-size:min(19px,2.11vh)}
+  .hero .cta{margin-top:min(30px,3.33vh)}
+}

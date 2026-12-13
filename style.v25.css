@@ -1,0 +1,26 @@
+/* v25 - the best-deal card is gold on its own surface.
+   The card paints itself through .pr-card::before, so the gold has to go there:
+   v19-v23 put it on the card element and the dark glass pseudo-element stayed on
+   top, which left a gold border with a bluish ring inside and a brown body.
+   Now the pseudo-element is the gold surface: no inner ring, no halo, no shadow.
+   Text flips to dark so it stays readable on gold; the badge becomes the same
+   white pill as the level chip so it does not disappear into the gold. */
+.pr-card:has(.best:not(.ghost)){
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.pr-card:has(.best:not(.ghost))::before{
+  background:linear-gradient(165deg,#ffd75e 0%,#f5c04a 55%,#e2a832 100%)!important;
+  border:1px solid rgba(255,232,170,.85)!important;
+  box-shadow:none!important;
+}
+.pr-card:has(.best:not(.ghost)):is(:hover,.touch)::before{
+  background:linear-gradient(165deg,#ffd75e 0%,#f5c04a 55%,#e2a832 100%)!important;
+  border-color:rgba(255,240,190,1)!important;
+  box-shadow:none!important;
+}
+.pr-card:has(.best:not(.ghost)) .pr-now b{color:#2a2100!important;text-shadow:none!important}
+.pr-card:has(.best:not(.ghost)) .pr-now .pr-cur{color:rgba(42,33,0,.85)!important}
+.pr-card:has(.best:not(.ghost)) .pr-old s{color:rgba(42,33,0,.60)!important;text-decoration-color:rgba(150,20,20,.7)!important}
+.pr-card:has(.best:not(.ghost)) .best{background:#fff!important;color:#1B2340!important;box-shadow:none!important}

@@ -1,0 +1,11 @@
+/* hero headline: Arabic must read like the English block.
+   At the short-laptop sizes style.v15.css shrinks the type, and the Arabic headline
+   then fitted in two lines while English stayed three, so the CTA row sat 34px higher.
+   Narrowing the Arabic measure in proportion to the font (it is capped at the current
+   design values, so 900px and taller is untouched) gives Arabic the same three headline
+   lines and the same two lead lines as English, and the buttons land at the same place.
+   English and mobile are not touched: only [dir=rtl] from 801px up. */
+@media (min-width:801px){
+  [dir=rtl] .hero h1{max-width:min(920px,102.22vh)}
+  [dir=rtl] .hero .lead{max-width:min(640px,71.11vh)}
+}

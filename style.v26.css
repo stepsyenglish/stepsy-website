@@ -1,0 +1,21 @@
+/* v26 - best-deal card: calmer amber/bronze gold, and a soft warm glow on hover/tap.
+   The gold is muted so it sits with the navy page instead of shouting: one amber
+   at three depths, no bright yellow. Text stays dark (contrast on the darkest
+   point of the gradient is about 4.6:1, and higher up the card it is over 5:1).
+   The glow is a box-shadow on the card's own surface pseudo-element, drawn
+   OUTSIDE its box: no inset, no second border, nothing painted inside the frame.
+   At rest the card is flat with no shadow. Touch devices get the same state
+   through the .touch class the site already adds on tap. */
+.pr-card:has(.best:not(.ghost))::before{
+  background:linear-gradient(165deg,#c9a250 0%,#b0863a 55%,#a2762f 100%)!important;
+  border-color:rgba(226,190,120,.38)!important;
+  box-shadow:none!important;
+}
+.pr-card:has(.best:not(.ghost)) .pr-now b{color:#171100!important}
+.pr-card:has(.best:not(.ghost)) .pr-now .pr-cur{color:#241a00!important}
+.pr-card:has(.best:not(.ghost)) .pr-old s{color:#241a00!important;text-decoration-color:rgba(140,26,26,.8)!important}
+.pr-card:has(.best:not(.ghost)):is(:hover,.touch)::before{
+  background:linear-gradient(165deg,#c9a250 0%,#b0863a 55%,#a2762f 100%)!important;
+  border-color:rgba(226,190,120,.38)!important;
+  box-shadow:0 22px 60px -14px rgba(198,146,52,.55),0 0 46px rgba(214,168,84,.28)!important;
+}

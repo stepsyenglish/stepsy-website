@@ -1,0 +1,22 @@
+/* login v1 - mobile layout for auth cards, back link, remember-email row */
+.pt-backlink{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
+.pt-backlink:hover{color:var(--ink)}
+.pt-form label.pt-remember{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;margin:0 0 14px!important;padding:0!important;background:none!important;border:0!important;font-size:14.5px!important;color:var(--mute);cursor:pointer;user-select:none}
+.pt-form label.pt-remember input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px!important;max-height:18px!important;flex:0 0 18px!important;box-sizing:border-box!important;appearance:auto!important;margin:0!important;padding:0!important;border-radius:4px!important;accent-color:#8FA2FF;cursor:pointer;box-shadow:none!important}
+.pt-form label.pt-remember span{font-size:14.5px!important;font-weight:500!important;line-height:1.3!important;color:var(--mute)!important;margin:0!important}
+@media(max-width:600px){
+  .nav{padding:0 14px}
+  .nav-in{padding-left:14px!important;padding-right:14px!important;justify-content:flex-start!important;gap:6px!important}
+  .nav-in .brand{margin-left:auto!important}
+  .nav-in .btn.sm.ghost,.nav-in .mn-btn{padding-left:9px!important;padding-right:9px!important}
+  .pt-login{padding:18px 16px!important;border-radius:22px!important;margin-top:4px}
+  .pt-login .pt-h{font-size:24px!important;margin:0 0 6px!important}
+  .pt-login .pt-sub{font-size:14.5px!important;margin:0 0 14px!important}
+  .pt-login .pt-form label{margin-bottom:9px}
+  .pt-login .pt-form input:not([type=checkbox]){padding-top:11px!important;padding-bottom:11px!important}
+  .pt-backlink{font-size:13.5px!important;margin:0 0 8px!important}
+  .pt-login .pt-hint{font-size:13px!important;margin-top:10px!important}
+  .pt-foot{margin-top:12px!important;display:flex!important;justify-content:center;gap:14px;flex-wrap:wrap}
+  .pt-roles{gap:10px!important}
+  .pt-role{padding:12px 14px!important;font-size:16px!important}
+}

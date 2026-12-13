@@ -1,0 +1,102 @@
+/* STEPSY drawer login button (v1).
+   The drawer's login row is the first item and reads as the drawer's primary
+   button instead of a plain list row: accent fill, white label, its own icon
+   chip, a soft lift. Works in the dark and light themes, LTR and RTL. */
+.mn-links a.mn-login{
+  justify-content:center;
+  min-height:54px;
+  margin:2px 0 8px;
+  padding:14px 16px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(135deg,#2f4fd8,#6b46f0);
+  color:#fff!important;
+  font-weight:800;
+  font-size:17px;
+  letter-spacing:.2px;
+  box-shadow:0 14px 28px -14px rgba(47,79,216,.9),0 0 0 1px rgba(255,255,255,.06) inset;
+  transition:transform .22s var(--ease),box-shadow .22s var(--ease),filter .22s var(--ease)
+}
+.mn-links a.mn-login .mn-ic{
+  width:32px;
+  height:32px;
+  border-radius:11px;
+  background:rgba(255,255,255,.20)!important;
+  color:#fff!important
+}
+.mn-links a.mn-login>span:not(.mn-ic){
+  flex:0 1 auto!important;
+  min-width:0;
+  text-align:center;
+  overflow:visible
+}
+.mn-links a.mn-login:hover,
+.mn-links a.mn-login:focus-visible{
+  background:linear-gradient(135deg,#2f4fd8,#6b46f0);
+  border-color:rgba(255,255,255,.34);
+  filter:brightness(1.08);
+  transform:translateY(-1px);
+  box-shadow:0 18px 32px -14px rgba(47,79,216,1),0 0 0 1px rgba(255,255,255,.10) inset
+}
+.mn-links a.mn-login.on{
+  background:linear-gradient(135deg,#2f4fd8,#6b46f0);
+  border-color:rgba(255,255,255,.34)
+}
+html.theme-light .mn-links a.mn-login{
+  border-color:rgba(47,79,216,.42);
+  box-shadow:0 14px 26px -14px rgba(47,79,216,.75),0 0 0 1px rgba(255,255,255,.10) inset
+}
+@media (prefers-reduced-motion:reduce){
+  .mn-links a.mn-login{transition:none}
+  .mn-links a.mn-login:hover,.mn-links a.mn-login:focus-visible{transform:none}
+}
+
+/* v2: the word sits in the optical centre of the button and the icon chip is pinned to the
+   inline-start edge, so the icon never pushes the label off centre. Same treatment for the
+   Home row right under it. Labels are taken out of the flex flow so their centring no longer
+   depends on the icon's width; clicks still land on the link. */
+.mn-links a.mn-login,
+.mn-links a[href="index.html"]{
+  position:relative;
+  justify-content:flex-start!important
+}
+.mn-links a.mn-login{padding-inline:14px}
+/* v3: the icon chip sat 3px from the button's inline-start edge (padding-inline was 2px), which
+   read as glued. Both the login button and the Home row under it now keep the same 14px inline
+   padding as the rest of the drawer rows, so the chip clears the edge by ~15px in AR and EN. */
+.mn-links a[href="index.html"]{padding-inline:14px}
+.mn-links a.mn-login>span:not(.mn-ic),
+.mn-links a[href="index.html"]>span:not(.mn-ic){
+  position:absolute;
+  inset-inline:0;
+  inset-block:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto!important;
+  text-align:center;
+  pointer-events:none
+}
+
+/* v4: one label column for the whole drawer.
+   Before: Home's label was absolutely centred (v2) while the plain rows sat at the row's inline
+   edge, so the list read ragged (label centres 185px vs 307–317px in AR).
+   Now every list row starts its label at the same inset — 14px row padding + 30px icon chip +
+   12px gap = 56px — and rows without an icon get that inset as padding, so all labels line up in
+   one column. Home's label goes back into the flow instead of being centred. The login button
+   keeps its own centred label on purpose: it is the drawer's primary action, not a list row. */
+.mn-links a[href="index.html"]>span:not(.mn-ic){
+  position:static!important;
+  inset:auto!important;
+  display:block!important;
+  flex:1 1 auto!important;
+  text-align:start!important;
+  pointer-events:auto!important
+}
+.mn-links a:not(.mn-login):not(:has(.mn-ic)){padding-inline-start:56px}
+
+/* v5 — one label column for every drawer row (AR/EN, desktop/mobile) */
+.mn-links a{justify-content:flex-start!important}
+.mn-links a>span:not(.mn-ic){position:static!important;flex:0 0 auto!important;text-align:start!important;margin:0!important}
+.mn-links a>.mn-ic{margin-inline-start:auto!important;flex:0 0 auto!important;order:2}
+.mn-links a{padding-inline-start:56px!important;padding-inline-end:18px!important}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="theme.v1.js?v=45a16339"></script>
+<script>try{var L=localStorage.getItem("stepsy-lang")==="en"?"en":"ar";document.documentElement.lang=L;document.documentElement.dir=L==="en"?"ltr":"rtl";}catch(e){}</script>
+
+<link rel="stylesheet" href="theme.v1.css?v=b775e8d8">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STEPSY | باسورد جديد</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="style.v5.css?v=1a52c42f">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1B2340">
+<link rel="stylesheet" href="portal.v16.css?v=4593999f">
+<link rel="stylesheet" href="header.v1.css?v=9f52ec52">
+<link rel="stylesheet" href="nav.v2.css?v=aa4719b0">
+<style>
+.pt-pwin{position:relative;display:block;width:100%}
+.pt-pwin input{width:100%;box-sizing:border-box;padding-left:64px;padding-right:64px}
+.pt-pwin .pt-eye{position:absolute;top:50%;inset-inline-start:8px;transform:translateY(-50%);margin:0;width:auto;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#9aa4c4;font:inherit;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;cursor:pointer;line-height:1.2}
+.pt-pwin .pt-eye:hover{color:#dfe6ff;border-color:rgba(143,162,255,.5)}
+</style>
+<link rel="stylesheet" href="auth.v2.css?v=f08afcf2">
+<style>
+/* the show/hide toggle must sit at the field's right edge, not stretch across it:
+   portal.v16.css pins inset-inline-end and auth.v2.css pins right, so both edges were
+   pinned and the button filled the field, leaving no room to type. */
+.pt-pwin .pt-eye{inset-inline-start:auto!important;inset-inline-end:auto!important;left:auto!important;right:8px!important;width:auto!important;min-width:52px!important;max-width:72px!important;height:32px!important;margin:0!important;padding:0 12px!important;position:absolute!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.pt-pwin input{padding-right:88px!important;padding-left:14px!important;box-sizing:border-box!important;width:100%!important}
+</style>
+<link rel="stylesheet" href="ui-fix.v1.css?v=8287eb9d">
+<link rel="stylesheet" href="light-fix.v2.css?v=94085904">
+<script src="theme-bar.v1.js?v=d01e946e"></script>
+<style>
+/* reset page: smaller card, tight field spacing, and a thin colour meter under the new-password
+   field. Scoped to #rstCard so nothing else on the site moves. */
+#rstCard{max-width:380px!important;padding:18px 18px 16px!important;border-radius:18px!important;margin-inline:auto!important}
+#rstCard .pt-h{font-size:20px!important;line-height:1.35!important;margin:0 0 2px!important}
+#rstCard .pt-sub{font-size:12.5px!important;line-height:1.55!important;margin:0 0 12px!important}
+#rstCard .pt-form{gap:9px!important;margin:0!important}
+#rstCard .pt-form label{gap:5px!important;margin:0!important;font-size:12.5px!important;line-height:1.4!important}
+#rstCard .pt-form input:not([type=checkbox]){height:44px!important;min-height:44px!important;padding:9px 12px!important;font-size:15px!important;border-radius:10px!important}
+#rstCard .btn,#rstCard button[type=submit]{height:44px!important;min-height:44px!important;font-size:15px!important;margin-top:4px!important}
+#rstCard .pwmeter{height:6px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;margin:-2px 0 0;direction:ltr}
+#rstCard .pwmeter i{display:block;height:100%;width:0;margin:0;border-radius:999px;background:rgba(255,255,255,.18);transition:width .25s ease,background .25s ease;float:left}
+#rstCard .pwmeter i.s1{background:linear-gradient(90deg,#e5484d,#f2705a)}
+#rstCard .pwmeter i.s2{background:linear-gradient(90deg,#e79422,#f5c451)}
+#rstCard .pwmeter i.s3{background:linear-gradient(90deg,#1f9d5f,#43cf8b)}
+#rstCard .pwmeta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 1px 2px;font-size:11.5px;line-height:1.4;min-height:16px}
+#rstCard .pwmeta #blab{font-weight:800}
+#rstCard .pwmeta #blab.t1{color:#ff9a9a}
+#rstCard .pwmeta #blab.t2{color:#f5c451}
+#rstCard .pwmeta #blab.t3{color:#5fe0a0}
+#rstCard .pwmeta .pwhint{color:#8b95b8}
+#rstCard .pt-msg{margin:2px 0 0!important;font-size:12.5px!important}
+#rstCard .pt-btn-row{margin-top:2px!important}
+@media (max-width:520px){
+  #rstCard{padding:15px 13px 13px!important;border-radius:16px!important}
+  #rstCard .pt-h{font-size:18.5px!important}
+  #rstCard .pwmeta{font-size:11px!important}
+}
+html.theme-light #rstCard .pwmeter{background:rgba(20,26,50,.10)}
+html.theme-light #rstCard .pwmeta .pwhint{color:#5c6685}
+</style>
+<link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
+<link rel="stylesheet" href="/eye-right.v1.css?v=8ab24ac8">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
+</head>
+<body class="pt pt-auth">
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="nav-end">
+    <button type="button" class="btn sm ghost" id="lang">EN</button>
+    </div>
+    <a href="/" class="brand" aria-label="STEPSY" data-logo="nav"></a>
+  </div>
+</header>
+
+<main class="pt-main">
+  <div class="wrap">
+    <section class="glass pt-card pt-login" id="rstCard">
+      <h1 class="pt-h" data-r="reset_h">باسورد جديد</h1>
+      <p class="pt-sub" data-r="reset_sub">اختار باسورد جديد لحسابك.</p>
+      <div id="rstBody"><p class="pt-m" data-r="loading">بنجهز الصفحة…</p></div>
+    </section>
+    <div class="pt-foot"><a href="/" data-r="foot_site">الموقع</a></div>
+  </div>
+</main>
+
+<script src="logo.v3.js?v=2b979482"></script>
+<script>try{document.querySelectorAll('[data-logo]').forEach(function(e){e.innerHTML=window.STEPSY_LOGO(e.dataset.logo)})}catch(e){}</script>
+<script src="reset.v2.js?v=d570882a"></script>
+<script src="digits.v1.js?v=02b88d84"></script>
+</body>
+</html>

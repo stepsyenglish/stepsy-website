@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- light mode follows the saved theme -->
+<script>try{if(localStorage.getItem("stepsy-theme")==="light"){document.documentElement.classList.add("theme-light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#F4F6FC")}}catch(e){}</script>
+<title>STEPSY | اختبار تحديد المستوى</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.v1.css?v=7aae023f">
+<link rel="stylesheet" href="/bundle-placement.v1.css?v=6b3a09f1">
+<style>
+:root{--bg:#070B18;--navy:#1B2340;--navy2:#141B33;--ink:#EAF0FF;--mute:#9AA7C7;--blue:#2F4FD8;--blue2:#4A6BFF;--line:rgba(223,231,255,.14);--glass:linear-gradient(145deg,rgba(27,35,64,.92),rgba(16,22,42,.92));--ok:#39C08A;--warn:#E8B34A;--bad:#E2607A}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(47,79,216,.28),transparent 70%),var(--bg)}
+a{color:var(--blue2)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-weight:800;letter-spacing:.5px;color:#fff;font-size:20px;direction:ltr}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--blue2);margin-inline-end:8px;vertical-align:middle}
+.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.home{font-size:13px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.home:hover{border-color:var(--blue2);color:#fff}
+.home svg{opacity:.85}
+a.btn,a.btn:hover,a.btn:focus{text-decoration:none}
+a.btn{display:inline-flex;align-items:center;justify-content:center}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+h1{font-size:26px;margin:0 0 8px;line-height:1.35}
+h2{font-size:20px;margin:0 0 10px}
+p.lead{color:var(--mute);font-size:15px;line-height:1.9;margin:0 0 18px}
+ul.pts{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
+ul.pts li{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px;color:#DCE4FA}
+ul.pts li b{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;width:100%;transition:transform .12s}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:6px;direction:ltr}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue2));transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:16px}
+.q{font-size:19px;line-height:1.7;margin:6px 0 18px;font-weight:600}
+.q .en{direction:ltr;display:inline-block;text-align:left;unicode-bidi:isolate}
+.unsure{display:block;width:100%;background:transparent;border:1px dashed rgba(255,255,255,.22);color:var(--muted,#9aa4b2);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;cursor:pointer;margin-top:4px}
+.unsure:hover{border-color:rgba(255,255,255,.4);color:#cfd6e0}
+.left{font-size:13px;color:var(--muted,#9aa4b2);margin:-4px 0 12px;text-align:start}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:16px;margin-bottom:10px;cursor:pointer;transition:background .12s,border-color .12s}
+.opt:hover{background:rgba(255,255,255,.09)}
+.opt.sel{border-color:var(--blue2);background:rgba(74,107,255,.18)}
+.opt .k{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.10);display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 auto}
+.opt span.t{direction:ltr;text-align:left;unicode-bidi:isolate}
+.passage{direction:ltr;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15.5px;line-height:1.85;margin-bottom:18px;color:#E4EAFB}
+.audio{display:block;margin-bottom:16px}
+.audio button{display:block;width:100%;background:rgba(74,107,255,.18);border:1px solid var(--blue2);color:#fff;border-radius:12px;padding:12px 14px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.25;cursor:pointer;white-space:nowrap;text-align:center}
+.audio button[disabled]{opacity:.55;cursor:not-allowed;border-color:var(--line);background:rgba(255,255,255,.05)}
+.audio small{display:block;margin-top:8px;color:var(--mute);font-size:12px;line-height:1.6}
+textarea{width:100%;min-height:320px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-family:inherit;font-size:15.5px;line-height:1.9;padding:14px;direction:ltr;text-align:left;resize:vertical}
+.wc{font-size:12px;color:var(--mute);margin:8px 0 16px}
+.lvl{display:block;margin:2px 0 8px}
+.lvl span{display:block;color:#fff;font-size:22px;font-weight:800;line-height:1.45}
+.lvl em{font-style:normal;color:var(--blue2)}
+.badge{display:inline-block;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.grid{display:grid;gap:10px;margin:18px 0}
+.row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.row b{font-weight:700}
+.good{color:var(--ok)}.mid{color:var(--warn)}.low{color:var(--bad)}
+.gate{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.note{font-size:12.5px;color:var(--mute);line-height:1.8;margin-top:14px}
+.hide{display:none!important}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:22px}
+@media(max-width:520px){h1{font-size:22px}.card{padding:18px}.q{font-size:17px}}
+</style>
+
+<link rel="stylesheet" href="/tap.v1.css?v=0adf6152">
+<link rel="stylesheet" href="/pwa-fix.v1.css?v=e44a3e24">
+<link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><i></i>STEPSY</div>
+    <div class="tag">اختبار تحديد المستوى</div>
+    <a class="home" href="/" aria-label="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>الرئيسية</a>
+  </div>
+  <div id="app" class="card"></div>
+  <div class="foot">STEPSY · Take the next step</div>
+</div>
+<script src="data.v3.js?v=fdb24c64"></script>
+<script src="cc.v3.js?v=26cebc0e"></script>
+<script src="sx-signup.js?v=37d40802"></script>
+<script src="placement-bank.v1.js?v=6f1ddc59"></script>
+<script src="placement.v1.js?v=daedca21"></script>
+</body>
+</html>

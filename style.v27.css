@@ -1,0 +1,27 @@
+/* v27 - best-deal card: back to a metallic gold.
+   v26 muted the gold so far that it read as mustard/brown (#c9a250 to #a2762f,
+   hue ~40 and quite dark). This keeps the same structure - the card paints
+   itself through .pr-card::before, glow only on hover/tap and only outside the
+   frame, no inset ring - and changes only the colour.
+   The gold sits in the metallic band #D4AF37 - #E5C158: all three stops are
+   hue 45-46, saturation 63-72%, lightness 52-66%, so it is lighter and purer
+   than v26 without going back to v25's bright #ffd75e. A soft white sheen
+   across the top-left corner gives it the metal look; it is a gradient, not a
+   border, so nothing is painted inside the edge. */
+.pr-card:has(.best:not(.ghost))::before{
+  background:
+    linear-gradient(150deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 46%),
+    linear-gradient(165deg,#e9c865 0%,#ddb94c 48%,#d4af37 100%)!important;
+  border-color:rgba(247,226,158,.62)!important;
+  box-shadow:none!important;
+}
+.pr-card:has(.best:not(.ghost)) .pr-now b{color:#171100!important}
+.pr-card:has(.best:not(.ghost)) .pr-now .pr-cur{color:#241a00!important}
+.pr-card:has(.best:not(.ghost)) .pr-old s{color:#241a00!important;text-decoration-color:rgba(140,26,26,.8)!important}
+.pr-card:has(.best:not(.ghost)):is(:hover,.touch)::before{
+  background:
+    linear-gradient(150deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,0) 46%),
+    linear-gradient(165deg,#e9c865 0%,#ddb94c 48%,#d4af37 100%)!important;
+  border-color:rgba(252,238,184,.82)!important;
+  box-shadow:0 22px 60px -14px rgba(198,146,52,.5),0 0 46px rgba(226,192,96,.28)!important;
+}

@@ -1,0 +1,45 @@
+/* item 18 (Ziad QA): placeholder contrast >= 4.5:1 in both themes, and clearly
+   lighter than typed text. Dark #8B97BE on #080C1B = 6.74:1, light #5F6A7D on #fff = 5.46:1 */
+html:not(.theme-light) input::placeholder,
+html:not(.theme-light) textarea::placeholder { color: #8B97BE !important; opacity: 1 !important; }
+html.theme-light input::placeholder,
+html.theme-light textarea::placeholder { color: #5F6A7D !important; opacity: 1 !important; }
+/* the signup/placement forms ship their own !important rules with a heavier
+   selector, so they are matched here at the same weight to keep one value everywhere */
+html.theme-light .signup input::placeholder,
+html.theme-light .signup textarea::placeholder,
+html.theme-light .sx-signup .signup input::placeholder,
+html.theme-light .sx-signup .signup textarea::placeholder,
+html.theme-light .pt-form input::placeholder,
+html.theme-light .pt-form textarea::placeholder { color: #5F6A7D !important; opacity: 1 !important; }
+html:not(.theme-light) .signup input::placeholder,
+html:not(.theme-light) .signup textarea::placeholder,
+html:not(.theme-light) .sx-signup .signup input::placeholder,
+html:not(.theme-light) .pt-form input::placeholder,
+html:not(.theme-light) .pt-form textarea::placeholder { color: #8B97BE !important; opacity: 1 !important; }
+/* the assistant panel keeps a dark surface in both page themes, so its composer
+   keeps the dark-theme placeholder value whatever the page theme is */
+.st-form .st-in::placeholder,
+.st-wrap .st-in::placeholder,
+html.theme-light .st-form .st-in::placeholder,
+html.theme-light .st-wrap .st-in::placeholder { color: #8B97BE !important; opacity: 1 !important; }
+/* the panel is 70% dark over a light page in light mode, which turns its field into
+   mid-grey; the field itself is painted opaque dark so placeholder and typed text
+   both read on the panel's own dark surface. The panel/theme is untouched. */
+html.theme-light .st-form .st-in,
+html.theme-light .st-form .st-in:focus { background: #151927 !important; }
+/* light page theme: the assistant panel is a dark surface by design, so in light
+   mode it is painted opaque dark and keeps its own light text; only the page-level
+   theme rules that turned it into glass over a light page are overridden here */
+html.theme-light .st-panel { background: #0B0F1E !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.theme-light .st-wrap,
+html.theme-light .st-wrap .st-head,
+html.theme-light .st-wrap .st-msg,
+html.theme-light .st-wrap .st-chip,
+html.theme-light .st-wrap .st-form,
+html.theme-light .st-wrap .st-in,
+html.theme-light .st-wrap button { color: #EEF1FA !important; }
+html.theme-light .st-wrap .st-head { background: rgba(27,35,64,0.55) !important; }
+html.theme-light .st-wrap .st-msg.st-bot { background: rgba(223,231,255,0.08) !important; }
+html.theme-light .st-wrap .st-chip { background: rgba(143,162,255,0.08) !important; }
+html.theme-light .st-wrap .st-form { background: rgba(8,12,26,0.7) !important; }

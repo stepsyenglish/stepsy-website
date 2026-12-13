@@ -1,0 +1,68 @@
+/* STEPSY - light mode for the two standalone pages (/join, /placement).
+   Scoped to html.theme-light, so the dark look these pages have today is untouched.
+   Both pages carry a tiny inline script that adds .theme-light from localStorage['stepsy-theme']. */
+html.theme-light{color-scheme:light;--bg:#F4F6FC;--navy:#fff;--navy2:#EEF1FA;--ink:#111827;--mute:#4B5563;--line:rgba(17,24,39,.14);--glass:linear-gradient(145deg,#fff,#F1F4FC);--glow:#2f4fd8;--glow-s:rgba(47,79,216,.10)}
+
+/* shared surfaces */
+html.theme-light body{background:radial-gradient(900px 500px at 50% -10%,rgba(47,79,216,.10),transparent 70%),#F4F6FC;color:#111827}
+html.theme-light a{color:#2f4fd8}
+html.theme-light .card{box-shadow:0 18px 50px rgba(17,24,39,.10)}
+
+/* /join */
+html.theme-light .join-brand{color:#111827}
+html.theme-light .join-back{color:#111827;border-color:rgba(17,24,39,.18)}
+html.theme-light .join-back:hover{color:#fff;background:#2f4fd8;border-color:#2f4fd8}
+html.theme-light .join-h1{color:#111827}
+
+/* /placement */
+html.theme-light .brand{color:#111827}
+html.theme-light .home{color:#111827;border-color:rgba(17,24,39,.18)}
+html.theme-light .home:hover{color:#fff;background:#2f4fd8;border-color:#2f4fd8}
+html.theme-light .tag{color:#4B5563;border-color:rgba(17,24,39,.16)}
+html.theme-light ul.pts li{background:#fff;border-color:rgba(17,24,39,.12);color:#1F2937}
+html.theme-light ul.pts li b{color:#111827}
+html.theme-light p.lead,html.theme-light .meta,html.theme-light .left,html.theme-light .wc,html.theme-light .note,html.theme-light .foot,html.theme-light .audio small{color:#4B5563}
+html.theme-light .bar{background:rgba(17,24,39,.10)}
+html.theme-light .q{color:#111827}
+html.theme-light .unsure{border-color:rgba(17,24,39,.25);color:#4B5563}
+html.theme-light .unsure:hover{border-color:rgba(17,24,39,.45);color:#111827}
+html.theme-light .opt{background:#fff;border-color:rgba(17,24,39,.14);color:#111827}
+html.theme-light .opt:hover{background:#F1F4FC}
+html.theme-light .opt.sel{border-color:#2f4fd8;background:rgba(47,79,216,.10)}
+html.theme-light .opt .k{background:rgba(17,24,39,.06)}
+html.theme-light .passage{background:#fff;border-color:rgba(17,24,39,.12);color:#1F2937}
+html.theme-light .audio button{background:linear-gradient(135deg,#2f4fd8,#6b46f0);border-color:transparent;color:#fff}
+html.theme-light .audio button[disabled]{background:#EEF1FA;border-color:rgba(17,24,39,.14);color:#6B7280}
+html.theme-light textarea{background:#fff;border-color:rgba(17,24,39,.18);color:#111827}
+html.theme-light .lvl span{color:#111827}
+html.theme-light .lvl em{color:#2f4fd8}
+html.theme-light .badge{background:#fff;border-color:rgba(17,24,39,.14);color:#1F2937}
+html.theme-light .row{background:#fff;border-color:rgba(17,24,39,.12);color:#1F2937}
+html.theme-light .btn{background:linear-gradient(135deg,#2f4fd8,#6b46f0);color:#fff;border-color:transparent}
+html.theme-light .btn:hover{background:linear-gradient(135deg,#2a47c6,#5f3ce0)}
+html.theme-light .btn.ghost{background:#fff;color:#111827;border:1px solid rgba(17,24,39,.18)}
+html.theme-light .btn.ghost:hover{background:#F1F4FC;color:#111827}
+html.theme-light .btn[disabled],html.theme-light .btn:disabled{background:#EEF1FA;color:#6B7280;border-color:rgba(17,24,39,.14);opacity:1}
+/* the sound-check button carries an inline transparent background, so it needs the weight */
+html.theme-light #sndchk{background:#EEF1FA!important;color:#1B2340!important;border-color:rgba(17,24,39,.14)!important}
+
+/* the signup form, shared by both pages */
+html.theme-light .sx-signup{--bg:#F4F6FC;--navy:#fff;--navy2:#EEF1FA;--ink:#111827;--mute:#4B5563;--glow:#2f4fd8;--glow-s:rgba(47,79,216,.10);--line:rgba(17,24,39,.14);--glass:linear-gradient(145deg,#fff,#F3F5FC)}
+html.theme-light .sx-signup .signup input{background:#fff;border-color:rgba(17,24,39,.18);color:#111827}
+html.theme-light .sx-signup .signup input::placeholder{color:#8A93A8}
+html.theme-light .sx-signup .signup .ccb{background:#fff;border-color:rgba(17,24,39,.18);color:#111827}
+html.theme-light .sx-signup .signup .pcw{background:#fff;border-color:rgba(17,24,39,.18)}
+html.theme-light .sx-signup .signup .pcw input{background:transparent!important;border:0!important;color:#111827}
+html.theme-light .sx-signup h3{background:rgba(47,79,216,.10);color:#1B2340}
+html.theme-light .sx-signup .signup .plc-v b{color:#111827}
+html.theme-light .sx-signup .signup .done .okp b{color:#111827}
+html.theme-light .sx-signup .signup .geo.pl-pick{background:#EEF1FA;border-color:rgba(17,24,39,.12)}
+html.theme-light .sx-signup .geo-b{color:#1B2340}
+html.theme-light .sx-signup .geo-b[aria-selected="true"],
+html.theme-light .sx-signup .signup .pl-pick .geo-b[aria-checked="true"]{background:#fff;color:#1B2340;box-shadow:0 1px 3px rgba(17,24,39,.14)}
+html.theme-light .sx-signup .btn.ghost{background:#fff;color:#111827!important;border-color:rgba(17,24,39,.18)}
+html.theme-light .sx-signup button[type="submit"],
+html.theme-light .sx-signup form.signup button[type="submit"]{background:linear-gradient(135deg,#2f4fd8,#6b46f0);color:#fff!important;border-color:transparent}
+html.theme-light .sx-signup button[type="submit"]:hover,
+html.theme-light .sx-signup form.signup button[type="submit"]:hover{background:linear-gradient(135deg,#2a47c6,#5f3ce0)}
+html.theme-light .sx-signup form.signup label.agree>input[type=checkbox]:checked{border-color:#2f4fd8;background-color:#2f4fd8}

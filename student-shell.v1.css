@@ -1,0 +1,41 @@
+/* STEPSY — student app shell.
+   Pins the bottom tab bar to the real bottom of the screen (above the cards, the footer and the
+   chat bubble) and gives the scrolling content enough padding to clear it. The portal's legacy
+   next-session bar rides directly above the tab bar instead of below it.
+   Student page only; loaded last in student.html. */
+
+@media (max-width: 719px) {
+  /* the shell owns the full screen height; drop the portal's bottom padding for its sticky bar */
+  body.sx-ready { padding-bottom: 0 !important; }
+  body.sx-ready .pt-main {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding-top: calc(104px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: 0 !important;
+  }
+  body.sx-ready .sx { height: 100% !important; min-height: 0 !important; }
+
+  /* the tab bar: fixed to the bottom of the viewport, above every other layer */
+  body.sx-ready .sx-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    margin: 0 !important;
+    z-index: 90 !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, .35);
+  }
+
+  /* the scrolling content clears the fixed bar and the next-session bar above it */
+  body.sx-ready .sx-main { padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  /* the portal's next-session bar sits directly above the tab bar, never below it */
+  body.sx-ready #stickyNext {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 80 !important;
+  }
+
+  /* the chat bubble clears both bars */
+  body.sx-ready .st-wrap { bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important; }
+}

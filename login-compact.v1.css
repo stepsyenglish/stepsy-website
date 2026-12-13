@@ -1,0 +1,33 @@
+/* login-compact v1 - the login card on /login fits on one screen.
+   login-styles.v1.css centres the card in a flex column with 86px of top padding and
+   reserves empty height for rows the portal injects later, so on a laptop-height window
+   the two buttons under the card fell below the fold. This only changes spacing on the
+   login page: no wording, no colour, no order. */
+
+body.pt-auth .pt-main{padding:76px 0 12px!important}
+body.pt-auth .pt-login{min-height:0!important;padding:14px 24px 12px!important}
+body.pt-auth .pt-form{min-height:0!important}
+body.pt-auth .pt-top{margin:0!important}
+body.pt-auth .pt-top .pt-h{font-size:24px!important;line-height:1.25!important;margin:0!important}
+body.pt-auth .pt-sub{margin:4px 0 0!important;font-size:13px!important;line-height:1.5!important}
+body.pt-auth .lp-tabs{margin:10px 0 0!important;padding:4px!important;gap:4px!important}
+body.pt-auth .lp-tab{padding:6px 10px!important;font-size:12.5px!important;min-height:0!important}
+body.pt-auth .pt-form{margin:10px 0 0!important}
+body.pt-auth .pt-form label{margin:0 0 7px!important}
+body.pt-auth .pt-form label>span{font-size:12px!important;margin:0 0 3px!important}
+body.pt-auth .pt-form input{height:40px!important;padding-top:0!important;padding-bottom:0!important}
+body.pt-auth .pt-remember{margin:0 0 8px!important;font-size:12px!important}
+body.pt-auth .pt-form .btn{height:42px!important;min-height:0!important;margin-top:2px!important}
+body.pt-auth .pt-foot{margin:10px 0 0!important}
+body.pt-auth .pt-foot a.btn{height:40px!important;min-height:0!important}
+
+@media (max-height:700px){
+  body.pt-auth .pt-main{padding:70px 0 8px!important}
+  body.pt-auth .pt-login{padding:10px 20px 10px!important}
+  body.pt-auth .pt-top .pt-h{font-size:22px!important}
+  body.pt-auth .pt-sub{font-size:12px!important}
+  body.pt-auth .pt-form label{margin:0 0 5px!important}
+  body.pt-auth .pt-form input{height:38px!important}
+  body.pt-auth .pt-form .btn{height:40px!important}
+  body.pt-auth .pt-foot a.btn{height:38px!important}
+}

@@ -1,0 +1,23 @@
+/* STEPSY install bar v1 - audit item 17b.
+   The bar keeps its fixed seat but gets thinner, and it now reserves its own height in the
+   page instead of sitting on the last content. The floating chat button moves above it. */
+#pwaBar{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))!important;gap:8px!important}
+#pwaBar>div:first-child{line-height:1.25!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+#pwaBar>div:first-child>div:first-child{font-size:13px!important;line-height:1.25!important}
+#pwaBar>div:first-child>div:last-child{font-size:11px!important;line-height:1.2!important;opacity:.72!important;margin-top:1px!important}
+#pwaBar button{min-height:44px!important;min-width:44px!important}
+#pwaBar>div:last-child{gap:6px!important}
+
+/* the chat bubble never sits under the bar */
+html.pwa-bar-on .st-wrap{bottom:calc(var(--pwa-bar-h,0px) + 12px)!important}
+html.pwa-bar-on body.sx-ready .st-wrap{bottom:calc(86px + var(--pwa-bar-h,0px) + var(--vv-inset,0px))!important}
+html.pwa-bar-on .st-panel{bottom:calc(var(--pwa-bar-h,0px) + 82px)!important}
+
+/* light theme: the bar follows the page instead of staying navy */
+html.theme-light #pwaBar{
+  background:#FFFFFF!important;color:#111827!important;
+  border-top:1px solid rgba(17,24,39,.12)!important;
+  box-shadow:0 -10px 28px rgba(17,24,39,.10)!important;
+}
+html.theme-light #pwaBar button{color:#111827!important}
+html.theme-light #pwaBar button[aria-label]{opacity:.55!important}

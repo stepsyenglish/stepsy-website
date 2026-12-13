@@ -1,0 +1,23 @@
+/* assistant-gap v1 - the floating assistant bubble (58px, 12px off the corner) sits over
+   whatever is at the bottom of a phone screen: the account tab's log-out button, the last
+   student's Present button in the attendance sheet. On phones every scroll container keeps a
+   clear band at its end so the last control can always be scrolled out from under the bubble.
+
+   The portal bundles style the body through a class (body.sx-ready, body.pt-auth) and the
+   student/teacher shell scrolls inside .sx-main, not the body, so the band goes on the real
+   scroller and is declared !important on purpose: it is page chrome, not content. Desktop is
+   untouched - the media query does all the work. */
+@media (max-width: 720px) {
+  body { padding-bottom: 96px !important; }
+  /* the student / teacher shell scrolls in .sx-main; it already carries 78px for the bottom
+     nav, so this is that 78px plus the bubble's 70px and a little air */
+  html body.sx-ready .sx-main,
+  html body.th-ready .sx-main { padding-bottom: calc(170px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+  /* sheet / drawer bodies scroll on their own, so the band goes at the end of their content */
+  .sx-panel-b,
+  .pt-modal-in,
+  .ad-panel-b,
+  .mn-drawer { padding-bottom: 104px !important; }
+  /* the save button row of a sheet keeps its own spacing above the band */
+  .sx-panel-f { padding-bottom: 8px; }
+}

@@ -1,0 +1,62 @@
+/* nav v2 — the bar keeps the same physical places in Arabic and English, and stays
+   pinned at the top while the page scrolls.
+
+   Places (identical in both languages, no mirroring):
+     left   : menu button, then the language pill
+     centre : the STEPSY wordmark (fades in on scroll, as before)
+     right  : the home button
+
+   The bar itself runs direction:ltr so the three regions are physical, not
+   start/end. Nothing inside the bar carries running Arabic text (single words
+   only), and the drawer keeps the page's own direction for its links. */
+
+/* 1. pinned while scrolling */
+header.nav{position:fixed!important;top:12px!important;left:0!important;right:0!important}
+
+/* 2. three physical regions */
+header.nav .nav-in{
+  direction:ltr!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  column-gap:10px!important;
+  align-items:center!important;
+}
+header.nav .nav-in>*{grid-row:1!important;margin:0!important;min-width:0}
+header.nav .nav-in .nav-end{
+  grid-column:1!important;
+  justify-self:start!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+header.nav .nav-in .brand{grid-column:2!important;justify-self:center!important;flex:0 0 auto!important}
+header.nav .nav-in .nav-home{grid-column:3!important;justify-self:end!important}
+
+/* menu leftmost, language next to it, in both languages */
+header.nav .nav-in .nav-end .mn-btn{order:1!important}
+header.nav .nav-in .nav-end #lang{order:2!important}
+
+/* the hamburger must keep its full 20px, it used to lose 10px to flex shrink */
+header.nav .nav-in .mn-btn svg{flex:0 0 auto}
+
+/* the light/dark switch lives in the drawer, not in the bar */
+#themeToggle{display:none!important}
+
+/* 3. the drawer and its scrim stay above the pinned bar, and the drawer slides in
+   from the left in both languages */
+.mn-drawer{
+  inset-inline-start:auto!important;
+  inset-inline-end:auto!important;
+  right:auto!important;
+  left:0!important;
+  border-left:0!important;
+  border-right:1px solid var(--line)!important;
+  transform:translateX(-100%)!important;
+}
+[dir=rtl] .mn-drawer{transform:translateX(-100%)!important}
+body.mn-open .mn-drawer,
+[dir=rtl] body.mn-open .mn-drawer{transform:none!important;visibility:visible}
+
+/* 4. the portal bar keeps the public bar's inner gutter on small screens */
+@media(max-width:800px){body.pt header.nav .nav-in{padding-inline:14px!important}}
+@media(max-width:420px){header.nav .nav-in{column-gap:6px!important}header.nav .nav-in .nav-end{gap:6px!important}}

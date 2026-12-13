@@ -1,0 +1,1410 @@
+/* portal.v41.css */
+/* STEPSY portal - Phase 0 (design preview only) */
+
+/* ---------- top bar: menu button ---------- */
+.mn-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;flex:0 0 auto;background:transparent;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff;cursor:pointer;transition:border-color .25s var(--ease),background .25s var(--ease),transform .25s var(--ease)}
+.mn-btn:hover{border-color:rgba(143,162,255,.65);background:rgba(143,162,255,.12)}
+.mn-btn:active{transform:scale(.94)}
+.mn-btn svg{display:block}
+@media(max-width:520px){.mn-btn{width:32px;height:32px}}
+
+/* ---------- drawer ---------- */
+.mn-scrim{position:fixed;inset:0;z-index:900;background:rgba(3,6,16,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .32s var(--ease)}
+body.mn-open .mn-scrim{opacity:1;pointer-events:auto}
+.mn-drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:901;width:min(88vw,370px);display:flex;flex-direction:column;gap:6px;padding:18px 18px 24px;background:linear-gradient(160deg,rgba(24,32,60,.98),rgba(8,12,26,.99));border-inline-start:1px solid var(--line);box-shadow:0 0 90px rgba(0,0,0,.6);transform:translateX(100%);transition:transform .38s var(--ease);overflow-y:auto;visibility:hidden}
+[dir=rtl] .mn-drawer{transform:translateX(-100%)}
+body.mn-open .mn-drawer{transform:none;visibility:visible}
+@media(prefers-reduced-motion:reduce){.mn-drawer,.mn-scrim{transition:none}}
+.mn-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+/* drawer logo: show the finished mark, never a mid-animation frame */
+.mn-head .brand svg *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}
+.mn-head .brand{width:132px}
+.mn-head .brand{display:block;opacity:1;color:#fff}
+.mn-x{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.mn-x:hover{border-color:rgba(143,162,255,.6)}
+.mn-links{display:flex;flex-direction:column;gap:6px}
+.mn-drawer .mn-links a{display:flex}
+.mn-links a{display:flex;align-items:center;gap:12px;padding:14px 14px;border-radius:16px;text-decoration:none;color:var(--ink);font-weight:600;font-size:17px;border:1px solid transparent;transition:background .22s var(--ease),border-color .22s var(--ease)}
+.mn-links a:hover{background:rgba(143,162,255,.12);border-color:rgba(143,162,255,.3)}
+.mn-links a.on{background:rgba(143,162,255,.16);border-color:rgba(143,162,255,.45)}
+.mn-links a .mn-ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:rgba(143,162,255,.14);color:#c9d3ff;flex:0 0 auto}
+.mn-links a.on .mn-ic{background:rgba(143,162,255,.3);color:#fff}
+.mn-links a .mn-ic svg{display:block}
+.mn-note{margin:14px 2px 0;font-size:12.5px;line-height:1.7;color:var(--mute)}
+.mn-note b{color:#c9d3ff;font-weight:600}
+.mn-foot{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mute)}
+.mn-foot span{border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+
+/* ---------- portal pages ---------- */
+body.pt{background:radial-gradient(1200px 600px at 80% -10%,#1a2347 0%,rgba(7,11,24,0) 60%),var(--bg);min-height:100vh}
+body.pt .brand{opacity:1}
+.pt-main{padding:118px 0 70px;position:relative;z-index:2}
+.pt-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:22px}
+.pt-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.02em;color:#dfe6ff;background:rgba(143,162,255,.14);border:1px solid rgba(143,162,255,.34);border-radius:999px;padding:5px 13px}
+.pt-chip i{width:7px;height:7px;border-radius:50%;background:#8FA2FF;box-shadow:0 0 10px #8FA2FF;display:block}
+.pt-h{font-size:clamp(25px,4vw,38px);line-height:1.25;margin:0 0 8px;font-weight:700}
+.pt-sub{color:var(--mute);margin:0 0 22px;font-size:16px;max-width:620px}
+.pt-card{padding:26px 26px 24px;border-radius:28px}
+.pt-login{max-width:520px}
+.pt-form{display:flex;flex-direction:column;gap:14px;margin:0 0 14px}
+.pt-form label{display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:var(--mute)}
+.pt-form input,.pt-form select,.pt-form textarea{font:inherit;font-size:16px;color:var(--ink);background:rgba(9,13,28,.72);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .2s var(--ease),box-shadow .2s var(--ease);width:100%}
+.pt-form input:focus,.pt-form select:focus,.pt-form textarea:focus{border-color:rgba(143,162,255,.65);box-shadow:0 0 0 3px rgba(143,162,255,.14)}
+.pt-form input::placeholder,.pt-form textarea::placeholder{color:#6b76a0}
+.pt-form .btn{width:100%;margin-top:4px}
+.pt-hint{margin:12px 0 0;font-size:13px;color:var(--mute);line-height:1.7}
+.pt-sec-h{font-size:clamp(20px,3vw,26px);margin:44px 0 6px;font-weight:700}
+.pt-sec-s{color:var(--mute);margin:0 0 20px;font-size:15px;max-width:680px}
+.pt-grid.eq{align-items:stretch}
+.pt-grid.eq>.pt-mini{display:flex;flex-direction:column}
+.pt-grid.eq .pt-form{flex:1}
+.pt-grid.eq .pt-form .btn{margin-top:auto}
+.pt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px;align-items:start}
+.pt-mini{padding:20px 20px 18px;border-radius:22px}
+.pt-k{display:block;font-size:12px;letter-spacing:.06em;color:var(--mute);text-transform:uppercase;margin-bottom:8px}
+.pt-v{font-size:19px;font-weight:700;line-height:1.4;margin:0 0 4px}
+.pt-m{color:var(--mute);font-size:14px;margin:0}
+.pt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(223,231,255,.08)}
+.pt-row:last-child{border-bottom:0;padding-bottom:0}
+.pt-row .pt-v{font-size:16px;margin:0}
+.pt-tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border-radius:999px;padding:3px 11px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pt-tag.ok{color:#8ff0bd;border-color:rgba(37,211,102,.45);background:rgba(37,211,102,.12)}
+.pt-tag.late{color:#ffd479;border-color:rgba(255,196,60,.45);background:rgba(255,196,60,.12)}
+.pt-tag.no{color:#ff9c9c;border-color:rgba(255,90,90,.45);background:rgba(255,90,90,.12)}
+.pt-bar{height:9px;border-radius:999px;background:rgba(223,231,255,.12);overflow:hidden;margin:12px 0 8px}
+.pt-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8FA2FF,#c9d3ff);width:0;transition:width .9s var(--ease)}
+.pt-hello{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 24px;border-radius:24px;margin-bottom:18px}
+.pt-hello h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.pt-hello p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.pt-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pt-btn-row .btn.sm{padding:7px 16px;font-size:13.5px}
+.pt-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.pt-table th,.pt-table td{text-align:start;padding:11px 10px;border-bottom:1px solid rgba(223,231,255,.09);white-space:nowrap}
+.pt-table th{font-size:12px;letter-spacing:.05em;color:var(--mute);text-transform:uppercase;font-weight:600}
+.pt-table tr:last-child td{border-bottom:0}
+.pt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pt-stars{color:#ffd479;letter-spacing:3px;font-size:17px}
+.pt-note{font-size:13px;color:var(--mute);border-inline-start:2px solid rgba(143,162,255,.5);padding-inline-start:12px;margin:16px 0 0;line-height:1.7}
+.pt-foot{margin:56px 0 0;padding-top:22px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.pt-foot a{color:#c9d3ff;text-decoration:none}
+@media(max-width:520px){
+  .pt-main{padding-top:104px}
+  .pt-card{padding:22px 18px}
+  .pt-grid{grid-template-columns:1fr}
+}
+
+/* audit fixes 2026-12-05: tables scroll instead of being cut, bigger tap targets */
+.pt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.pt-table{min-width:max-content}
+.pt-table th,.pt-table td{padding:9px 8px}
+.pt-table select{min-height:44px;max-width:170px}
+.pt-table td .pt-tag{margin-inline-start:6px}
+input[type=checkbox]{width:22px;height:22px;margin:11px;flex:0 0 auto}
+.pt-foot a{display:inline-block;padding:11px 2px}
+.mn-btn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+@media(max-width:520px){
+  .pt-table{font-size:13.5px}
+  .pt-table th,.pt-table td{padding:8px 7px}
+  .pt-table select{max-width:150px}
+}
+
+/* tap target: homework checkbox wrapped in a 44px label */
+.pt-main .hw-tap{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
+.pt-main .hw-tap input[type=checkbox]{width:22px;height:22px;margin:0}
+
+/* back to main site: clear full-width secondary button, never clipped */
+.pt-foot{margin:28px 0 0;padding:0;border-top:0;display:block}
+.pt-foot a{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 18px;border:1.5px solid rgba(201,211,255,.5);border-radius:14px;background:rgba(255,255,255,.05);color:#fff;font-size:15px;font-weight:600;text-align:center}
+.pt-foot a:hover,.pt-foot a:focus-visible{background:rgba(255,255,255,.12);border-color:#c9d3ff}
+.pt-main{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+
+/* login card centered at every width, both directions */
+.pt-login{max-width:520px;margin-inline:auto}
+
+/* native controls, restyled to the portal surface */
+.pt-main select,.pt-main input[type=date]{
+  -webkit-appearance:none;appearance:none;
+  font:inherit;font-size:15px;color:var(--ink);
+  background-color:rgba(9,13,28,.72);
+  border:1px solid var(--line);border-radius:14px;
+  padding:11px 40px 11px 14px;min-height:44px;width:100%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9d3ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:14px;
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+.pt-main select:focus,.pt-main input[type=date]:focus{outline:none;border-color:rgba(143,162,255,.65);box-shadow:0 0 0 3px rgba(143,162,255,.14)}
+[dir=rtl] .pt-main select,[dir=rtl] .pt-main input[type=date]{padding:11px 14px 11px 40px;background-position:left 14px center}
+.pt-main input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);opacity:.7;cursor:pointer}
+.pt-main input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;margin:0;flex:0 0 auto;
+  border:1.5px solid rgba(201,211,255,.55);border-radius:7px;
+  background-color:rgba(9,13,28,.72);cursor:pointer;
+  transition:background-color .2s var(--ease),border-color .2s var(--ease);
+}
+.pt-main input[type=checkbox]:checked{
+  background-color:#c9d3ff;border-color:#c9d3ff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1024' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  background-size:16px;background-position:center;background-repeat:no-repeat;
+}
+.pt-main input[type=checkbox]:focus-visible{outline:2px solid rgba(143,162,255,.85);outline-offset:2px}
+
+/* ---------- login pages: whole card fits one screen, 2026-12-05 ---------- */
+@media(min-width:721px){
+  body.pt-auth .pt-main{display:flex;align-items:center;justify-content:center;min-height:100vh;box-sizing:border-box;padding:86px 0 22px}
+  body.pt-auth .pt-main>.wrap{width:100%}
+}
+body.pt-auth .pt-card{padding:20px 24px 18px;border-radius:24px}
+body.pt-auth .pt-h{font-size:clamp(22px,2.3vw,30px);line-height:1.2;margin:0 0 6px}
+body.pt-auth .pt-sub{font-size:14.5px;line-height:1.55;margin:0 0 14px}
+body.pt-auth .pt-form{gap:11px;margin:0 0 10px}
+body.pt-auth .pt-form label{gap:5px;font-size:13px}
+body.pt-auth .pt-form input{min-height:44px;padding:10px 14px;border-radius:12px;font-size:16px}
+body.pt-auth .pt-form .btn{min-height:44px;padding:10px 26px;margin-top:2px}
+body.pt-auth .pt-hint{font-size:12.5px;line-height:1.6;margin:10px 0 0}
+body.pt-auth .pt-foot{margin:12px 0 0}
+body.pt-auth .pt-foot a{min-height:44px;padding:9px 18px;border-radius:12px}
+
+/* ---------- login message: real error state, 2026-12-05 ---------- */
+.pt-msg{display:flex;align-items:center;gap:9px;margin:10px 0 0;font-size:14px;font-weight:600;line-height:1.5;border-radius:12px;padding:9px 12px;text-align:start}
+.pt-msg svg{flex:0 0 18px}
+.pt-msg.err{color:#FF8F8F;background:rgba(255,92,92,.10);border:1px solid rgba(255,110,110,.42)}
+.pt-msg.busy{color:#C9D3FF;background:rgba(143,162,255,.10);border:1px solid rgba(143,162,255,.35)}
+.pt-msg.ok{color:#8FE0B0;background:rgba(80,200,140,.10);border:1px solid rgba(90,210,150,.35)}
+[dir=rtl] .pt-msg{flex-direction:row-reverse;text-align:right}
+.pt-login.has-err .pt-form input{border-color:rgba(255,120,120,.78)}
+.pt-login.has-err .pt-form input:focus{border-color:#FF8F8F;box-shadow:0 0 0 3px rgba(255,110,110,.18)}
+
+/* ---------- landing signup: whole form fits one screen on desktop, 2026-12-05 ---------- */
+@media(min-width:721px){
+  #signup-box.quizbox{padding:20px 22px}
+  .signup{gap:8px;margin-top:10px}
+  .signup h3{font-size:23px;line-height:1.2;margin:0}
+  .signup .sub{font-size:13.5px;line-height:1.5;margin:0}
+  .signup .fld{gap:3px}
+  .signup .pl-lbl{font-size:12.5px}
+  .signup .pl-pick .geo-b{padding:7px 18px;font-size:14px;min-height:44px}
+  .signup input{padding:10px 18px;min-height:44px;font-size:15.5px}
+  .signup .pcw{min-height:44px}
+  .signup .pcw input{padding:10px 0;min-height:44px}
+  .signup .btn{padding:10px 26px;min-height:44px;font-size:16px}
+  .signup .plc{font-size:12px;line-height:1.4;gap:1px;margin:0}
+  .signup .priv{font-size:11.5px;line-height:1.45;max-width:66ch}
+  .signup .msg{font-size:13px}
+}
+
+/* ---------- header/drawer: physical left in both languages, 2026-12-05 ---------- */
+[dir=ltr] .nav-in .mn-btn{order:-1}
+.mn-drawer{inset-inline-start:0;inset-inline-end:auto;border-inline-start:0;border-inline-end:1px solid var(--line);transform:translateX(-100%)}
+[dir=rtl] .mn-drawer{transform:translateX(-100%)}
+body.mn-open .mn-drawer{transform:none}
+
+/* ---------- header: one structure in both languages, physical left to right ---------- */
+.nav-in{direction:ltr;justify-content:flex-start;gap:8px}
+.nav-in .brand{margin-inline-start:auto;flex:0 0 auto}
+.nav-in .mn-btn,.nav-in #lang,.nav-in .nav-home{flex:0 0 auto}
+/* drawer: page navigation above the login entries */
+.mn-sep{height:1px;background:var(--line);margin:8px 6px}
+
+/* drawer anchored to the physical left in both directions (overrides the logical insets) */
+.mn-drawer{left:0;right:auto;border-left:0;border-right:1px solid var(--line);transform:translateX(-100%)}
+[dir=rtl] .mn-drawer{transform:translateX(-100%)}
+body.mn-open .mn-drawer{transform:none}
+
+/* drawer rows: every item is one full-width row of the same height, icon and label on one line */
+.mn-links{width:100%}
+.mn-links a{width:100%;box-sizing:border-box;min-height:52px;flex-wrap:nowrap;justify-content:flex-start;align-items:center}
+.mn-links a.on{width:100%}
+.mn-links a>span:not(.mn-ic){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.mn-links a.mn-sep,.mn-links .mn-sep{min-height:0}
+
+/* drawer divider: a visible hairline between the login block and the site sections */
+.mn-links .mn-sep{display:block;height:1px;min-height:0;width:100%;margin:14px 0;background:rgba(255,255,255,.10);border:0;flex:0 0 auto}
+
+/* bar: equal inner padding on both sides at every width, so the logo on the right
+   sits exactly as far from the bar edge as the menu group on the left */
+.nav-in{padding-left:18px;padding-right:18px}
+.nav-in .brand{margin-inline-end:0;flex:0 0 auto}
+@media(max-width:520px){.nav-in{padding-left:12px;padding-right:12px}}
+@media(max-width:360px){.nav-in{padding-left:10px;padding-right:10px}}
+
+/* ---------- phase 1: trust foundation ---------- */
+.pt-offline{position:fixed;inset-inline:0;top:0;z-index:950;padding:8px 14px;text-align:center;font-size:13px;font-weight:600;color:#1a1205;background:#ffd479;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.pt-hello-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pt-link{display:inline-block;margin:12px 0 0;padding:0;background:none;border:0;color:#9fb0ff;font:inherit;font-size:13.5px;font-weight:600;text-decoration:underline;cursor:pointer}
+.pt-link:hover{color:#c9d3ff}
+.pt-pwwrap{position:relative}
+.pt-pwwrap input{padding-inline-end:64px}
+.pt-eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font:inherit;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;cursor:pointer;line-height:1.2}
+.pt-eye:hover{color:#dfe6ff;border-color:rgba(143,162,255,.5)}
+
+/* modal */
+.pt-modal{position:fixed;inset:0;z-index:960;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,16,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.pt-modal[hidden]{display:none}
+.pt-modal-in{width:100%;max-width:420px;background:linear-gradient(160deg,rgba(26,34,64,.99),rgba(10,14,28,.99));border:1px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.pt-modal-in h3{margin:0 0 6px;font-size:19px}
+.pt-modal-in .pt-m{margin:0 0 12px}
+.pt-modal-in input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;padding:11px 12px}
+.pt-modal-in input:focus{outline:none;border-color:rgba(143,162,255,.65);box-shadow:0 0 0 3px rgba(143,162,255,.16)}
+.pt-modal-in .pt-btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pt-wa{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pt-wa .btn{margin-top:4px}
+
+/* first-login consent */
+.pt-consent .pt-check{display:flex;align-items:flex-start;gap:10px;margin:6px 0 16px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.pt-consent .pt-check input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:#8FA2FF}
+.pt-consent .pt-btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pt-consent .btn{width:100%}
+
+/* account panel */
+.pt-acct{margin-top:18px}
+.pt-acct .pt-form{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pt-acct .pt-form:first-of-type{border-top:0;padding-top:0}
+.pt-acct input[readonly]{opacity:.7;cursor:default}
+.pt-acct .pt-pwbar{height:5px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin:2px 0 4px}
+.pt-acct .pt-pwbar i{display:block;height:100%;width:0;border-radius:999px;transition:width .25s var(--ease),background .25s var(--ease)}
+.pt-acct .pt-pwbar i.s1{background:#ff7d7d}
+.pt-acct .pt-pwbar i.s2{background:#ffd479}
+.pt-acct .pt-pwbar i.s3{background:#4ecb8a}
+
+/* signup consent checkbox (landing) */
+form.signup .agree{display:flex;align-items:flex-start;gap:9px;margin:14px 0 4px;font-size:13.5px;line-height:1.7;color:var(--mute);cursor:pointer;text-align:start}
+form.signup .agree input{width:18px;height:18px;margin:2px 0 0;flex:0 0 auto;accent-color:#8FA2FF}
+form.signup .agree a{color:#9fb0ff;text-decoration:underline}
+form.signup .agree a:hover{color:#c9d3ff}
+
+/* phase 2 admin extras */
+.pt-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pt-in{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:13.5px;padding:7px 9px}
+.pt-in:focus{outline:none;border-color:rgba(143,162,255,.6)}
+.pt-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.pt-modal-in.pt-wide{max-width:560px}
+
+/* narrow screens: keep the status tag visible in the student payment history */
+@media (max-width:520px){
+  .pt-t-narrow th:nth-child(3),.pt-t-narrow td:nth-child(3){display:none}
+}
+
+/* student payment history: cards on mobile, table on desktop */
+.pt-pay-cards{display:none}
+.pt-pcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.pt-pcard .pt-row{margin:0;padding:3px 0}
+@media (max-width:520px){
+  .pt-pay-cards{display:block}
+  .pt-desk-only{display:none}
+}
+
+/* phase 4: level chips */
+.pt-levels{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pt-lv{font-size:12px;border-radius:999px;padding:4px 10px;border:1px solid var(--line);color:var(--mute)}
+.pt-lv.done{opacity:.5}
+.pt-lv.now{border-color:rgba(143,162,255,.7);color:#cfe0ff;background:rgba(143,162,255,.12)}
+.pt-lv.next{opacity:.85}
+
+/* phase 5: notification bell, teacher today card, session chips */
+.nb{position:relative}
+.nb-ic{font-size:10px;line-height:1;color:#cfd8ff;margin-inline-end:6px}
+.nb-count{position:absolute;top:-7px;inset-inline-end:-7px;min-width:18px;height:18px;border-radius:999px;background:#e2564a;color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 4px;font-weight:700}
+.nb-count[hidden]{display:none}
+.nb-list{max-height:52vh;overflow:auto;display:grid;gap:8px;margin:6px 0 4px}
+.nb-row{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.nb-row.unread{border-color:rgba(143,162,255,.6);background:rgba(143,162,255,.09)}
+.nb-t{margin:0 0 2px;font-weight:700;font-size:15px}
+.nb-time{font-size:12px;color:var(--mute)}
+.ts-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pt-chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pt-chip.scheduled{border-color:rgba(143,162,255,.55);color:#cfd8ff}
+.pt-chip.cancelled{border-color:rgba(226,86,74,.55);color:#ffb3ac}
+.pt-chip.postponed{border-color:rgba(255,212,121,.55);color:#ffe3a3}
+.pt-sum{margin:12px 0 6px;font-weight:700}
+.pt-alert{border-color:rgba(255,212,121,.45)}
+.lnk{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:#cfd8ff}
+@media (max-width:520px){.nb-list{max-height:46vh}.pt-chip{font-size:11px}}
+.btn.danger{border-color:rgba(226,86,74,.7);color:#ffb3ac;background:rgba(226,86,74,.08)}
+.btn.danger:hover{border-color:#e2564a;color:#fff;background:rgba(226,86,74,.2)}
+.btn.danger{background:rgba(226,86,74,.92);border-color:#ff6b5e;color:#fff;font-weight:700}
+.btn.danger:hover{background:#e2564a;border-color:#ff8b80;color:#fff}
+.btn.danger:focus-visible{outline:2px solid #ffb3ac;outline-offset:2px}
+
+/* phase 6: homework + materials */
+.pt-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pt-tab{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer;transition:background .2s var(--ease),border-color .2s var(--ease)}
+.pt-tab:hover{border-color:rgba(143,162,255,.55)}
+.pt-tab.on{background:rgba(143,162,255,.22);border-color:rgba(143,162,255,.7);font-weight:700}
+.pt-card2{border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:0 0 10px;background:rgba(255,255,255,.03)}
+.pt-card2.late{border-color:rgba(255,90,90,.55);background:rgba(255,90,90,.07)}
+.pt-card2 .pt-row{margin:0 0 6px}
+.pt-card2 .pt-row:first-child{margin:0 0 6px}
+.pt-card2 p.pt-m:last-child{margin-bottom:0}
+.pt-grade{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+.pt-grade .pt-v{font-size:20px;font-weight:800;color:#8ff0bd}
+.pt-gradeform{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.pt-lbl{display:block;margin:0 0 10px}
+.pt-lbl>span{display:block;font-size:12.5px;color:var(--mute);margin:0 0 6px}
+.pt-modal-in.wide{max-width:640px;max-height:86vh;overflow:auto}
+.pt-modal-in textarea,.pt-modal-in select{width:100%;box-sizing:border-box;font:inherit;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px 12px}
+.pt-modal-in textarea{resize:vertical}
+.pt-modal-in textarea:focus,.pt-modal-in select:focus{outline:none;border-color:rgba(143,162,255,.65);box-shadow:0 0 0 3px rgba(143,162,255,.16)}
+.pt-modal-in .pt-gradeform .pt-btn-row{margin-top:0}
+#hwList .pt-m,#matList .pt-m,#t6List .pt-m,#t6Mats .pt-m{margin:6px 0}
+#p6Student .pt-filters,#t6Mats+.pt-filters{margin:0 0 12px}
+@media(max-width:520px){.pt-modal-in{max-height:88vh;overflow:auto}.pt-tab{padding:6px 12px;font-size:13px}}
+
+/* --- v23: anchor offset under the fixed header + language button separation --- */
+.pt-sec-h{scroll-margin-top:104px}
+.pt-main > section{scroll-margin-top:104px}
+#lang{margin-inline-end:10px;border-radius:999px;padding:6px 14px;font-weight:700;letter-spacing:.4px;border-color:rgba(91,140,255,.55);color:#cfdcff}
+#lang:hover{border-color:#5b8cff;color:#fff}
+.nav .nav-home{margin-inline-start:8px;opacity:.8}
+@media (max-width:560px){
+  .pt-card2 .pt-row b{white-space:nowrap}
+}
+
+/* v67: custom file field + wide tables stacked into cards on narrow screens */
+.pt-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.pt-file-in{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pt-file-btn{cursor:pointer}
+.pt-file-name{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;max-width:100%;word-break:break-all}
+@media(max-width:559px){
+  .pt-scroll{overflow:visible}
+  table.pt-table.pt-stack{display:block;width:100%;min-width:0}
+  table.pt-table.pt-stack thead{display:none}
+  table.pt-table.pt-stack tbody{display:block}
+  table.pt-table.pt-stack tr{display:block;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+  table.pt-table.pt-stack td{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;padding:7px 0;text-align:start;width:auto}
+  table.pt-table.pt-stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:600;flex:0 0 auto}
+  table.pt-table.pt-stack td:not([data-l])::before,table.pt-table.pt-stack td[data-l=""]::before{content:none}
+  table.pt-table.pt-stack td[colspan]{justify-content:center}
+  table.pt-table.pt-stack td[colspan]::before{content:none}
+}
+
+/* v67: the fixed top bar must never cover the first block of a portal page */
+@media(max-width:520px){body:not(.pt-auth) .pt-main{padding-top:112px}}
+@media(min-width:521px){body:not(.pt-auth) .pt-main{padding-top:118px}}
+
+/* v67b: progress bar + % inside stacked cards, and no inner overflow */
+.pt-pct{font-size:13px;color:var(--mute);margin-inline-start:8px;flex:0 0 auto}
+@media(max-width:559px){
+  table.pt-table.pt-stack td{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  table.pt-table.pt-stack td .pt-bar{flex:1 1 100%;width:100%;margin:8px 0 0}
+  table.pt-table.pt-stack td .pt-btn-row{flex-wrap:wrap;justify-content:flex-end}
+  table.pt-table.pt-stack td select,table.pt-table.pt-stack td input{max-width:100%}
+  table.pt-table.pt-stack td .pt-tag{flex:0 0 auto}
+}
+
+/* password reveal: inside the field, vertically centered, RTL-aware */
+.pt-pwwrap{position:relative}
+.pt-pwin{position:relative;display:block;width:100%}
+.pt-pwin input{width:100%;box-sizing:border-box;padding-left:64px;padding-right:64px}
+.pt-pwin .pt-eye{position:absolute;top:50%;inset-inline-start:8px;inset-inline-end:auto;transform:translateY(-50%);margin:0;width:auto}
+
+/* collapsible blocks */
+.pt-blk{margin:30px 0 0}
+.pt-blk>.pt-blk-h{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:13px 16px;font:inherit;font-weight:700;font-size:clamp(16px,2.4vw,20px);color:inherit;cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
+.pt-blk>.pt-blk-h:hover{background:rgba(255,255,255,.09)}
+.pt-blk>.pt-blk-h:focus-visible{outline:2px solid #7aa2ff;outline-offset:2px}
+.pt-blk-h .pt-blk-l{flex:1 1 auto;min-width:0}
+.pt-blk-h .pt-blk-n{flex:0 0 auto;font-weight:600;font-size:13px;line-height:1;opacity:.8;background:rgba(255,255,255,.12);border-radius:999px;padding:5px 9px;min-width:12px;text-align:center}
+.pt-blk-h .pt-blk-c{flex:0 0 auto;font-size:12px;opacity:.65;transition:transform .18s ease}
+.pt-blk[data-open="1"]>.pt-blk-h .pt-blk-c{transform:rotate(180deg)}
+.pt-blk>.pt-blk-b{display:none}
+.pt-blk[data-open="1"]>.pt-blk-b{display:block}
+.pt-blk[data-open="1"]>.pt-blk-h{margin-bottom:10px}
+.pt-blk-t{display:none}
+@media (max-width:520px){.pt-blk>.pt-blk-h{padding:12px 14px;border-radius:16px}.pt-blk{margin:22px 0 0}}
+
+.pt-note{margin:10px 0 0;font-size:13px;line-height:1.5;opacity:.78}
+.nb-ic{display:inline-flex;align-items:center;justify-content:center}
+
+.rt-star{background:none;border:0;color:#d99a00;font-size:17px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:8px}
+.rt-star:hover,.rt-star:focus{background:rgba(217,154,0,.14)}
+.rt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.rt-row>span{flex:1;min-width:0;font-size:14px}
+.rt-bar-row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.rt-lb{flex:1;min-width:0;font-size:13px;opacity:.85}
+.rt-bar{flex:0 0 96px;height:8px;border-radius:99px;background:rgba(0,0,0,.09);overflow:hidden;display:block}
+.rt-bar>i{display:block;height:100%;border-radius:99px;background:currentColor}
+.rt-num{flex:0 0 34px;text-align:end;font-size:12px;opacity:.75}
+
+.mn-links a.mn-out{margin-top:8px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+
+/* team roles chips */
+.pt-role-chip{display:inline-flex;align-items:center;gap:4px;margin:0 4px 4px 0}
+.pt-x{background:transparent;border:1px solid rgba(255,255,255,.18);color:inherit;border-radius:999px;width:20px;height:20px;line-height:1;font-size:13px;cursor:pointer;padding:0}
+.pt-x:hover{border-color:#ff8a8a;color:#ff8a8a}
+
+/* role permissions editor */
+.pt-perm-role{margin:0 0 14px}
+.pt-perm-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.pt-perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
+.pt-perm{display:flex;align-items:center;gap:8px;font-size:13px}
+.pt-perm input{width:16px;height:16px}
+
+/* permission groups */
+.pt-perm-grp{margin:6px 0;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 10px}
+.pt-perm-grp>summary{cursor:pointer;font-size:13px;opacity:.9}
+.pt-perm-cnt{opacity:.6;font-size:12px;margin-inline-start:6px}
+.pt-perm-extra{background:#3a2b00;color:#ffcf70;border:1px solid #6b5200;border-radius:999px;font-size:11px;padding:0 6px}
+
+/* ===== v37: ١) هيدر ثابت بشريط صلب فالمحتوى ميتقطعش تحته  ٢) تسلسل واضح بين القسم الرئيسي والفرعي ===== */
+header.nav{background:none;padding-bottom:0}
+header.nav::before{content:"";position:absolute;left:0;right:0;top:-24px;height:calc(100% + 34px);background:linear-gradient(180deg,#070B18 0%,#070B18 84%,rgba(7,11,24,.86) 93%,rgba(7,11,24,0) 100%);z-index:0;pointer-events:none}
+header.nav .wrap.nav-in{position:relative;z-index:1}
+html{scroll-padding-top:112px}
+@media(max-width:520px){body.pt .pt-main{padding-top:124px}}
+
+/* القسم الرئيسي: أكبر وأتقل، وبيتلوّن لما يتفتح */
+.pt-blk>.pt-blk-h{font-size:clamp(17px,2.6vw,21px);font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.pt-blk[data-open="1"]>.pt-blk-h{background:rgba(122,162,255,.13);border-color:rgba(122,162,255,.34)}
+
+/* القسم الفرعي: زحزحة + شريط جانبي + خلفية وحدود وخط أصغر */
+.pt-blk>.pt-blk-b{position:relative;padding-inline-start:16px}
+.pt-blk>.pt-blk-b::before{content:"";position:absolute;inset-block:8px;inset-inline-start:4px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(122,162,255,.38),rgba(180,140,255,.16))}
+.pt-blk-b>h3,.pt-blk-b>h4{font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.2px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.pt-blk-b>h3::before,.pt-blk-b>h4::before{content:"";width:6px;height:6px;border-radius:2px;background:linear-gradient(135deg,#7aa2ff,#b48cff);flex:0 0 auto}
+.pt-blk-b .pt-card,.pt-blk-b .glass,.pt-blk-b .pt-grid.eq>div{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.06);border-radius:12px}
+.pt-blk-b .pt-blk{margin:10px 0 0 10px}
+.pt-blk-b .pt-blk>.pt-blk-h{font-size:14px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);box-shadow:none}
+.pt-blk-b .pt-blk>.pt-blk-h .pt-blk-n{font-size:11px;padding:4px 7px;background:rgba(255,255,255,.08)}
+
+/* ===== v38: كروت السكور (المدرس/الطالب) + جدول المقارنة ===== */
+.rt-hero{display:flex;align-items:center;gap:14px;margin:2px 0 12px}
+.rt-big{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.5px}
+.rt-big small{font-size:14px;font-weight:600;opacity:.6;margin-inline-start:2px}
+.rt-hero-side{display:flex;flex-direction:column;gap:4px}
+.rt-hero{flex-wrap:wrap}
+.rt-hero-side{min-width:0}
+.rt-grade{font-size:14px;font-weight:700;line-height:1.8;white-space:nowrap;padding:3px 12px;border-radius:999px;background:rgba(122,162,255,.16);border:1px solid rgba(122,162,255,.34);align-self:flex-start;max-width:100%;overflow:visible}
+.rt-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:13px}
+.rt-crit-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px}
+.rt-crit{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.rt-crit small{opacity:.6}
+.rt-crit select{font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;background:rgba(9,13,28,.72);border:1px solid var(--line);color:var(--ink)}
+@media(min-width:521px){.rt-crit-grid{grid-template-columns:1fr 1fr}}
+.ts-sc{display:flex;align-items:center;gap:8px}
+.ts-sc b{font-size:14px;min-width:26px}
+.ts-bar{flex:1 1 auto;min-width:60px;height:8px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;display:block}
+.ts-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6b8cff,#b48cff)}
+
+.rt-bar{background:rgba(255,255,255,.12)!important}
+.rt-bar>i{background:linear-gradient(90deg,#6b8cff,#b48cff)!important}
+
+/* v39: skeleton loaders */
+.pt-skel{display:block;padding:2px 0}
+.pt-skel i{display:block;height:14px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.13),rgba(255,255,255,.05));background-size:200% 100%;animation:ptSkel 1.2s ease-in-out infinite}
+.pt-skel i:nth-child(1){width:58%}
+.pt-skel i:nth-child(2){width:86%}
+.pt-skel i:nth-child(3){width:72%}
+@keyframes ptSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.pt-skel i{animation:none}}
+
+/* v40: 44px tap targets (portal pages) */
+.pt-foot a,.pt-hint a,#forgotLink,.pt-login .pt-hint a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.pt-x,.mn-x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+header .btn.sm.ghost{min-height:44px;display:inline-flex;align-items:center}
+.pt-eye,.pt-form .pt-eye{min-height:32px}
+
+/* v41: admin section search */
+.pt-adm-search{margin:0 0 14px}
+.pt-adm-search input{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;padding:0 14px;font-size:14px}
+
+/* portal.v42.css */
+/* v42: admin tables as stacked cards, role-choice page */
+.pt-table td.pt-act{display:table-cell;white-space:normal}
+.pt-table td.pt-act .btn{margin:2px}
+.pt-table.pt-gtable{min-width:0;width:100%;display:block}
+.pt-gtable thead{display:none}
+.pt-gtable tbody{display:block}
+.pt-gtable tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:14px 0;border-bottom:1px solid rgba(223,231,255,.09)}
+.pt-gtable tr:last-child{border-bottom:0}
+.pt-gtable td{display:block;padding:0;border:0;white-space:normal;min-width:0}
+.pt-gtable td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.pt-gtable td .pt-in,.pt-gtable td select{width:100%;max-width:none;box-sizing:border-box}
+.pt-gtable td.pt-act{grid-column:1/-1;display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}
+.pt-roles{display:grid;gap:12px;margin-top:22px}
+.pt-role{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:17px;text-decoration:none}
+.pt-skel-t{margin:4px 0 0;font-size:13px}
+
+/* login.v2.css */
+/* login v2 - mobile layout for auth cards, back link, remember-email row */
+.pt-backlink{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
+.pt-backlink:hover{color:var(--ink)}
+.pt-form label.pt-remember{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;font-size:14.5px!important;line-height:1.2!important;color:var(--mute);cursor:pointer;user-select:none}
+.pt-form label.pt-remember input#rememberEmail{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;flex:0 0 20px!important;box-sizing:border-box!important;-webkit-appearance:auto!important;appearance:auto!important;margin:0!important;padding:0!important;border-radius:5px!important;background:transparent!important;border:0!important;accent-color:#2F4FD8!important;cursor:pointer;box-shadow:none!important}
+.pt-form label.pt-remember span{font-size:14.5px!important;font-weight:500!important;line-height:1.3!important;color:var(--mute)!important;margin:0!important}
+@media(max-width:600px){
+  .nav{padding:0 14px}
+  .nav-in{padding-left:14px!important;padding-right:14px!important;justify-content:flex-start!important;gap:6px!important}
+  .nav-in .brand{margin-left:auto!important}
+  .nav-in .btn.sm.ghost,.nav-in .mn-btn{padding-left:9px!important;padding-right:9px!important}
+  .pt-login{padding:18px 16px!important;border-radius:22px!important;margin-top:4px}
+  .pt-login .pt-h{font-size:24px!important;margin:0 0 6px!important}
+  .pt-login .pt-sub{font-size:14.5px!important;margin:0 0 14px!important}
+  .pt-login .pt-form label{margin-bottom:9px}
+  .pt-login .pt-form input:not([type=checkbox]){padding-top:11px!important;padding-bottom:11px!important}
+  .pt-backlink{font-size:13.5px!important;margin:0 0 8px!important}
+  .pt-login .pt-hint{font-size:13px!important;margin-top:10px!important}
+  .pt-foot{margin-top:12px!important;display:flex!important;justify-content:center;gap:14px;flex-wrap:wrap}
+  .pt-roles{gap:10px!important}
+  .pt-role{padding:12px 14px!important;font-size:16px!important}
+}
+
+/* keep the forgot link inside the card and unclipped */
+.pt-login{padding-bottom:18px!important}
+.pt-login .pt-hint{margin-bottom:2px!important}
+.pt-login #forgotLink{display:inline-block!important;min-height:0!important;padding:0!important;margin:0!important;line-height:1.4!important}
+@media(max-width:600px){
+  .pt-login{padding-bottom:16px!important}
+  .pt-form label.pt-remember{margin:0 0 10px!important;font-size:14px!important}
+}
+
+/* one-screen fit for the auth page (desktop first, then mobile) */
+@media(min-width:700px){
+  .pt-login{padding:22px 26px 18px!important}
+  .pt-login .pt-h{font-size:26px!important;line-height:1.25!important;margin:0 0 4px!important}
+  .pt-login .pt-sub{font-size:14.5px!important;margin:0 0 12px!important}
+  .pt-login .pt-form label{margin-bottom:10px!important;gap:5px!important}
+  .pt-login .pt-form input:not([type=checkbox]){min-height:44px!important;padding:10px 14px!important}
+  .pt-login .pt-hint{font-size:12.5px!important;line-height:1.6!important;margin:8px 0 0!important}
+  .pt-foot{margin-top:10px!important}
+  .pt-login .pt-backlink{margin:0 0 8px!important;font-size:13.5px!important}
+}
+@media(max-width:699px){
+  .pt-login .pt-h{margin:0 0 4px!important}
+  .pt-login .pt-sub{margin:0 0 10px!important}
+  .pt-login .pt-form label{margin-bottom:9px!important}
+  .pt-login .pt-hint{font-size:12.5px!important;margin:8px 0 0!important}
+  .pt-foot{margin-top:8px!important}
+}
+/* tighter one-screen fit (desktop) */
+@media(min-width:700px){
+  .pt-login{padding:16px 24px 14px!important;margin-top:-10px!important}
+  .pt-login .pt-h{font-size:24px!important;margin:0 0 2px!important}
+  .pt-login .pt-sub{font-size:14px!important;margin:0 0 10px!important;line-height:1.6!important}
+  .pt-login .pt-form label{margin-bottom:8px!important;gap:4px!important}
+  .pt-login .pt-form input:not([type=checkbox]){min-height:42px!important;padding:9px 14px!important}
+  .pt-login .pt-hint{font-size:12px!important;line-height:1.5!important;margin:6px 0 0!important}
+  .pt-login .pt-backlink{margin:0 0 6px!important}
+  .pt-login .btn,.pt-login button[type=submit]{min-height:46px!important}
+  .pt-form label.pt-remember{margin:0 0 8px!important}
+  .pt-foot{margin-top:6px!important}
+  .pt-foot a{min-height:46px!important}
+}
+@media(min-width:700px){.pt-login{padding-bottom:22px!important}}
+/* smaller auth card so the card and what follows fit one screen */
+@media(min-width:700px){
+  .pt-login{max-width:440px!important;padding:14px 20px 16px!important}
+  .pt-login .pt-h{font-size:21px!important;margin:0 0 2px!important}
+  .pt-login .pt-sub{font-size:13px!important;line-height:1.5!important;margin:0 0 8px!important}
+  .pt-login .pt-form label{font-size:12.5px!important;margin-bottom:6px!important;gap:3px!important}
+  .pt-login .pt-form input:not([type=checkbox]){min-height:38px!important;padding:8px 12px!important;font-size:15px!important;border-radius:10px!important}
+  .pt-login .btn,.pt-login button[type=submit]{min-height:40px!important;font-size:15px!important}
+  .pt-login .pt-hint{font-size:11.5px!important;line-height:1.45!important;margin:5px 0 0!important}
+  .pt-login .pt-backlink{margin:0 0 4px!important;font-size:12.5px!important}
+  .pt-form label.pt-remember{margin:0 0 6px!important;font-size:13px!important;gap:7px!important}
+}
+
+/* short windows (desktop, height <= 820px): card sits under the header with a real gap and everything stays on one screen */
+@media(min-width:700px){
+  .pt-main{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;padding-top:98px!important}
+  .pt-login{margin-top:0!important;padding:12px 20px 12px!important}
+  .pt-login .pt-backlink{margin:0 0 5px!important;font-size:12.5px!important;line-height:1.35!important}
+  .pt-login .pt-h{font-size:20px!important;line-height:1.2!important;margin:0 0 2px!important}
+  .pt-login .pt-sub{font-size:12.5px!important;line-height:1.45!important;margin:0 0 7px!important}
+  .pt-login .pt-form label{font-size:12px!important;gap:2px!important;margin-bottom:5px!important}
+  .pt-login .pt-form input:not([type=checkbox]){height:36px!important;min-height:36px!important;max-height:36px!important;padding:4px 12px!important;font-size:14.5px!important;border-radius:9px!important}
+  .pt-form label.pt-remember{margin:0 0 6px!important;gap:7px!important}
+  .pt-form label.pt-remember span{font-size:12.5px!important}
+  .pt-login .btn,.pt-login button[type=submit]{height:38px!important;min-height:38px!important;max-height:38px!important;font-size:14.5px!important}
+  .pt-login .pt-hint{font-size:11px!important;line-height:1.4!important;margin:4px 0 0!important}
+  .pt-foot{margin-top:6px!important}
+  .pt-foot a{min-height:26px!important;font-size:12.5px!important;line-height:26px!important}
+  .pt-roles{gap:8px!important}
+  .pt-role{min-height:34px!important;padding:5px 12px!important;font-size:14.5px!important}
+}
+/* tall windows: keep the card optically centred again */
+@media(min-width:700px) and (min-height:820px){
+  .pt-main{justify-content:center!important;padding-top:86px!important}
+}
+
+/* title row: back link on the opposite side of the title, on the same line */
+.pt-login .pt-top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;margin:0 0 6px!important}
+.pt-login .pt-top .pt-h{margin:0!important;flex:1 1 auto;min-width:0}
+.pt-login .pt-top .pt-backlink{margin:0!important;flex:0 0 auto;white-space:nowrap}
+/* equal breathing room: top bar -> card  ==  card -> "back to main site" button */
+@media(min-width:700px){
+  .pt-main{padding-top:98px!important}
+  .pt-foot{margin-top:22.8px!important}
+}
+
+/* remember-email checkbox: brand square, not the native white box */
+.pt-form label.pt-remember input#rememberEmail{
+  -webkit-appearance:none!important;appearance:none!important;
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  max-width:18px!important;max-height:18px!important;flex:0 0 18px!important;box-sizing:border-box!important;
+  margin:0!important;padding:0!important;border-radius:6px!important;
+  border:1.5px solid rgba(143,162,255,.45)!important;background:rgba(10,14,30,.55)!important;
+  display:inline-grid!important;place-content:center!important;position:relative;
+  cursor:pointer;box-shadow:none!important;
+  transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;
+}
+.pt-form label.pt-remember input#rememberEmail:hover{border-color:rgba(143,162,255,.8)!important}
+.pt-form label.pt-remember input#rememberEmail:focus-visible{outline:2px solid var(--glow,#8FA2FF)!important;outline-offset:2px}
+.pt-form label.pt-remember input#rememberEmail::after{
+  content:"";width:5px;height:9px;margin-top:-2px;border:solid #0A0E1E;border-width:0 2px 2px 0;
+  transform:rotate(45deg) scale(.4);opacity:0;transition:opacity .12s ease,transform .12s ease;
+}
+.pt-form label.pt-remember input#rememberEmail:checked{
+  background:var(--glow,#8FA2FF)!important;border-color:var(--glow,#8FA2FF)!important;
+  box-shadow:0 0 0 3px rgba(143,162,255,.16)!important;
+}
+.pt-form label.pt-remember input#rememberEmail:checked::after{opacity:1;transform:rotate(45deg) scale(1)}
+html.theme-light .pt-form label.pt-remember input#rememberEmail{background:#fff!important;border-color:rgba(47,79,216,.45)!important}
+html.theme-light .pt-form label.pt-remember input#rememberEmail:checked{background:var(--glow,#2F4FD8)!important;border-color:var(--glow,#2F4FD8)!important}
+
+/* login-page.v1.css */
+/* STEPSY login page (v1) — one form, three role tabs above it.
+   Replaces the old role chooser: «دخول» goes straight to the form, and the tab only changes the
+   form's title and accent colour. Which page you land on after signing in comes from the account's
+   real role, not from the tab, so picking the wrong tab can never dead-end. */
+.pt-login .lp-tabs{
+  display:flex;
+  gap:6px;
+  margin:2px 0 16px;
+  padding:5px;
+  border-radius:14px;
+  background:rgba(143,162,255,.10);
+  border:1px solid rgba(143,162,255,.22)
+}
+.pt-login .lp-tab{
+  flex:1 1 0;
+  appearance:none;
+  border:0;
+  background:transparent;
+  color:var(--mute,#9aa4c4);
+  font:inherit;
+  font-weight:700;
+  font-size:15px;
+  line-height:1.1;
+  padding:11px 6px;
+  border-radius:11px;
+  cursor:pointer;
+  transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)
+}
+.pt-login .lp-tab:hover{color:var(--ink,#eef1fa)}
+.pt-login .lp-tab.on{
+  color:#fff;
+  background:linear-gradient(135deg,var(--lp-a,#2f4fd8),var(--lp-b,#6b46f0));
+  box-shadow:0 10px 22px -12px rgba(47,79,216,.95)
+}
+.pt-login[data-role="teacher"]{--lp-a:#6b46f0;--lp-b:#a855f7}
+.pt-login[data-role="admin"]{--lp-a:#0d9488;--lp-b:#22b8cf}
+/* the accent under the title is the only other thing the tab changes */
+.pt-login[data-role] .pt-h{position:relative;padding-bottom:12px}
+.pt-login[data-role] .pt-h::after{
+  content:"";
+  position:absolute;
+  inset-inline-start:0;
+  bottom:2px;
+  width:46px;
+  height:3px;
+  border-radius:3px;
+  background:linear-gradient(90deg,var(--lp-a,#2f4fd8),var(--lp-b,#6b46f0))
+}
+.pt-login .pt-msg{margin:12px 0 0}
+html.theme-light .pt-login .lp-tabs{background:rgba(47,79,216,.08);border-color:rgba(47,79,216,.18)}
+html.theme-light .pt-login .lp-tab{color:#5a6484}
+html.theme-light .pt-login .lp-tab.on{color:#fff}
+/* keep the whole card on one screen on phones */
+@media (max-width:700px){
+  .pt-login .lp-tabs{margin-bottom:12px}
+  .pt-login .lp-tab{font-size:14px;padding:10px 4px}
+}
+
+/* style.v13.css */
+/* style v13
+   1) auth pages: the two links under the card get the same gap as the card above, equal size
+   2) home: the nine level numbers in one row with the group labels above them, smaller course card */
+
+/* ---- 1) auth foot links ---- */
+.pt-foot{display:flex!important;flex-wrap:nowrap!important;gap:22.8px!important;justify-content:center!important;align-items:stretch!important}
+.pt-foot a{flex:1 1 0!important;width:auto!important;min-width:0!important;height:46px!important;min-height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+@media(max-width:559px){
+  .pt-foot{flex-wrap:wrap!important;gap:14px!important}
+  .pt-foot a{flex:1 1 100%!important;height:44px!important;min-height:44px!important;font-size:13.5px!important}
+}
+
+/* ---- 2) home: level picker in one row with labels above ---- */
+@media(min-width:700px){
+  #tabs{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:center!important;gap:26px!important;width:-moz-fit-content!important;width:fit-content!important;max-width:100%!important;margin:0 auto 14px!important}
+  #tabs .plan{display:grid!important;grid-template-columns:repeat(3,var(--cs))!important;--cs:40px!important;width:auto!important;gap:8px!important;justify-content:center!important;align-items:center!important}
+  #tabs .plan-name{grid-column:1/-1!important;height:auto!important;background:none!important;border:0!important;border-radius:0!important;padding:0 0 2px!important;font-size:13px!important;line-height:1.2!important;color:var(--mute)!important;white-space:nowrap!important;overflow:visible!important}
+  #tabs .plan-name span[dir="ltr"]{display:none!important}
+  #tabs .tab{width:var(--cs)!important;height:var(--cs)!important;font-size:15px!important}
+
+  /* course card sized to fill the screen without scrolling */
+  #course-box.course{padding:24px 32px!important}
+  #course-box h3{font-size:25px!important;margin:6px 0 8px!important;line-height:1.28!important}
+  #course-box .lvl{font-size:13.5px!important;padding:2px 12px!important}
+  #course-box .lv-lead{font-size:14px!important;margin:0 0 10px!important}
+  #course-box ul{margin:0!important;padding-inline-start:20px!important}
+  #course-box li{font-size:14.5px!important;line-height:1.62!important;margin:0 0 6px!important}
+  #course-box .meta{font-size:12.5px!important;margin:12px 0 0!important;padding-top:12px!important}
+  #course-box .course-cta{margin:14px 0 0!important}
+  #course-box .course-cta .btn{padding:11px 28px!important;font-size:15.5px!important;min-height:0!important;line-height:1.3!important}
+}
+
+/* tighten the courses header so the whole block fits one 742 screen */
+@media(min-width:700px){
+  #courses .eyebrow{display:none!important}
+  #courses h2{font-size:30px!important;margin:0 0 6px!important;line-height:1.2!important}
+  #courses p.sub{font-size:13.5px!important;margin:0 0 12px!important}
+  #courses .tabs{margin-bottom:12px!important}
+  #courses p.free{margin:14px 0 0!important;font-size:14px!important}
+  section.sec{scroll-margin-top:84px}
+}
+
+/* light theme: clear, readable borders (dark theme untouched) */
+html.theme-light .pt-foot a{border-color:rgba(17,24,39,.38)!important;background:#FFFFFF!important;color:#111827!important;box-shadow:0 1px 2px rgba(17,24,39,.08)!important}
+html.theme-light .pt-foot a:hover,html.theme-light .pt-foot a:focus-visible{border-color:rgba(17,24,39,.6)!important;background:#EEF2FB!important}
+html.theme-light .glass.pt-card,html.theme-light .pt-card,html.theme-light .glass{border-color:rgba(17,24,39,.22)!important}
+html.theme-light .pt-card input,html.theme-light .pt-login input,html.theme-light .glass input,html.theme-light .pt-in{border-color:rgba(17,24,39,.3)!important}
+html.theme-light .pt-role{border-color:rgba(17,24,39,.38)!important;background:#FFFFFF!important;color:#111827!important}
+html.theme-light .pt-role:hover{border-color:rgba(17,24,39,.6)!important;background:#EEF2FB!important}
+html.theme-light .pt-backlink{color:#374151!important}
+
+/* level labels: clear vertical space above the number circles, centred on their group */
+@media(min-width:700px){
+  #tabs .plan-name{margin:0 0 9px!important;padding:0!important;text-align:center!important;font-size:13px!important;line-height:1.35!important}
+  #tabs{padding-top:4px!important;margin:0 auto 18px!important}
+}
+@media(max-width:699px){
+  #tabs .plan-name{margin:0 0 7px!important;padding:0 0 1px!important;text-align:center!important;line-height:1.35!important}
+  #tabs .plan{padding-bottom:4px!important}
+}
+
+/* course card header: clear space between level badge, level title and the lead line */
+@media(min-width:700px){
+  #course-box .lvl{margin:0 0 14px!important;display:inline-block!important}
+  #course-box h3{margin:0 0 10px!important;line-height:1.3!important}
+  #course-box .lv-lead{margin:0 0 12px!important;line-height:1.6!important}
+}
+
+/* ---- 3) Advanced Conversation Course section (levels 10-12) ---- */
+/* the card's booking button must match #course-box exactly (same size, same corners, same green) */
+#adv-box .course-cta{margin:14px 0 0!important}
+#adv-box .course-cta .btn{padding:11px 28px!important;font-size:15.5px!important;min-height:0!important;line-height:1.3!important;border-radius:999px!important}
+
+/* price block for the advanced course: same cards/typography as #pricing, currency by country */
+
+/* ---- 4) courses: two product cards, each an accordion, prices inside each card ---- */
+#courses .acc-list{display:grid;gap:16px;margin:26px 0 0}
+#courses .acc{padding:0;overflow:hidden}
+#courses .acc-h{display:flex;align-items:center;gap:16px;width:100%;padding:20px 26px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+#courses .acc-t{display:block;min-width:0}
+#courses .acc-t b{display:block;font-size:21px;font-weight:700;line-height:1.3}
+#courses .acc-t small{display:block;margin-top:4px;font-size:13.5px;color:var(--mute);font-weight:600}
+#courses .acc-i{margin-inline-start:auto;flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);position:relative}
+#courses .acc-i::before,#courses .acc-i::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:1.5px;background:currentColor;transform:translateY(-50%);transition:transform .25s}
+#courses .acc-i::after{transform:translateY(-50%) rotate(90deg)}
+#courses .acc[data-open="1"] .acc-i::after{transform:translateY(-50%) rotate(0)}
+#courses .acc-b{display:none;padding:0 26px 26px}
+#courses .acc[data-open="1"] .acc-b{display:block}
+#courses .pr-toggle{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:18px 0 0;padding:12px 18px;border-radius:999px;border:1px solid rgba(143,162,255,.35);background:rgba(143,162,255,.10);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#courses .pr-toggle:hover{background:rgba(143,162,255,.18)}
+#courses .pr-x{width:12px;height:12px;position:relative;flex:0 0 12px}
+#courses .pr-x::before,#courses .pr-x::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:currentColor;transform:translateY(-50%)}
+#courses .pr-x::after{transform:translateY(-50%) rotate(90deg);transition:transform .25s}
+#courses .pr-toggle[aria-expanded="true"] .pr-x::after{transform:translateY(-50%) rotate(0)}
+#courses .pr-panel{display:none;margin-top:16px}
+#courses .pr-panel[data-open="1"]{display:block}
+#courses .pr-panel .pr-sub{margin:18px 0 0}
+#adv-price .geo-eg,#adv-price .geo-us{display:none}
+#adv-price[data-geo="eg"] .pr-grid.geo-eg{display:grid}
+#adv-price[data-geo="us"] .pr-grid.geo-us{display:grid}
+#adv-price .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:760px;margin:18px auto 0}
+@media(max-width:800px){#adv-price .pr-grid{grid-template-columns:1fr;max-width:420px}}
+@media(max-width:560px){#courses .acc-h{padding:16px 18px}#courses .acc-b{padding:0 18px 20px}}
+
+/* ---- 5) courses: stable motion, clean typography, two columns on desktop ---- */
+
+/* two product cards: side by side on desktop, stacked on mobile, tops aligned */
+#courses .acc-list{display:grid!important;align-items:start!important;gap:18px!important}
+@media(min-width:1080px){
+  #courses .acc-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* the card itself never moves: no blur repaint, no tilt, no scale */
+#courses .acc{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:linear-gradient(150deg,rgba(26,34,62,.95),rgba(14,20,38,.97))!important;
+  transform:none!important;transition:border-color .25s ease!important}
+#courses .acc:hover{box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)!important;border-color:rgba(143,162,255,.32)!important}
+
+/* nothing inside slides, scales or fades on its own while the card opens */
+#courses .acc-b .rv{opacity:1!important;transform:none!important;transition:none!important}
+#courses .acc-b .pr-card::before,
+#courses .acc-b .pr-now b,
+#courses .acc-b .pr-old s,
+#courses .acc-b .pr-card h3{transition:none!important}
+#courses .acc-b .pr-card:is(:hover,.touch)::before{transform:none!important}
+#courses .acc-b .pr-card:is(:hover,.touch) .pr-now b{transform:none!important;text-shadow:none!important}
+#courses .acc-b .pr-card:is(:hover,.touch) .pr-old s{transform:none!important}
+#courses .acc-b .pr-card:is(:hover,.touch) h3{transform:none!important}
+
+/* accordion body: height comes from JS, opacity follows the same curve */
+#courses .acc-b{display:block!important;overflow:hidden;max-height:0;opacity:0;padding:0 26px;
+  transition:max-height .3s ease-out,opacity .24s ease-out}
+#courses .acc-b::after{content:"";display:block;height:24px}
+#courses .acc[data-open="1"] .acc-b{opacity:1}
+
+/* prices panel: same behaviour, no display:none jump */
+#courses .pr-panel{display:block!important;overflow:hidden;max-height:0;opacity:0;margin-top:0;
+  transition:max-height .3s ease-out,opacity .24s ease-out,margin-top .3s ease-out}
+#courses .pr-panel[data-open="1"]{opacity:1;margin-top:16px}
+
+/* the + / - mark turns smoothly */
+#courses .acc-i::before,#courses .acc-i::after{transition:transform .3s ease-out}
+#courses .acc[data-open="1"] .acc-i::after{transform:translateY(-50%) rotate(0)}
+
+/* ---- typography: one clear scale, no tracking on Arabic, readable leading ---- */
+#courses{letter-spacing:normal!important;text-align:start}
+#courses h2,#courses h3,#courses p,#courses li,#courses small,#courses b,
+#courses .lvl,#courses .eyebrow,#courses .acc-t b,#courses .acc-t small{letter-spacing:normal!important}
+
+/* section title */
+#courses h2{font-size:clamp(24px,3.2vw,34px)!important;font-weight:800!important;line-height:1.3!important;margin:0 0 10px!important;text-align:start!important}
+#courses p.sub{font-size:15px!important;line-height:1.75!important;margin:0 0 18px!important;max-width:760px!important;text-align:start!important}
+
+/* card title + subtitle */
+#courses .acc-h{padding:20px 24px!important;gap:14px!important}
+#courses .acc-t b{font-size:20px!important;font-weight:700!important;line-height:1.35!important;white-space:nowrap!important}
+#courses .acc-t small{font-size:13px!important;font-weight:600!important;line-height:1.5!important;margin-top:5px!important;white-space:nowrap!important}
+
+/* headings inside a card */
+#courses .acc-b h3{font-size:20px!important;font-weight:700!important;line-height:1.4!important;margin:0 0 10px!important;text-align:start!important}
+#courses .acc-b .course h3{font-size:22px!important;margin:6px 0 10px!important}
+#courses .acc-b .pr-sub{font-size:17px!important;margin:22px 0 8px!important}
+#courses .acc-b p,#courses .acc-b li,#courses .acc-b .lv-lead{font-size:15px!important;line-height:1.8!important;text-align:start!important}
+#courses .acc-b .lv-lead{font-size:14.5px!important}
+#courses .acc-b bdi{unicode-bidi:isolate!important}
+
+/* price cards fit a half-width column */
+#courses .acc-b .pr-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;max-width:none!important;margin:16px 0!important}
+#courses .acc-b #adv-price .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#courses .acc-b .pr-card{padding:22px 12px 18px!important}
+#courses .acc-b .pr-now b{font-size:clamp(24px,2.4vw,32px)!important}
+#courses .acc-b .pr-old{font-size:18px!important;margin-top:8px!important}
+#courses .acc-b .pr-card h3{font-size:15px!important;padding:6px 14px!important}
+
+@media(max-width:1079px){
+  #courses .acc-b .pr-now b{font-size:clamp(26px,6vw,40px)!important}
+  #courses .acc-b .pr-old{font-size:20px!important}
+  #courses .acc-b .pr-card h3{font-size:17px!important}
+}
+@media(max-width:560px){
+  #courses .acc-h{padding:16px 18px!important}
+  #courses .acc-b{padding:0 18px}
+  #courses .acc-b::after{height:20px}
+  #courses .acc-t b{font-size:17px!important}
+  #courses .acc-t small{font-size:12px!important}
+  #courses .acc-b .pr-grid{grid-template-columns:1fr!important}
+  #courses .acc-b h3{font-size:18px!important}
+  #courses .acc-b .course h3{font-size:19px!important}
+}
+
+/* list items follow their own direction (Arabic item right, English item left) */
+#courses .acc-b ul{list-style-position:inside!important;padding-inline-start:0!important;padding-inline-end:0!important}
+#courses .acc-b li{text-align:start!important}
+
+/* Advanced Conversation: level switcher (theme-aware, clickable in both themes) + level sections */
+#adv-tabs{display:block}
+#adv-tabs .adv-lvs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;width:100%}
+#adv-tabs .adv-lv{
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  font:inherit;font-weight:700;font-size:16px;line-height:1;cursor:pointer;padding:0;margin:0;box-sizing:border-box;
+  border:1.5px solid rgba(143,162,255,.55);background:rgba(255,255,255,.05);color:#fff;
+  transition:background .25s ease,color .25s ease,border-color .25s ease,transform .15s ease,box-shadow .25s ease;
+}
+#adv-tabs .adv-lv:hover{border-color:#8fa2ff;transform:translateY(-1px)}
+#adv-tabs .adv-lv:focus-visible{outline:2px solid #8fa2ff;outline-offset:3px}
+#adv-tabs .adv-lv[aria-selected="true"]{background:#c7d2ff;border-color:#c7d2ff;color:#0b1020;box-shadow:0 6px 18px rgba(143,162,255,.28)}
+html.theme-light #adv-tabs .adv-lv{border-color:rgba(47,79,216,.35);background:rgba(47,79,216,.06);color:#111827}
+html.theme-light #adv-tabs .adv-lv:hover{border-color:#2F4FD8}
+html.theme-light #adv-tabs .adv-lv:focus-visible{outline-color:#2F4FD8}
+html.theme-light #adv-tabs .adv-lv[aria-selected="true"]{background:#2F4FD8;border-color:#2F4FD8;color:#fff;box-shadow:0 6px 18px rgba(47,79,216,.25)}
+#adv-box .lv-h{margin:16px 0 6px;font-size:13px;font-weight:700;letter-spacing:.01em;color:#a9b8ff}
+html.theme-light #adv-box .lv-h{color:#2F4FD8}
+#adv-box .lv-who{margin:0 0 2px}
+#adv-box .lv-goal{margin:0}
+
+/* auth.v2.css */
+/* auth v2 - vertical rhythm inside the login cards (login / student / teacher / admin)
+   goals: clear space between title and subtitle, between fields, between label and input,
+   between the elements (fields, remember row, submit, forgot link, hint) - and the
+   "back to main site" button still visible at 1350x742 without scrolling.
+   Loaded after login.v2.css so it wins over the earlier tightening. */
+
+/* password field: input + "show" button side by side, never overlapping */
+.pt-pwin{position:relative!important;display:block!important;width:100%!important}
+.pt-pwin input{width:100%!important;padding-right:76px!important;padding-left:14px!important;box-sizing:border-box!important}
+.pt-pwin .pt-eye{position:absolute!important;left:auto!important;right:8px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;min-width:0!important;max-width:112px!important;height:32px!important;min-height:32px!important;max-height:32px!important;margin:0!important;padding:0 12px!important;border-radius:8px!important;font-size:12.5px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:1px solid rgba(148,163,184,.45)!important;color:inherit!important;cursor:pointer}
+
+@media(min-width:700px){
+  .pt-main{padding-top:86px!important}
+  .pt-login{max-width:480px!important;padding:24px 30px 20px!important;border-radius:20px!important}
+
+  /* title row (title + back link) */
+  .pt-login .pt-top{margin:0 0 12px!important;align-items:center!important}
+  .pt-login .pt-h{font-size:25px!important;line-height:1.3!important;margin:0!important}
+  .pt-login .pt-top .pt-backlink{font-size:13px!important;line-height:1.4!important;margin:0!important}
+
+  /* subtitle */
+  .pt-login .pt-sub{font-size:14px!important;line-height:1.6!important;margin:0 0 20px!important}
+
+  /* fields: label above input, real gap between them and between fields */
+  .pt-login .pt-form label{display:flex!important;flex-direction:column!important;gap:9px!important;font-size:13px!important;line-height:1.4!important;margin:0 0 18px!important;padding:0!important;background:none!important;border:0!important}
+  .pt-login .pt-form label>span{font-size:13px!important;line-height:1.4!important}
+  .pt-login .pt-form input:not([type=checkbox]){height:46px!important;min-height:46px!important;max-height:none!important;padding:10px 14px!important;font-size:15.5px!important;line-height:1.4!important;border-radius:11px!important}
+
+  /* remember row */
+  .pt-login .pt-form label.pt-remember{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;margin:0 0 18px!important;min-height:24px!important}
+  .pt-login .pt-form label.pt-remember span{font-size:14px!important;line-height:1.4!important}
+  .pt-login .pt-form label.pt-remember input#rememberEmail{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;flex:0 0 20px!important;margin:0!important}
+
+  /* submit */
+  .pt-login .btn,.pt-login button[type=submit]{height:48px!important;min-height:48px!important;max-height:none!important;font-size:16px!important;line-height:1.2!important;margin-top:2px!important}
+
+  /* forgot link + hint */
+  .pt-login #forgotLink{display:inline-block!important;margin:14px 0 0!important;padding:0!important;min-height:0!important;font-size:14px!important;line-height:1.4!important}
+  .pt-login .pt-hint{font-size:12.5px!important;line-height:1.6!important;margin:12px 0 0!important}
+
+  /* role choice card */
+  .pt-login .pt-roles{gap:14px!important;margin-top:4px!important}
+  .pt-login .pt-role{min-height:54px!important;padding:12px 18px!important;font-size:17px!important}
+
+  /* gap to the links under the card stays equal to the card gap */
+  .pt-foot{margin-top:22.8px!important}
+}
+
+@media(max-width:699px){
+  .pt-login{padding:20px 18px 20px!important}
+  .pt-login .pt-top{margin:0 0 10px!important}
+  .pt-login .pt-h{font-size:22px!important;line-height:1.3!important;margin:0!important}
+  .pt-login .pt-sub{font-size:13.5px!important;line-height:1.6!important;margin:0 0 18px!important}
+  .pt-login .pt-form label{display:flex!important;flex-direction:column!important;gap:7px!important;font-size:12.5px!important;margin:0 0 14px!important}
+  .pt-login .pt-form input:not([type=checkbox]){height:46px!important;min-height:46px!important;max-height:none!important;padding:10px 13px!important;font-size:15px!important}
+  .pt-login .pt-form label.pt-remember{flex-direction:row!important;align-items:center!important;gap:9px!important;margin:0 0 16px!important}
+  .pt-login .btn,.pt-login button[type=submit]{height:48px!important;min-height:48px!important;font-size:15.5px!important}
+  .pt-login #forgotLink{margin:14px 0 0!important;font-size:13.5px!important}
+  .pt-login .pt-hint{margin:12px 0 0!important;font-size:12.5px!important;line-height:1.65!important}
+  .pt-login .pt-roles{gap:12px!important}
+  .pt-login .pt-role{min-height:52px!important;padding:12px 14px!important;font-size:16.5px!important}
+}
+
+/* theme.v1.css */
+/* STEPSY theme v1 - optional light mode. Default (no .theme-light on <html>) = current dark, untouched. */
+html.theme-light{--bg:#F4F6FC;--navy:#FFFFFF;--navy2:#E4E9F7;--ink:#111827;--mute:#4B5563;--glow:#2F4FD8;--glow-s:rgba(47,79,216,.10);--line:rgba(17,24,39,.14);--glass:linear-gradient(145deg,#FFFFFF,#F1F4FC)}
+html.theme-light,html.theme-light body{background:#F4F6FC;color:#111827}
+html.theme-light header::before{background:linear-gradient(#070B18 0%,#070B18 84%,rgba(7,11,24,0))}
+html.theme-light .glass{background:linear-gradient(145deg,#FFFFFF,#F2F5FD);border-color:rgba(17,24,39,.12);box-shadow:0 10px 30px rgba(17,24,39,.10),inset 0 1px 0 #fff}
+html.theme-light .wrap.nav-in{background:rgba(14,19,40,.78);border-color:rgba(223,231,255,.18)}
+html.theme-light .nav-in .mn-btn,html.theme-light .nav-in .brand,html.theme-light .nav-in a,html.theme-light .nav-in button{color:#FFFFFF}
+html.theme-light .nav-in .btn.ghost,html.theme-light .nav-in .btn.sm{color:#FFFFFF;border-color:rgba(255,255,255,.35);background:transparent}
+html.theme-light .pt-main .btn,html.theme-light .pt-main .btn.sm,html.theme-light .pt-main .btn.ghost{color:#111827;border-color:rgba(17,24,39,.28);background:rgba(17,24,39,.03)}
+html.theme-light .pt-main .btn.solid,html.theme-light .pt-main .btn.primary{color:#111827}
+html.theme-light .pt-blk,html.theme-light .pt-blk-l,html.theme-light .pt-blk-c,html.theme-light .pt-blk-b{color:#111827}
+html.theme-light .pt-blk-h{background:#FFFFFF;border-color:rgba(17,24,39,.14);color:#111827}
+html.theme-light .pt-blk-n{background:rgba(17,24,39,.07);color:#111827}
+html.theme-light .pt-in{background:#FFFFFF;border-color:rgba(17,24,39,.18);color:#111827}
+html.theme-light .pt-tab{background:rgba(47,79,216,.12);color:#111827}
+html.theme-light .pt-msg{background:rgba(47,79,216,.08);color:#1F2A44}
+html.theme-light .pt-bar{background:rgba(17,24,39,.10)}
+html.theme-light .pt-card2{background:#FFFFFF;border-color:rgba(17,24,39,.12)}
+html.theme-light .pt-eye{background:rgba(17,24,39,.06);color:#374151;border-color:rgba(17,24,39,.18)}
+html.theme-light .nb-ic{color:#1B2340}
+html.theme-light .nb-count{background:#E2564A;color:#FFFFFF}
+html.theme-light .pt-link{color:#2F4FD8}
+html.theme-light .pt-table th,html.theme-light .pt-table td,html.theme-light .pt-row{border-color:rgba(17,24,39,.12)}
+html.theme-light .pt-hint,html.theme-light .pt-sub,html.theme-light .pt-k,html.theme-light .pt-m,html.theme-light .pt-tag,html.theme-light .pt-note,html.theme-light .pt-lv{color:#4B5563}
+html.theme-light .mn-drawer{background:linear-gradient(160deg,#FFFFFF,#EDF1FA);color:#111827}
+html.theme-light .mn-drawer *{color:#111827}
+html.theme-light .mn-scrim{background:rgba(17,24,39,.35)}
+#themeToggle{font-weight:600;white-space:nowrap}
+html.theme-light .pt-main .btn,html.theme-light .pt-main button.btn,html.theme-light .pt-main a.btn,html.theme-light .pt-main .btn.ghost,html.theme-light .pt-main .btn.sm{color:#111827!important;border-color:rgba(17,24,39,.28)!important;background:rgba(17,24,39,.03)!important}
+html.theme-light .pt-main .btn.solid,html.theme-light .pt-main .btn.primary{background:#111827!important;color:#FFFFFF!important;border-color:#111827!important}
+html.theme-light .nb-ic,html.theme-light .pt-hello-btns svg{color:#1B2340!important}
+html.theme-light .pt-eye{color:#374151!important}
+/* auth/login pages (light) */
+html.theme-light .pt-card input,html.theme-light .pt-login input,html.theme-light .glass input{background:#FFFFFF!important;border-color:rgba(17,24,39,.18)!important;color:#111827!important}
+html.theme-light input::placeholder,html.theme-light textarea::placeholder{color:#6B7280!important;opacity:1!important}
+html.theme-light .glass .btn,html.theme-light .pt-card .btn,html.theme-light .pt-main .btn{color:#111827!important;border-color:rgba(17,24,39,.28)!important;background:rgba(17,24,39,.03)!important}
+html.theme-light .glass .btn:not(.ghost),html.theme-light .pt-card .btn:not(.ghost){background:#111827!important;color:#FFFFFF!important;border-color:#111827!important}
+html.theme-light .glass .btn.ghost,html.theme-light .pt-card .btn.ghost{background:transparent!important;color:#111827!important}
+html.theme-light .pt-main a{color:#1B2340!important}
+html.theme-light .mn-x{color:#111827!important}
+
+/* header.v1.css */
+/* header v1 - mobile header polish: equal side gutters, evenly grouped nav buttons */
+@media(max-width:600px){
+  .nav{padding-left:16px!important;padding-right:16px!important}
+  .nav-in{padding-left:0!important;padding-right:0!important;gap:8px!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:nowrap!important}
+  .nav-in>*{margin-left:0!important;margin-right:0!important;flex:0 0 auto!important}
+  .nav-in .brand{margin-left:auto!important;margin-right:0!important;flex:0 1 auto!important;min-width:0}
+  .nav-in .btn.sm.ghost,.nav-in .mn-btn{padding-left:10px!important;padding-right:10px!important;min-width:0}
+}
+
+/* nav.v2.css */
+/* nav v2 — the bar keeps the same physical places in Arabic and English, and stays
+   pinned at the top while the page scrolls.
+
+   Places (identical in both languages, no mirroring):
+     left   : menu button, then the language pill
+     centre : the STEPSY wordmark (fades in on scroll, as before)
+     right  : the home button
+
+   The bar itself runs direction:ltr so the three regions are physical, not
+   start/end. Nothing inside the bar carries running Arabic text (single words
+   only), and the drawer keeps the page's own direction for its links. */
+
+/* 1. pinned while scrolling */
+header.nav{position:fixed!important;top:12px!important;left:0!important;right:0!important}
+
+/* 2. three physical regions */
+header.nav .nav-in{
+  direction:ltr!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  column-gap:10px!important;
+  align-items:center!important;
+}
+header.nav .nav-in>*{grid-row:1!important;margin:0!important;min-width:0}
+header.nav .nav-in .nav-end{
+  grid-column:1!important;
+  justify-self:start!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+header.nav .nav-in .brand{grid-column:2!important;justify-self:center!important;flex:0 0 auto!important}
+header.nav .nav-in .nav-home{grid-column:3!important;justify-self:end!important}
+
+/* menu leftmost, language next to it, in both languages */
+header.nav .nav-in .nav-end .mn-btn{order:1!important}
+header.nav .nav-in .nav-end #lang{order:2!important}
+
+/* the hamburger must keep its full 20px, it used to lose 10px to flex shrink */
+header.nav .nav-in .mn-btn svg{flex:0 0 auto}
+
+/* the light/dark switch lives in the drawer, not in the bar */
+#themeToggle{display:none!important}
+
+/* 3. the drawer and its scrim stay above the pinned bar, and the drawer slides in
+   from the left in both languages */
+.mn-drawer{
+  inset-inline-start:auto!important;
+  inset-inline-end:auto!important;
+  right:auto!important;
+  left:0!important;
+  border-left:0!important;
+  border-right:1px solid var(--line)!important;
+  transform:translateX(-100%)!important;
+}
+[dir=rtl] .mn-drawer{transform:translateX(-100%)!important}
+body.mn-open .mn-drawer,
+[dir=rtl] body.mn-open .mn-drawer{transform:none!important;visibility:visible}
+
+/* 4. the portal bar keeps the public bar's inner gutter on small screens */
+@media(max-width:800px){body.pt header.nav .nav-in{padding-inline:14px!important}}
+@media(max-width:420px){header.nav .nav-in{column-gap:6px!important}header.nav .nav-in .nav-end{gap:6px!important}}
+
+/* ui-fix.v1.css */
+/* STEPSY ui fixes v1 - loaded last on every page.
+   1. light/dark switch in the top bar, next to the language pill
+   2. light mode: the "are you sure?" dialog is readable
+   3. light mode: drawer icons stay visible
+   4. the student shell's bottom bars clear the browser's own bottom toolbar */
+
+/* 1. theme switch in the bar */
+header.nav .nav-in #themeBtn{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;
+  border-radius:999px!important;border:1px solid rgba(255,255,255,.35)!important;
+  background:transparent!important;color:#FFFFFF!important;cursor:pointer;flex:0 0 auto;
+}
+header.nav .nav-in .nav-end #themeBtn{order:3!important}
+header.nav .nav-in #themeBtn svg{display:block;width:18px;height:18px}
+header.nav .nav-in #themeBtn:hover{border-color:rgba(255,255,255,.6)!important}
+@media(max-width:420px){
+  header.nav .nav-in #themeBtn{width:32px!important;height:32px!important;min-width:32px!important}
+  header.nav .nav-in #themeBtn svg{width:17px;height:17px}
+}
+
+/* 2. dialogs: readable in both modes, and every button keeps a visible label.
+   In light mode the dialog card used to stay navy while the text colour went dark
+   (#4B5563 on #0A0E1C) and the solid button was white-on-white (base .btn paints
+   background:#fff with color:var(--navy), and --navy is #FFFFFF in light mode). */
+html.theme-light .pt-modal-in,
+html.theme-light .pa1-sheet,
+html.theme-light .sx-sheet,
+html.theme-light .pa1-sheet-c{
+  background:#FFFFFF!important;border-color:rgba(17,24,39,.14)!important;
+  box-shadow:0 30px 80px rgba(17,24,39,.22)!important;color:#111827!important;
+}
+html.theme-light .pt-modal-in h2,
+html.theme-light .pt-modal-in h3,
+html.theme-light .pt-modal-in h4,
+html.theme-light .pa1-sheet h2,
+html.theme-light .pa1-sheet h3,
+html.theme-light .pa1-sheet-h h2,
+html.theme-light .sx-sheet h2,
+html.theme-light .sx-sheet h3{color:#111827!important}
+html.theme-light .pt-modal-in p,
+html.theme-light .pt-modal-in .pt-m,
+html.theme-light .pt-modal-in .pt-k,
+html.theme-light .pt-modal-in .pt-note,
+html.theme-light .pt-modal-in .pt-hint,
+html.theme-light .pt-modal-in .pt-sub,
+html.theme-light .pt-modal-in .pt-lv,
+html.theme-light .pt-modal-in .nb-t,
+html.theme-light .pt-modal-in .nb-time,
+html.theme-light .pa1-sheet p,
+html.theme-light .pa1-sheet .pt-m,
+html.theme-light .pa1-sheet .pt-k,
+html.theme-light .sx-sheet p,
+html.theme-light .sx-sheet .sx-k{color:#374151!important}
+html.theme-light .pt-modal-in .pt-v,
+html.theme-light .pt-modal-in b,
+html.theme-light .pt-modal-in strong{color:#111827!important}
+html.theme-light .pt-modal-in .pt-in,
+html.theme-light .pt-modal-in input,
+html.theme-light .pt-modal-in textarea,
+html.theme-light .pt-modal-in select,
+html.theme-light .pa1-sheet .pt-in,
+html.theme-light .pa1-sheet input,
+html.theme-light .sx-sheet input{
+  background:#FFFFFF!important;color:#111827!important;border-color:rgba(17,24,39,.18)!important;
+}
+html.theme-light .pt-modal-in .pt-msg{background:rgba(47,79,216,.08)!important;color:#1F2A44!important}
+html.theme-light .pt-modal-in .pt-row,
+html.theme-light .pt-modal-in .pt-table th,
+html.theme-light .pt-modal-in .pt-table td,
+html.theme-light .pa1-sheet .pt-row{border-color:rgba(17,24,39,.14)!important;color:#111827!important}
+html.theme-light .pt-modal-in .nb-row{border-color:rgba(17,24,39,.14)!important}
+/* solid buttons inside a dialog: dark fill, white label; ghost: transparent with dark label */
+html.theme-light .pt-modal-in .btn,
+html.theme-light .pt-modal-in button.btn,
+html.theme-light .pt-modal-in a.btn,
+html.theme-light .pa1-sheet .btn,
+html.theme-light .sx-sheet .btn,
+html.theme-light .sx-sheet button.btn{
+  background:#111827!important;color:#FFFFFF!important;border-color:#111827!important;
+}
+html.theme-light .pt-modal-in .btn.ghost,
+html.theme-light .pt-modal-in button.btn.ghost,
+html.theme-light .pt-modal-in a.btn.ghost,
+html.theme-light .pa1-sheet .btn.ghost,
+html.theme-light .sx-sheet .btn.ghost{
+  background:transparent!important;color:#111827!important;border-color:rgba(17,24,39,.32)!important;
+}
+html.theme-light .pt-modal-in .btn.danger,
+html.theme-light .pa1-sheet .btn.danger,
+html.theme-light .sx-sheet .btn.danger{background:#C23B31!important;color:#FFFFFF!important;border-color:#C23B31!important}
+/* dark mode: the white pill keeps a dark label and the card keeps light text, stated
+   explicitly so no later stylesheet can leave a label the same colour as its fill. */
+html:not(.theme-light) .pt-modal-in .btn:not(.ghost):not(.danger),
+html:not(.theme-light) .pa1-sheet .btn:not(.ghost):not(.danger),
+html:not(.theme-light) .sx-sheet .btn:not(.ghost):not(.danger){color:#0B1020!important}
+html:not(.theme-light) .pt-modal-in h2,
+html:not(.theme-light) .pt-modal-in h3,
+html:not(.theme-light) .pa1-sheet h2,
+html:not(.theme-light) .sx-sheet h2{color:#EEF1FA!important}
+html:not(.theme-light) .pt-modal-in p,
+html:not(.theme-light) .pt-modal-in .pt-m,
+html:not(.theme-light) .pt-modal-in .pt-k,
+html:not(.theme-light) .pa1-sheet .pt-m,
+html:not(.theme-light) .pa1-sheet .pt-k{color:#9AA4C4!important}
+html:not(.theme-light) .pt-modal-in .btn.ghost,
+html:not(.theme-light) .pa1-sheet .btn.ghost,
+html:not(.theme-light) .sx-sheet .btn.ghost{color:#FFFFFF!important;border-color:rgba(255,255,255,.38)!important}
+
+/* 3. light mode: drawer icons */
+html.theme-light .mn-drawer .mn-links a .mn-ic{background:rgba(47,79,216,.12)!important;color:#1B2340!important}
+html.theme-light .mn-drawer .mn-links a .mn-ic svg{color:#1B2340!important;stroke:currentColor!important}
+.mn-links a .mn-ic svg{color:inherit}
+
+/* 4. on a phone the tab bar sits under the main bar at the top of the screen, so no
+   browser toolbar can ever cover it; the next-session bar keeps the bottom on its own */
+@media(max-width:719px){
+  body.sx-ready .pt-main{height:var(--vv-h,100dvh)!important}
+  body.sx-ready .sx-nav{
+    top:calc(var(--nav-bottom,76px) + 8px)!important;
+    bottom:auto!important;
+    border-radius:0 0 16px 16px;
+    box-shadow:0 12px 26px rgba(0,0,0,.28);
+  }
+  /* content starts under the main bar and the tab bar */
+  body.sx-ready .pt-main{padding-top:calc(var(--nav-bottom,76px) + 84px + env(safe-area-inset-top,0px))!important}
+  /* the next-session bar is alone at the bottom now, lifted clear of the browser toolbar */
+  body.sx-ready #stickyNext{bottom:calc(var(--vv-inset,0px))!important;z-index:80!important}
+  body.sx-ready .sx-main{padding-bottom:calc(78px + var(--vv-inset,0px) + env(safe-area-inset-bottom,0px))!important}
+  body.sx-ready .st-wrap{bottom:calc(86px + var(--vv-inset,0px))!important}
+}
+
+/* 5. the student shell scrolls inside .sx-main, so window.scrollY stays 0 and the
+   bar's wordmark (faded in by --navlogo) never appears; show it on the shell. */
+body.sx-ready header.nav .brand{opacity:1!important}
+
+/* 6. on a phone the bar has four controls on the left (menu, language, theme) plus the
+   wordmark in the centre; keep them from touching by tightening the row and the wordmark */
+@media(max-width:480px){
+  header.nav .nav-in{column-gap:6px!important;grid-template-columns:auto minmax(0,1fr) auto!important}
+  header.nav .nav-in .nav-end{gap:6px!important}
+  header.nav .nav-in #themeBtn{width:30px!important;height:30px!important;min-width:30px!important}
+  header.nav .nav-in #themeBtn svg{width:16px;height:16px}
+  /* the wordmark centres in the space that is actually free, not in the whole bar */
+  header.nav .nav-in .brand{width:auto!important;max-width:104px!important;min-width:0!important;justify-self:center!important}
+}
+
+/* light-fix.v2.css */
+/* STEPSY light mode fixes v1 - public site (index, legal, policy, login, reset).
+   Loaded last on the page. Dark mode is untouched: every rule is scoped to html.theme-light.
+
+   Why: the public pages were designed dark and paint their text with literal white
+   (#fff / rgba(255,255,255,.x)) instead of the theme variables, so switching to the
+   light background left whole blocks white-on-white: the two hero buttons, the
+   animated wordmark, the three stat bubbles, the unselected tabs, every quiz answer,
+   the sign-up heading, the country picker and the social buttons. */
+
+/* ---------- hero ---------- */
+html.theme-light #heroLogo{color:#1B2340}                     /* the wordmark is currentColor */
+html.theme-light .cta a.btn{
+  background:#1B2340!important;color:#FFFFFF!important;border-color:#1B2340!important;
+  box-shadow:0 10px 26px rgba(27,35,64,.22)!important;
+}
+html.theme-light .cta a.btn.ghost{
+  background:transparent!important;color:#111827!important;border-color:rgba(17,24,39,.30)!important;
+  box-shadow:none!important;
+}
+html.theme-light .cta a.btn.ghost:hover{border-color:rgba(17,24,39,.55)!important}
+/* the four "how it works" cards carry a dark gradient surface; on the light page that
+   turned into four dark blocks with dark text inside them */
+html.theme-light .feat{
+  background-image:none!important;background:#FFFFFF!important;
+  border-color:rgba(17,24,39,.10)!important;box-shadow:0 8px 24px rgba(17,24,39,.07)!important;
+}
+html.theme-light .feat .num{color:#6B7488!important}
+html.theme-light .feat b{color:#111827}
+html.theme-light .feat small{color:#4B5563}
+
+/* ---------- stat bubbles ---------- */
+html.theme-light .stats b,
+html.theme-light .stats b span,
+html.theme-light .stats .count,
+html.theme-light .stats .unit{color:#111827!important}
+html.theme-light .stats .st-sub{color:#4B5563!important}
+html.theme-light .stats .certs{color:#374151!important}
+html.theme-light .stats .st-extra{color:#4B5563!important}
+
+/* ---------- tabs (courses levels, pricing plans, geo) ---------- */
+html.theme-light .tab[aria-selected="false"],
+html.theme-light .geo-b[aria-selected="false"]{
+  color:#111827!important;background:transparent!important;border-color:rgba(17,24,39,.22)!important;
+}
+html.theme-light .tab[aria-selected="true"]{
+  background:#2F57C8!important;color:#FFFFFF!important;border-color:#2F57C8!important;
+}
+html.theme-light .geo-b[aria-selected="true"]{
+  background:#FFFFFF!important;color:#1B2340!important;border-color:#1B2340!important;
+}
+
+/* ---------- level test ---------- */
+html.theme-light #quiz .opt{
+  color:#111827!important;background:#FFFFFF!important;border-color:rgba(17,24,39,.16)!important;
+  box-shadow:0 1px 2px rgba(17,24,39,.05);
+}
+html.theme-light #quiz .opt:hover{border-color:rgba(47,87,200,.65)!important}
+html.theme-light #quiz .opt.is-ok{border-color:#12855A!important;background:rgba(18,133,90,.10)!important;color:#0B5B3D!important}
+html.theme-light #quiz .opt.is-no{border-color:#C23B31!important;background:rgba(194,59,49,.08)!important;color:#8E2A22!important}
+html.theme-light #quiz .q-meta{color:#4B5563!important}
+html.theme-light #quiz .btn{color:#111827!important;border-color:rgba(17,24,39,.28)!important;background:transparent!important}
+html.theme-light #quiz #next{background:#1B2340!important;color:#FFFFFF!important;border-color:#1B2340!important}
+html.theme-light #quiz #next:disabled{background:rgba(17,24,39,.10)!important;color:rgba(17,24,39,.68)!important;border-color:transparent!important}
+
+/* ---------- reviews ---------- */
+html.theme-light .review blockquote{color:#1F2937!important}
+html.theme-light .review::after{background:rgba(27,35,64,.10)!important}
+html.theme-light .review figcaption,
+html.theme-light .review .rv-by{color:#4B5563!important}
+
+/* ---------- sign-up form ---------- */
+html.theme-light .signup h3{
+  color:#111827!important;background:rgba(47,79,216,.08)!important;border-color:rgba(47,79,216,.22)!important;
+}
+html.theme-light .signup .agree a{color:#2F4FD8!important}
+html.theme-light .signup input::placeholder{color:#6B7280!important}
+html.theme-light .ccb{
+  color:#111827!important;background:#FFFFFF!important;border-color:rgba(17,24,39,.18)!important;
+}
+html.theme-light .ccb .ccf,
+html.theme-light .ccb .ccd{color:#111827!important}
+
+/* ---------- social row + whatsapp ---------- */
+html.theme-light #soc-row a.btn,
+html.theme-light #soc-row .btn.ghost{
+  color:#111827!important;border-color:rgba(17,24,39,.22)!important;background:transparent!important;
+}
+html.theme-light #soc-row a.btn:hover{border-color:rgba(17,24,39,.5)!important}
+/* white on WhatsApp green is 1.98:1; keep the green, darken the label instead */
+html.theme-light .btn.wa{background:#25D366!important;color:#06301B!important;border-color:#25D366!important}
+html.theme-light .btn.wa svg,
+html.theme-light .btn.wa span{color:#06301B!important}
+html.theme-light .btn.wa:hover{background:#1FBE5A!important}
+
+/* ---------- footer / legal ---------- */
+html.theme-light .foot,
+html.theme-light #foot-copy,
+html.theme-light #foot-line{color:#4B5563!important}
+
+/* ---------- v2: light-mode ambience (hero halo, background orbs and bubbles) ----------
+   The halo (.lb) and the orbs/bubbles are painted with white/light-indigo alphas that only
+   read on the dark background, so in light mode they washed out completely. Same shapes,
+   re-tinted with the light theme's own --glow (#2F4FD8) so they show without hurting text. */
+html.theme-light .lb{background:rgba(47,79,216,.06)!important;border:1px solid rgba(47,79,216,.30)!important;box-shadow:0 0 70px rgba(47,79,216,.20),0 12px 44px rgba(47,79,216,.10)!important}
+html.theme-light .orb{opacity:.50}
+html.theme-light .o1{background:radial-gradient(circle,#5B72F0,transparent 70%)!important}
+html.theme-light .o2{background:radial-gradient(circle,#3B4FB8,transparent 70%)!important}
+html.theme-light .o3{background:radial-gradient(circle,#7C8FF5,transparent 70%)!important;opacity:.40}
+html.theme-light .bb{background:radial-gradient(circle at 30% 28%,rgba(47,79,216,.13),rgba(47,79,216,.05) 55%,rgba(47,79,216,.015))!important;border:1.5px solid rgba(47,79,216,.16)!important}
+
+/* promo-code field: it is the only signup field wrapped in a pill (.pcw) with a gift icon inside.
+   In light mode the wrapper kept its dark-mode glass background (white-on-white) while the inner
+   input painted itself white with the global light input rule, so the field read as a narrow,
+   cut-off white box with the icon behind the text. Make the wrapper the field, and let the inner
+   input be transparent, exactly like the name / whatsapp / email fields. */
+html.theme-light .signup .pcw{
+  background:#fff;
+  border:1px solid rgba(17,24,39,.3);
+  border-radius:999px;
+  height:50px;
+  padding:0 18px;
+}
+html.theme-light .signup .pcw:focus-within{
+  border-color:#3b52d6;
+  box-shadow:0 0 0 3px rgba(59,82,214,.18);
+}
+html.theme-light .signup .pcw input{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:10px 0;
+  height:auto;
+  min-height:0;
+}
+html.theme-light .signup .pcw .pci{color:#6B7280}
+html.theme-light .signup .pcw:focus-within .pci{color:#3b52d6}
+html.theme-light .signup .pcw:has(input.bad){
+  border-color:#dc2626;
+  box-shadow:0 0 0 3px rgba(220,38,38,.15);
+}
+html.theme-light .signup .pcw input.bad{border:0!important;box-shadow:none!important}

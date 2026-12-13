@@ -1,0 +1,9 @@
+/* login spacing v1 — the login card was touching the fixed header on laptop-height windows
+   (1px at 1356x780) and sat only 10px above the two foot buttons. Space only: card size untouched.
+   Same selector weight as login-compact.v1.css so these values actually win. */
+body.pt-auth .pt-main{padding-top:104px!important}
+body.pt-auth .pt-foot{margin-top:26px!important}
+@media (max-width:720px){
+  body.pt-auth .pt-main{padding-top:94px!important}
+  body.pt-auth .pt-foot{margin-top:24px!important}
+}

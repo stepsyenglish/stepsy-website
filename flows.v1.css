@@ -1,0 +1,101 @@
+/* STEPSY — flows v1: the four flows the portal was missing.
+   Teacher: create an assignment from the Homework tab.
+   Student: an assignment detail screen with a submission form, "My requests" with a new
+   request form, and a real Account details screen.
+   Same cards, pills and sheets as the rest of the portal; this file adds only what those
+   screens need, and it is linked from teacher.html and student.html only. */
+
+/* a screen title with its action button beside it */
+.fl-new { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 420px) { .fl-new { padding: 10px 14px; font-size: 13.5px; } }
+
+/* ---------- form fields ---------- */
+.fl-field { display: block; margin: 0 0 12px; }
+.fl-field > span { display: block; font-size: 12.5px; font-weight: 600; color: var(--mute); margin: 0 0 6px; }
+.fl-in {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 14.5px; color: var(--ink);
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 12px;
+  padding: 11px 12px; outline: none; -webkit-appearance: none; appearance: none;
+}
+.fl-in:focus { border-color: rgba(143, 162, 255, .5); }
+textarea.fl-in { min-height: 92px; resize: vertical; line-height: 1.55; }
+select.fl-in { padding-inline-end: 30px; }
+input[type="file"].fl-in { padding: 8px 10px; font-size: 13px; }
+input[type="file"].fl-in::file-selector-button {
+  font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+  background: rgba(255, 255, 255, .08); border: 1px solid var(--line); border-radius: 9px;
+  padding: 6px 10px; margin-inline-end: 10px;
+}
+.fl-hint { font-size: 12px; color: var(--mute); margin: -4px 0 12px; line-height: 1.55; }
+.fl-msg { font-size: 13px; margin: 10px 0 0; display: none; line-height: 1.55; }
+.fl-msg.on { display: block; }
+.fl-msg.ok { color: #6FD6A0; }
+.fl-msg.err { color: #FF9A8E; }
+
+/* ---------- assignment detail ---------- */
+.fl-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+.fl-body { font-size: 14px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; margin: 0 0 12px; }
+.fl-att { margin: 0 0 12px; }
+.fl-att .sx-btn { width: 100%; }
+
+/* ---------- lists: requests, past submissions ---------- */
+.fl-block-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.fl-block-h h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.fl-list { display: flex; flex-direction: column; gap: 8px; }
+.fl-req { border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; background: rgba(255, 255, 255, .03); }
+.fl-req-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fl-req b { font-size: 14.5px; font-weight: 700; }
+.fl-req p { margin: 5px 0 0; font-size: 13px; color: var(--mute); line-height: 1.55; }
+.fl-req small { display: block; margin-top: 5px; font-size: 11.5px; color: var(--mute); }
+.fl-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+.fl-tag.ok { color: #6FD6A0; border-color: rgba(95, 200, 150, .4); background: rgba(95, 200, 150, .12); }
+.fl-tag.warn { color: #FFCE7A; border-color: rgba(240, 180, 70, .4); background: rgba(240, 180, 70, .13); }
+.fl-tag.no { color: #FF9A8E; border-color: rgba(226, 86, 74, .4); background: rgba(226, 86, 74, .12); }
+.fl-sep { height: 1px; background: var(--line); margin: 16px 0; }
+.fl-sec-h { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+
+/* ---------- light theme ---------- */
+html.theme-light .fl-in { background: #fff; border-color: rgba(17, 24, 39, .14); color: #111827; }
+html.theme-light input[type="file"].fl-in::file-selector-button { background: rgba(17, 24, 39, .06); border-color: rgba(17, 24, 39, .14); color: #111827; }
+html.theme-light .fl-req { background: #fff; border-color: rgba(17, 24, 39, .12); }
+html.theme-light .fl-tag.ok { color: #12805A; }
+html.theme-light .fl-tag.warn { color: #8A5B00; }
+html.theme-light .fl-tag.no { color: #B3261E; }
+html.theme-light .fl-msg.ok { color: #12805A; }
+html.theme-light .fl-msg.err { color: #C0392B; }
+
+/* ---------- withdraw a submission (quiet, under the primary submit) ---------- */
+.fl-wd { margin: 14px 0 0; text-align: center; }
+.fl-wd-btn {
+  font: inherit; font-size: 12.5px; font-weight: 600; color: var(--mute);
+  background: none; border: 0; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .22);
+}
+.fl-wd-btn:hover, .fl-wd-btn:focus-visible { color: #FF9A8E; text-decoration-color: rgba(226, 86, 74, .5); }
+.fl-wd-c { margin: 14px 0 0; border: 1px solid rgba(226, 86, 74, .35); background: rgba(226, 86, 74, .08); border-radius: 14px; padding: 12px; }
+.fl-wd-c[hidden], .fl-wd[hidden] { display: none; }
+.fl-wd-q { margin: 0 0 10px; font-size: 13px; line-height: 1.6; color: var(--ink); }
+.fl-wd-row { display: flex; gap: 8px; }
+.fl-wd-yes, .fl-wd-no {
+  flex: 1 1 0; font: inherit; font-size: 13px; font-weight: 700; border-radius: 11px;
+  padding: 9px 12px; cursor: pointer; white-space: nowrap;
+}
+.fl-wd-yes { color: #FF9A8E; background: rgba(226, 86, 74, .14); border: 1px solid rgba(226, 86, 74, .45); }
+.fl-wd-no { color: var(--ink); background: rgba(255, 255, 255, .06); border: 1px solid var(--line); }
+.fl-wd-yes:disabled { opacity: .55; }
+html.theme-light .fl-wd-btn { text-decoration-color: rgba(17, 24, 39, .25); }
+html.theme-light .fl-wd-btn:hover, html.theme-light .fl-wd-btn:focus-visible { color: #B3261E; text-decoration-color: rgba(179, 38, 30, .45); }
+html.theme-light .fl-wd-c { background: rgba(179, 38, 30, .05); border-color: rgba(179, 38, 30, .3); }
+html.theme-light .fl-wd-yes { color: #B3261E; background: rgba(179, 38, 30, .08); border-color: rgba(179, 38, 30, .35); }
+html.theme-light .fl-wd-no { background: rgba(17, 24, 39, .05); }
+
+/* ---------- a session this page has to reject ----------
+   A teacher or admin session on the student page is the portal's to reject, and its notice is
+   the only thing that should be on screen: no student shell, no skeleton bars, no login card
+   underneath the notice. The guard in student-app sets html.sx-reject for exactly that case. */
+html.sx-reject .sx,
+html.sx-reject .sx-nav,
+html.sx-reject .sx-skel,
+html.sx-reject .pt-skel,
+html.sx-reject .pt-main .pt-login,
+html.sx-reject .pt-main .pt-foot { display: none !important; }

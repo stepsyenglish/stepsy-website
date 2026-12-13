@@ -1,0 +1,30 @@
+/* eye-right v1 - the show/hide password toggle stays on the RIGHT in Arabic and English alike.
+   The portal bundles position it with inset-inline-start (which flips with the page direction),
+   and the admin forms put the input and its button in a plain flex row (which flips too), so
+   both are pinned here. Loaded last on every page that has a password field. */
+.pt-pwin .pt-eye {
+  left: auto !important;
+  right: 8px !important;
+}
+.pt-pwin input {
+  padding-right: 76px !important;
+  padding-left: 14px !important;
+}
+.pt-pwin {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+}
+.pt-pwin input {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding-right: 76px !important;
+  padding-left: 14px !important;
+}
+.pt-pwin .pt-eye {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+/* admin add-student / add-teacher: the input and its eye in one row, always left-to-right */
+.pw-row { direction: ltr !important; }
+.pw-row input { text-align: left; }

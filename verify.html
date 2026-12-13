@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التحقق من شهادة | STEPSY</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1B2340">
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#0b1020;--card:#141b30;--line:#26304d;--tx:#eaf0ff;--mut:#9aa8c7;--ok:#22c55e;--bad:#ef4444;--acc:#5b8cff}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#1a2544,var(--bg));color:var(--tx);
+       font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+  .wrap{width:100%;max-width:520px}
+  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brand b{font-size:22px;letter-spacing:2px}
+  .brand button{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  h1{font-size:19px;margin:0 0 6px}
+  p.sub{margin:0 0 18px;color:var(--mut);font-size:14px;line-height:1.7}
+  label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+  input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0e1526;color:var(--tx);
+        font:inherit;letter-spacing:1px;text-align:center}
+  input:focus{outline:none;border-color:var(--acc)}
+  .btn{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .res{margin-top:16px;border-radius:14px;padding:16px;border:1px solid var(--line);display:none}
+  .res.on{display:block}
+  .res.ok{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08)}
+  .res.bad{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.08)}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .res.ok .tag{background:rgba(34,197,94,.18);color:#7ef0a6}
+  .res.bad .tag{background:rgba(239,68,68,.18);color:#ffa3a3}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:14px}
+  .row:last-child{border-bottom:0}
+  .row span:first-child{color:var(--mut)}
+  .row b{font-weight:600}
+  .foot{margin-top:16px;color:var(--mut);font-size:12px;text-align:center;line-height:1.7}
+</style>
+<script>(function(){try{if(localStorage.getItem('stepsy-theme')==='light')document.documentElement.classList.add('theme-light')}catch(e){}})();</script>
+<link rel="stylesheet" href="theme-page.v1.css?v=7e6f466f">
+<link rel="stylesheet" href="/tap.v1.css?v=0adf6152">
+<link rel="stylesheet" href="/pwa-fix.v1.css?v=e44a3e24">
+<link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>STEPSY</b><div class="brand-tools"><button id="tpTheme" type="button" aria-pressed="false">فاتح</button><button id="lang" type="button">EN</button></div></div>
+  <div class="card">
+    <h1 id="h1">التحقق من شهادة</h1>
+    <p class="sub" id="sub">اكتب كود الشهادة اللي مكتوب عليها عشان تتأكد إنها صادرة من STEPSY.</p>
+    <label for="code" id="lbl">كود الشهادة</label>
+    <input id="code" type="text" autocomplete="off" spellcheck="false" placeholder="STP-1-XXXXXX">
+    <button class="btn" id="go" type="button">تحقق</button>
+    <div class="res" id="res"></div>
+  </div>
+  <div class="foot" id="foot">الصفحة دي بتعرض اسم صاحب الشهادة ومستواها وتاريخ إصدارها بس.</div>
+</div>
+<script>
+(function () {
+  var SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
+  var SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+  var L = 'ar';
+  var T = {
+    ar: {
+      title: 'التحقق من شهادة',
+      sub: 'اكتب كود الشهادة اللي مكتوب عليها عشان تتأكد إنها صادرة من STEPSY.',
+      lbl: 'كود الشهادة', btn: 'تحقق', busy: 'بنتحقق…',
+      ok: 'شهادة صحيحة', bad: 'مفيش شهادة بالكود ده',
+      name: 'الاسم', level: 'المستوى', date: 'تاريخ الإصدار', code: 'الكود',
+      empty: 'اكتب الكود الأول.', err: 'حصلت مشكلة في الاتصال. جرب تاني.',
+      foot: 'الصفحة دي بتعرض اسم صاحب الشهادة ومستواها وتاريخ إصدارها بس.',
+      lang: 'EN', lv: 'المستوى '
+    },
+    en: {
+      title: 'Verify a certificate',
+      sub: 'Enter the code printed on the certificate to check that STEPSY issued it.',
+      lbl: 'Certificate code', btn: 'Verify', busy: 'Checking…',
+      ok: 'Valid certificate', bad: 'No certificate with this code',
+      name: 'Name', level: 'Level', date: 'Issued', code: 'Code',
+      empty: 'Enter the code first.', err: 'Connection problem. Try again.',
+      foot: 'This page shows only the holder name, the level and the issue date.',
+      lang: 'ع', lv: 'Level '
+    }
+  };
+  function $(id) { return document.getElementById(id); }
+  function paint() {
+    var d = T[L];
+    document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+    $('h1').textContent = d.title; $('sub').textContent = d.sub; $('lbl').textContent = d.lbl;
+    $('go').textContent = d.btn; $('foot').textContent = d.foot; $('lang').textContent = d.lang;
+    document.title = d.title + ' | STEPSY';
+  }
+  var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع'];
+  function lvlText(n) {
+    var k = Number(n) || 1;
+    var adv = k >= 10, inC = adv ? k - 9 : k, size = adv ? 3 : 9;
+    var cname = adv ? 'Advanced Conversation' : 'Basic Course';
+    if (L === 'en') return cname + ' · Level ' + inC + ' of ' + size;
+    return cname + ' · المستوى ' + inC + ' من ' + size;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function fmt(iso) {
+    if (!iso) return '';
+    try { var dt = new Date(iso); return dt.toLocaleDateString(L === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); }
+    catch (e) { return String(iso).slice(0, 10); }
+  }
+  function show(ok, data) {
+    var d = T[L], el = $('res');
+    el.className = 'res on ' + (ok ? 'ok' : 'bad');
+    if (!ok) { el.innerHTML = '<span class="tag">' + d.bad + '</span>'; return; }
+    el.innerHTML = '<span class="tag">' + d.ok + '</span>' +
+      '<div class="row"><span>' + d.name + '</span><b>' + esc(data.name) + '</b></div>' +
+      '<div class="row"><span>' + d.level + '</span><b>' + esc(lvlText(data.level_no)) + '</b></div>' +
+      '<div class="row"><span>' + d.date + '</span><b>' + esc(fmt(data.issued_at)) + '</b></div>' +
+      '<div class="row"><span>' + d.code + '</span><b>' + esc(data.code) + '</b></div>';
+  }
+  function check(code) {
+    var d = T[L], btn = $('go');
+    if (!code) { var el = $('res'); el.className = 'res on bad'; el.innerHTML = '<span class="tag">' + d.empty + '</span>'; return; }
+    btn.disabled = true; btn.textContent = d.busy;
+    fetch(SB_URL + '/rest/v1/rpc/verify_certificate', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: code })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      btn.disabled = false; btn.textContent = T[L].btn;
+      if (j && j.valid) show(true, j); else show(false);
+    }).catch(function (e) {
+      console.error(e);
+      btn.disabled = false; btn.textContent = T[L].btn;
+      var el = $('res'); el.className = 'res on bad'; el.innerHTML = '<span class="tag">' + T[L].err + '</span>';
+    });
+  }
+  $('go').addEventListener('click', function () { check($('code').value.trim()); });
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(this.value.trim()); });
+  $('lang').addEventListener('click', function () {
+    L = L === 'ar' ? 'en' : 'ar'; paint();
+    var v = $('code').value.trim(); if (v) check(v);
+  });
+  paint();
+  var q = new URLSearchParams(location.search).get('code');
+  if (q) { $('code').value = q; check(q.trim()); }
+})();
+</script>
+<script src="digits.v1.js?v=02b88d84"></script>
+<script>(function(){var b=document.getElementById('tpTheme');if(!b)return;var r=document.documentElement;
+function en(){return (r.lang||'ar').toLowerCase().indexOf('en')===0}
+function p(){var l=r.classList.contains('theme-light'),e=en();
+b.textContent=e?(l?'Dark':'Light'):(l?'\u063a\u0627\u0645\u0642':'\u0641\u0627\u062a\u062d');
+b.setAttribute('aria-pressed',l?'true':'false');
+b.title=e?(l?'Switch to dark mode':'Switch to light mode'):(l?'\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0644\u0644\u0648\u0636\u0639 \u0627\u0644\u063a\u0627\u0645\u0642':'\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0644\u0644\u0648\u0636\u0639 \u0627\u0644\u0641\u0627\u062a\u062d');
+b.setAttribute('aria-label',b.title)}
+b.addEventListener('click',function(){var l=!r.classList.contains('theme-light');r.classList.toggle('theme-light',l);try{localStorage.setItem('stepsy-theme',l?'light':'dark')}catch(e){}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',l?'#F4F6FC':'#1B2340');p()});
+var lg=document.getElementById('lang');if(lg)lg.addEventListener('click',function(){setTimeout(p,0)});
+p()})();</script>
+</body>
+</html>

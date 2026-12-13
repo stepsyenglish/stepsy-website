@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مفيش اتصال | STEPSY</title>
+<meta name="theme-color" content="#070B18">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#070B18;--ink:#EAF0FF;--mute:#9AA7C7;--blue:#2F4FD8;--blue2:#4A6BFF;--line:rgba(223,231,255,.14)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+background:radial-gradient(900px 500px at 50% -10%,rgba(47,79,216,.28),transparent 70%),var(--bg);
+color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.9;text-align:center}
+.card{max-width:420px;background:linear-gradient(145deg,rgba(27,35,64,.92),rgba(16,22,42,.92));border:1px solid var(--line);border-radius:20px;padding:28px 24px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+h1{font-size:22px;margin:0 0 10px}
+p{color:var(--mute);margin:0 0 18px}
+a.btn{display:inline-block;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:12px 22px}
+</style>
+<link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
+</head>
+<body>
+<div class="card">
+  <h1>مفيش اتصال بالإنترنت</h1>
+  <p>الصفحة دي محتاجة نت عشان تفتح. اتأكد من الاتصال وجرب تاني.</p>
+  <a class="btn" href="/">جرّب تاني</a>
+</div>
+<script>addEventListener('online',()=>location.replace('/'));</script>
+</body>
+</html>

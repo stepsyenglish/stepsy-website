@@ -1,0 +1,143 @@
+/* STEPSY - one section system for the student, teacher and admin portals.
+   Loaded after the page bundle on student.html, teacher.html and admin.html.
+
+   Why: every portal grew its own section styling.
+     student / teacher  .sx-block   radius 18, 1px border, flat surface, title inside the card,
+                                   rows split by a 1px top rule, 18px between sections
+     admin              .ad-card    radius 20, blurred glass + 40px shadow, 16px padding,
+                                   title 800 weight, rows split by a 1px bottom rule,
+                                   plus .ad-sec-title as a second, smaller heading level
+   Same content, two visual languages. This file states the system once and applies it to both:
+   one radius, one border, one surface, one title size and weight, one row rhythm, one gap.
+   Colours stay on the site tokens, so dark and light keep the STEPSY look. */
+
+:root {
+  --sec-radius: 18px;
+  --sec-gap: 18px;
+  --sec-pad-x: 15px;
+  --sec-pad-y: 13px;
+  --sec-title-size: 15px;
+  --sec-row-y: 12px;
+  --sec-surface: rgba(255, 255, 255, .04);
+  --sec-line: var(--line);
+}
+html.theme-light {
+  --sec-surface: #fff;
+  --sec-line: rgba(17, 24, 39, .12);
+}
+
+/* ---------- the section card ---------- */
+.sx-block,
+.th-rows,
+.ad-card,
+.sx-card,
+.ad-stat {
+  border: 1px solid var(--sec-line) !important;
+  border-radius: var(--sec-radius) !important;
+  background: var(--sec-surface) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.sx-block {
+  margin: 0 0 var(--sec-gap) !important;
+  padding: var(--sec-pad-y) var(--sec-pad-x) 4px !important;
+}
+.ad-card {
+  padding: var(--sec-pad-y) var(--sec-pad-x) !important;
+}
+.th-rows {
+  margin: 0 0 var(--sec-gap) !important;
+  overflow: hidden;
+}
+.sx-card,
+.ad-stat {
+  padding: 14px !important;
+}
+
+/* ---------- the section title ---------- */
+.sx-block-h,
+.ad-card-h {
+  margin: 0 0 10px !important;
+  min-height: 22px;
+  align-items: center !important;
+}
+.sx-block-h h2,
+.ad-card-h h2 {
+  display: block;
+  margin: 0 !important;
+  font-size: var(--sec-title-size) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.35;
+  /* the accent sits on the writing-direction start edge, so Arabic and English both
+     read as "this is a section title" without a pseudo-element to flip */
+  border-inline-start: 3px solid var(--glow);
+  padding-inline-start: 9px;
+}
+html.theme-light .sx-block-h h2,
+html.theme-light .ad-card-h h2 {
+  border-inline-start-color: #2F4FD8;
+}
+
+/* ---------- the page title, same on every portal ---------- */
+.sx-hello h1,
+.ad-title-row h1 {
+  font-size: clamp(21px, 2.4vw, 26px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.3;
+}
+.sx-hello p,
+.ad-title-row p {
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.6;
+}
+
+/* ---------- the second heading level (inside a card) ---------- */
+.ad-sec-title {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  color: var(--mute) !important;
+  margin: 16px 0 6px !important;
+  padding-top: 11px;
+  border-top: 1px solid var(--sec-line);
+}
+.ad-sec-title:first-child {
+  margin-top: 0 !important;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---------- rows: one rhythm, one rule ---------- */
+/* a card with its own padding gets full-bleed rows; a bare list card pads its own rows */
+.th-rows > .th-row {
+  padding: var(--sec-row-y) var(--sec-pad-x) !important;
+}
+.ad-rows > .ad-row,
+.sx-block > .sx-task {
+  padding: var(--sec-row-y) 0 !important;
+}
+.th-rows > .th-row,
+.ad-rows > .ad-row,
+.sx-block > .sx-task {
+  border-top: 1px solid var(--sec-line) !important;
+  border-bottom: 0 !important;
+}
+.th-rows > .th-row:first-child,
+.ad-rows > .ad-row:first-child,
+.sx-block > .sx-task:first-child {
+  border-top: 0 !important;
+}
+.ad-rows > .ad-row:last-child {
+  padding-bottom: 0 !important;
+}
+
+/* ---------- the gap between sections ---------- */
+.ad-main { gap: var(--sec-gap) !important; }
+.sx-cards,
+.ad-stats { gap: 12px !important; }
+.sx-block:last-child,
+.ad-main > .ad-card:last-child { margin-bottom: 0 !important; }

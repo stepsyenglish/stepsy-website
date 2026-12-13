@@ -1,0 +1,16 @@
+/* v24 - mobile top bar: back to the full-width bar (undo v20's floating pill).
+   v20 made the bar fit-content on the home page, so on a phone it shrank to a
+   small floating pill with the page text visible beside it. The approved mobile
+   header is the bar that spans the screen with the wordmark at its end, at every
+   scroll position. Only <=800px, only the home/404 header (not the portal). */
+@media (max-width:800px){
+  body:not(.pt) header.nav .nav-in{
+    width:auto!important;
+    margin-inline-start:auto!important;
+    margin-inline-end:auto!important;
+  }
+  body:not(.pt) header.nav .nav-in .brand{
+    width:88px!important;
+    overflow:visible!important;
+  }
+}

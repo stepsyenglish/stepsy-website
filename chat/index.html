@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>المحادثات — STEPSY</title>
+<link rel="stylesheet" href="./chat.css?v=7">
+<link rel="stylesheet" href="./skin.css?v=2">
+<script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
+<script>window.STEPSY_CHAT_ANON_KEY='sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';</script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <aside class="pane list-pane" id="list-pane" aria-label="المحادثات">
+    <header class="bar">
+      <h1>المحادثات</h1>
+      <div class="bar-actions">
+        <span class="chip" id="demo-chip" hidden>عرض تجريبي</span>
+        <button class="icon" id="refresh" type="button" aria-label="تحديث">&#8635;</button>
+      </div>
+    </header>
+
+    <div class="pull" id="pull" aria-hidden="true"><span id="pull-label">اسحب للتحديث</span></div>
+
+    <ul class="threads" id="threads" aria-label="قائمة المحادثات"></ul>
+
+    <div class="sk" id="list-skeleton" hidden>
+      <div class="sk-row"><span class="sk-av"></span><span class="sk-lines"><i></i><i></i></span></div>
+      <div class="sk-row"><span class="sk-av"></span><span class="sk-lines"><i></i><i></i></span></div>
+      <div class="sk-row"><span class="sk-av"></span><span class="sk-lines"><i></i><i></i></span></div>
+    </div>
+
+    <p class="empty" id="list-empty" hidden>مفيش محادثات لسه.</p>
+    <p class="empty err" id="list-error" hidden></p>
+  </aside>
+
+  <section class="pane thread-pane" id="thread-pane" aria-label="المحادثة">
+    <header class="bar thread-bar">
+      <button class="icon back" id="back" type="button" aria-label="رجوع">&#8250;</button>
+      <span class="avatar sm" id="peer-avatar" aria-hidden="true">م</span>
+      <div class="peer">
+        <strong id="peer-name">المحادثة</strong>
+        <small id="peer-sub"></small>
+      </div>
+    </header>
+
+    <div class="banner" id="banner" hidden>
+      <strong>فتح إشرافي</strong>
+      <span id="banner-reason"></span>
+      <span class="muted" id="banner-meta"></span>
+    </div>
+
+    <div class="thread-empty" id="thread-empty">
+      <span class="avatar lg" aria-hidden="true">م</span>
+      <p>اختار محادثة من القائمة عشان تبدأ.</p>
+    </div>
+
+    <div class="messages" id="messages" role="log" aria-live="polite"></div>
+
+    <button class="new-pill" id="new-pill" type="button" hidden>رسائل جديدة &#8595;</button>
+
+    <div class="attach-strip" id="attach-strip" hidden>
+      <img id="attach-thumb" alt="" />
+      <span id="attach-name"></span>
+      <button type="button" class="attach-x" id="attach-clear" aria-label="إزالة المرفق">&#215;</button>
+    </div>
+
+    <form class="composer" id="composer" hidden>
+      <input type="file" id="attach-input" accept="image/jpeg,image/png,image/webp" hidden />
+      <button type="button" class="icon attach" id="attach-btn" aria-label="إرفاق صورة">&#128206;</button>
+      <textarea id="body" rows="1" maxlength="4000" placeholder="اكتب رسالة" aria-label="نص الرسالة"></textarea>
+      <button class="send" id="send" type="submit" aria-label="إرسال">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 21 3l-8 18-2.4-6.6z" fill="currentColor"/></svg>
+      </button>
+    </form>
+
+    <p class="notice" id="notice" hidden role="status"></p>
+  </section>
+
+</div>
+<script src="./chat.js?v=f34cb7ff"></script>
+</body>
+</html>

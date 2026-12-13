@@ -1,0 +1,6 @@
+/* v22 - gold is the best-deal card's own surface: no outer glow, no extra layer */
+.pr-card:has(.best:not(.ghost)){
+  background:linear-gradient(180deg, rgba(255,205,110,.22) 0%, rgba(196,146,44,.15) 100%)!important;
+  border:1px solid rgba(244,196,92,.62)!important;
+  box-shadow:none!important;
+}
