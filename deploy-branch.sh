@@ -23,9 +23,12 @@ done
 echo "build stamp: $STAMP"
 echo "tree: $(find "$OUT" -type f | wc -l) files, functions: $(find "$OUT/functions" -type f 2>/dev/null | wc -l)"
 cd "$OUT"
+# content guard: old copy never ships, even when the tree came from an older snapshot
+"$REPO/check-content.sh" dir "$OUT" || { echo "CONTENT GUARD FAILED - not deploying"; exit 1; }
 npx --yes wrangler@4 pages deploy . --project-name stepsy --branch "$BRANCH" --commit-dirty=true 2>&1 | tail -6
 BASE=$([ "$BRANCH" = "main" ] && echo https://stepsyenglish.com || echo "https://$BRANCH.stepsy.pages.dev")
 "$REPO/postcheck.sh" "$BASE" || { echo "POSTCHECK FAILED - $BASE does not match the tree"; exit 1; }
+"$REPO/check-content.sh" live "$BASE" || { echo "CONTENT GUARD FAILED on the live site - $BASE serves wrong copy"; exit 1; }
 # snapshot the master to STEPSY/Website after a successful production deploy
 if [ "$BRANCH" = "main" ]; then
   SHA=$(git -C /downloads/repo rev-parse --short HEAD)
