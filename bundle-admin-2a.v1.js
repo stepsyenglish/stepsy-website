@@ -725,7 +725,8 @@
     faq3: 'نسيت الباسورد؟ لو مش وصلك إيميل الاسترجاع، كلمنا على واتساب والأدمن هيبعتلك رابط.',
     wa_msg: 'أهلاً، أنا طالب في STEPSY وعايز أسأل.',
     req_type: 'النوع', req_body: 'التفاصيل', req_open: 'جديد', req_done: 'تم', req_rejected: 'مرفوض',
-    req_absence: 'غياب', req_group: 'تغيير مجموعة', req_renewal: 'تجديد مستوى', req_dispute: 'اعتراض حضور', req_other: 'غير ذلك',
+    req_absence: 'غياب', req_group: 'تغيير مجموعة', req_renewal: 'تجديد مستوى',
+    lv_open: 'مستنية', lv_done: 'مقبولة', lv_rejected: 'مرفوضة', req_dispute: 'اعتراض حضور', req_other: 'غير ذلك',
     requests_h: 'الطلبات', gen_month: 'ولّد حصص الشهر', gen_done: 'اتولدت {n} حصة.',
     unit_h: 'ساعة', unit_m: 'دقيقة', due: 'مستحق',
     pay_h: 'الدفع', pay_status: 'حالة الدفع', pay_due: 'مستحق', pay_partial: 'جزئي', pay_pending: 'قيد المراجعة', pay_paid: 'مدفوع',
@@ -797,7 +798,8 @@
     faq3: 'Forgot your password? If the reset email does not arrive, message us on WhatsApp and the admin will send you a link.',
     wa_msg: 'Hello, I am a STEPSY student and I have a question.',
     req_type: 'Type', req_body: 'Details', req_open: 'Open', req_done: 'Done', req_rejected: 'Rejected',
-    req_absence: 'Absence', req_group: 'Group change', req_renewal: 'Renewal', req_dispute: 'Attendance dispute', req_other: 'Other',
+    req_absence: 'Absence', req_group: 'Group change', req_renewal: 'Renewal',
+    lv_open: 'Pending', lv_done: 'Approved', lv_rejected: 'Rejected', req_dispute: 'Attendance dispute', req_other: 'Other',
     requests_h: 'Requests', gen_month: 'Generate month sessions', gen_done: 'Generated {n} sessions.',
     unit_h: 'h', unit_m: 'min', due: 'Due',
     pay_h: 'Payment', pay_status: 'Payment status', pay_due: 'Due', pay_partial: 'Partial', pay_pending: 'Under review', pay_paid: 'Paid',
@@ -4226,7 +4228,7 @@
         var s = '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('from_date') + '</th><th>' + t('to_date') + '</th><th>' + t('reason') + '</th><th>' + t('th_status') + '</th></tr></thead><tbody>';
         rows.forEach(function (x) {
           s += '<tr><td dir="ltr">' + esc(String(x.starts_on || '')) + '</td><td dir="ltr">' + esc(String(x.ends_on || '')) + '</td>' +
-            '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('req_' + x.status)) + '</span></td></tr>';
+            '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('lv_' + x.status) || x.status) + '</span></td></tr>';
         });
         el.innerHTML = s + '</tbody></table></div>';
       });
@@ -4265,10 +4267,10 @@
       if (!rows.length) h += '<tr><td colspan="6">' + t('no_leaves') + '</td></tr>';
       rows.forEach(function (x) {
         var acts = x.status === 'open'
-          ? '<button class="btn sm" type="button" data-lv="done" data-id="' + esc(x.id) + '">' + t('req_done') + '</button> <button class="btn sm ghost" type="button" data-lv="rejected" data-id="' + esc(x.id) + '">' + t('req_rejected') + '</button>'
+          ? '<button class="btn sm" type="button" data-lv="done" data-id="' + esc(x.id) + '">' + t('lv_done') + '</button> <button class="btn sm ghost" type="button" data-lv="rejected" data-id="' + esc(x.id) + '">' + t('lv_rejected') + '</button>'
           : '';
         h += '<tr><td data-tid="' + esc(x.teacher_id) + '"></td><td dir="ltr">' + esc(String(x.starts_on || '')) + '</td><td dir="ltr">' + esc(String(x.ends_on || '')) + '</td>' +
-          '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('req_' + x.status)) + '</span></td>' +
+          '<td>' + esc(x.reason || '—') + '</td><td><span class="pt-tag ' + (x.status === 'open' ? 'late' : (x.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('lv_' + x.status) || x.status) + '</span></td>' +
           '<td class="pt-act">' + acts + '</td></tr>';
       });
       h += '</tbody></table></div>';
