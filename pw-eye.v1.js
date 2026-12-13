@@ -16,8 +16,6 @@
     eye.style.setProperty('position', 'absolute', 'important');
     eye.style.setProperty('right', '8px', 'important');
     eye.style.setProperty('left', 'auto', 'important');
-    eye.style.setProperty('inset-inline-start', 'auto', 'important');
-    eye.style.setProperty('inset-inline-end', '8px', 'important');
     eye.style.setProperty('top', '50%', 'important');
     eye.style.setProperty('transform', 'translateY(-50%)', 'important');
     eye.style.setProperty('margin', '0', 'important');
