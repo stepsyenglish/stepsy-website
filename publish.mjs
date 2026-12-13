@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/* publish.mjs - the ONLY way anything reaches stepsyenglish.com.
+   Rules and commands: PUBLISHING-RULES.md in this repo.
+   Usage: CF_API_TOKEN=... node publish.mjs --message "what changed"
+          CF_API_TOKEN=... node publish.mjs --message "..." --dry   (everything except the deploy)
+   Order: source guard -> precheck -> deploy -> postcheck (live bytes) -> behaviour check -> Drive snapshot.
+   Any failure after the deploy = automatic rollback + non-zero exit. */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execSync } from 'node:child_process';
+
+const ACCT = '9ddfeeb93433d19b0bae8b257fb3fc98';
+const PROJ = 'stepsy';
+const REPO = '/downloads/repo';
+const BASE = 'https://stepsyenglish.com';
+const DRIVE_PARENT = '1BZFyMjom9H5amIKEpwOTgLZCa4qXamRU'; // Drive folder "STEPSY"
+const argv = process.argv.slice(2);
+const arg = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
+const msg = arg('--message', 'publish from repo');
+const dry = argv.includes('--dry');
+const token = process.env.CF_API_TOKEN;
+const fail = (m) => { console.error('\nREFUSED: ' + m); process.exit(2); };
+const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+const api = (p, o = {}) => fetch('https://api.cloudflare.com/client/v4' + p, { ...o, headers: { Authorization: 'Bearer ' + token, ...(o.headers || {}) } });
+
+if (!token) fail('missing CF_API_TOKEN in environment');
+
+/* ---- 1. source guard: the repo is the only source ---- */
+if (process.cwd() !== REPO) fail('must run from ' + REPO + ' (you are in ' + process.cwd() + ')');
+const dirty = execSync('git status --porcelain', { cwd: REPO }).toString().trim();
+if (dirty) fail('working tree is not clean - commit first:\n' + dirty);
+const head = execSync('git rev-parse HEAD', { cwd: REPO }).toString().trim();
+const subject = execSync('git log -1 --pretty=%s', { cwd: REPO }).toString().trim();
+
+/* ---- 2. file list comes from the commit, bytes come from the worktree ---- */
+const listed = execSync('git ls-tree -r HEAD', { cwd: REPO }).toString().trim().split('\n')
+  .map((l) => { const m = /^\d+ blob [0-9a-f]+\t(.+)$/.exec(l); return m ? m[1] : null; })
+  .filter(Boolean);
+const files = [];
+for (const p of listed) {
+  const abs = path.join(REPO, p);
+  if (!fs.existsSync(abs)) fail('in the commit but missing on disk: ' + p);
+  const buf = fs.readFileSync(abs);
+  const blob = execSync('git rev-parse HEAD:' + JSON.stringify(p), { cwd: REPO }).toString().trim();
+  if (blob !== execSync('git hash-object ' + JSON.stringify(abs), { cwd: REPO }).toString().trim())
+    fail('on-disk bytes differ from the commit: ' + p);
+  files.push({ p: '/' + p, buf, hash: sha(buf) });
+}
+console.log('precheck: ' + files.length + ' files match commit ' + head.slice(0, 7) + ' (' + subject + ')');
+
+/* ---- 3. what changed since the live production deployment ---- */
+const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments?per_page=5')).json();
+const liveDep = (deps.result || []).find((d) => d.environment === 'production');
+const liveFiles = (liveDep && (await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments/' + liveDep.id)).json()).result.files) || {};
+const changed = files.filter((f) => liveFiles[f.p] !== f.hash).map((f) => f.p);
+console.log('changed vs live (' + (liveDep ? liveDep.short_id : 'none') + '): ' + (changed.length ? changed.join(', ') : 'nothing'));
+if (!changed.length && !dry) { console.log('nothing to publish'); process.exit(0); }
+
+if (dry) { console.log('dry run: stopping before deploy'); process.exit(0); }
+
+/* ---- 4. deploy ---- */
+const fd = new FormData();
+const manifest = {};
+for (const f of files) { manifest[f.p] = f.hash; }
+fd.append('manifest', JSON.stringify(manifest));
+fd.append('commit_message', msg + ' [repo ' + head.slice(0, 7) + ']');
+for (const f of files) fd.append(f.p, new Blob([f.buf]), f.p);
+const dep = await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments', { method: 'POST', body: fd });
+const depJson = await dep.json();
+if (!depJson.success) fail('deploy rejected: ' + JSON.stringify(depJson.errors || depJson));
+const newId = depJson.result.id;
+console.log('deployed ' + depJson.result.short_id + ' (' + newId + ')');
+
+/* ---- 5. postcheck: the live bytes of every changed file must equal the repo ---- */
+async function liveCheck() {
+  const bad = [];
+  for (const p of changed) {
+    let ok = false, got = '';
+    for (let i = 0; i < 6 && !ok; i++) {
+      const r = await fetch(BASE + p, { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+      if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); got = sha(b); ok = got === manifest[p]; }
+      if (!ok) await new Promise((s) => setTimeout(s, 10000));
+    }
+    if (!ok) bad.push(p + ' live=' + got.slice(0, 12) + ' repo=' + manifest[p].slice(0, 12));
+  }
+  return bad;
+}
+const bad = await liveCheck();
+if (bad.length) {
+  console.error('POSTCHECK FAILED:\n' + bad.join('\n'));
+  if (liveDep) {
+    const rb = await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments/' + liveDep.id + '/rollback', { method: 'POST' });
+    console.error('rolled back to ' + liveDep.short_id + ': ' + ((await rb.json()).success ? 'ok' : 'ROLLBACK FAILED'));
+  }
+  process.exit(3);
+}
+console.log('postcheck: live bytes equal the repo for all ' + changed.length + ' changed files');
+
+/* ---- 6. behaviour check ---- */
+try {
+  execSync('node checks.mjs', { cwd: REPO, stdio: 'inherit' });
+} catch (e) {
+  console.error('BEHAVIOUR CHECK FAILED - rolling back');
+  if (liveDep) await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments/' + liveDep.id + '/rollback', { method: 'POST' });
+  process.exit(4);
+}
+
+/* ---- 7. snapshot the master to Drive ---- */
+const ts = new Date().toISOString().replace(/[:.]/g, '-');
+const snap = '/downloads/repo-snapshot-' + head.slice(0, 7) + '-' + ts + '.tar.gz';
+execSync('tar czf ' + snap + ' -C ' + path.dirname(REPO) + ' ' + path.basename(REPO));
+try {
+  const out = execSync('tools google-drive upload --file-path ' + snap + ' --name ' + JSON.stringify(path.basename(snap)) + ' --parent-id ' + DRIVE_PARENT + ' --json', { cwd: REPO }).toString();
+  const j = JSON.parse(out);
+  console.log('snapshot on Drive: ' + (j.file && j.file.web_view_link));
+} catch (e) { console.error('snapshot upload failed (publish already verified): ' + e.message); }
+console.log('DONE ' + depJson.result.short_id);
