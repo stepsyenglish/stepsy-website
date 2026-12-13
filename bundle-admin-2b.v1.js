@@ -2668,7 +2668,7 @@ if (!window.STEPSY_LAT) {
   function convertSignup(id) {
     var s = ST.signups.filter(function (y) { return y.id === id; })[0];
     if (!s) return;
-    if (!s.email) { toast(t('need_email'), true); return; }
+    if (!s.email) { addStudentModal(); setTimeout(function () { nsFill(id); }, 80); return; }
     ask(t('convert_q', { n: s.name || '' }), t('convert'), function () {
       if (MOCK) { s.converted_user_id = 'x'; s.status = 'converted'; toast(t('converted')); render(); return; }
       var pwd = randPass();
