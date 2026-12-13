@@ -14,7 +14,7 @@ const ACCT = '9ddfeeb93433d19b0bae8b257fb3fc98';
 const PROJ = 'stepsy';
 const REPO = '/downloads/repo';
 const BASE = 'https://stepsyenglish.com';
-const DRIVE_PARENT = '1BZFyMjom9H5amIKEpwOTgLZCa4qXamRU'; // Drive folder "STEPSY"
+const DRIVE_PARENT = '128Uu1aZx7PnrI3DmdeSH23chYG79UU5r'; // Drive folder "STEPSY/Website" on mostafaredda23@gmail.com
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
 const msg = arg('--message', 'publish from repo');
