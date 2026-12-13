@@ -2703,3 +2703,20 @@ html.theme-light .pt-pwin .pt-eye:hover,html.theme-light .pt-form .pt-eye:hover{
 html[dir="rtl"] .sx-back svg{transform:scaleX(-1)}
 .sx-back:hover{border-color:rgba(143,162,255,.5)}
 html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,79,216,.22)}
+
+/* phone nav strip: every section has to be visible without a sideways scroll.
+   Up to 560px the strip switches from pills to equal-width icon-over-label items, so
+   five sections share the bar exactly and nothing is clipped or pushed out of view.
+   Above that the pills have room and stay as they are. */
+@media (max-width: 560px) {
+  .ad-bot { gap: 3px; padding: 7px 6px; overflow-x: hidden; }
+  .ad-bot button {
+    flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px;
+    padding: 6px 2px; border-radius: 11px; font-size: 9.5px; letter-spacing: 0;
+  }
+  .ad-bot button svg { width: 18px; height: 18px; }
+  .ad-bot button .ad-nb {
+    position: absolute; top: 0; inset-inline-end: calc(50% - 20px);
+    min-width: 14px; height: 14px; padding: 0 3px; font-size: 8.5px; line-height: 14px;
+  }
+}
