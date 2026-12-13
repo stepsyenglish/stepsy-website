@@ -39,8 +39,13 @@
     var existing = null;
     var row = inp.parentElement;
     if (row) {
-      var cands = row.querySelectorAll('.pt-eye');
-      for (var k = 0; k < cands.length; k++) { if (!cands[k].closest('.pt-pwin')) { existing = cands[k]; break; } }
+      var cands = row.querySelectorAll('.pt-eye, button, a');
+      for (var k = 0; k < cands.length; k++) {
+        var el = cands[k];
+        if (el.closest('.pt-pwin')) continue;
+        var txt = (el.textContent || '').trim();
+        if (/^(إظهار|إخفاء|اظهار|اخفاء|Show|Hide)$/i.test(txt) || el.classList.contains('pt-eye')) { existing = el; break; }
+      }
     }
     var holder = holderFor(inp);
     holder.style.setProperty('position', 'relative', 'important');
