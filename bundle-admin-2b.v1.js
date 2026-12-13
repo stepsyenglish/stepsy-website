@@ -1906,6 +1906,17 @@ if (!window.STEPSY_LAT) {
     }
 
     if (tab === 'deleted') {
+      /* the shell's boot cache carries the sign-ups without their delete columns, so the deleted
+         rows are read here, on their own, with who removed them, when and why */
+      if (!ST.delLoaded) {
+        sb.from('signup_requests').select('id,created_at,name,whatsapp,email,city,status,deleted_at,deleted_by,deleted_reason').order('created_at', { ascending: false }).limit(200).then(function (r) {
+          if (r && r.error) { toast(t('restore_fail'), true); return; }
+          ST.delLoaded = true;
+          ST.signupsDeleted = rows(r.data).filter(function (x) { return !!x.deleted_at; });
+          render();
+        });
+        return { h: t('nav_requests'), sub: t('requests_sub'), acts: '', html: '<div class="ad-card">' + seg + empty(t('loading'), '', 'inbox') + '</div>' };
+      }
       var dl = ST.signupsDeleted || [];
       var who = {};
       (ST.admins || []).forEach(function (a) { who[a.id] = dn(a); });
@@ -3094,10 +3105,11 @@ if (!window.STEPSY_LAT) {
      between the two lists from the write's own answer rather than from a guess */
   function restoreSignup(id) {
     if (!id) return;
-    sb.from('signup_requests').update({ deleted_at: null, deleted_by: null, deleted_reason: null }).eq('id', id).select('id,deleted_at').then(function (r) {
+    /* the table refuses direct writes ("use admin_delete_signup to delete a sign-up"), so the
+       restore goes through the server function that clears the stamp and logs signup_restored */
+    sb.rpc('admin_signup_restore', { p_id: id }).then(function (r) {
       if (r && r.error) { toast(t('restore_fail'), true); return; }
-      var got = (r && r.data && r.data[0]) || null;
-      if (!got || got.deleted_at) { toast(t('restore_fail'), true); return; }
+      var got = { deleted_at: null };
       var row = (ST.signupsDeleted || []).filter(function (x) { return x.id === id; })[0];
       ST.signupsDeleted = (ST.signupsDeleted || []).filter(function (x) { return x.id !== id; });
       if (row) { row.deleted_at = null; row.deleted_by = null; row.deleted_reason = null; ST.signups = [row].concat(ST.signups || []); }
@@ -3158,7 +3170,10 @@ if (!window.STEPSY_LAT) {
       return;
     }
     if (MOCK) {
+      var mk = (ST.signups || []).filter(function (y) { return y.id === id; })[0] || {};
+      mk.deleted_at = new Date().toISOString(); mk.deleted_reason = reason;
       ST.signups = (ST.signups || []).filter(function (y) { return y.id !== id; });
+      ST.signupsDeleted = [mk].concat(ST.signupsDeleted || []);
       closeModal(); toast(t('del_signup_done')); render(); return;
     }
     if (btn) btn.disabled = true;
@@ -3172,13 +3187,22 @@ if (!window.STEPSY_LAT) {
         toast(t('del_signup_fail') + (r.error && r.error.message ? ' — ' + r.error.message : ''), true);
         return;
       }
-      sb.from('signup_requests').select('id').eq('id', id).then(function (chk) {
-        var gone = !chk.error && (!chk.data || !chk.data.length);
+      /* a soft delete keeps the row: what proves it worked is the delete stamp coming back,
+         not the row disappearing. Then the row moves to the Deleted tab with who/when/why. */
+      sb.from('signup_requests').select('id,deleted_at').eq('id', id).then(function (chk) {
+        var got = (!chk.error && chk.data && chk.data[0]) || null;
+        var ok = !!got && !!got.deleted_at;
         if (btn) btn.disabled = false;
-        if (!gone) { toast(t('del_signup_fail'), true); return; }
+        if (!ok) { toast(t('del_signup_fail'), true); return; }
+        var row = (ST.signups || []).filter(function (y) { return y.id === id; })[0] || {};
+        row.deleted_at = got.deleted_at;
+        row.deleted_by = (ST.me && ST.me.id) || null;
+        row.deleted_reason = reason;
+        ST.signups = (ST.signups || []).filter(function (y) { return y.id !== id; });
+        ST.signupsDeleted = [row].concat(ST.signupsDeleted || []);
         closeModal();
         toast(t('del_signup_done'));
-        refresh();
+        render();
       }, function () {
         if (btn) btn.disabled = false;
         toast(t('del_signup_fail'), true);
