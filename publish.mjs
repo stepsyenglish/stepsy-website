@@ -58,7 +58,7 @@ console.log('precheck: ' + files.length + ' files match commit ' + head.slice(0,
 /* ---- 3. what changed: compare the repo with what the live site actually serves ---- */
 /* the Pages API per-path hash is not a content hash we can reproduce, so the diff is
    done against the served bytes, which is the only thing that matters anyway. */
-const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments?per_page=5')).json();
+const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments?environment=production&per_page=5')).json();
 const liveDep = (deps.result || []).find((d) => d.environment === 'production');
 if (!liveDep) fail('cannot read the live production deployment - token problem? refusing to publish blind');
 function assetUrl(p) {
