@@ -3,6 +3,21 @@
 Every item: build from this repo, prove on `preview-test`, then `main`, then a screenshot.
 `./deploy-branch.sh preview-test` then `./deploy-branch.sh main`; postcheck runs inside.
 
+## Top of the queue (added 13 Dec 20:45)
+
+**Payment status on the Students screen** - highest priority, it tells him a student owes money.
+Reviewer's read-only check found the old behaviour back: 9 of 10 students read "Behind" with nothing
+due, an instalment dated 01/01/2027 reads Behind, the summary cards read Paid 2 / Partial 0 / Behind 2
+instead of Paid 2 / Upcoming 1 / Overdue 1, and the Nothing due / Upcoming / Overdue labels are gone.
+Logic lives in bundle-admin-2b.v1.js (the word "Behind" appears there twice; the money words are in
+the ar/en dictionaries). Fix the computation, not the label: status must come from the earliest unpaid
+instalment - nothing unpaid = Nothing due, due date in the future = Upcoming, past = Overdue, and a
+part-paid instalment = Partial. Prove on preview against the same 10 rows, then production.
+
+**Settings audit log** - second audit screen, under Settings, not in the main navigation. Its record
+column printed raw table names (31 of 100 rows on the reviewer's check). Prove the column reads words
+on a row that actually has a record.
+
 ## Done and proven on production
 - show-password: pinned right, one toggle per field, login/student/teacher/admin + admin dialogs.
 - name in English: name-en-fill.v1.js fills the English field from the Arabic one (student file).
