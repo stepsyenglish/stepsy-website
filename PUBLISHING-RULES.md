@@ -1,51 +1,58 @@
 # Publishing rules for stepsyenglish.com
 
-Short version: nothing reaches the site except through `publish.mjs`, run from `/downloads/repo`,
-on a clean commit, with every check green. If a check fails, nothing goes live.
+Nothing reaches the site except through `deploy-branch.sh`, run from `/downloads/repo`, on a clean
+commit, with every check green. If a check fails, nothing goes live.
 
 ## The six rules
 
 1. **One source.** `/downloads/repo` (git) is the only thing ever published. No fetched copy of the
-   live site, no second tree, no "canonical" folder. `publish.mjs` refuses to run from anywhere else.
-2. **Snapshot to Drive after every successful publish.** Step 7 of `publish.mjs` tars the master and
-   uploads it to the "STEPSY" Drive folder, so the code never exists only in one agent's workspace.
-3. **Pre-publish tree check.** Before deploying, `publish.mjs` compares every file in the commit with
-   the bytes on disk (`git hash-object` vs `git rev-parse HEAD:path`), and refuses if anything differs,
-   is missing, or is uncommitted.
-4. **Post-publish byte check.** After deploying it fetches every changed file from
-   https://stepsyenglish.com with `Cache-Control: no-cache` and compares SHA-256 with the repo. Any
-   mismatch = immediate rollback to the previous production deployment, and the run fails.
-5. **Behaviour check.** `checks.mjs` runs after the post-check: one entry per fixed item in
-   `checks.json`. A FAIL rolls back. Entries marked MANUAL need a sign-in or a click; they are printed
-   and must be proven with a screenshot before the item is called done.
+   live site, no second tree, no "canonical" folder. `deploy-branch.sh` builds its upload tree from
+   the repo only, and repo-only files (publish tooling, notes, README) are never uploaded.
+2. **Snapshot to Drive after every successful publish.** Tar the repo and upload it to the "STEPSY"
+   Drive folder, so the code never exists only in one agent's workspace.
+3. **Pre-publish check.** `git status` must be clean; the tree must be committed; the file count and
+   the functions/ count are printed before the upload.
+4. **Preview first, production second.** Deploy to the `preview-test` branch, verify the pages and
+   the toggle there, and only then deploy the same commit to `main`. A 500 on a preview branch costs
+   nothing; a 500 on production is his site.
+5. **Post-publish check.** After deploying, the pages must return 200, the Pages Functions smoke test
+   must pass (GET /api/login 405, POST /api/login 401 with the function's own JSON, GET /api/country
+   200), and every changed asset must serve the repo bytes. Then `node checks.mjs`, one entry per
+   fixed item. Any failure means roll back and no "done" message.
 6. **This file.** Anyone publishing follows these steps; nobody rediscovers them.
 
 ## Exact commands
 
-    # 1. work in the repo only
+    # token into the environment (never on the command line, never in git)
+    tools vault write-file --name "Cloudflare token v2" --key password --return-channel imessage
+    export CLOUDFLARE_API_TOKEN="$(cat /home/sandbox/.vault/cloudflare-token-v2-*/password)"
+    export CLOUDFLARE_ACCOUNT_ID=9ddfeeb93433d19b0bae8b257fb3fc98
+
     cd /downloads/repo
-    git status                     # must be clean
-    git commit -am "what changed"  # one change per commit
+    git status                     # must be clean; commit first
+    ./deploy-branch.sh preview-test   # prove here
+    ./deploy-branch.sh main           # production
+    node checks.mjs                   # behaviour check
 
-    # 2. get the token into the environment (never on the command line, never in git)
-    tools vault write-file --name "Cloudflare token v2" --path /tmp/cf.token
-    export CF_API_TOKEN="$(cat /tmp/cf.token)"; rm -f /tmp/cf.token
+## Why wrangler, and why functions/
 
-    # 3. dry run first: guard + precheck + changed-file list, no deploy
-    node publish.mjs --message "what changed" --dry
+Cloudflare Pages is a direct-upload project: every deploy REPLACES the whole tree, and Pages
+Functions are bundled at deploy time from `functions/`. A deploy without them deletes the site's
+API (`/api/login`, `/api/country`, `/api/files`) and breaks routes served through the middleware -
+`/login` returns 500. That is exactly what happened on 13 Dec with a hand-rolled API upload: md5
+manifest and no functions bundle. `deploy-branch.sh` runs `wrangler@4 pages deploy` from inside the
+built tree, which bundles `functions/` automatically.
 
-    # 4. publish (deploy -> postcheck -> behaviour check -> Drive snapshot)
-    node publish.mjs --message "what changed"
-
-    # 5. checks on their own, any time
-    node checks.mjs
+`functions/` is the 10 Dec source restored from the Drive backup. Its middleware fingerprint matches
+what the live site does: `preview-` hosts pass through, everything else on `*.stepsy.pages.dev` and
+`www.stepsyenglish.com` gets a 301 to `https://stepsyenglish.com`.
 
 ## If a publish fails
 
-- Exit 2: refused before deploying (dirty tree, wrong directory, bytes not in the commit). Nothing shipped.
-- Exit 3: post-publish byte mismatch. The script has already rolled back. Do not retry blindly: find
-  out which file the CDN served differently.
-- Exit 4: behaviour check failed. The script has already rolled back. Fix, then republish.
+- Page 500 or a failed smoke test: deploy the previous good commit to `main` again (or roll back the
+  deployment in the API), then say what broke.
+- A page serving old bytes: assets carry `?v=<md5>`; bump it in the HTML that references them.
+- Never retry blind. Read which check failed and why.
 
 ## Adding a fixed item to the check
 
@@ -59,5 +66,5 @@ Add one line to `checks.json`:
 
 The old path built from `/downloads/portal-canonical` with a compressed two-file driver. That copy
 drifted from the real tree, and the 16:10 deploy on 13 Dec shipped 32 older front-end files over
-today's fixes. Every rule above exists to make that impossible: the bytes now come from the commit,
-and the live site is compared back against it after every deploy.
+today's fixes. Every rule above exists to make that impossible: the bytes come from the commit, and
+the live site is compared back against it after every deploy.
