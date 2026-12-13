@@ -1,0 +1,65 @@
+commit 084e925533454b4255eed77cca9fea056aebc28d
+Author: Instinct Agent <agent@instinct.com>
+Date:   Sun Dec 13 20:47:53 2026 +0200
+
+    chat: a closed thread hides the composer and shows a persistent closed line
+
+diff --git a/chat/chat.js b/chat/chat.js
+index 003ea4c..9639d77 100644
+--- a/chat/chat.js
++++ b/chat/chat.js
+@@ -156,14 +156,24 @@
+ 
+   /* ---------- notice / toast ---------- */
+   var noticeTimer = null;
+-  function notice(msg) {
++  function notice(msg, sticky) {
+     var n = el('notice');
++    clearTimeout(noticeTimer);
+     if (!msg) { n.hidden = true; n.textContent = ''; return; }
+     n.textContent = msg; n.hidden = false;
+-    clearTimeout(noticeTimer);
++    /* a sticky line describes the state of the thread, not one failed attempt, so it stays */
++    if (sticky) return;
+     noticeTimer = setTimeout(function () { if (n.textContent === msg) { n.hidden = true; } }, 6000);
+   }
+ 
++  /* the thread's own status decides whether it can be written to, not the reply to a send */
++  function applyThreadState(t) {
++    if (!t) return;
++    var closed = String(t.status || '') === 'closed';
++    el('composer').hidden = closed;
++    if (closed) notice('المحادثة مقفولة، مش هينفع تبعت رسائل جديدة.', true);
++  }
++
+   /* ---------- list ---------- */
+   function skeleton(on) { el('list-skeleton').hidden = !on; }
+ 
+@@ -316,6 +326,7 @@
+     el('messages').hidden = false;
+     el('composer').hidden = false;
+     el('notice').hidden = true;
++    applyThreadState(t);
+     document.getElementById('app').classList.add('open');
+     renderList();
+     refreshThread(true);
+@@ -342,6 +353,7 @@
+       .then(function (rows) {
+         if (state.current !== id) return;
+         state.rows = (rows || []).filter(function (m) { return !m.denied; });
++        applyThreadState(state.threads.filter(function (x) { return x.thread_id === id; })[0]);
+         /* drop optimistic copies the server has already returned */
+         var ids = {};
+         state.rows.forEach(function (m) { ids[m.id] = 1; });
+diff --git a/chat/index.html b/chat/index.html
+index 125c6a4..c5dee9d 100644
+--- a/chat/index.html
++++ b/chat/index.html
+@@ -80,6 +80,6 @@
+   </section>
+ 
+ </div>
+-<script src="./chat.js?v=f34cb7ff"></script>
++<script src="./chat.js?v=898f4498"></script>
+ </body>
+ </html>
