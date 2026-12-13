@@ -23,3 +23,6 @@ against this list before shipping. A hit means the snapshot predates the fix.
 
 Still to add: the old login page titles. The guard has the slot (BAD_COPY) but not the values, because
 the current and old titles have not been recorded here yet.
+
+| Suspended account label (14 Dec) | Archived / مؤرشف for a suspended account; an empty label because the dictionary key was missing | Suspended / موقوف on the students row, its card layout and the teacher picker |
+| Money rows must say what they count (14 Dec) | a payment-row count presented as if it were students | "By student — each student counted once" over the strip, "By payment — each payment row counted separately" over the tiles |

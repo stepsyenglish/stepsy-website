@@ -2092,11 +2092,13 @@ if (!window.STEPSY_LAT) {
        not late yet. This strip states the same student-level breakdown, from the same rule. */
     var sCount = { nothing: 0, upcoming: 0, overdue: 0, partial: 0, unknown: 0 };
     (ST.students || []).forEach(function (x) { if (x.active === false) return; var k = payState(x.id); sCount[k] = (sCount[k] || 0) + 1; });
+    var stripH = '<div class="ad-m" style="margin:0 0 4px">' + esc(lang() === 'ar' ? 'بالطلاب — كل طالب مرة واحدة' : 'By student — each student counted once') + '</div>';
     var strip = '<div class="ad-row" style="gap:14px;flex-wrap:wrap;margin:0 0 12px">' +
       ['nothing', 'upcoming', 'overdue', 'partial', 'unknown'].map(function (k) {
         return '<span class="ad-kv"><span>' + esc(k === 'partial' ? t('partial') : t('st_' + k)) + '</span><b class="ad-num">' + n0(sCount[k] || 0) + '</b></span>';
       }).join('') + '</div>';
 
+    var tilesH = '<div class="ad-m" style="margin:14px 0 4px">' + esc(lang() === 'ar' ? 'بالدفعات — كل دفعة لوحدها' : 'By payment — each payment row counted separately') + '</div>';
     var tiles = '<div class="ad-stats">' +
       ['paid', 'partial', 'due', 'pending_review'].map(function (k) {
         var n = k === 'paid' ? nPaid : (k === 'partial' ? nPart : (k === 'due' ? nDue : nWait));
@@ -2181,7 +2183,7 @@ if (!window.STEPSY_LAT) {
     return {
       h: t('nav_money'), sub: t('money_sub'),
       acts: readOnly() ? '' : '<button class="ad-btn" type="button" data-do="record-pay">' + ic('plus') + esc(t('record_pay')) + '</button>',
-      html: '<div class="ad-card">' + seg + strip + tiles + '</div>' + waitCard + owesCard +
+      html: '<div class="ad-card">' + seg + stripH + strip + tilesH + tiles + '</div>' + waitCard + owesCard +
         '<div class="ad-card" style="margin-top:14px">' + filters + (list.length
           ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('student')) + '</th><th>' + esc(t('th_period')) + '</th><th>' + esc(t('amount')) + '</th><th>' + esc(t('th_method')) + '</th><th>' + esc(t('status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + pcards + '</div>'
           : empty(t('empty_pay'), t('empty_pay_sub'), 'cash')) + '</div>'
