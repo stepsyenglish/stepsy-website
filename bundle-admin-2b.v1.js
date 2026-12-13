@@ -1483,7 +1483,7 @@ if (!window.STEPSY_LAT) {
     var cards = list.map(function (s) {
       var st = payState(s.id);
       return '<div class="ad-mcard" data-do="student-open" data-id="' + esc(s.id) + '">' +
-        '<div class="ad-mcard-top">' + (maySel ? '<input type="checkbox" data-do="stu-sel" data-id="' + esc(s.id) + '"' + (ST.sel && ST.sel[s.id] ? ' checked' : '') + ' aria-label="' + esc(dn(s)) + '">' : '') + '<b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + (mayPay ? payTag(st) : '') + '</div>' +
+        '<div class="ad-mcard-top">' + (maySel ? '<input type="checkbox" data-do="stu-sel" data-id="' + esc(s.id) + '"' + (ST.sel && ST.sel[s.id] ? ' checked' : '') + ' aria-label="' + esc(dn(s)) + '">' : '') + '<b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + (s.active === false ? tag(t('suspended'), 'bad') + ' ' : '') + (mayPay ? payTag(st) : '') + '</div>' +
         '<div class="ad-kv"><span>' + esc(t('code')) + ': <b class="ad-ltr">' + esc(s.person_code || '—') + '</b></span>' +
         '<span>' + esc(t('group')) + ': <b>' + esc(groupName(s.group_id) || '—') + '</b></span>' +
         '<span>' + esc(t('level')) + ': <b>' + esc(levelText(s.level)) + '</b></span>' +
