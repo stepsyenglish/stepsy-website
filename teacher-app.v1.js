@@ -255,6 +255,14 @@
         return Promise.all([namesP, scoreP, subsP]);
       }).then(function (r) {
         (r[0] || []).forEach(function (p) { D.names = D.names || {}; D.names[p.id] = p; });
+        /* a suspended student is out of the roster, the group counts and the attendance sheet
+           until the admin turns the account back on */
+        Object.keys(D.students).forEach(function (k) {
+          D.students[k] = D.students[k].filter(function (s) {
+            var p = (D.names || {})[s.id];
+            return !p || p.active !== false;
+          });
+        });
         (r[1] || []).forEach(function (s) { D.scores[s.student_id] = s; });
         D.subs = r[2] || [];
         D.ready = true;

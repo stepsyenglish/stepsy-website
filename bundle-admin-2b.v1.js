@@ -1845,12 +1845,16 @@ if (!window.STEPSY_LAT) {
   }
   function renderGroupPanel(g, id) {
     ST.panel = { kind: 'group', id: id };
-    var roster = ST.students.filter(function (s) { return s.group_id === id; });
+    /* a suspended account is out of the roster and its count until the admin turns it back on */
+    var roster = ST.students.filter(function (s) { return s.group_id === id && s.active !== false; });
     var body = field(t('name'), '<input id="gfName" dir="ltr" value="' + esc(g.name || '') + '">') +
       '<div class="ad-field-row">' +
         field(t('level'), '<select id="gfLevel">' + levelOptions(g.level) + '</select>') +
         field(t('teacher'), '<select id="gfTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
-          return '<option value="' + esc(x.id) + '"' + (g.teacher_id === x.id ? ' selected' : '') + '>' + esc(dn(x)) + '</option>';
+          /* a suspended teacher is not offered for a new group, but the group that already has
+             them keeps its value so saving the form does not silently unassign anyone */
+          if (x.active === false && g.teacher_id !== x.id) return '';
+          return '<option value="' + esc(x.id) + '"' + (g.teacher_id === x.id ? ' selected' : '') + '>' + esc(dn(x)) + (x.active === false ? ' · ' + esc(t('suspended')) : '') + '</option>';
         }).join('') + '</select>') +
       '</div>' +
       dayPick('gf', g.days) +
