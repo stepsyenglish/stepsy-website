@@ -46,7 +46,7 @@ report() { printf '  %-12s %s\n' "$1" "$2"; fail=1; }
 if [ "$MODE" = "dir" ]; then
   echo "content guard: built tree $TARGET"
   for s in "${BAD_COPY[@]}"; do
-    hits=$(grep -rlF -- "$s" "$TARGET" --include='*.html' --include='*.js' 2>/dev/null | grep -v check-content || true)
+    hits=$(grep -rlF -- "$s" "$TARGET" --include='*.html' --include='*.js' --exclude=check-content.sh 2>/dev/null || true)
     [ -n "$hits" ] && report "BAD COPY" "\"$s\" in $(echo "$hits" | sed "s|$TARGET/||" | tr '\n' ' ')"
   done
   for s in "${GOOD_COPY[@]}"; do

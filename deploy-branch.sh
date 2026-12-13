@@ -13,7 +13,7 @@ cd "$REPO"
 tar cf - --exclude=.git . | ( cd "$OUT" && tar xf - )
 rm -rf "$OUT/.git" "$OUT/publish.mjs" "$OUT/preview-test.mjs" "$OUT/deploy-branch.sh" "$OUT/postcheck.sh" "$OUT/NEXT.md" \
        "$OUT/checks.mjs" "$OUT/checks.json" "$OUT/PUBLISHING-RULES.md" "$OUT/README.md" \
-       "$OUT"/NOTES-* "$OUT/tools" "$OUT/repo-snapshot"*
+       "$OUT"/NOTES-* "$OUT/check-content.sh" "$OUT/tools" "$OUT/repo-snapshot"*
 rm -rf "$OUT/.wrangler"
 # stamp the build id on every page that carries one, so build-guard sees a new id after each deploy
 STAMP="$(date -u +%Y%m%dT%H%M%S)-$(git -C "$REPO" rev-parse --short HEAD)"
