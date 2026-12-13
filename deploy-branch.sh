@@ -17,6 +17,7 @@ rm -rf "$OUT/.git" "$OUT/publish.mjs" "$OUT/preview-test.mjs" "$OUT/deploy-branc
 echo "tree: $(find "$OUT" -type f | wc -l) files, functions: $(find "$OUT/functions" -type f 2>/dev/null | wc -l)"
 cd "$OUT"
 npx --yes wrangler@4 pages deploy . --project-name stepsy --branch "$BRANCH" --commit-dirty=true 2>&1 | tail -6
+"$REPO/postcheck.sh" || { echo "POSTCHECK FAILED - live site does not match the tree"; exit 1; }
 # snapshot the master to STEPSY/Website after a successful production deploy
 if [ "$BRANCH" = "main" ]; then
   SHA=$(git -C /downloads/repo rev-parse --short HEAD)
