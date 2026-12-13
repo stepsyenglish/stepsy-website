@@ -1,0 +1,16 @@
+# Cloudflare Pages headers.
+# Versioned asset URLs (?v=<md5>) can be served with changed bytes under the same name, so a
+# long-lived browser cache keeps an old file after a deploy. Everything that carries site code
+# must revalidate; images and fonts may stay cached.
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
