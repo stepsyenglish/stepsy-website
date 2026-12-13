@@ -58,11 +58,25 @@ console.log('precheck: ' + files.length + ' files match commit ' + head.slice(0,
 const deps = await (await api('/accounts/' + ACCT + '/pages/projects/' + PROJ + '/deployments?per_page=5')).json();
 const liveDep = (deps.result || []).find((d) => d.environment === 'production');
 if (!liveDep) fail('cannot read the live production deployment - token problem? refusing to publish blind');
+function assetUrl(p) {
+  /* fetch the URL the page actually references: js/css carry a content version, which is
+     what the browser asks for and what the edge keys on */
+  const cb = '?__cb=' + Math.random().toString(36).slice(2);
+  if (/\.(js|css)$/.test(p)) {
+    const v = crypto.createHash('md5').update(fs.readFileSync(path.join(REPO, p.slice(1)))).digest('hex').slice(0, 8);
+    return BASE + p + '?v=' + v + '&' + cb.slice(1);
+  }
+  return BASE + p + cb;
+}
 async function liveSha(p) {
-  /* cache-busting query: the CDN serves stale immutable copies to a plain fetch (13 Dec lesson) */
-  const r = await fetch(BASE + p + '?__cb=' + Math.random().toString(36).slice(2), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
-  if (!r.ok) return null;
-  return sha(Buffer.from(await r.arrayBuffer()));
+  let last = null;
+  for (let i = 0; i < 2; i++) {
+    const r = await fetch(assetUrl(p), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+    if (!r.ok) { last = null; continue; }
+    last = sha(Buffer.from(await r.arrayBuffer()));
+    if (last === crypto.createHash('sha256').update(fs.readFileSync(path.join(REPO, p.slice(1)))).digest('hex')) return last;
+  }
+  return last;
 }
 const changed = [];
 for (let i = 0; i < files.length; i += 12) {
@@ -119,7 +133,7 @@ async function liveCheck() {
   for (const p of changed) {
     let ok = false, got = '';
     for (let i = 0; i < 6 && !ok; i++) {
-      const r = await fetch(BASE + p + '?__cb=' + Math.random().toString(36).slice(2), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+      const r = await fetch(assetUrl(p), { headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
       if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); got = sha(b); ok = got === manifest[p]; }
       if (!ok) await new Promise((s) => setTimeout(s, 10000));
     }
