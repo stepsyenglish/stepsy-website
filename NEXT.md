@@ -9,8 +9,13 @@ Every item: build from this repo, prove on `preview-test`, then `main`, then a s
 Reviewer's read-only check found the old behaviour back: 9 of 10 students read "Behind" with nothing
 due, an instalment dated 01/01/2027 reads Behind, the summary cards read Paid 2 / Partial 0 / Behind 2
 instead of Paid 2 / Upcoming 1 / Overdue 1, and the Nothing due / Upcoming / Overdue labels are gone.
-Logic lives in bundle-admin-2b.v1.js (the word "Behind" appears there twice; the money words are in
-the ar/en dictionaries). Fix the computation, not the label: status must come from the earliest unpaid
+FOUND IT (13 Dec 20:53): bundle-admin-2b.v1.js, `function payState(sid) { var p = lastPay(sid);
+return p ? (p.status || 'due') : 'due'; }`. A student with no payment row at all reads "due" (Behind),
+and the state comes from the LAST payment rather than the earliest unpaid instalment. The tag renderer
+beside it falls through to `return tag(t('due'), 'bad')` for anything it does not recognise. That one
+function explains all four symptoms the reviewer saw.
+
+Fix the computation, not the label: status must come from the earliest unpaid
 instalment - nothing unpaid = Nothing due, due date in the future = Upcoming, past = Overdue, and a
 part-paid instalment = Partial. Prove on preview against the same 10 rows, then production.
 
