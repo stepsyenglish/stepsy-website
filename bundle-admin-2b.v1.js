@@ -227,7 +227,7 @@ if (!window.STEPSY_LAT) {
       empty_pay: 'مفيش دفعات مطابقة', empty_pay_sub: 'غيّر الفلتر أو سجّل دفعة جديدة.',
       load_fail: 'في بيانات مش رجعت من السيرفر — دي مش كل حاجة.', reload: 'تحديث',
       pay_confirm_q: 'تأكيد إن الدفعة وصلت؟', pay_recorded: 'الدفعة اتسجلت',
-      payroll_note: 'المستحق = عدد الحصص × أجر الحصة. واللي على راتب شهري: الراتب مقسوم على أيام الشهر بعدد الأيام اللي شغال فيها.', th_sessions_n: 'الحصص', th_due_amt: 'المستحق',
+      payroll_note: 'المستحق بيتحسب حسب طريقة الحساب: بالحصة = عدد الحصص × أجر الحصة، بالساعة = مجموع دقايق الحصص ÷ ٦٠ × سعر الساعة، وبراتب شهري = الراتب مقسوم على أيام الشهر بعدد الأيام اللي شغال فيها.', th_sessions_n: 'الحصص', th_due_amt: 'المستحق',
       pay_teacher: 'علّم إنه اتدفع', payroll_paid: 'مدفوع', payroll_none: 'مفيش مستحقات الشهر ده',
       remind_msg: 'تذكير ودّي: دفعة شهر {period} ({amount} جنيه) لسه مستنية. لو حوّلت خلاص ابعتلنا صورة التحويل. شكراً!',
 
@@ -370,7 +370,7 @@ if (!window.STEPSY_LAT) {
       empty_pay: 'No payments match', empty_pay_sub: 'Change the filter or record a new payment.',
       load_fail: 'Some data did not load from the server — this is not everything.', reload: 'Refresh',
       pay_confirm_q: 'Confirm the money arrived?', pay_recorded: 'Payment recorded',
-      payroll_note: 'Due = sessions × rate per session. For a monthly salary: the salary split by the days of the month, counting the days they are on payroll.', th_sessions_n: 'Sessions', th_due_amt: 'Due',
+      payroll_note: 'Due follows the pay mode: per session = sessions × rate per session; hourly = total session minutes ÷ 60 × hourly rate; monthly salary = the salary split by the days of the month, counting the days they are on payroll.', th_sessions_n: 'Sessions', th_due_amt: 'Due',
       pay_teacher: 'Mark as paid', payroll_paid: 'Paid', payroll_none: 'Nothing due this month',
       remind_msg: 'Quick reminder: the payment for {period} ({amount} EGP) is still open. If you already transferred it, send us the receipt. Thank you!',
 
