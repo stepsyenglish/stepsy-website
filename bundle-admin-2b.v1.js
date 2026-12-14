@@ -610,7 +610,10 @@ if (!window.STEPSY_LAT) {
     var tBy = {}; trs.forEach(function (x) { tBy[x.id] = x; });
     ST.students = profs.filter(function (p) { return p.role === 'student'; }).map(function (p) {
       var s = sBy[p.id] || {};
-      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, level: s.level || 1, level_no: (s.level_no == null || s.level_no === '' ? null : Number(s.level_no)), progress: s.progress || 0, group_id: s.group_id || null };
+      /* the level on screen is the one the student is actually on. level_no is what a pass and a
+         closed level write; level is the older manual column, so a row that has both must show the
+         higher one, never the stale one. */
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, level: (s.level_no == null || s.level_no === '' ? (Number(s.level) || 1) : Number(s.level_no)), level_no: (s.level_no == null || s.level_no === '' ? null : Number(s.level_no)), progress: s.progress || 0, group_id: s.group_id || null };
     });
     ST.teachers = profs.filter(function (p) { return p.role === 'teacher'; }).map(function (p) {
       var x = tBy[p.id] || {};
