@@ -170,6 +170,8 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} مجموعة على البوابة', add_group: 'أضف مجموعة',
       g_students: '{n} طالب', g_schedule: 'الميعاد', g_duration: 'مدة الحصة', g_days: 'أيام الحصة', g_start: 'وقت البداية', g_teacher: 'المدرس', g_link: 'لينك الحصة',
       no_groups: 'لسه مفيش مجموعات', no_groups_sub: 'أضف أول مجموعة وابدأ تضيف طلاب فيها.',
+      g_extra: 'أضف حصة زيادة', g_extra_hint: 'الحصة دي مش من الـ٨، بتتسجل كحصة زيادة على المستوى.', g_extra_ok: 'اتضافت حصة زيادة',
+      g_extra_date: 'تاريخ الحصة', g_extra_time: 'وقتها',
       gen_level: 'ولّد حصص المستوى (٨ حصص)', gen_level_q: 'هنولّد لحد ٨ حصص للمستوى ده، من أول حصة جاية. لو المستوى خلص ٨ حصص مش هيتولّد حاجة.', gen_mock: 'المعاينة مش بتولّد حصص حقيقية',
       g_live_tab: 'المجموعات ({n})', g_deleted_tab: 'المحذوفة ({n})', g_delete: 'حذف المجموعة',
       g_delete_warn: 'المجموعة فيها {n} طالب. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
@@ -308,6 +310,8 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} groups on the portal', add_group: 'Add group',
       g_students: '{n} students', g_schedule: 'Schedule', g_duration: 'Session length', g_days: 'Session days', g_start: 'Start time', g_teacher: 'Teacher', g_link: 'Class link',
       no_groups: 'No groups yet', no_groups_sub: 'Create the first group, then add students to it.',
+      g_extra: 'Add an extra session', g_extra_hint: 'This one is not part of the 8; it is recorded as an extra on this level.', g_extra_ok: 'Extra session added',
+      g_extra_date: 'Session date', g_extra_time: 'Time',
       gen_level: 'Generate this level (8 sessions)', gen_level_q: 'This creates up to 8 sessions for this level, starting from the next scheduled session. A level that already has its 8 gets nothing.', gen_mock: 'Preview does not create real sessions',
       g_live_tab: 'Groups ({n})', g_deleted_tab: 'Deleted ({n})', g_delete: 'Delete group',
       g_delete_warn: 'This group has {n} student(s). Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
@@ -1913,6 +1917,7 @@ if (!window.STEPSY_LAT) {
       }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_students')) + '</p>');
 
     openPanel(t('edit_group'), g.name, body,
+      '<button class="ad-btn sec" type="button" data-do="group-extra" data-id="' + esc(id) + '">' + esc(t('g_extra')) + '</button>' +
       '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
       '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
@@ -3085,6 +3090,8 @@ if (!window.STEPSY_LAT) {
       }
       case 'group-tab': GDEL_TAB = id || 'live'; render(); break;
       case 'group-del': deleteGroupModal(id); break;
+      case 'group-extra': extraSessionModal(id); break;
+      case 'group-extra-go': addExtraGo(id); break;
       case 'group-del-go': deleteGroupGo(id); break;
       case 'group-restore': restoreGroup(id); break;
       case 'group-purge': purgeGroupAsk(id); break;
@@ -3791,6 +3798,29 @@ if (!window.STEPSY_LAT) {
   }
   /* deleting a group is a soft delete with a reason: the row keeps who, when and why, the
      students are detached and stay in the register, and the screen says so before it happens */
+  /* an extra session is deliberately outside the level's 8: it is stamped is_extra, the
+     generator ignores it when it counts the level, and it is allowed even after the 8 */
+  function extraSessionModal(id) {
+    openModal(t('g_extra'), '',
+      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_extra_hint')) + '</p>' +
+      field(t('g_extra_date'), '<input id="gxDate" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" data-dp>') +
+      field(t('g_extra_time'), '<input id="gxTime" type="time" dir="ltr" value="18:00">'),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="group-extra-go" data-id="' + esc(id) + '">' + esc(t('g_extra')) + '</button>');
+  }
+  function addExtraGo(id) {
+    var dtxt = ((document.getElementById('gxDate') || {}).value || '').trim();
+    var tval = ((document.getElementById('gxTime') || {}).value || '').trim();
+    var p = dtxt ? DMY.parse(dtxt) : { ok: false };
+    if (!p.ok || !tval) { toast(t('err'), true); return; }
+    var btn = document.querySelector('[data-do="group-extra-go"]');
+    if (!submitOnce('groupx', btn)) return;
+    sb.rpc('admin_add_extra_session', { p_group_id: id, p_date: p.iso, p_time: tval }).then(function (r) {
+      submitDone('groupx', btn);
+      if (r && r.error) { toast(r.error.message || t('error'), true); return; }
+      closeModal(); toast(t('g_extra_ok')); refresh();
+    }, function (e) { submitDone('groupx', btn); console.error(e); toast(t('error'), true); });
+  }
   function deleteGroupModal(id) {
     var g = ST.groups.filter(function (x) { return x.id === id; })[0];
     if (!g) return;
