@@ -227,7 +227,7 @@ if (!window.STEPSY_LAT) {
       empty_pay: 'مفيش دفعات مطابقة', empty_pay_sub: 'غيّر الفلتر أو سجّل دفعة جديدة.',
       load_fail: 'في بيانات مش رجعت من السيرفر — دي مش كل حاجة.', reload: 'تحديث',
       pay_confirm_q: 'تأكيد إن الدفعة وصلت؟', pay_recorded: 'الدفعة اتسجلت',
-      payroll_note: 'المستحق = عدد الحصص × أجر الحصة', th_sessions_n: 'الحصص', th_due_amt: 'المستحق',
+      payroll_note: 'المستحق = عدد الحصص × أجر الحصة. واللي على راتب شهري: الراتب مقسوم على أيام الشهر بعدد الأيام اللي شغال فيها.', th_sessions_n: 'الحصص', th_due_amt: 'المستحق',
       pay_teacher: 'علّم إنه اتدفع', payroll_paid: 'مدفوع', payroll_none: 'مفيش مستحقات الشهر ده',
       remind_msg: 'تذكير ودّي: دفعة شهر {period} ({amount} جنيه) لسه مستنية. لو حوّلت خلاص ابعتلنا صورة التحويل. شكراً!',
 
@@ -370,7 +370,7 @@ if (!window.STEPSY_LAT) {
       empty_pay: 'No payments match', empty_pay_sub: 'Change the filter or record a new payment.',
       load_fail: 'Some data did not load from the server — this is not everything.', reload: 'Refresh',
       pay_confirm_q: 'Confirm the money arrived?', pay_recorded: 'Payment recorded',
-      payroll_note: 'Due = sessions × rate per session', th_sessions_n: 'Sessions', th_due_amt: 'Due',
+      payroll_note: 'Due = sessions × rate per session. For a monthly salary: the salary split by the days of the month, counting the days they are on payroll.', th_sessions_n: 'Sessions', th_due_amt: 'Due',
       pay_teacher: 'Mark as paid', payroll_paid: 'Paid', payroll_none: 'Nothing due this month',
       remind_msg: 'Quick reminder: the payment for {period} ({amount} EGP) is still open. If you already transferred it, send us the receipt. Thank you!',
 
@@ -579,7 +579,7 @@ if (!window.STEPSY_LAT) {
   var LOADERS = [
     /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
     /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id,level_no').order('created_at'); },
-    /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session,hourly_rate,pay_mode'); },
+    /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session,hourly_rate,pay_mode,monthly_salary,payroll_start_on,payroll_end_on'); },
     /* 3 groups */ function () { return sb.from('groups').select('id,name,kind,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
     /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code,deleted_at,deleted_by,deleted_reason').order('created_at', { ascending: false }).limit(120); },
@@ -614,7 +614,9 @@ if (!window.STEPSY_LAT) {
     });
     ST.teachers = profs.filter(function (p) { return p.role === 'teacher'; }).map(function (p) {
       var x = tBy[p.id] || {};
-      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, rate: x.rate_per_session || 0 , hourly: x.hourly_rate, payMode: x.pay_mode || 'per_session' };
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, rate: x.rate_per_session || 0 , hourly: x.hourly_rate, payMode: x.pay_mode || 'per_session',
+      monthly: x.monthly_salary == null ? null : Number(x.monthly_salary),
+      payStart: x.payroll_start_on || '', payEnd: x.payroll_end_on || '' };
     });
     var roleMap = {};
     rows(slots[9]).forEach(function (x) { (roleMap[x.user_id] = roleMap[x.user_id] || []).push(x.role); });
@@ -1837,6 +1839,14 @@ if (!window.STEPSY_LAT) {
         [['per_session', t('pay_per_session')], ['hourly', t('pay_hourly')], ['salaried', t('pay_salaried')]].map(function (o) {
           return '<option value="' + o[0] + '"' + ((x.payMode || 'per_session') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
         }).join('') + '</select>', t('pay_note')) +
+      '<div class="ad-field-row">' +
+        field(ht('راتب شهري', 'Monthly salary'), '<input id="tfMonthly" type="number" min="0" step="100" dir="ltr" value="' + esc(x.monthly == null ? '' : String(x.monthly)) + '">') +
+      '</div>' +
+      '<div class="ad-field-row">' +
+        field(ht('بداية الراتب', 'Payroll from'), '<input id="tfPayFrom" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" data-dp value="' + esc(DMY.toText(x.payStart)) + '">') +
+        field(ht('نهاية الراتب', 'Payroll to'), '<input id="tfPayTo" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" data-dp value="' + esc(DMY.toText(x.payEnd)) + '">') +
+      '</div>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('الراتب الشهري بيتقسم على أيام الشهر: لو بدأ يوم ١١ في شهر ٣١ يوم، بياخد ٢١ يوم بس. سيبه فاضي لو مش راتب شهري.', 'The monthly salary is split by the days of the month: starting on the 11th of a 31-day month pays 21 days. Leave it empty unless the mode is a monthly salary.')) + '</p>' +
       field(t('email'), '<input dir="ltr" value="' + esc(x.email || '') + '" disabled>') +
       '<div class="ad-sec-title">' + esc(t('actions')) + '</div>' +
       '<div class="ad-flex">' +
@@ -3579,10 +3589,20 @@ if (!window.STEPSY_LAT) {
         var hourlyEl = document.getElementById('tfHourly');
         var mode = modeEl ? (modeEl.value || 'per_session') : 'per_session';
         var hourly = hourlyEl && String(hourlyEl.value || '').trim() !== '' ? Number(hourlyEl.value) : null;
+        var monthlyEl = document.getElementById('tfMonthly');
+        var monthly = monthlyEl && String(monthlyEl.value || '').trim() !== '' ? Number(monthlyEl.value) : null;
+        if (monthly != null && (!isFinite(monthly) || monthly < 0)) { toast(ht('الراتب غير صحيح', 'Invalid salary'), true); break; }
+        /* the payroll window decides the prorated days, so it is read strictly: day first, never guessed */
+        var fromTxt = ((document.getElementById('tfPayFrom') || {}).value || '').trim();
+        var toTxt = ((document.getElementById('tfPayTo') || {}).value || '').trim();
+        var fromISO = null, toISO = null;
+        if (fromTxt) { var fp = DMY.parse(fromTxt); if (!fp.ok) { toast(ht('تاريخ البداية مش مظبوط', 'The start date is not right'), true); break; } fromISO = fp.iso; }
+        if (toTxt) { var tp = DMY.parse(toTxt); if (!tp.ok) { toast(ht('تاريخ النهاية مش مظبوط', 'The end date is not right'), true); break; } toISO = tp.iso; }
+        if (fromISO && toISO && toISO < fromISO) { toast(ht('النهاية قبل البداية', 'The end date is before the start'), true); break; }
         sb.from('profiles').update({ full_name: nm, phone: ph }).eq('id', id).then(function () {
           sb.rpc('admin_set_teacher_rate', { p_teacher_id: id, p_rate: rt }).then(function (r) {
             if (r.error) { toast(t('error'), true); return; }
-            sb.rpc('admin_set_teacher_pay', { p_teacher_id: id, p_mode: mode, p_hourly: hourly }).then(function (r2) {
+            sb.rpc('admin_set_teacher_pay', { p_teacher_id: id, p_mode: mode, p_hourly: hourly, p_monthly: monthly, p_start: fromISO, p_end: toISO }).then(function (r2) {
               if (r2 && r2.error) { toast(t('error'), true); return; }
               toast(t('saved')); closePanel(); refresh();
             }, function () { toast(t('error'), true); });
