@@ -240,13 +240,13 @@
         q(sb.from('sessions').select('id,group_id,starts_at,status,topic,held_on,cancel_reason').in('group_id', ids).gte('starts_at', from.toISOString()).lte('starts_at', to.toISOString()).order('starts_at')),
         q(sb.from('assignments').select('id,group_id,session_id,title,due_at,instructions,url').in('group_id', ids).order('due_at', { ascending: false })),
         q(sb.from('students').select('id,group_id,level,level_no,progress').in('group_id', ids)),
-        q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at').eq('teacher_id', uid).order('created_at', { ascending: false })).catch(function () { return []; }),
+        q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at,deleted_at').eq('teacher_id', uid).order('created_at', { ascending: false })).catch(function () { return []; }),
         q(sb.from('teacher_payroll').select('*').eq('teacher_id', uid)).catch(function () { return []; })
       ]).then(function (r) {
         D.sessions = r[0] || [];
         D.assignments = r[1] || [];
         D.subs = [];
-        D.leave = r[3] || [];
+        D.leave = (r[3] || []).filter(function (x) { return !x.deleted_at; });
         D.payroll = r[4] || [];
         var st = r[2] || [];
         st.forEach(function (s) { (D.students[s.group_id] = D.students[s.group_id] || []).push(s); });
@@ -907,8 +907,8 @@
     sb.rpc('create_teacher_leave', { p_starts_on: a.value, p_ends_on: b.value, p_reason: ((r && r.value) || '').trim() || null }).then(function (res) {
       btn.disabled = false;
       if (res && res.error) { say(t('err'), false); return; }
-      q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at').eq('teacher_id', uid).order('created_at', { ascending: false })).then(function (rows) {
-        D.leave = rows || [];
+      q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at,deleted_at').eq('teacher_id', uid).order('created_at', { ascending: false })).then(function (rows) {
+        D.leave = (rows || []).filter(function (x) { return !x.deleted_at; });
         paintMe();
         var m2 = document.getElementById('lvMsg2');
         if (m2) { m2.textContent = t('leave_sent'); m2.className = 'fl-msg on ok'; }
