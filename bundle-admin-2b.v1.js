@@ -1146,9 +1146,17 @@ if (!window.STEPSY_LAT) {
     window.__adTopBar = true;
     var lastY = window.scrollY || document.documentElement.scrollTop || 0;
     var queued = false;
+    /* one toggle, and only when the state really changes: a fast back-and-forth scroll must not
+       restart the motion every frame, and it must never stop halfway */
+    var lastFlip = 0;
     function show(on) {
       var hdr = document.querySelector('header.nav');
       var bot = document.getElementById('adBot');
+      var same = (!hdr || hdr.classList.contains('up') === on) && (!bot || bot.classList.contains('up') === on);
+      if (same) return;
+      var now = Date.now();
+      if (now - lastFlip < 140) return;
+      lastFlip = now;
       if (hdr) hdr.classList.toggle('up', on);
       if (bot) bot.classList.toggle('up', on);
     }

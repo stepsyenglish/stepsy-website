@@ -2554,11 +2554,16 @@ html.theme-light .ad-gcard { background: #F7F9FF; }
     flex-direction: row; align-items: center; gap: 6px;
     padding: 8px 10px; border-top: 0; border-bottom: 1px solid var(--line);
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    transition: transform .26s cubic-bezier(.4, 0, .2, 1);
-    will-change: transform;
+    /* one motion: the slide and the fade share the same curve and the same 200ms */
+    transition: transform .2s cubic-bezier(.4, 0, .2, 1), opacity .2s cubic-bezier(.4, 0, .2, 1);
+    will-change: transform, opacity;
   }
-  /* reading down: the strip steps out above the screen; reading up: it comes back */
-  .ad-bot.up { transform: translateY(calc(-100% - var(--ad-hdr, 71px) - 10px)); }
+  /* reading down: the strip slides up and fades out; reading up: it slides back and fades in */
+  .ad-bot.up {
+    transform: translateY(calc(-100% - var(--ad-hdr, 71px) - 10px));
+    opacity: 0;
+    pointer-events: none;
+  }
   .ad-bot::-webkit-scrollbar { display: none; }
   .ad-bot button {
     flex: 0 0 auto; flex-direction: row; gap: 6px; white-space: nowrap;
@@ -2729,5 +2734,16 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
 
 /* the page's own top bar (the site header) gets out of the way while reading down and comes
    back on the way up; scoped to the admin page, which is the only place the script runs */
-body.ad-ready header.nav { transition: transform .26s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
-body.ad-ready header.nav.up { transform: translateY(calc(-100% - 24px)) !important; }
+body.ad-ready header.nav {
+  transition: transform .2s cubic-bezier(.4, 0, .2, 1), opacity .2s cubic-bezier(.4, 0, .2, 1);
+  will-change: transform, opacity;
+}
+body.ad-ready header.nav.up {
+  transform: translateY(calc(-100% - 24px)) !important;
+  opacity: 0;
+  pointer-events: none;
+}
+/* the system setting wins: no slide, no fade, the bar is simply there or simply not */
+@media (prefers-reduced-motion: reduce) {
+  body.ad-ready header.nav, body.ad-ready header.nav.up, .ad-bot, .ad-bot.up { transition: none !important; }
+}
