@@ -2961,12 +2961,43 @@ if (!window.STEPSY_LAT) {
     });
   }
 
+  /* the three per-account switches used to sit on the Settings team table. They live here now,
+     on the account's own panel, and this is the only place that writes those rows. */
+  var GRANT_SWITCHES = [
+    { perm: 'students.view_personal', do: 'uperm-toggle', label: function () { return t('personal_data'); } },
+    { perm: 'finance.view_totals', do: 'fperm-toggle', label: function () { return t('finance_totals'); } },
+    { perm: 'leave.approve', do: 'lperm-toggle', label: function () { return t('leave_approve'); } }
+  ];
+  function grantRows(id) {
+    var self = !!(ST.me && ST.me.id === id);
+    /* the same rule the team table used: a support session cannot hand itself more than it has */
+    var may = can('roles.change') && !(self && readOnly());
+    var on = {
+      'students.view_personal': personalGrant(id),
+      'finance.view_totals': financeGrant(id),
+      'leave.approve': leaveGrant(id)
+    };
+    var html = GRANT_SWITCHES.map(function (g) {
+      if (!may) {
+        return '<div class="ad-row"><span class="ad-grow">' + esc(g.label()) + '</span>' +
+          (on[g.perm] ? tag(t('perm_on'), 'info') : '<span class="ad-m">—</span>') + '</div>';
+      }
+      return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow">' + esc(g.label()) + '</span>' +
+        '<input type="checkbox" data-do="' + g.do + '" data-id="' + esc(id) + '"' + (on[g.perm] ? ' checked' : '') + '></label>';
+    }).join('');
+    var others = (ST.personalGrants || []).filter(function (x) {
+      return x.user_id === id && !GRANT_SWITCHES.some(function (g) { return g.perm === x.permission; });
+    });
+    return html + others.map(function (x) {
+      return '<div class="ad-row"><span class="ad-grow">' + esc(x.permission) + '</span><span class="ad-m">' + esc(ht('صلاحية شخصية', 'personal grant')) + '</span></div>';
+    }).join('');
+  }
+
   function adminPanel(id) {
     var a = (ST.admins || []).filter(function (x) { return x.id === id; })[0];
     if (!a) return;
     var pay = (ST.adminPay || []).filter(function (x) { return x.user_id === id; })[0] || null;
     var mayPay = isOwnerMe() || can('payments.view');
-    var mine = (ST.personalGrants || []).filter(function (x) { return x.user_id === id; });
     var body = field(t('name'), '<input id="apName" value="' + esc(dn(a)) + '">') +
       field(t('email'), '<input dir="ltr" value="' + esc(a.email || '') + '" disabled>') +
       '<div class="ad-sec-title">' + esc(ht('الأدوار', 'Roles')) + '</div>' +
@@ -2978,7 +3009,8 @@ if (!window.STEPSY_LAT) {
       '<p class="ad-hint" style="margin:8px 0 12px">' + esc(ht('الصلاحيات بتيجي من كل الأدوار مع بعض. تغيير الأدوار بيمسح الأدوار القديمة، والصلاحيات الشخصية بتفضل زي ما هي.', 'Permissions come from every role together. Changing roles drops the old ones; personal grants stay as they are.')) + '</p>' +
       (mayPay ? field(ht('راتب شهري', 'Monthly salary'), '<input id="apSalary" type="number" min="0" step="100" dir="ltr" value="' + esc(pay && pay.monthly_salary != null ? String(pay.monthly_salary) : '') + '">') : '') +
       '<div class="ad-sec-title">' + esc(ht('صلاحيات شخصية', 'Personal grants')) + '</div>' +
-      (mine.length ? '<div class="ad-rows">' + mine.map(function (x) { return '<div class="ad-row"><span class="ad-grow">' + esc(x.permission) + '</span></div>'; }).join('') + '</div>' : '<p class="ad-hint">' + esc(ht('مفيش صلاحيات شخصية للحساب ده', 'No personal grants on this account')) + '</p>');
+      '<p class="ad-hint" style="margin:0 0 8px">' + esc(ht('الدور بيدي صلاحياته، واللي تعلّمه هنا بيتضاف للحساب ده لوحده. كل مفتاح بيتحفظ أول ما تدوس عليه.', 'The role already gives its own permissions; what you tick here is added for this account alone. Each switch saves the moment you press it.')) + '</p>' +
+      '<div class="ad-rows">' + grantRows(id) + '</div>';
     openPanel(t('nav_admins'), dn(a) || '', body,
       '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="admin-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
@@ -2993,72 +3025,17 @@ if (!window.STEPSY_LAT) {
     /* which build is this: a person can read the stamp on the settings screen and we can both name it */
     var BUILD = window.STEPSY_BUILD || null;
     if (BUILD) seg += '<p class="ad-hint ad-ltr" style="margin:-4px 0 10px">' + esc(String(BUILD.id || '') + (BUILD.at ? ' · ' + BUILD.at : '')) + '</p>';
-
-    if (tab === 'team') {
-      var ROLES = ['owner', 'manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
-      /* the role is changed in one place: the profile's admin_role, which also rewrites the
-         single user_roles row. A second "add role" chip control would reopen permissions the
-         role no longer gives, so that control is gone and only removal stays. */
-      var mayRole = can('roles.change');
-      /* the owner, and only the owner, can hand someone the owner role; everyone else sees
-         exactly the list they saw before */
-      var viewerIsOwner = !!(ST.me && (ST.me.admin_role === 'owner' || (ST.me.roles || []).indexOf('owner') >= 0));
-      var SETTABLE = ['manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
-      if (viewerIsOwner) SETTABLE = ['owner'].concat(SETTABLE);
-      /* roles are edited in one place now, the Admins tab; this screen shows what the account holds
-         and links there instead of offering a second editor that could disagree with it */
-      function roleCell(u) {
-        var rs = (u.roles && u.roles.length ? u.roles : (u.admin_role ? [u.admin_role] : []));
-        return rs.map(function (r) { return tag(roleName(r), r === 'owner' ? 'info' : 'mute'); }).join(' ') || '<span class="ad-m">—</span>';
-      }
-      var mayUp = can('roles.change');
-      function upCell(u) {
-        var on = personalGrant(u.id);
-        var fin = financeGrant(u.id);
-        var self = ST.me && ST.me.id === u.id;
-        if (!mayUp || (self && readOnly())) {
-          return '<span style="display:inline-flex;gap:6px;flex-wrap:wrap">' + (on ? tag(t('perm_on'), 'info') : '<span class="ad-m">—</span>') + (fin ? tag(t('finance_on'), 'info') : '<span class="ad-m">—</span>') + (leaveGrant(u.id) ? tag(t('leave_approve'), 'info') : '<span class="ad-m">—</span>') + '</span>';
-        }
-        return '<span style="display:inline-flex;gap:10px;flex-wrap:wrap">' +
-          '<label class="ad-kv" style="gap:6px"><input type="checkbox" data-do="uperm-toggle" data-id="' + esc(u.id) + '"' + (on ? ' checked' : '') + '> ' + esc(t('personal_data')) + '</label>' +
-          '<label class="ad-kv" style="gap:6px"><input type="checkbox" data-do="fperm-toggle" data-id="' + esc(u.id) + '"' + (fin ? ' checked' : '') + '> ' + esc(t('finance_totals')) + '</label>' +
-          '<label class="ad-kv" style="gap:6px"><input type="checkbox" data-do="lperm-toggle" data-id="' + esc(u.id) + '"' + (leaveGrant(u.id) ? ' checked' : '') + '> ' + esc(t('leave_approve')) + '</label>' +
-          '</span>';
-      }
-      var rows2 = ST.admins.map(function (u) {
-        var chips = (u.roles || []).map(function (r) {
-          var mine = ST.me && ST.me.id === u.id && r === 'owner';
-          return '<span class="ad-tag info" style="margin-inline-end:4px">' + esc((t('roles') || {})[r] || r) +
-            (mine ? ' · ' + esc(t('team_you')) : ' <button type="button" data-do="team-rm-role" data-id="' + esc(u.id) + '" data-role="' + esc(r) + '" style="background:none;border:0;color:inherit;cursor:pointer">×</button>') + '</span>';
-        }).join('') || '<span class="ad-m">—</span>';
-        var addable = ROLES.filter(function (r) { return (u.roles || []).indexOf(r) < 0; });
-        return '<tr><td><span class="ad-name">' + esc(dn(u)) + '</span><span class="ad-sub">' + esc(u.email || '') + '</span></td>' +
-          '<td>' + roleCell(u) + '</td>' +
-          '<td>' + upCell(u) + '</td>' +
-          '<td>' + chips + '</td></tr>';
-      }).join('');
-      var cards2 = ST.admins.map(function (u) {
-        var chips = (u.roles || []).map(function (r) { return tag((t('roles') || {})[r] || r, 'info'); }).join(' ') || '<span class="ad-m">—</span>';
-        var addable = ROLES.filter(function (r) { return (u.roles || []).indexOf(r) < 0; });
-        return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(dn(u)) + '</b></div>' +
-          '<div class="ad-kv"><span>' + esc(u.email || '') + '</span></div>' +
-          '<div class="ad-kv" style="margin-top:6px"><span>' + esc(t('team_role')) + '</span><b>' + roleCell(u) + '</b></div>' +
-          '<div class="ad-kv" style="margin-top:6px">' + upCell(u) + '</div>' +
-          '<div class="ad-kv" style="margin-top:6px">' + chips + '</div></div>';
-      }).join('');
-      return {
-        h: t('nav_settings'), sub: t('settings_sub'), acts: '',
-        html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(t('team_hint')) + ' ' + esc(ht('الأدوار بتتعدل من تاب الإدارة.', 'Roles are edited in the Admins tab.')) + '</p>' +
-          '<div style="margin:0 0 10px"><button class="ad-btn sec sm" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>' +
-          '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('team_role')) + '</th><th>' + esc(t('personal_data')) + '</th><th>' + esc(t('finance_totals')) + '</th><th>' + esc(t('team_roles')) + '</th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards2 + '</div></div>'
-      };
-    }
-
-    /* the matrix lives in the Admins tab now, with the admins themselves; this screen keeps one
-       line that takes him there instead of a second copy that could drift */
+    /* every part of this screen lives in the Admins tab now: the roles, the three per-account
+       switches (on each account's own panel) and the permission matrix. One place writes those
+       rows, so this screen only points there and keeps no second copy that could disagree. */
+    var line = tab === 'team'
+      ? ht('الفريق والأدوار والمفاتيح الشخصية بقت في تاب الإدارة، على حساب كل واحد. مفيش نسخة تانية هنا.',
+           'The team, the roles and the per-account switches live in the Admins tab now, on each account. There is no second copy here.')
+      : ht('الصلاحيات بقت في تاب الإدارة، ومعاها إضافة الأدمن. مفيش نسخة تانية هنا.',
+           'Permissions live in the Admins tab now, together with adding an admin. There is no second copy here.');
     return {
       h: t('nav_settings'), sub: t('settings_sub'), acts: '',
-      html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(ht('الصلاحيات بقت في تاب الإدارة، ومعاها إضافة الأدمن. مفيش نسخة تانية هنا.', 'Permissions live in the Admins tab now, together with adding an admin. There is no second copy here.')) + '</p>' +
+      html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
         '<button class="ad-btn" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>'
     };
   }
