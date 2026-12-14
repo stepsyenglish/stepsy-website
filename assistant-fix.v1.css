@@ -8,3 +8,11 @@
 #stForm .st-in{ direction: rtl; text-align: right; }
 html[lang="en"] #stForm .st-in,
 html[dir="ltr"] #stForm .st-in{ direction: ltr; text-align: left; }
+
+
+/* the public home scrolls on the document, so the scroller cannot end above the assistant
+   bubble. The end of the page keeps an empty band instead: at the bottom of the home page the
+   last footer row (policy links, social row) clears both the 58px bubble and the install bar. */
+@media (max-width: 720px) {
+  body > footer { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)) !important; }
+}
