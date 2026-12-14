@@ -595,7 +595,8 @@ if (!window.STEPSY_LAT) {
     /* 17 payroll */ function () { return sb.from('teacher_payroll').select('*'); },
     /* 18 leaderboard */ function () { return sb.rpc('teacher_leaderboard'); },
     /* 19 my_perms */ function () { return sb.rpc('my_perms'); },
-    /* 20 student prices */ function () { return sb.from('student_prices').select('student_id,level_no,amount,currency,note'); }
+    /* 20 student prices */ function () { return sb.from('student_prices').select('student_id,level_no,amount,currency,note'); },
+    /* 21 sessions */ function () { return sb.from('sessions').select('id,group_id,starts_at,held_on,status,duration_min,counts_toward_hours,counted_by,counted_at').order('starts_at', { ascending: false }).limit(600); }
   ];
   var FIRST_WAVE = { 0: 1, 1: 1, 2: 1, 3: 1, 9: 1, 13: 1, 19: 1 };
 
@@ -640,6 +641,7 @@ if (!window.STEPSY_LAT) {
     if (slots[17]) ST.payroll = rows(slots[17]);
     if (slots[18]) ST.leaderboard = rows(slots[18]);
     if (slots[20]) ST.prices = rows(slots[20]);
+    if (slots[21]) ST.sessions = rows(slots[21]);
     ST.dataReady = true;
   }
 
@@ -1968,10 +1970,39 @@ if (!window.STEPSY_LAT) {
       timeField('gf', g.start_time) +
       durField('gf', g.duration_min) +
       field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">', t('zoom_hint')) +
+      sessSec +
       '<div class="ad-sec-title">' + esc(t('roster')) + ' (' + roster.length + ')</div>' +
       (roster.length ? '<div class="ad-rows">' + roster.map(function (s) {
         return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
       }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_students')) + '</p>');
+
+    /* the sessions themselves, where an admin actually works with them. A cancelled session is
+       out of the teacher's hours unless someone with the money permission says it counts, and the
+       row then says who said so and when. */
+    var canCount = (ST.me && ST.me.admin_role === 'owner') || can('payments.record');
+    var whoName = {};
+    (ST.admins || []).forEach(function (a) { whoName[a.id] = dn(a); });
+    (ST.teachers || []).forEach(function (a) { whoName[a.id] = dn(a); });
+    var gSess = (ST.sessions || []).filter(function (x) { return x.group_id === id; })
+      .sort(function (a, b) { return new Date(b.held_on || b.starts_at) - new Date(a.held_on || a.starts_at); })
+      .slice(0, 12);
+    var sessSec = '<div class="ad-sec-title">' + esc(ht('الحصص', 'Sessions')) + '</div>' +
+      (gSess.length ? '<div class="ad-rows">' + gSess.map(function (x) {
+        var d = x.held_on || String(x.starts_at || '').slice(0, 10);
+        var stt = x.status || '';
+        var tagTxt = stt === 'held' ? ht('اتحضرت', 'Taught') : (stt === 'cancelled' ? ht('ملغية', 'Cancelled') : ht('مجدولة', 'Scheduled'));
+        var cls = stt === 'held' ? ' ok' : (stt === 'cancelled' ? ' warn' : '');
+        var counted = x.counts_toward_hours === true;
+        var who = counted && x.counted_by ? (whoName[x.counted_by] || '') : '';
+        var when = counted && x.counted_at ? fmtDate(x.counted_at) : '';
+        var btn = (stt === 'cancelled' && canCount)
+          ? '<button class="ad-btn sec sm" type="button" data-do="sess-count" data-id="' + esc(x.id) + '">' + esc(counted ? ht('شيلها من الساعات', 'Do not count it') : ht('احتسبها', 'Count it')) + '</button>'
+          : '';
+        return '<div class="ad-row"><span class="ad-grow"><b class="ad-ltr">' + esc(fmtDate(d) || d || '') + '</b>' +
+          '<span class="ad-m"> · ' + esc(String(x.duration_min || '') + ' ' + ht('دقيقة', 'min')) + '</span>' +
+          (stt === 'cancelled' ? '<div class="ad-hint" style="margin:4px 0 0">' + esc(counted ? ht('محتسبة في ساعات المدرس', 'Counted in the teacher hours') + (who ? ' · ' + who : '') + (when ? ' · ' + when : '') : ht('مش محتسبة في ساعات المدرس', 'Not counted in the teacher hours')) + '</div>' : '') +
+          '</span><span class="th-tag' + cls + '">' + esc(tagTxt) + '</span>' + btn + '</div>';
+      }).join('') + '</div>' : '<p class="ad-hint">' + esc(ht('مفيش حصص للمجموعة دي', 'No sessions in this group')) + '</p>');
 
     /* what the group brings in: the sum of its current students' own fees, computed on the server
        behind payments.view. Nothing is stored and nothing is added up in the browser. */
@@ -3123,6 +3154,18 @@ if (!window.STEPSY_LAT) {
       case 'modal-close': closeModal(); break;
       case 'student-open': openStudent(id); break;
       case 'price-save': savePrice(id); break;
+      case 'sess-count': {
+        var s0 = (ST.sessions || []).filter(function (x) { return x.id === id; })[0] || {};
+        var want = !(s0.counts_toward_hours === true);
+        var gid0 = s0.group_id;
+        sb.rpc('admin_set_session_counted', { p_session: id, p_counted: want }).then(function (r) {
+          if (r && r.error) { toast(String(r.error.message || r.error.code || 'error'), true); return; }
+          toast(ht('اتحدثت الحصة', 'Session updated'));
+          refresh();
+          setTimeout(function () { if (gid0) openGroup(gid0); }, 900);
+        }, function () { toast(ht('تعذر التحديث', 'Could not update'), true); });
+        break;
+      }
       case 'stu-sel': {
         var sid = b.getAttribute('data-id');
         ST.sel = ST.sel || {};
