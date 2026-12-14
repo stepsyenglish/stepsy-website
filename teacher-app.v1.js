@@ -87,6 +87,7 @@
       earn_h: 'مستحقات الشهر', earn_sessions: 'حصص اتسجلت', earn_hours: 'ساعات', hour1: 'ساعة', group1: 'جروب', student1: 'طالب', earn_cancel: 'حصص ملغية (مش محسوبة)',
       earn_est: 'تقديري — لسه متسجلش في كشف الرواتب', earn_payroll: 'من كشف الرواتب', earn_none: 'لسه مفيش حصص مسجلة الشهر ده',
       earn_paid: 'مدفوع', earn_due: 'متبقي', egp: 'ج.م', earn_rows: 'آخر الحصص', no_rows: 'مفيش حصص مسجلة',
+      row_taught: 'اتحضرت', row_canc_counted: 'ملغية ومحتسبة', min_short: 'دقيقة',
       leave_h: 'طلبات إجازتي', leave_none: 'مفيش طلبات', leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
       leave_from: 'من', leave_to: 'لحد', leave_reason: 'السبب (اختياري)', leave_send: 'ابعت طلب إجازة', leave_sent: 'الطلب وصل ومستني الموافقة', leave_bad: 'تاريخ النهاية لازم يكون بعد البداية', leave_date_bad: 'اكتب التاريخ بصيغة يوم/شهر/سنة، مثال 20/12/2026',
       out: 'تسجيل الخروج', sheet_h: 'كشف حضور', sheet_sub: '{g} · {t}', sheet_hint: 'الطلاب حاضرين افتراضيًا. دوس على الطالب اللي غاب.',
@@ -129,6 +130,7 @@
       earn_h: 'This month', earn_sessions: 'Sessions recorded', earn_hours: 'Hours', hour1: 'hour', group1: 'group', student1: 'student', earn_cancel: 'Cancelled (not paid)',
       earn_est: 'Estimate — not in the payroll sheet yet', earn_payroll: 'From the payroll sheet', earn_none: 'No recorded sessions this month',
       earn_paid: 'Paid', earn_due: 'Remaining', egp: 'EGP', earn_rows: 'Recent sessions', no_rows: 'No recorded sessions',
+      row_taught: 'Taught', row_canc_counted: 'Cancelled, counted', min_short: 'min',
       leave_h: 'My leave requests', leave_none: 'No requests', leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
       leave_from: 'From', leave_to: 'To', leave_reason: 'Reason (optional)', leave_send: 'Send leave request', leave_sent: 'Request sent, waiting for approval', leave_bad: 'The end date has to be on or after the start date', leave_date_bad: 'Type the date as day/month/year, for example 20/12/2026',
       out: 'Log out', sheet_h: 'Attendance', sheet_sub: '{g} · {t}', sheet_hint: 'Everyone starts present. Tap a student who was absent.',
@@ -242,7 +244,7 @@
       var from = new Date(now.getTime() - 21 * 864e5);
       var to = new Date(now.getTime() + 21 * 864e5);
       return Promise.all([
-        q(sb.from('sessions').select('id,group_id,starts_at,status,topic,held_on,cancel_reason,duration_min').in('group_id', ids).gte('starts_at', from.toISOString()).lte('starts_at', to.toISOString()).order('starts_at')),
+        q(sb.from('sessions').select('id,group_id,starts_at,status,topic,held_on,cancel_reason,duration_min,counts_toward_hours').in('group_id', ids).gte('starts_at', from.toISOString()).lte('starts_at', to.toISOString()).order('starts_at')),
         q(sb.from('assignments').select('id,group_id,session_id,title,due_at,instructions,url').in('group_id', ids).order('due_at', { ascending: false })),
         q(sb.from('students').select('id,group_id,level,level_no,progress').in('group_id', ids)),
         q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at,deleted_at').eq('teacher_id', uid).order('created_at', { ascending: false })).catch(function () { return []; }),
@@ -332,12 +334,23 @@
       return s.status === 'held' && d.getFullYear() === y && d.getMonth() === m;
     });
   }
+  /* a cancelled session counts only when someone with the money permission decided it does;
+     everything else cancelled stays out of the hours */
+  function countedThisMonth() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    return D.sessions.filter(function (s) {
+      var d = new Date(s.held_on || s.starts_at);
+      if (d.getFullYear() !== y || d.getMonth() !== m) return false;
+      if (s.status === 'held') return true;
+      return s.status === 'cancelled' && s.counts_toward_hours === true;
+    });
+  }
   function cancelledThisMonth() {
     var now = new Date(), y = now.getFullYear(), m = now.getMonth();
     return D.sessions.filter(function (s) { var d = new Date(s.starts_at); return s.status === 'cancelled' && d.getFullYear() === y && d.getMonth() === m; });
   }
   function earnings() {
-    var held = heldThisMonth();
+    var held = countedThisMonth();
     var hours = held.reduce(function (a, s) { return a + sessionMinutes(s) / 60; }, 0);
     var rate = Number((me && me.rate_per_session) || 0);
     var mode = (me && me.pay_mode) || 'per_session';
@@ -949,10 +962,12 @@
       (e.row && e.row.paid != null ? '<div class="th-line"><span>' + esc(t('earn_paid')) + '</span><span>' + money(e.row.paid) + '</span></div>' : '') +
       (held.length ? '' : '<p class="th-note" style="margin-top:8px">' + esc(t('earn_none')) + '</p>') + '</div>' +
       '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('earn_rows')) + '</h2></div>' +
-      (held.length ? held.slice().sort(function (a, b) { return new Date(b.starts_at) - new Date(a.starts_at); }).slice(0, 10).map(function (s) {
-        var hrs = durationOf(s.group_id) / 60;
+      (held.length ? held.slice().sort(function (a, b) { return new Date(b.starts_at) - new Date(a.starts_at); }).slice(0, 12).map(function (s) {
+        var mins = sessionMinutes(s);
+        var hrs = mins / 60;
         var amt = e.mode === 'hourly' ? hrs * Number((me && me.hourly_rate) || 0) : (e.mode === 'salaried' ? 0 : e.rate);
-        return '<div class="th-row"><div class="th-row-t"><b>' + esc(dayLabel(s.starts_at)) + ' · ' + esc(gname(s.group_id)) + '</b><small>' + esc((hhmm(s.starts_at) ? hhmm(s.starts_at) + ' · ' : '') + num(Math.round(hrs * 10) / 10) + ' ' + (hrs <= 1 ? t('hour1') : t('earn_hours'))) + '</small></div>' +
+        var wasCancelled = s.status === 'cancelled';
+        return '<div class="th-row"><div class="th-row-t"><b>' + esc(dayLabel(s.starts_at)) + ' · ' + esc(gname(s.group_id)) + '</b><small>' + esc((hhmm(s.starts_at) ? hhmm(s.starts_at) + ' · ' : '') + num(mins) + ' ' + t('min_short') + ' · ' + (wasCancelled ? t('row_canc_counted') : t('row_taught'))) + '</small></div>' +
           (e.mode === 'salaried' ? '<span class="th-hours">' + esc(t('earn_h')) + '</span>' : '<span class="th-num">' + money(amt) + '</span>') + '</div>';
       }).join('') : empty(t('no_rows'))) + '</div>' +
       '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('leave_h')) + '</h2></div>' +
