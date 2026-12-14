@@ -1055,7 +1055,8 @@ if (!window.STEPSY_LAT) {
     { id: 'reports', k: 'nav_reports', i: 'chart', perm: 'reports' },
     { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' }
   ];
-  var BOTTOM = ['home', 'students', 'requests', 'money'];
+  /* the phone strip, in the owner's order: Groups sits second, right after Students */
+  var BOTTOM = ['home', 'students', 'groups', 'requests', 'money'];
 
   /* Repeated taps on «طلب تجديد» created several identical open rows for the same student.
      This is the single place that folds them into one row per (student, type) with a xN count.
