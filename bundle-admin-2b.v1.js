@@ -2949,7 +2949,7 @@ if (!window.STEPSY_LAT) {
     var d = b.getAttribute('data-do'), id = b.getAttribute('data-id') || '';
     /* selects and inputs are the filter controls, so a click on them is not an action. The bulk
        checkboxes are the exception: they carry their own data-do and must reach the switch. */
-    if ((b.tagName === 'SELECT' || b.tagName === 'INPUT') && d !== 'stu-sel' && d !== 'stu-sel-all') return;
+    if ((b.tagName === 'SELECT' || b.tagName === 'INPUT') && d !== 'stu-sel' && d !== 'stu-sel-all' && d !== 'del-sel' && d !== 'del-sel-all') return;
     if (d && d.indexOf('hw-') === 0) { hwDo(d, id, b); return; }
     switch (d) {
       /* the attention buttons and the home stat cards all render data-do="go"; without this
