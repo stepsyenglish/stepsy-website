@@ -2556,15 +2556,10 @@ html.theme-light .ad-gcard { background: #F7F9FF; }
     flex-direction: row; align-items: center; gap: 6px;
     padding: 8px 10px; border-top: 0; border-bottom: 1px solid var(--line);
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    /* one motion: the slide and the fade share the same curve and the same 400ms */
-    transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .4s cubic-bezier(.4, 0, .2, 1);
-    will-change: transform, opacity;
-  }
-  /* reading down: the strip slides up and fades out; reading up: it slides back and fades in */
-  .ad-bot.up {
-    transform: translateY(calc(-100% - var(--ad-hdr, 71px) - 10px));
-    opacity: 0;
-    pointer-events: none;
+    /* the strip stays where it is and never moves with scroll. It scrolls sideways under a
+       finger, so every section is reachable without a «المزيد» sheet: one axis, and no
+       page-level bounce while you drag it. */
+    touch-action: pan-x; overscroll-behavior-x: contain;
   }
   .ad-bot::-webkit-scrollbar { display: none; }
   .ad-bot button {
@@ -2640,12 +2635,12 @@ html.theme-light .ad-permrow.on { background: #F2F5FF; }
   .ad-permcards { grid-template-columns: 1fr; }
 }
 
-/* 390px polish: edge fade on the bottom tab strip, clearance above the floating chat button */
+/* 390px polish: no edge fade on the strip any more (owner, 14 Dec), just clearance above the
+   floating chat button */
 @media (max-width: 760px) {
   #adBot {
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 26px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 26px), transparent 100%);
-    scroll-padding-inline: 22px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .ad-main { padding-bottom: 104px; }
 }
@@ -2717,11 +2712,8 @@ html[dir="rtl"] .sx-back svg{transform:scaleX(-1)}
 .sx-back:hover{border-color:rgba(143,162,255,.5)}
 html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,79,216,.22)}
 
-/* phone nav strip: every section has to be visible without a sideways scroll.
-   Up to 560px the strip switches from pills to equal-width icon-over-label items, so
-   five sections share the bar exactly and nothing is clipped or pushed out of view.
-   Above that the pills have room and stay as they are. */
-@media (max-width: 560px) {
+/* phone nav strip, mouse-only screens: unchanged - equal-width items, «المزيد» in the bar */
+@media (max-width: 560px) and (pointer: fine) {
   .ad-bot { gap: 3px; padding: 7px 6px; overflow-x: hidden; }
   .ad-bot button {
     flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px;
@@ -2734,8 +2726,14 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
   }
 }
 
-/* the site header never moves: logout, AR/EN and light/dark stay where they are. Only the
-   section strip below it steps away while reading down. */
-@media (prefers-reduced-motion: reduce) {
-  .ad-bot, .ad-bot.up { transition: none !important; }
+/* touch screens: the strip carries every section and you drag it sideways to reach the rest,
+   so the pills stay pills and the strip keeps its horizontal scroll - nothing is squeezed into
+   the width and nothing hides behind a sheet (owner, 14 Dec) */
+@media (max-width: 560px) and (pointer: coarse) {
+  .ad-bot { gap: 4px; padding: 7px 8px; overflow-x: auto; }
+  .ad-bot button { padding: 7px 10px; font-size: 11px; }
+  .ad-bot button svg { width: 17px; height: 17px; }
 }
+
+/* the site header never moves, and neither does the section strip below it any more: nothing
+   on either bar animates with scroll, so there is no reduced-motion case left to override. */

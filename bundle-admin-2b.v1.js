@@ -1061,6 +1061,8 @@ if (!window.STEPSY_LAT) {
   /* the phone strip, in the owner's order: Home, Students, Groups, Teachers, Requests, Money,
      then More. Admins stays in the More sheet: eight items shrink every tap to 41px on a phone. */
   var BOTTOM = ['home', 'students', 'groups', 'teachers', 'requests', 'money'];
+  /* the phone strip's order: what he approved, with admins after teachers, then the rest */
+  var BOT_ORDER = ['home', 'students', 'groups', 'teachers', 'admins', 'requests', 'money'];
 
   /* Repeated taps on «طلب تجديد» created several identical open rows for the same student.
      This is the single place that folds them into one row per (student, type) with a xN count.
@@ -1142,66 +1144,18 @@ if (!window.STEPSY_LAT) {
     var h = bot && getComputedStyle(bot).display !== 'none' ? Math.round(bot.offsetHeight) : 0;
     document.documentElement.style.setProperty('--ad-strip', h + 'px');
   }
-  /* one scroll rule for both top bars: reading down tucks them away, reading up brings them
-     back, and the very top of the page always shows them */
   /* a panel or a modal opens from a row the reader scrolled to, so the strip comes back first:
-     a panel that starts below a tucked-away strip would leave a band of empty page on top */
+     a panel that starts below a hidden strip would leave a band of empty page on top */
   function revealBars() {
     var bot = document.getElementById('adBot');
     if (bot) bot.classList.remove('up');
   }
 
+  /* the strip no longer moves with scroll (owner, 14 Dec): it stays fixed under the header, and
+     the 400ms slide-and-fade is gone with it. Nothing here listens to scroll any more. */
   function initTopBar() {
     if (window.__adTopBar) return;
     window.__adTopBar = true;
-    var lastY = window.scrollY || document.documentElement.scrollTop || 0;
-    var queued = false;
-    var lastFlip = 0;
-    var settle = null;
-    /* one toggle, and only when the state really changes: a fast back-and-forth scroll must not
-       restart the motion every frame, and it must never stop halfway */
-    /* only the section strip moves. The site header (logout, AR/EN, light/dark) stays put: it is
-       the one place those controls live, so it never leaves the screen. */
-    function show(on, force) {
-      var bot = document.getElementById('adBot');
-      var same = !bot || bot.classList.contains('up') === on;
-      if (same) return true;
-      var now = Date.now();
-      /* the motion is 400ms, so a flip inside 300ms would cut it in half - unless the scroll has
-         stopped and this is the settled state, which always wins */
-      if (!force && now - lastFlip < 300) return false;
-      lastFlip = now;
-      if (bot) bot.classList.toggle('up', on);
-      return true;
-    }
-    /* where the page ended up decides, once the scrolling has stopped */
-    function settleNow() {
-      var y = window.scrollY || document.documentElement.scrollTop || 0;
-      if (y <= 24) { show(false, true); lastY = y; return; }
-      var dy = y - lastY;
-      if (dy > 8) show(true, true);
-      else if (dy < -8) show(false, true);
-      lastY = y;
-    }
-    function run() {
-      queued = false;
-      var y = window.scrollY || document.documentElement.scrollTop || 0;
-      if (y <= 24) { show(false); lastY = y; return; }
-      var dy = y - lastY;
-      /* lastY only moves when the bar actually moved: a flip the guard skipped must stay pending,
-         otherwise the direction is lost and the bar stays hidden after a quick flick up */
-      if (dy > 8) { if (show(true)) lastY = y; }
-      else if (dy < -8) { if (show(false)) lastY = y; }
-    }
-    window.addEventListener('scroll', function () {
-      if (queued) return;
-      queued = true;
-      (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(run);
-      /* when the scrolling stops, the state has to match where the page ended up: a quick flick
-         up inside the guard would otherwise leave the bar hidden at a scrolled position */
-      clearTimeout(settle);
-      settle = setTimeout(settleNow, 180);
-    }, { passive: true });
   }
   window.addEventListener('resize', syncHdr);
 
@@ -1211,12 +1165,25 @@ if (!window.STEPSY_LAT) {
     var navHtml = vis.map(function (n) {
       return '<button type="button" data-go="' + n.id + '">' + ic(n.i) + '<span>' + esc(t(n.k)) + '</span><i class="ad-nb ad-hide"></i></button>';
     }).join('');
-    var botIds = BOTTOM.filter(function (id) { return vis.some(function (n) { return n.id === id; }); });
+    /* a touch screen has no «المزيد» sheet any more: the strip carries every section the account
+       can see, and you drag it sideways to reach the rest. The order he set stays: home, students,
+       groups, teachers, then admins where he asked for it, then requests and money, then the rest.
+       A mouse-only screen keeps the sheet it always had, because there is nothing to drag with. */
+    var coarse = false;
+    try { coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) {}
+    var botIds;
+    if (coarse) {
+      botIds = BOT_ORDER.filter(function (id) { return vis.some(function (n) { return n.id === id; }); })
+        .concat(vis.map(function (n) { return n.id; }).filter(function (id) { return BOT_ORDER.indexOf(id) < 0; }));
+    } else {
+      botIds = BOTTOM.filter(function (id) { return vis.some(function (n) { return n.id === id; }); });
+    }
     if (!botIds.length) botIds = ['home'];
     var botHtml = botIds.map(function (id) {
       var n = NAV.filter(function (x) { return x.id === id; })[0];
       return '<button type="button" data-go="' + id + '">' + ic(n.i) + '<span>' + esc(t(n.k)) + '</span><i class="ad-nb ad-hide"></i></button>';
-    }).join('') + '<button type="button" data-do="more">' + ic('dots') + '<span>' + esc(t('more')) + '</span></button>';
+    }).join('');
+    if (!coarse) botHtml += '<button type="button" data-do="more">' + ic('dots') + '<span>' + esc(t('more')) + '</span></button>';
 
     var shellHtml = '<div class="ad-app" id="adApp">' +
       '<aside class="ad-side">' +
@@ -1325,6 +1292,13 @@ if (!window.STEPSY_LAT) {
     closePanel(); hideQ();
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    /* the strip scrolls sideways now: bring the section you are on back into view */
+    var bot = document.getElementById('adBot');
+    var cur = bot && bot.querySelector('[data-go="' + v + '"]');
+    if (bot && cur && bot.scrollWidth > bot.clientWidth + 2) {
+      try { cur.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' }); }
+      catch (e) { cur.scrollIntoView(false); }
+    }
   }
 
   function paintBadges() {
