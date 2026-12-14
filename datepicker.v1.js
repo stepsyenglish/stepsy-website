@@ -10,7 +10,12 @@
   var AR_D = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
   var EN_D = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
-  function isEn() { return document.documentElement.lang === 'en'; }
+  /* the page's own language setting decides, the way every other script on the site reads it;
+     the html lang attribute can lag behind the chosen language */
+  function isEn() {
+    try { var v = localStorage.getItem('stepsy-lang'); if (v) return v === 'en'; } catch (e) {}
+    return document.documentElement.lang === 'en';
+  }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function isoOf(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
   function parts(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null; }
@@ -141,7 +146,7 @@
     pop = document.createElement('div');
     pop.className = 'sdp-pop';
     pop.setAttribute('role', 'dialog');
-    pop.setAttribute('dir', document.documentElement.dir || 'rtl');
+    pop.setAttribute('dir', isEn() ? 'ltr' : 'rtl');
     document.body.appendChild(pop);
     paint();
     place();
