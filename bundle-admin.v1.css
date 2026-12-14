@@ -2737,3 +2737,20 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
 
 /* the site header never moves, and neither does the section strip below it any more: nothing
    on either bar animates with scroll, so there is no reduced-motion case left to override. */
+
+/* the OS "reduce motion" setting wins over every move the admin app makes: the side panel, the
+   modal, the sheet, the toast, the strip and the loading skeleton all settle instantly. A
+   near-zero duration is used instead of `none` so nothing that waits for a transitionend stalls. */
+@media (prefers-reduced-motion: reduce) {
+  .ad-scrim, .ad-panel, .ad-modal, .ad-modal-in, .ad-sheet, .ad-sheet-in, .ad-toast,
+  .ad-bot, .ad-bot *,
+  .ad-app *, .ad-app *::before, .ad-app *::after,
+  .ad-panel *, .ad-modal *, .ad-sheet * {
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
