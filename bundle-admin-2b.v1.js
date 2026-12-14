@@ -576,7 +576,7 @@ if (!window.STEPSY_LAT) {
      wave 2 lands, so the admin waits for ~7 queries instead of all 20. Same data either way. */
   var LOADERS = [
     /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
-    /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id').order('created_at'); },
+    /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id,level_no').order('created_at'); },
     /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session,hourly_rate,pay_mode'); },
     /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
@@ -594,7 +594,8 @@ if (!window.STEPSY_LAT) {
     /* 16 sales */ function () { return sb.from('sales_by_month').select('*').limit(12); },
     /* 17 payroll */ function () { return sb.from('teacher_payroll').select('*'); },
     /* 18 leaderboard */ function () { return sb.rpc('teacher_leaderboard'); },
-    /* 19 my_perms */ function () { return sb.rpc('my_perms'); }
+    /* 19 my_perms */ function () { return sb.rpc('my_perms'); },
+    /* 20 student prices */ function () { return sb.from('student_prices').select('student_id,level_no,amount,currency,note'); }
   ];
   var FIRST_WAVE = { 0: 1, 1: 1, 2: 1, 3: 1, 9: 1, 13: 1, 19: 1 };
 
@@ -604,7 +605,7 @@ if (!window.STEPSY_LAT) {
     var tBy = {}; trs.forEach(function (x) { tBy[x.id] = x; });
     ST.students = profs.filter(function (p) { return p.role === 'student'; }).map(function (p) {
       var s = sBy[p.id] || {};
-      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, level: s.level || 1, progress: s.progress || 0, group_id: s.group_id || null };
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, level: s.level || 1, level_no: (s.level_no == null || s.level_no === '' ? null : Number(s.level_no)), progress: s.progress || 0, group_id: s.group_id || null };
     });
     ST.teachers = profs.filter(function (p) { return p.role === 'teacher'; }).map(function (p) {
       var x = tBy[p.id] || {};
@@ -638,6 +639,7 @@ if (!window.STEPSY_LAT) {
     if (slots[16]) ST.sales = rows(slots[16]);
     if (slots[17]) ST.payroll = rows(slots[17]);
     if (slots[18]) ST.leaderboard = rows(slots[18]);
+    if (slots[20]) ST.prices = rows(slots[20]);
     ST.dataReady = true;
   }
 
@@ -1627,6 +1629,21 @@ if (!window.STEPSY_LAT) {
       return '<div class="ad-row"><span class="ad-grow"><b class="ad-ltr">' + esc(p.period || '') + '</b> <span class="ad-m">· ' + esc(money(p.amount || 0)) + '</span></span>' + payTag(p.status, p) + '</div>';
     }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_payments')) + '</p>';
 
+    /* what this student pays at their current level: an internal amount of their own, never a
+       published price and never a default. Gated on payments.view, and the database refuses the
+       row to anyone without it, so hiding it here is a courtesy, not the rule. */
+    var canSeePrice = (ST.me && ST.me.admin_role === 'owner') || can('payments.view') || can('finance.view_totals');
+    var lvNo = (s.level_no != null ? Number(s.level_no) : (Number(s.level) || 1));
+    if (!(lvNo >= 1 && lvNo <= 12)) lvNo = 1;
+    var myPrice = (ST.prices || []).filter(function (x) { return x.student_id === id && Number(x.level_no) === lvNo; })[0] || null;
+    var priceSec = (canSeePrice && !readOnly()) ? '<div class="ad-sec-title">' + esc(ht('الرسوم', 'Fees')) + '</div>' +
+      '<div class="ad-field-row">' +
+        field(ht('المبلغ لهذا المستوى', 'Amount for this level'), '<input id="sfPrice" dir="ltr" inputmode="decimal" value="' + esc(myPrice ? String(myPrice.amount) : '') + '" placeholder="' + esc(ht('غير محدد', 'not set')) + '">') +
+        field(ht('ملاحظة', 'Note'), '<input id="sfPriceNote" value="' + esc(myPrice && myPrice.note ? myPrice.note : '') + '">') +
+      '</div>' +
+      '<div class="ad-hint" style="margin:0 0 10px">' + esc(ht('مبلغ داخلي للطالب في المستوى ' + lvNo + '، مش مربوط بأي قائمة أسعار معلنة.', 'An internal amount for this student at level ' + lvNo + ', not tied to any published price list.')) + '</div>' +
+      '<div class="ad-flex" style="margin-bottom:12px"><button class="ad-btn sec sm" type="button" data-do="price-save" data-id="' + esc(id) + '">' + esc(ht('حفظ الرسوم', 'Save fee')) + '</button></div>' : '';
+
     var body = nextAction +
       '<div class="ad-sec-title">' + esc(t('basics')) + '</div>' +
       field(t('name'), '<input id="sfName" value="' + esc(dn(s)) + '">') +
@@ -1647,6 +1664,7 @@ if (!window.STEPSY_LAT) {
         field(t('level'), '<select id="sfLevel" dir="ltr" style="text-align:right">' + (courseOf(s.level) === 'advanced' ? levelOpts(10, 12, s.level) : levelOpts(1, 9, s.level)) + '</select>') +
       '</div>' +
       field(t('reason'), '<input id="sfReason" placeholder="' + esc(t('optional')) + '">', lang() === 'ar' ? 'بيتسجل مع نقل الطالب في سجل التعديلات.' : 'Recorded with the move in the audit log.') +
+      priceSec +
       (readOnly() ? '' : '<div class="ad-sec-title">' + esc(t('last_payments')) + '</div>' + payRows) +
       (readOnly() ? '' : '<div class="ad-card" style="padding:12px 14px;margin-bottom:10px">' +
         '<b>' + esc(ht('تعيين باسورد جديد', 'Set a new password')) + '</b>' +
@@ -2729,6 +2747,26 @@ if (!window.STEPSY_LAT) {
     return loadAll().then(function () { render(); });
   }
 
+  /* the fee for the student's current level. One amount, theirs, with a note. The database
+     refuses the write to anyone without pricing.manage or payments.record, and records the
+     old and new amount in the audit log. */
+  function savePrice(id) {
+    var s = studentById(id); if (!s) return;
+    var el = document.getElementById('sfPrice'); if (!el) return;
+    var raw = String(el.value || '').trim().replace(/[^\d.]/g, '');
+    if (raw === '') { toast(ht('اكتب المبلغ الأول', 'Enter an amount first'), true); return; }
+    var amt = Number(raw);
+    if (!isFinite(amt) || amt < 0) { toast(ht('مبلغ غير صحيح', 'Invalid amount'), true); return; }
+    var note = (document.getElementById('sfPriceNote') || {}).value || '';
+    var lvNo = (s.level_no != null ? Number(s.level_no) : (Number(s.level) || 1));
+    if (!(lvNo >= 1 && lvNo <= 12)) lvNo = 1;
+    sb.rpc('admin_set_student_price', { p_student: id, p_level: lvNo, p_amount: amt, p_note: note }).then(function (r) {
+      if (r && r.error) { toast(String(r.error.message || r.error.code || 'error'), true); return; }
+      toast(ht('تم حفظ الرسوم', 'Fee saved'));
+      refresh();
+    }, function (e) { toast(String((e && e.message) || 'network'), true); });
+  }
+
   function saveStudent(id) {
     var s = studentById(id); if (!s) return;
     var name = (document.getElementById('sfName') || {}).value || '';
@@ -3038,6 +3076,7 @@ if (!window.STEPSY_LAT) {
       case 'panel-close': closePanel(); break;
       case 'modal-close': closeModal(); break;
       case 'student-open': openStudent(id); break;
+      case 'price-save': savePrice(id); break;
       case 'stu-sel': {
         var sid = b.getAttribute('data-id');
         ST.sel = ST.sel || {};
