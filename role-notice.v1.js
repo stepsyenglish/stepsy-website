@@ -45,14 +45,14 @@
     var d = document.createElement('div');
     d.id = 'roleNotice';
     d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483001;max-width:calc(100vw - 20px);width:max-content;display:flex;gap:8px;align-items:center;padding:7px 11px;border-radius:10px;border:1px solid rgba(143,162,255,.45);background:#141B30;color:#EAF0FF;font:12.5px/1.55 system-ui;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.38);direction:' + (isEn ? 'ltr' : 'rtl') + ';text-align:start';
+    d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483001;pointer-events:none;max-width:calc(100vw - 20px);width:max-content;display:flex;gap:8px;align-items:center;padding:7px 11px;border-radius:10px;border:1px solid rgba(143,162,255,.45);background:#141B30;color:#EAF0FF;font:12.5px/1.55 system-ui;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.38);direction:' + (isEn ? 'ltr' : 'rtl') + ';text-align:start';
     var s = document.createElement('span');
     s.textContent = msg;
     var b = document.createElement('button');
     b.type = 'button';
     b.textContent = '×';
     b.setAttribute('aria-label', isEn ? 'Close' : 'إغلاق');
-    b.style.cssText = 'background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;opacity:.7;padding:0 1px';
+    b.style.cssText = 'background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;opacity:.7;padding:0 1px;pointer-events:auto';
     b.onclick = function () { if (d.parentNode) d.parentNode.removeChild(d); };
     d.appendChild(s);
     d.appendChild(b);

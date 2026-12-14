@@ -2558,3 +2558,7 @@ html.theme-light .pt-pwin .pt-eye:hover,html.theme-light .pt-form .pt-eye:hover{
 html[dir="rtl"] .sx-back svg{transform:scaleX(-1)}
 .sx-back:hover{border-color:rgba(143,162,255,.5)}
 html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,79,216,.22)}
+
+/* student screens: room at the end of the scroll so the assistant bubble (58px, sitting about
+   144px above the bottom edge) never lands on the last control of a screen. 2026-12-14. */
+.sx-main{padding-bottom:calc(150px + var(--vv-inset,0px) + env(safe-area-inset-bottom,0px))!important}
