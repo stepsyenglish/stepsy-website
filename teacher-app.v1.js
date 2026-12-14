@@ -242,7 +242,7 @@
       var from = new Date(now.getTime() - 21 * 864e5);
       var to = new Date(now.getTime() + 21 * 864e5);
       return Promise.all([
-        q(sb.from('sessions').select('id,group_id,starts_at,status,topic,held_on,cancel_reason').in('group_id', ids).gte('starts_at', from.toISOString()).lte('starts_at', to.toISOString()).order('starts_at')),
+        q(sb.from('sessions').select('id,group_id,starts_at,status,topic,held_on,cancel_reason,duration_min').in('group_id', ids).gte('starts_at', from.toISOString()).lte('starts_at', to.toISOString()).order('starts_at')),
         q(sb.from('assignments').select('id,group_id,session_id,title,due_at,instructions,url').in('group_id', ids).order('due_at', { ascending: false })),
         q(sb.from('students').select('id,group_id,level,level_no,progress').in('group_id', ids)),
         q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at,deleted_at').eq('teacher_id', uid).order('created_at', { ascending: false })).catch(function () { return []; }),
@@ -303,6 +303,9 @@
     return '<bdi dir="ltr" style="white-space:nowrap">' + cname + '</bdi> · ' + (lang() === 'en' ? 'Level ' + inC + ' of ' + size : 'المستوى ' + inC + ' من ' + size);
   }
   function durationOf(gid) { var g = groupOf(gid); return Number((g && g.duration_min) || 60); }
+  /* a session keeps the length it was created with: editing a group's duration later must not
+     rewrite the hours of a month that is already finished */
+  function sessionMinutes(s) { return Number((s && s.duration_min) || durationOf(s && s.group_id) || 60); }
   /* one source of truth for "waiting for a grade": a submission counts only when its homework is
      in this teacher's list, so the header counter, the tab and the row badge cannot disagree */
   function ungraded() {
@@ -335,7 +338,7 @@
   }
   function earnings() {
     var held = heldThisMonth();
-    var hours = held.reduce(function (a, s) { return a + durationOf(s.group_id) / 60; }, 0);
+    var hours = held.reduce(function (a, s) { return a + sessionMinutes(s) / 60; }, 0);
     var rate = Number((me && me.rate_per_session) || 0);
     var mode = (me && me.pay_mode) || 'per_session';
     var now = new Date(), key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
