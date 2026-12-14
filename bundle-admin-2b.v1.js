@@ -2004,7 +2004,7 @@ if (!window.STEPSY_LAT) {
           '<div class="ad-kv"><span class="ad-ltr">' + esc(fmtDate(x.starts_on)) + ' → ' + esc(fmtDate(x.ends_on || x.starts_on)) + '</span><span>' + esc(dwho[x.deleted_by] || '') + '</span></div>' +
           (x.deleted_reason ? '<div class="ad-hint" style="margin:6px 0 0">' + esc(x.deleted_reason) + '</div>' : '') + '</div>';
       }).join('');
-      var acts = dcount ? '<button class="ad-btn danger" type="button" data-do="del-purge">' + esc(t('purge_sel')) + ' · ' + dcount + '</button>' : '';
+      var acts = (dcount && can('requests.purge')) ? '<button class="ad-btn danger" type="button" data-do="del-purge">' + esc(t('purge_sel')) + ' · ' + dcount + '</button>' : '';
       var body = '';
       if (dsign.length) {
         body += '<h3 class="ad-h" style="margin:0 0 8px">' + esc(t('deleted_signups_h')) + '</h3>' +
@@ -2467,6 +2467,7 @@ if (!window.STEPSY_LAT) {
   "signups.assign": "Assign sign-ups",
   "signups.handle": "Handle sign-ups",
   "signups.delete": "Delete sign-up requests",
+  "requests.purge": "Delete requests for good (cannot be undone)",
   "students.assign_group": "Move students between groups",
   "students.assign_group.request": "Ask for a group change",
   "students.create": "Add students",
@@ -2514,6 +2515,7 @@ if (!window.STEPSY_LAT) {
   "signups.assign": "يوزّع التسجيلات الجديدة",
   "signups.handle": "يتعامل مع التسجيلات الجديدة",
   "signups.delete": "يمسح طلبات التسجيل",
+  "requests.purge": "يمسح الطلبات نهائيًا (مش بترجع)",
   "students.assign_group": "ينقل طلاب بين المجموعات",
   "students.assign_group.request": "يطلب نقل طالب لمجموعة",
   "students.create": "يضيف طلاب",
