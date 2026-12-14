@@ -170,6 +170,12 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} مجموعة على البوابة', add_group: 'أضف مجموعة',
       g_students: '{n} طالب', g_schedule: 'الميعاد', g_duration: 'مدة الحصة', g_days: 'أيام الحصة', g_start: 'وقت البداية', g_teacher: 'المدرس', g_link: 'لينك الحصة',
       no_groups: 'لسه مفيش مجموعات', no_groups_sub: 'أضف أول مجموعة وابدأ تضيف طلاب فيها.',
+      g_live_tab: 'المجموعات ({n})', g_deleted_tab: 'المحذوفة ({n})', g_delete: 'حذف المجموعة',
+      g_delete_warn: 'المجموعة فيها {n} طالب. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
+      g_reason: 'سبب الحذف', g_reason_short: 'اكتب سبب (٣ حروف على الأقل)', g_deleted_ok: 'المجموعة اتنقلت للمحذوفة',
+      g_restore: 'رجّع', g_purge: 'حذف نهائي', g_deleted_by: 'اتشالت بواسطة {who} · {when}',
+      g_restored: 'المجموعة رجعت', g_purge_q: 'حذف نهائي؟ مش هيرجع تاني.', g_none_deleted: 'مفيش مجموعات محذوفة',
+      g_restore_note: 'الطلاب اللي كانوا فيها مش هيرجعوا معاها.',
       edit_group: 'بيانات المجموعة', gen_month: 'ولّد حصص الشهر', gen_done: 'اتولدت {n} حصة', roster: 'طلاب المجموعة',
       zoom_link: 'لينك الحصة (Zoom)',
       zoom_hint: 'الطالب بيشوف اللينك ده على كل حصة قادمة في «جدولي» وفي كارت «الحصة الجاية». لازم يبدأ بـ https://',
@@ -301,6 +307,12 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} groups on the portal', add_group: 'Add group',
       g_students: '{n} students', g_schedule: 'Schedule', g_duration: 'Session length', g_days: 'Session days', g_start: 'Start time', g_teacher: 'Teacher', g_link: 'Class link',
       no_groups: 'No groups yet', no_groups_sub: 'Create the first group, then add students to it.',
+      g_live_tab: 'Groups ({n})', g_deleted_tab: 'Deleted ({n})', g_delete: 'Delete group',
+      g_delete_warn: 'This group has {n} student(s). Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
+      g_reason: 'Reason for deleting', g_reason_short: 'Write a reason (at least 3 characters)', g_deleted_ok: 'Group moved to Deleted',
+      g_restore: 'Restore', g_purge: 'Delete for good', g_deleted_by: 'Deleted by {who} · {when}',
+      g_restored: 'Group restored', g_purge_q: 'Delete for good? This cannot be undone.', g_none_deleted: 'No deleted groups',
+      g_restore_note: 'Students who were in it will not come back with it.',
       edit_group: 'Group details', gen_month: 'Generate month sessions', gen_done: '{n} sessions created', roster: 'Students in this group',
       zoom_link: 'Session link (Zoom)',
       zoom_hint: 'Students see this link on every upcoming session in "My schedule" and in the "Next session" card. It must start with https://',
@@ -552,7 +564,7 @@ if (!window.STEPSY_LAT) {
     /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
     /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id').order('created_at'); },
     /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session'); },
-    /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min').order('name'); },
+    /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
     /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code,deleted_at,deleted_by,deleted_reason').order('created_at', { ascending: false }).limit(120); },
     /* 6 requests */ function () { return sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at,new_name_ar,new_name_en').order('created_at', { ascending: false }).limit(200); },
@@ -1713,19 +1725,33 @@ if (!window.STEPSY_LAT) {
   }
 
   /* ---------------- groups ---------------- */
+  var GDEL_TAB = 'live';
   function viewGroups() {
     /* the shell's boot rows for groups can arrive without days/start_time/duration_min, which
        left the cards showing "—". pull the full rows once when the groups view is opened. */
     if (!window.__gFresh) {
       window.__gFresh = 1;
-      sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min').order('name').then(function (r) {
+      sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name').then(function (r) {
         if (r && r.data) {
           ST.groups = rows(r.data);
           try { if (!document.querySelector('#adPanel.on, #adModal.on')) render(); } catch (e) {}
         }
       }, function () {});
     }
-    var cards = ST.groups.map(function (g) {
+    var liveGroups = ST.groups.filter(function (g) { return !g.deleted_at; });
+    var deadGroups = ST.groups.filter(function (g) { return !!g.deleted_at; });
+    var gwho = function (id) { var a = (ST.admins || []).filter(function (x) { return x.id === id; })[0]; return a ? dn(a) : ''; };
+    var deadCards = deadGroups.map(function (g) {
+      return '<div class="ad-gcard" style="cursor:default">' +
+        '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + tag(g.level || '—', 'info') + '</div>' +
+        '<span class="ad-m">' + esc(t('g_deleted_by', { who: gwho(g.deleted_by) || '—', when: fmtDT(g.deleted_at) })) + '</span>' +
+        (g.deleted_reason ? '<span class="ad-m">' + esc(g.deleted_reason) + '</span>' : '') +
+        '<div class="ad-flex" style="gap:6px;margin-top:8px">' +
+          '<button class="ad-btn sec sm" type="button" data-do="group-restore" data-id="' + esc(g.id) + '">' + esc(t('g_restore')) + '</button>' +
+          (can('groups.purge') ? '<button class="ad-btn danger sm" type="button" data-do="group-purge" data-id="' + esc(g.id) + '">' + esc(t('g_purge')) + '</button>' : '') +
+        '</div></div>';
+    }).join('');
+    var cards = liveGroups.map(function (g) {
       var n = ST.students.filter(function (s) { return s.group_id === g.id && s.active !== false; }).length;
       return '<button class="ad-gcard" type="button" data-do="group-open" data-id="' + esc(g.id) + '">' +
         '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + tag(g.level || '—', 'info') + '</div>' +
@@ -1735,10 +1761,16 @@ if (!window.STEPSY_LAT) {
         '</button>';
     }).join('');
 
+    var tabs = '<div class="ad-flex" style="gap:8px;margin:0 0 12px">' +
+      '<button class="ad-btn ' + (GDEL_TAB === 'live' ? '' : 'sec') + ' sm" type="button" data-do="group-tab" data-id="live">' + esc(t('g_live_tab', { n: n0(liveGroups.length) })) + '</button>' +
+      '<button class="ad-btn ' + (GDEL_TAB === 'deleted' ? '' : 'sec') + ' sm" type="button" data-do="group-tab" data-id="deleted">' + esc(t('g_deleted_tab', { n: n0(deadGroups.length) })) + '</button></div>';
+    var body = GDEL_TAB === 'deleted'
+      ? (deadGroups.length ? '<div class="ad-gcards">' + deadCards + '</div><p class="ad-hint" style="margin-top:10px">' + esc(t('g_restore_note')) + '</p>' : empty(t('g_none_deleted'), '', 'grid'))
+      : (liveGroups.length ? '<div class="ad-gcards">' + cards + '</div>' : empty(t('no_groups'), t('no_groups_sub'), 'grid'));
     return {
-      h: t('nav_groups'), sub: t('groups_sub', { n: n0(ST.groups.length) }),
+      h: t('nav_groups'), sub: t('groups_sub', { n: n0(liveGroups.length) }),
       acts: '<button class="ad-btn" type="button" data-do="add-group">' + ic('plus') + esc(t('add_group')) + '</button>',
-      html: '<div class="ad-card">' + (ST.groups.length ? '<div class="ad-gcards">' + cards + '</div>' : empty(t('no_groups'), t('no_groups_sub'), 'grid')) + '</div>'
+      html: '<div class="ad-card">' + tabs + body + '</div>'
     };
   }
 
@@ -1851,7 +1883,7 @@ if (!window.STEPSY_LAT) {
     if (!LVL) { levelsLoad(function () { openGroup(id); }); return; }
     /* the shell caches its queries, so the list row can be older than the database - a stale
        duration/day/time read back here would be saved over the real one. read the row fresh. */
-    sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min').eq('id', id).maybeSingle().then(function (r) {
+    sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').eq('id', id).maybeSingle().then(function (r) {
       renderGroupPanel((r && r.data) || cached, id);
     }, function () { renderGroupPanel(cached, id); });
   }
@@ -1879,6 +1911,7 @@ if (!window.STEPSY_LAT) {
       }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_students')) + '</p>');
 
     openPanel(t('edit_group'), g.name, body,
+      '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
       '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_month')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
   }
@@ -3048,6 +3081,11 @@ if (!window.STEPSY_LAT) {
         if (tin) { tin.value = b.getAttribute('data-v'); if (window.__durText) window.__durText(tid); }
         break;
       }
+      case 'group-tab': GDEL_TAB = id || 'live'; render(); break;
+      case 'group-del': deleteGroupModal(id); break;
+      case 'group-del-go': deleteGroupGo(id); break;
+      case 'group-restore': restoreGroup(id); break;
+      case 'group-purge': purgeGroupAsk(id); break;
       case 'group-open': openGroup(id); break;
       case 'group-save': {
         /* the student page renders this value as the join button on every upcoming session, so a
@@ -3750,6 +3788,46 @@ if (!window.STEPSY_LAT) {
   function submitDone(key, btn) {
     SUBMITTING[key] = false;
     if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+  }
+  /* deleting a group is a soft delete with a reason: the row keeps who, when and why, the
+     students are detached and stay in the register, and the screen says so before it happens */
+  function deleteGroupModal(id) {
+    var g = ST.groups.filter(function (x) { return x.id === id; })[0];
+    if (!g) return;
+    var n = ST.students.filter(function (s) { return s.group_id === id && s.active !== false; }).length;
+    openModal(t('g_delete'), '',
+      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_delete_warn', { n: n })) + '</p>' +
+      field(t('g_reason'), '<input id="gdReason" maxlength="200">'),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn danger" type="button" data-do="group-del-go" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>');
+  }
+  function deleteGroupGo(id) {
+    var rs = ((document.getElementById('gdReason') || {}).value || '').trim();
+    if (rs.length < 3) { toast(t('g_reason_short'), true); return; }
+    var btn = document.querySelector('[data-do="group-del-go"]');
+    if (!submitOnce('groupdel', btn)) return;
+    sb.rpc('admin_delete_group', { p_id: id, p_reason: rs }).then(function (r) {
+      submitDone('groupdel', btn);
+      if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
+      closeModal(); closePanel(); toast(t('g_deleted_ok')); GDEL_TAB = 'live'; refresh();
+    }, function (e) { submitDone('groupdel', btn); console.error(e); toast(t('error'), true); });
+  }
+  function restoreGroup(id) {
+    var btn = document.querySelector('[data-do="group-restore"][data-id="' + id + '"]');
+    if (!submitOnce('grouprestore', btn)) return;
+    sb.rpc('admin_group_restore', { p_id: id }).then(function (r) {
+      submitDone('grouprestore', btn);
+      if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
+      toast(t('g_restored')); refresh();
+    }, function (e) { submitDone('grouprestore', btn); console.error(e); toast(t('error'), true); });
+  }
+  function purgeGroupAsk(id) {
+    ask(t('g_purge_q'), t('g_purge'), function () {
+      sb.rpc('admin_delete_group', { p_id: id, p_reason: 'حذف نهائي من قائمة المحذوفة', p_hard: true }).then(function (r) {
+        if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
+        toast(t('saved')); refresh();
+      });
+    }, true);
   }
   function createGroup() {
     var dur = durRead('ng');
