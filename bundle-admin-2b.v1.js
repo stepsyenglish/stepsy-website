@@ -170,6 +170,7 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} مجموعة على البوابة', add_group: 'أضف مجموعة',
       g_students: '{n} طالب', g_schedule: 'الميعاد', g_duration: 'مدة الحصة', g_days: 'أيام الحصة', g_start: 'وقت البداية', g_teacher: 'المدرس', g_link: 'لينك الحصة',
       no_groups: 'لسه مفيش مجموعات', no_groups_sub: 'أضف أول مجموعة وابدأ تضيف طلاب فيها.',
+      gen_level: 'ولّد حصص المستوى (٨ حصص)', gen_level_q: 'هنولّد لحد ٨ حصص للمستوى ده، من أول حصة جاية. لو المستوى خلص ٨ حصص مش هيتولّد حاجة.', gen_mock: 'المعاينة مش بتولّد حصص حقيقية',
       g_live_tab: 'المجموعات ({n})', g_deleted_tab: 'المحذوفة ({n})', g_delete: 'حذف المجموعة',
       g_delete_warn: 'المجموعة فيها {n} طالب. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
       g_reason: 'سبب الحذف', g_reason_short: 'اكتب سبب (٣ حروف على الأقل)', g_deleted_ok: 'المجموعة اتنقلت للمحذوفة',
@@ -307,6 +308,7 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} groups on the portal', add_group: 'Add group',
       g_students: '{n} students', g_schedule: 'Schedule', g_duration: 'Session length', g_days: 'Session days', g_start: 'Start time', g_teacher: 'Teacher', g_link: 'Class link',
       no_groups: 'No groups yet', no_groups_sub: 'Create the first group, then add students to it.',
+      gen_level: 'Generate this level (8 sessions)', gen_level_q: 'This creates up to 8 sessions for this level, starting from the next scheduled session. A level that already has its 8 gets nothing.', gen_mock: 'Preview does not create real sessions',
       g_live_tab: 'Groups ({n})', g_deleted_tab: 'Deleted ({n})', g_delete: 'Delete group',
       g_delete_warn: 'This group has {n} student(s). Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
       g_reason: 'Reason for deleting', g_reason_short: 'Write a reason (at least 3 characters)', g_deleted_ok: 'Group moved to Deleted',
@@ -1912,7 +1914,7 @@ if (!window.STEPSY_LAT) {
 
     openPanel(t('edit_group'), g.name, body,
       '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
-      '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_month')) + '</button>' +
+      '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
   }
 
@@ -3114,14 +3116,12 @@ if (!window.STEPSY_LAT) {
       }
       case 'group-gen': {
         var from = todayISO();
-        var d2 = new Date(); d2.setDate(d2.getDate() + 30);
-        var to = d2.getFullYear() + '-' + pad(d2.getMonth() + 1) + '-' + pad(d2.getDate());
-        ask(t('gen_month') + '؟', t('gen_month'), function () {
-          if (MOCK) { toast(t('gen_done', { n: 8 })); return; }
-          sb.rpc('admin_generate_sessions', { p_group_id: id, p_from: from, p_to: to }).then(function (r) {
-            if (r.error) { toast(t('error'), true); return; }
+        ask(t('gen_level_q'), t('gen_level'), function () {
+          if (MOCK) { toast(t('gen_mock')); return; }
+          sb.rpc('admin_generate_sessions', { p_group_id: id, p_from: from }).then(function (r) {
+            if (r && r.error) { toast(r.error.message || t('error'), true); return; }
             toast(t('gen_done', { n: r.data == null ? 0 : r.data }));
-          });
+          }, function (e) { console.error(e); toast(t('error'), true); });
         });
         break;
       }
