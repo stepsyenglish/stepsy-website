@@ -2618,19 +2618,14 @@ if (!window.STEPSY_LAT) {
       if (lang() === 'ar') return (VERB[act] || (act ? act.replace(/_/g, ' ') : 'كل حاجة')) + ' ' + en;
       return (VERB[act] || (act ? act.replace(/_/g, ' ') : 'Everything')) + ' ' + String(en).toLowerCase();
     }
-    /* the server refuses a non-owner granting requests.purge, so the screen must not
-       offer it either: the box is disabled and the row says who can. */
-    var viewerOwner = !!(ST.me && ST.me.admin_role === 'owner');
-    var purgeHint = lang() === 'ar' ? 'المالك بس اللي يقدر يدي الصلاحية دي' : 'Only the Owner can grant this';
     var cards = roles.map(function (r) {
       var isOwner = r === 'owner';
       var mineCount = perms.filter(function (p) { return isOwner || onSet[r + '|' + p]; }).length;
       var rows = perms.map(function (p) {
         var on = isOwner || !!onSet[r + '|' + p];
-        var ownerOnly = (p === 'requests.purge' && !viewerOwner);
         return '<label class="ad-permrow' + (on ? ' on' : '') + '">' +
-          '<input type="checkbox" data-do="perm-toggle" data-role="' + r + '" data-perm="' + esc(p) + '"' + (on ? ' checked' : '') + (isOwner || ownerOnly ? ' disabled' : '') + ' aria-label="' + esc(r + ' ' + p) + '">' +
-          '<span>' + esc(plainPerm(p)) + (ownerOnly ? '<span class="ad-hint" style="display:block;font-weight:400;opacity:.7;margin-top:2px">' + esc(purgeHint) + '</span>' : '') + '</span></label>';
+          '<input type="checkbox" data-do="perm-toggle" data-role="' + r + '" data-perm="' + esc(p) + '"' + (on ? ' checked' : '') + (isOwner ? ' disabled' : '') + ' aria-label="' + esc(r + ' ' + p) + '">' +
+          '<span>' + esc(plainPerm(p)) + '</span></label>';
       }).join('');
       return '<div class="ad-mcard ad-permcard">' +
         '<div class="ad-mcard-top"><b>' + esc((t('roles') || {})[r] || r) + '</b><span class="ad-spacer"></span>' +
