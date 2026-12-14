@@ -1962,11 +1962,8 @@ if (!window.STEPSY_LAT) {
     var whoName = {};
     (ST.admins || []).forEach(function (a) { whoName[a.id] = dn(a); });
     (ST.teachers || []).forEach(function (a) { whoName[a.id] = dn(a); });
-    var gSess = (ST.sessions || []).filter(function (x) { return x.group_id === id; })
-      .sort(function (a, b) { return new Date(b.held_on || b.starts_at) - new Date(a.held_on || a.starts_at); })
-      .slice(0, 12);
-    var sessSec = '<div class="ad-sec-title">' + esc(ht('الحصص', 'Sessions')) + '</div>' +
-      (gSess.length ? '<div class="ad-rows">' + gSess.map(function (x) {
+    function sessRowsHtml(list) {
+      return (list && list.length ? '<div class="ad-rows">' + list.map(function (x) {
         var d = x.held_on || String(x.starts_at || '').slice(0, 10);
         var stt = x.status || '';
         var tagTxt = stt === 'held' ? ht('اتحضرت', 'Taught') : (stt === 'cancelled' ? ht('ملغية', 'Cancelled') : ht('مجدولة', 'Scheduled'));
@@ -1982,6 +1979,8 @@ if (!window.STEPSY_LAT) {
           (stt === 'cancelled' ? '<div class="ad-hint" style="margin:4px 0 0">' + esc(counted ? ht('محتسبة في ساعات المدرس', 'Counted in the teacher hours') + (who ? ' · ' + who : '') + (when ? ' · ' + when : '') : ht('مش محتسبة في ساعات المدرس', 'Not counted in the teacher hours')) + '</div>' : '') +
           '</span><span class="th-tag' + cls + '">' + esc(tagTxt) + '</span>' + btn + '</div>';
       }).join('') + '</div>' : '<p class="ad-hint">' + esc(ht('مفيش حصص للمجموعة دي', 'No sessions in this group')) + '</p>');
+    }
+    var sessSec = '<div class="ad-sec-title">' + esc(ht('الحصص', 'Sessions')) + '</div><div id="gSess"><span class="ad-m">…</span></div>';
 
     var body = field(t('name'), '<input id="gfName" dir="ltr" value="' + esc(g.name || '') + '">') +
       '<div class="ad-field-row">' +
@@ -1998,9 +1997,7 @@ if (!window.STEPSY_LAT) {
       timeField('gf', g.start_time) +
       durField('gf', g.duration_min) +
       field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">', t('zoom_hint')) +
-      /* the sessions list is held back until its data path is fixed: it read "no sessions"
-         on a group that has six, and a wrong statement on screen is worse than none */
-      '' +
+      sessSec +
       '<div class="ad-sec-title">' + esc(t('roster')) + ' (' + roster.length + ')</div>' +
       (roster.length ? '<div class="ad-rows">' + roster.map(function (s) {
         return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
@@ -2019,6 +2016,15 @@ if (!window.STEPSY_LAT) {
       '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
       '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+    /* the panel asks for this group's own sessions: the shell's shared loaders never reached
+       this panel, and a section that says "no sessions" on a group with six is worse than none */
+    sb.from('sessions').select('id,group_id,starts_at,held_on,status,duration_min,counts_toward_hours,counted_by,counted_at').eq('group_id', id).order('starts_at', { ascending: false }).limit(12).then(function (r) {
+      var box = document.getElementById('gSess'); if (!box) return;
+      if (r && r.error) { box.innerHTML = '<p class="ad-hint">' + esc(ht('تعذر قراءة الحصص', 'The sessions could not be read')) + '</p>'; return; }
+      box.innerHTML = sessRowsHtml((r && r.data) || []);
+    }, function () {
+      var box = document.getElementById('gSess'); if (box) box.innerHTML = '<p class="ad-hint">' + esc(ht('تعذر قراءة الحصص', 'The sessions could not be read')) + '</p>';
+    });
     if (canMoney) {
       sb.rpc('admin_group_money', { p_group: id }).then(function (r) {
         var el = document.getElementById('gMoney'); if (!el) return;
