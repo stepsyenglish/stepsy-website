@@ -2897,7 +2897,7 @@ if (!window.STEPSY_LAT) {
       '<div class="ad-field-row">' +
         field(t('th_method'), '<select id="npMethod">' + ['cash', 'instapay', 'vodafone', 'bank'].map(function (c) { return '<option value="' + c + '">' + esc(methodLabel(c)) + '</option>'; }).join('') + '</select>') +
         field(t('status'), '<select id="npStatus"><option value="paid">' + esc(t('paid')) + '</option><option value="partial">' + esc(t('partial')) + '</option><option value="due">' + esc(t('pay_unpaid')) + '</option></select>') +
-      '</div>' + field(t('th_paid_on'), '<input id="npPaidOn" type="date" value="' + todayISO() + '">'),
+      '</div>' + field(t('th_paid_on'), '<input id="npPaidOn" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" data-dp value="' + esc(DMY.toText(todayISO())) + '">'),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-pay">' + esc(t('record_pay')) + '</button>');
   }
@@ -3617,8 +3617,15 @@ if (!window.STEPSY_LAT) {
       amount: Number((document.getElementById('npAmount') || {}).value || 0),
       method: (document.getElementById('npMethod') || {}).value,
       status: (document.getElementById('npStatus') || {}).value,
-      paid_on: (document.getElementById('npPaidOn') || {}).value || null
+      paid_on: null
     };
+    /* the field reads day/month/year; what goes to the server is still the ISO date */
+    var paidTxt = ((document.getElementById('npPaidOn') || {}).value || '').trim();
+    if (paidTxt) {
+      var pISO = DMY.parse(paidTxt);
+      if (!pISO.ok) { toast(t('err'), true); return; }
+      payload.paid_on = pISO.iso;
+    }
     if (!payload.student_id) { toast(t('error'), true); return; }
     if (MOCK) {
       ST.payments.unshift({ id: 'mock-' + Date.now(), student_id: payload.student_id, period: payload.period, status: payload.status, amount: payload.amount, method: payload.method, paid_on: payload.paid_on, created_at: new Date().toISOString() });
