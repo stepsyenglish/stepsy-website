@@ -115,7 +115,7 @@ if (!window.STEPSY_LAT) {
   var S = {
     ar: {
       app: 'لوحة الإدارة',
-      nav_home: 'الرئيسية', nav_students: 'الطلاب', nav_teachers: 'المدرسين', nav_groups: 'المجموعات',
+      nav_home: 'الرئيسية', nav_students: 'الطلاب', nav_teachers: 'المدرسين', nav_admins: 'الإدارة', nav_groups: 'المجموعات',
       mark_paid_zero: 'الصف ده مبلغه صفر — مفيش حاجة تتسدد.',
       nav_requests: 'الطلبات', nav_money: 'الفلوس', nav_content: 'المحتوى', nav_reports: 'التقارير', nav_settings: 'الإعدادات', nav_hw: 'الواجبات',
       more: 'المزيد', all_sections: 'كل الأقسام', logout: 'خروج', owner: 'مالك', admin: 'إدارة',
@@ -264,7 +264,7 @@ if (!window.STEPSY_LAT) {
     },
     en: {
       app: 'Admin',
-      nav_home: 'Home', nav_students: 'Students', nav_teachers: 'Teachers', nav_groups: 'Groups',
+      nav_home: 'Home', nav_students: 'Students', nav_teachers: 'Teachers', nav_admins: 'Admins', nav_groups: 'Groups',
       mark_paid_zero: 'This row is zero — there is nothing to settle.',
       nav_requests: 'Requests', nav_money: 'Money', nav_content: 'Content', nav_reports: 'Reports', nav_settings: 'Settings', nav_hw: 'Homework',
       more: 'More', all_sections: 'All sections', logout: 'Log out', owner: 'Owner', admin: 'Admin',
@@ -587,7 +587,7 @@ if (!window.STEPSY_LAT) {
     /* 9 user_roles */ function () { return sb.from('user_roles').select('user_id,role'); },
     /* 10 role_permissions */ function () { return sb.from('role_permissions').select('role,permission'); },
     /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
-    /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key'); },
+    /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar'); },
     /* 13 reminders */ function () { return sb.from('settings').select('key,value').eq('key', 'reminders'); },
     /* 14 attendance */ function () { return sb.from('attendance_by_group').select('*'); },
     /* 15 absentees */ function () { return sb.from('attendance_absentees').select('*').limit(8); },
@@ -596,7 +596,9 @@ if (!window.STEPSY_LAT) {
     /* 18 leaderboard */ function () { return sb.rpc('teacher_leaderboard'); },
     /* 19 my_perms */ function () { return sb.rpc('my_perms'); },
     /* 20 student prices */ function () { return sb.from('student_prices').select('student_id,level_no,amount,currency,note'); },
-    /* 21 sessions */ function () { return sb.from('sessions').select('id,group_id,starts_at,held_on,status,duration_min,counts_toward_hours,counted_by,counted_at').order('starts_at', { ascending: false }).limit(600); }
+    /* 21 sessions */ function () { return sb.from('sessions').select('id,group_id,starts_at,held_on,status,duration_min,counts_toward_hours,counted_by,counted_at').order('starts_at', { ascending: false }).limit(600); },
+    /* 22 personal grants */ function () { return sb.from('user_permissions').select('user_id,permission'); },
+    /* 23 admin pay */ function () { return sb.from('admin_pay').select('user_id,monthly_salary,currency'); }
   ];
   var FIRST_WAVE = { 0: 1, 1: 1, 2: 1, 3: 1, 9: 1, 13: 1, 19: 1 };
 
@@ -642,6 +644,8 @@ if (!window.STEPSY_LAT) {
     if (slots[18]) ST.leaderboard = rows(slots[18]);
     if (slots[20]) ST.prices = rows(slots[20]);
     if (slots[21]) ST.sessions = rows(slots[21]);
+    if (slots[22]) ST.personalGrants = rows(slots[22]);
+    if (slots[23]) ST.adminPay = rows(slots[23]);
     ST.dataReady = true;
   }
 
@@ -1040,6 +1044,7 @@ if (!window.STEPSY_LAT) {
     { id: 'home', k: 'nav_home', i: 'home', perm: '' },
     { id: 'students', k: 'nav_students', i: 'users', perm: 'students' },
     { id: 'teachers', k: 'nav_teachers', i: 'teach', perm: 'teachers' },
+    { id: 'admins', k: 'nav_admins', i: 'users', perm: '' },
     { id: 'groups', k: 'nav_groups', i: 'grid', perm: 'groups' },
     { id: 'hw', k: 'nav_hw', i: 'inbox', perm: 'groups' },
     { id: 'requests', k: 'nav_requests', i: 'inbox', perm: 'requests' },
@@ -1305,6 +1310,7 @@ if (!window.STEPSY_LAT) {
       if (v === 'home') out = viewHome();
       else if (v === 'students') out = viewStudents();
       else if (v === 'teachers') out = viewTeachers();
+      else if (v === 'admins') out = viewAdmins();
       else if (v === 'groups') out = viewGroups();
       else if (v === 'requests') out = viewRequests();
       else if (v === 'money') out = viewMoney();
@@ -2681,6 +2687,186 @@ if (!window.STEPSY_LAT) {
 };
 
   /* ---------------- settings ---------------- */
+
+  /* ---------------- admins ---------------- */
+  /* who an admin is: a profile with role admin and an admin_role, plus rows in user_roles and,
+     for a few keys, a personal grant. Nothing here invents a second account model. */
+  var ROLE_LIST = ['owner', 'manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
+  var OWNER_ONLY = { 'requests.purge': 1, 'roles.change': 1, 'groups.purge': 1 };
+  var GROUP_AR = { accounts: 'الحسابات', content: 'المحتوى', groups: 'المجموعات', payments: 'الفلوس', reports: 'التقارير', requests: 'الطلبات', roles: 'الأدوار', settings: 'الإعدادات', students: 'الطلاب', teachers: 'المدرسين' };
+  function roleName(r) {
+    return { owner: ht('الـ Owner', 'Owner'), manager: ht('مدير', 'Manager'), supervisor: ht('مشرف', 'Supervisor'), operations: ht('تشغيل', 'Operations'), finance: ht('مالية', 'Finance'), marketing: ht('تسويق', 'Marketing'), support: ht('دعم (قراءة بس)', 'Support (read-only)') }[r] || r;
+  }
+  function isOwnerMe() { return !!(ST.me && ST.me.admin_role === 'owner'); }
+
+  function permsPanel() {
+    var m = ST.permsMatrix || { on: [], def: [], cat: [] };
+    var role = ST.f.permRole || 'all';
+    var q = String(ST.f.permQ || '').trim().toLowerCase();
+    var onSet = {};
+    m.on.forEach(function (x) { onSet[x.role + '|' + x.permission] = true; });
+    var personal = {};
+    (ST.personalGrants || []).forEach(function (x) { personal[x.permission] = (personal[x.permission] || 0) + 1; });
+    var strip = '<div class="ad-seg" style="flex-wrap:wrap;margin-bottom:12px">' +
+      [['all', ht('الكل', 'All')]].concat(ROLE_LIST.map(function (r) { return [r, roleName(r)]; })).map(function (x) {
+        return '<button type="button" data-f="permRole" data-v="' + x[0] + '" class="' + (role === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>';
+      }).join('') + '</div>';
+    var search = '<input data-f="permQ" value="' + esc(ST.f.permQ || '') + '" placeholder="' + esc(ht('دوّر على صلاحية…', 'Search a permission…')) + '" style="width:100%;margin-bottom:12px">';
+    var groups = {};
+    (m.cat || []).forEach(function (c) {
+      var label = c.label_ar || c.permission;
+      var note = c.note_ar || '';
+      if (q && (label + ' ' + note + ' ' + c.permission).toLowerCase().indexOf(q) < 0) return;
+      var g = c.group_key || 'other';
+      (groups[g] = groups[g] || []).push({ p: c.permission, label: label, note: note });
+    });
+    var html = strip + search;
+    Object.keys(groups).sort().forEach(function (g) {
+      html += '<div class="ad-sec-title">' + esc(GROUP_AR[g] || g) + '</div><div class="ad-rows">' + groups[g].map(function (x) {
+        var locked = !!OWNER_ONLY[x.p];
+        if (role === 'all') {
+          var holds = ROLE_LIST.filter(function (r) { return onSet[r + '|' + x.p]; });
+          return '<div class="ad-row"><span class="ad-grow"><b>' + esc(x.label) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(x.note) + '</div></span>' +
+            '<span class="ad-m" style="text-align:end">' + esc(holds.length ? holds.map(roleName).join(' · ') : ht('محدش', 'nobody')) +
+            (personal[x.p] ? '<div>' + esc(ht(personal[x.p] + ' حساب بصلاحية شخصية', personal[x.p] + ' personal grant')) + '</div>' : '') + '</span></div>';
+        }
+        var on = role === 'owner' ? true : !!onSet[role + '|' + x.p];
+        var disabled = (role === 'owner') || (locked && !isOwnerMe()) || locked;
+        return '<div class="ad-row"><span class="ad-grow"><b>' + esc(x.label) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(x.note) + '</div></span>' +
+          '<label class="ad-kv" style="gap:6px;align-items:center"><input type="checkbox" data-do="perm-toggle" data-role="' + esc(role) + '" data-perm="' + esc(x.p) + '"' + (on ? ' checked' : '') + (disabled ? ' disabled' : '') + '> ' +
+          (locked ? '<span class="ad-m">' + esc(ht('Owner بس', 'Owner only')) + '</span>' : '') + '</label></div>';
+      }).join('') + '</div>';
+    });
+    if (role === 'owner') html = '<p class="ad-hint">' + esc(ht('الـ Owner بيملك كل الصلاحيات بحكم إنه Owner، فالأعمدة دي مقفولة.', 'The owner holds every permission by definition, so this column is locked.')) + '</p>' + html;
+    return html;
+  }
+
+  function viewAdmins() {
+    var tab = readOnly() ? 'list' : (ST.f.atab || 'list');
+    var seg = readOnly() ? '' : '<div class="ad-seg" style="margin-bottom:12px">' +
+      '<button type="button" data-f="atab" data-v="list" class="' + (tab === 'list' ? 'on' : '') + '">' + esc(ht('الحسابات', 'Accounts')) + '</button>' +
+      '<button type="button" data-f="atab" data-v="perms" class="' + (tab === 'perms' ? 'on' : '') + '">' + esc(ht('الصلاحيات', 'Permissions')) + '</button>' +
+      '</div>';
+    if (tab === 'perms') {
+      return { h: t('nav_admins'), sub: ht('كل صلاحية وكل دور في مكان واحد', 'Every permission and every role in one place'), acts: '', html: '<div class="ad-card">' + seg + permsPanel() + '</div>' };
+    }
+    var pay = {};
+    (ST.adminPay || []).forEach(function (x) { pay[x.user_id] = x; });
+    var mayPay = isOwnerMe() || can('payments.view');
+    var list = (ST.admins || []).slice().sort(function (a, b) { return String(a.full_name || '').localeCompare(String(b.full_name || '')); });
+    var rows2 = list.map(function (a) {
+      var p = pay[a.id];
+      return '<tr data-do="admin-open" data-id="' + esc(a.id) + '">' +
+        '<td><span class="ad-name">' + esc(dn(a)) + '</span><span class="ad-sub">' + esc(a.person_code || '') + (a.active === false ? ' · ' + esc(t('suspended')) : '') + '</span></td>' +
+        '<td>' + esc((a.roles && a.roles.length ? a.roles : [a.admin_role || '']).map(roleName).join(' · ')) + '</td>' +
+        '<td class="ad-ltr ad-num">' + (mayPay ? esc(p && p.monthly_salary != null ? money(p.monthly_salary) : '—') : '—') + '</td>' +
+        '<td class="ad-m">' + esc(a.email || '') + '</td></tr>';
+    }).join('');
+    var table = '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(ht('الدور', 'Role')) + '</th><th>' + esc(ht('راتب شهري', 'Monthly salary')) + '</th><th>' + esc(t('email')) + '</th></tr></thead><tbody>' + rows2 + '</tbody></table></div>';
+    return {
+      h: t('nav_admins'), sub: ht(n0(list.length) + ' حساب إداري', n0(list.length) + ' admin accounts'),
+      acts: (isOwnerMe() || can('admins.create')) ? '<button class="ad-btn" type="button" data-do="add-admin">' + ic('plus') + esc(ht('أضف أدمن', 'Add an admin')) + '</button>' : '',
+      html: '<div class="ad-card">' + seg + table + '</div>'
+    };
+  }
+
+  function addAdminModal() {
+    var m = ST.permsMatrix || { on: [], cat: [] };
+    var groups = {};
+    (m.cat || []).forEach(function (c) { var g = c.group_key || 'other'; (groups[g] = groups[g] || []).push(c); });
+    var permHtml = Object.keys(groups).sort().map(function (g) {
+      return '<div class="ad-sec-title">' + esc(GROUP_AR[g] || g) + '</div><div class="ad-rows">' + groups[g].map(function (c) {
+        var locked = !!OWNER_ONLY[c.permission] && !isOwnerMe();
+        return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow"><b>' + esc(c.label_ar || c.permission) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(c.note_ar || '') + '</div></span>' +
+          '<input type="checkbox" id="axp_' + esc(c.permission) + '"' + (locked ? ' disabled' : '') + '></label>';
+      }).join('') + '</div>';
+    }).join('');
+    openModal(ht('أضف أدمن', 'Add an admin'), ht('الحساب بيتعمل بالباسورد اللي تحت، ومفيش إيميل بيتبعت. الصلاحيات اللي تحددها هنا بتتضاف فوق صلاحيات الدور.', 'The account is created with the password below and no email is sent. The permissions you tick here come on top of the role.'),
+      field(t('name'), '<input id="aaName" required>') +
+      field(t('email'), '<input id="aaEmail" type="email" dir="ltr" required>') +
+      field(t('phone'), '<input id="aaPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx">') +
+      field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="aaPass" type="text" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"></div>', ht('سلّمهوله بنفسك.', 'Give it to them yourself.')) +
+      '<div class="ad-field-row">' +
+        field(ht('الدور', 'Role'), '<select id="aaRole">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) { return '<option value="' + r + '">' + esc(roleName(r)) + '</option>'; }).join('') + '</select>') +
+        field(ht('راتب شهري', 'Monthly salary'), '<input id="aaSalary" type="number" min="0" step="100" dir="ltr" placeholder="' + esc(t('optional')) + '">') +
+      '</div>' +
+      '<div class="ad-sec-title">' + esc(ht('صلاحيات إضافية', 'Extra permissions')) + '</div>' +
+      '<p class="ad-hint" style="margin:0 0 8px">' + esc(ht('الدور لوحده بيدي صلاحياته. اللي تعلّمه هنا بيتضاف للحساب ده لوحده.', 'The role already gives its own permissions. What you tick here is added for this account alone.')) + '</p>' +
+      permHtml,
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="create-admin">' + esc(t('add')) + '</button>');
+  }
+
+  function createAdmin() {
+    if (window.__creatingAdmin) return;
+    window.__creatingAdmin = true;
+    setTimeout(function () { window.__creatingAdmin = false; }, 20000);
+    var payload = {
+      role: 'admin',
+      full_name: (document.getElementById('aaName') || {}).value || '',
+      name_en: null,
+      email: (document.getElementById('aaEmail') || {}).value || '',
+      phone: (document.getElementById('aaPhone') || {}).value || '',
+      password: (document.getElementById('aaPass') || {}).value || '',
+      group_id: null,
+      admin_role: (document.getElementById('aaRole') || {}).value || 'support'
+    };
+    var salaryRaw = String((document.getElementById('aaSalary') || {}).value || '').trim();
+    var salary = salaryRaw === '' ? null : Number(salaryRaw);
+    if (!payload.full_name || !payload.email || !payload.password) { toast(t('error'), true); window.__creatingAdmin = false; return; }
+    if (salary != null && (!isFinite(salary) || salary < 0)) { toast(ht('راتب غير صحيح', 'Invalid salary'), true); window.__creatingAdmin = false; return; }
+    var ticks = [];
+    (ST.permsMatrix && ST.permsMatrix.cat || []).forEach(function (c) {
+      var el = document.getElementById('axp_' + c.permission);
+      if (el && el.checked && !el.disabled) ticks.push(c.permission);
+    });
+    var finish = function () { closeModal(); refresh(); };
+    var after = function (uid) {
+      var chain = Promise.resolve(true);
+      if (salary != null) {
+        chain = chain.then(function () { return sb.rpc('admin_set_admin_pay', { p_user: uid, p_salary: salary }); }).then(function (r) {
+          if (r && r.error) toast(ht('اتعمل الحساب بس الراتب ما اتسجلش', 'Account created, but the salary was not saved') + ': ' + String(r.error.message || ''), true);
+        });
+      }
+      ticks.forEach(function (perm) {
+        chain = chain.then(function () { return sb.from('user_permissions').insert({ user_id: uid, permission: perm }); }).then(function (r) {
+          if (r && r.error) toast(ht('الصلاحية ما اتسجلتش', 'A permission was not saved') + ': ' + perm, true);
+        });
+      });
+      chain.then(function () { toast(t('saved')); finish(); }, function () { finish(); });
+    };
+    createAccount(payload).then(function (res) {
+      if (!res.ok) { console.error(res.body); toast(t('error'), true); window.__creatingAdmin = false; return; }
+      var body = res.body || {};
+      var uid = body.user_id || body.id || body.uid || null;
+      if (uid) { after(uid); return; }
+      sb.from('profiles').select('id').eq('email', payload.email).limit(1).then(function (r) {
+        var row = (r && r.data && r.data[0]) || null;
+        if (row) { after(row.id); return; }
+        toast(ht('اتعمل الحساب بس مش لاقي الصلاحيات', 'The account was created but the permissions could not be attached'), true); finish();
+      }, function () { toast(t('error'), true); finish(); });
+    });
+  }
+
+  function adminPanel(id) {
+    var a = (ST.admins || []).filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    var pay = (ST.adminPay || []).filter(function (x) { return x.user_id === id; })[0] || null;
+    var mayPay = isOwnerMe() || can('payments.view');
+    var mine = (ST.personalGrants || []).filter(function (x) { return x.user_id === id; });
+    var body = field(t('name'), '<input id="apName" value="' + esc(dn(a)) + '">') +
+      field(t('email'), '<input dir="ltr" value="' + esc(a.email || '') + '" disabled>') +
+      field(ht('الدور', 'Role'), '<select id="apRole">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) {
+        return '<option value="' + r + '"' + ((a.admin_role || '') === r ? ' selected' : '') + '>' + esc(roleName(r)) + '</option>';
+      }).join('') + '</select>', ht('تغيير الدور بيمسح صلاحيات الدور القديم. الصلاحيات الشخصية بتفضل زي ما هي.', 'Changing the role drops the old role. Personal grants stay as they are.')) +
+      (mayPay ? field(ht('راتب شهري', 'Monthly salary'), '<input id="apSalary" type="number" min="0" step="100" dir="ltr" value="' + esc(pay && pay.monthly_salary != null ? String(pay.monthly_salary) : '') + '">') : '') +
+      '<div class="ad-sec-title">' + esc(ht('صلاحيات شخصية', 'Personal grants')) + '</div>' +
+      (mine.length ? '<div class="ad-rows">' + mine.map(function (x) { return '<div class="ad-row"><span class="ad-grow">' + esc(x.permission) + '</span></div>'; }).join('') + '</div>' : '<p class="ad-hint">' + esc(ht('مفيش صلاحيات شخصية للحساب ده', 'No personal grants on this account')) + '</p>');
+    openPanel(t('nav_admins'), dn(a) || '', body,
+      '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
+      '<button class="ad-btn" type="button" data-do="admin-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+  }
+
   function viewSettings() {
     var tab = ST.f.stab || 'team';
     var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
@@ -2755,49 +2941,12 @@ if (!window.STEPSY_LAT) {
       };
     }
 
-    var m = ST.permsMatrix || { on: [], def: [], cat: [] };
-    var byRole = {};
-    m.cat.forEach(function (c) { byRole[c.permission] = c.group_key || ''; });
-    var onSet = {};
-    m.on.forEach(function (x) { onSet[x.role + '|' + x.permission] = true; });
-    var perms = m.cat.map(function (c) { return c.permission; });
-    if (!perms.length) perms = Array.from(new Set(m.on.map(function (x) { return x.permission; }).concat(m.def.map(function (x) { return x.permission; }))));
-    var roles = ['owner', 'manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
-    var ENT = lang() === 'ar' ? ENT_AR : ENT_EN;
-    var VERB = lang() === 'ar'
-      ? { read: 'يشوف', view: 'يشوف', list: 'يشوف', create: 'يضيف', add: 'يضيف', update: 'يعدّل', edit: 'يعدّل', delete: 'يمسح', remove: 'يمسح', manage: 'يتحكم في', export: 'ينزّل', approve: 'يوافق', assign: 'يوزّع', send: 'يبعت', confirm: 'يأكد', review: 'يراجع' }
-      : { read: 'See', view: 'See', list: 'See', create: 'Add', add: 'Add', update: 'Edit', edit: 'Edit', delete: 'Delete', remove: 'Delete', manage: 'Manage', export: 'Export', approve: 'Approve', assign: 'Assign', send: 'Send', confirm: 'Confirm', review: 'Review' };
-    var OVER = lang() === 'ar'
-      ? { 'accounts.reset_password': 'يصفّر باسورد أي حد', 'ratings.write': 'يسجّل التقييمات', 'ratings.edit_after_lock': 'يغيّر تقييم بعد ما يتقفل', 'reports.audit': 'يشوف سجل التغييرات', 'reports.sales': 'يشوف تقارير الفلوس', 'reports.attendance': 'يشوف تقارير الحضور' }
-      : { 'accounts.reset_password': 'Reset anyone\u2019s password', 'ratings.write': 'Record ratings', 'ratings.edit_after_lock': 'Change a rating after it is locked', 'reports.audit': 'See the audit log', 'reports.sales': 'See the money reports', 'reports.attendance': 'See the attendance reports' };
-    function plainPerm(p) {
-      var M = lang() === 'ar' ? PERM_AR : PERM_EN;
-      if (M[p]) return M[p];
-      if (OVER[p]) return OVER[p];
-      var bits = String(p).split('.');
-      var ent = bits[0], act = bits.slice(1).join('.') || '';
-      var en = ENT[ent] || ent;
-      if (lang() === 'ar') return (VERB[act] || (act ? act.replace(/_/g, ' ') : 'كل حاجة')) + ' ' + en;
-      return (VERB[act] || (act ? act.replace(/_/g, ' ') : 'Everything')) + ' ' + String(en).toLowerCase();
-    }
-    var cards = roles.map(function (r) {
-      var isOwner = r === 'owner';
-      var mineCount = perms.filter(function (p) { return isOwner || onSet[r + '|' + p]; }).length;
-      var rows = perms.map(function (p) {
-        var on = isOwner || !!onSet[r + '|' + p];
-        return '<label class="ad-permrow' + (on ? ' on' : '') + '">' +
-          '<input type="checkbox" data-do="perm-toggle" data-role="' + r + '" data-perm="' + esc(p) + '"' + (on ? ' checked' : '') + (isOwner ? ' disabled' : '') + ' aria-label="' + esc(r + ' ' + p) + '">' +
-          '<span>' + esc(plainPerm(p)) + '</span></label>';
-      }).join('');
-      return '<div class="ad-mcard ad-permcard">' +
-        '<div class="ad-mcard-top"><b>' + esc((t('roles') || {})[r] || r) + '</b><span class="ad-spacer"></span>' +
-        '<span class="ad-tag mute">' + mineCount + ' / ' + perms.length + '</span></div>' +
-        (isOwner ? '<p class="ad-hint" style="margin:6px 0 0">' + esc(t('perm_owner_ro')) + '</p>' : '') +
-        '<div class="ad-permlist">' + rows + '</div></div>';
-    }).join('');
+    /* the matrix lives in the Admins tab now, with the admins themselves; this screen keeps one
+       line that takes him there instead of a second copy that could drift */
     return {
       h: t('nav_settings'), sub: t('settings_sub'), acts: '',
-      html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(t('perms_hint')) + '</p><div class="ad-permcards">' + cards + '</div></div>'
+      html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(ht('الصلاحيات بقت في تاب الإدارة، ومعاها إضافة الأدمن. مفيش نسخة تانية هنا.', 'Permissions live in the Admins tab now, together with adding an admin. There is no second copy here.')) + '</p>' +
+        '<button class="ad-btn" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>'
     };
   }
 
@@ -3163,6 +3312,30 @@ if (!window.STEPSY_LAT) {
       case 'modal-close': closeModal(); break;
       case 'student-open': openStudent(id); break;
       case 'price-save': savePrice(id); break;
+      case 'add-admin': addAdminModal(); break;
+      case 'create-admin': createAdmin(); break;
+      case 'admin-open': adminPanel(id); break;
+      case 'admin-save': {
+        var arow = (ST.admins || []).filter(function (x) { return x.id === id; })[0] || {};
+        var nm2 = (document.getElementById('apName') || {}).value || '';
+        var rl2 = (document.getElementById('apRole') || {}).value || arow.admin_role || 'support';
+        var salEl = document.getElementById('apSalary');
+        var sal = salEl && String(salEl.value || '').trim() !== '' ? Number(salEl.value) : null;
+        sb.from('profiles').update({ full_name: nm2 }).eq('id', id).then(function () {
+          sb.from('user_roles').delete().eq('user_id', id).then(function () {
+            sb.from('user_roles').insert({ user_id: id, role: rl2 }).then(function () {
+              sb.from('profiles').update({ admin_role: rl2 }).eq('id', id).then(function () {
+                if (sal == null) { toast(t('saved')); closePanel(); refresh(); return; }
+                sb.rpc('admin_set_admin_pay', { p_user: id, p_salary: sal }).then(function (r) {
+                  if (r && r.error) { toast(String(r.error.message || 'error'), true); return; }
+                  toast(t('saved')); closePanel(); refresh();
+                }, function () { toast(t('error'), true); });
+              });
+            });
+          });
+        });
+        break;
+      }
       case 'sess-count': {
         var s0 = (ST.sessions || []).filter(function (x) { return x.id === id; })[0] || {};
         var want = !(s0.counts_toward_hours === true);
