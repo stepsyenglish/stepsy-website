@@ -1277,10 +1277,8 @@ if (!window.STEPSY_LAT) {
     var start = (location.hash || '').replace(/^#\/?/, '');
     go(NAV.some(function (n) { return n.id === start; }) ? start : 'home');
     /* the strip starts at its first section on every load, whatever section the URL opened on
-       and whatever scroll position the browser restored after a reload. Centring is for a
-       section he taps, so it is switched on only from here, and the reset never fights a
-       touch that already happened. */
-    stripCenter = true;
+       and whatever scroll position the browser restored after a reload. The reset never fights
+       a touch that already happened. */
     var strip = document.getElementById('adBot');
     if (strip) {
       ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) {
@@ -1300,9 +1298,6 @@ if (!window.STEPSY_LAT) {
   function closeSheet() { var s = document.getElementById('adSheet'); if (s) s.classList.remove('on'); }
   function hideQ() { var r = document.getElementById('adQres'); if (r) r.innerHTML = ''; }
 
-  /* false until the shell has finished its own first navigation */
-  var stripCenter = false;
-
   function go(v) {
     if (!visibleNav().some(function (n) { return n.id === v; })) v = 'home';
     ST.view = v;
@@ -1313,15 +1308,8 @@ if (!window.STEPSY_LAT) {
     closePanel(); hideQ();
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
-    /* the strip scrolls sideways now: bring the section you picked back into view - but only
-       when you picked it. A reload opens on whatever the URL names, and that must not drag the
-       strip to the middle before you have touched anything. */
-    var bot = document.getElementById('adBot');
-    var cur = bot && bot.querySelector('[data-go="' + v + '"]');
-    if (stripCenter && bot && cur && bot.scrollWidth > bot.clientWidth + 2) {
-      try { cur.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' }); }
-      catch (e) { cur.scrollIntoView(false); }
-    }
+    /* the strip never scrolls itself: not on a tap, not on load. The tab he tapped stays exactly
+       where it is under his finger, and the strip only moves when he drags it. */
   }
 
   function paintBadges() {
