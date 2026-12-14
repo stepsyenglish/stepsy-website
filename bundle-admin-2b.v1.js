@@ -1475,8 +1475,10 @@ if (!window.STEPSY_LAT) {
   window.__adNsType = function () {
     var v = (document.getElementById('nsType') || {}).value || '';
     var gw = document.getElementById('nsGroupWrap'), pn = document.getElementById('nsPrivateNote');
+    var pw = document.getElementById('nsPrivWrap');
     if (gw) gw.style.display = v === 'group' ? '' : 'none';
     if (pn) pn.style.display = v === 'private' ? '' : 'none';
+    if (pw) pw.style.display = v === 'private' ? '' : 'none';
   };
 
   function viewStudents() {
@@ -2955,6 +2957,10 @@ if (!window.STEPSY_LAT) {
       field(ht('نوع الحضور', 'Attendance'), '<select id="nsType" onchange="__adNsType()"><option value="">—</option><option value="group">' + esc(t('g_kind_group')) + '</option><option value="private">' + esc(t('g_kind_private')) + '</option></select>', ht('لازم تختار: مجموعة أو خاصة.', 'Required: group or private.')) +
       '<div id="nsGroupWrap" style="display:none">' + field(t('group'), '<select id="nsGroup"><option value="">' + esc(t('none')) + '</option>' + groups + '</select>') + '</div>' +
       '<div id="nsPrivateNote" class="ad-hint" style="display:none;margin:0 0 10px">' + esc(ht('هيتعمل للطالب مجموعة خاصة باسمه لوحده، ومحدش بيشوف رسومه.', 'A private group named after the student is created with them.')) + '</div>' +
+      '<div id="nsPrivWrap" style="display:none">' +
+        field(t('teacher'), '<select id="nsTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(dn(x)) + '</option>'; }).join('') + '</select>', ht('لازم تختار مدرس المجموعة الخاصة.', 'Required for a private group.')) +
+        dayPick('ns', []) + timeField('ns', '18:00') + durField('ns', 90) +
+      '</div>' +
       '<div class="ad-field-row">' +
         field(t('course'), '<select id="nsCourse" onchange="__adCourseNS(this.value)"><option value="basic">' + courseName('basic') + '</option><option value="advanced">' + courseName('advanced') + '</option></select>') +
         field(t('level'), '<select id="nsLevel" dir="ltr" style="text-align:right">' + levelOpts(1, 9, 1) + '</select>') +
@@ -3846,7 +3852,7 @@ if (!window.STEPSY_LAT) {
     if (!payload.full_name || !payload.email || !payload.password) { toast(t('error'), true); window.__creatingUser = false; return; }
     /* a student is added with their attendance type and their own fee, and neither is optional:
        the save refuses an empty fee instead of writing a zero nobody chose */
-    var nsType = '', nsLevelNum = 1, nsPriceNum = 0;
+    var nsType = '', nsLevelNum = 1, nsPriceNum = 0, nsTeacher = null, nsDays = [], nsStart = null, nsDur = null;
     if (!isT) {
       nsType = (document.getElementById('nsType') || {}).value || '';
       nsLevelNum = Number((document.getElementById('nsLevel') || {}).value || 1) || 1;
@@ -3856,14 +3862,26 @@ if (!window.STEPSY_LAT) {
       if (priceRaw === '') { toast(ht('اكتب رسوم المستوى الأول', 'Enter the level fee first'), true); window.__creatingUser = false; return; }
       nsPriceNum = Number(priceRaw);
       if (!isFinite(nsPriceNum) || nsPriceNum <= 0) { toast(ht('رسوم غير صحيحة', 'Invalid fee'), true); window.__creatingUser = false; return; }
-      if (nsType === 'private') payload.group_id = null;
+      if (nsType === 'private') {
+        payload.group_id = null;
+        /* a private group is created whole: teacher and schedule are asked for here and go into
+           the one call that makes the group, so nothing is left to finish later */
+        nsTeacher = (document.getElementById('nsTeacher') || {}).value || null;
+        nsDays = dayRead('ns');
+        nsStart = timeRead('ns');
+        nsDur = durRead('ns');
+        if (!nsTeacher) { toast(ht('اختار مدرس المجموعة الخاصة', 'Pick the private group teacher'), true); window.__creatingUser = false; return; }
+        if (!nsDays.length) { toast(ht('اختار أيام الحضور', 'Pick the attendance days'), true); window.__creatingUser = false; return; }
+        if (!nsStart) { toast(ht('حدد وقت بداية الحصة', 'Set the session start time'), true); window.__creatingUser = false; return; }
+        if (nsDur == null) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'Session length must be a number from 15 to 240 minutes'), true); window.__creatingUser = false; return; }
+      }
     }
 
     /* after the account exists: the group side first, then the fee. A private student gets their
        own group created with them in one server call, so a half-failure cannot leave an orphan. */
     function afterStudentCreated(uid, done) {
       var step1 = (nsType === 'private')
-        ? sb.rpc('admin_create_private_group', { p_student: uid, p_name: payload.full_name, p_level: nsLevelNum, p_level_no: nsLevelNum })
+        ? sb.rpc('admin_create_private_group', { p_student: uid, p_name: payload.full_name, p_level: nsLevelNum, p_level_no: nsLevelNum, p_teacher: nsTeacher, p_days: nsDays, p_start: nsStart, p_dur: nsDur })
         : sb.rpc('admin_update_student', { uid: uid, p_level: nsLevelNum, p_group: payload.group_id });
       step1.then(function (r1) {
         if (r1 && r1.error) {
