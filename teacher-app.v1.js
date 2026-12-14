@@ -156,6 +156,11 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function num(n) { return (Number(n) || 0).toLocaleString('en-US'); }
   function money(n) { return num(Math.round((Number(n) || 0) * 100) / 100); }
+  /* a leave date is stored as YYYY-MM-DD; the list shows it the way the rest of the site reads dates */
+  function dmy(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : String(v || '');
+  }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
   /* every time shown on the site is 12-hour with ص/م (Egypt time), never 24-hour */
   function hhmm(iso) {
@@ -942,7 +947,7 @@
       (leave.length ? leave.slice(0, 6).map(function (l) {
         var st = l.status || 'open';
         var cls = st === 'done' ? ' ok' : (st === 'rejected' ? ' warn' : '');
-        return '<div class="th-row"><div class="th-row-t"><b dir="ltr">' + esc(String(l.starts_on || '')) + (l.ends_on ? ' → ' + esc(String(l.ends_on)) : '') + '</b><small>' + esc(l.reason || '') + '</small></div>' +
+        return '<div class="th-row"><div class="th-row-t"><b dir="ltr">' + esc(dmy(l.starts_on)) + (l.ends_on ? ' → ' + esc(dmy(l.ends_on)) : '') + '</b><small>' + esc(l.reason || '') + '</small></div>' +
           '<span class="th-tag' + cls + '">' + esc(t('leave_' + st) || st) + '</span></div>';
       }).join('') : empty(t('leave_none'))) + '</div>' +
       '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="thOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>';
