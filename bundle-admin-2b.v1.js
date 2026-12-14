@@ -2794,9 +2794,8 @@ if (!window.STEPSY_LAT) {
       field(t('phone'), '<input id="aaPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx">') +
       field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="aaPass" type="text" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"></div>', ht('سلّمهوله بنفسك.', 'Give it to them yourself.')) +
       '<div class="ad-field-row">' +
-        /* support is a real role in the data but the account-creation function refuses to make one,
-           so the form does not offer it rather than failing after he fills everything in */
-        field(ht('الدور', 'Role'), '<select id="aaRole">' + ROLE_LIST.filter(function (r) { return r !== 'support' && (r !== 'owner' || isOwnerMe()); }).map(function (r) { return '<option value="' + r + '">' + esc(roleName(r)) + '</option>'; }).join('') + '</select>') +
+        /* every role the creation function accepts, and the Owner only for an owner */
+        field(ht('الدور', 'Role'), '<select id="aaRole">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) { return '<option value="' + r + '">' + esc(roleName(r)) + '</option>'; }).join('') + '</select>') +
         field(ht('راتب شهري', 'Monthly salary'), '<input id="aaSalary" type="number" min="0" step="100" dir="ltr" placeholder="' + esc(t('optional')) + '">') +
       '</div>' +
       '<div class="ad-sec-title">' + esc(ht('صلاحيات إضافية', 'Extra permissions')) + '</div>' +
