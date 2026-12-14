@@ -1785,8 +1785,14 @@ if (!window.STEPSY_LAT) {
         '<button class="ad-btn ' + (s.active === false ? '' : 'danger') + ' sm" type="button" data-do="student-active" data-id="' + esc(id) + '">' + esc(s.active === false ? t('activate') : t('suspend')) + '</button>' +
       '</div>';
 
+    /* same rule as the teacher and admin panels: a role that cannot write gets no Save button
+       the server would refuse, and the form is disabled instead. */
+    var roS = readOnly();
+    if (roS) body = '<fieldset disabled style="border:0;margin:0;padding:0;min-width:0">' + body + '</fieldset>';
     var foot = '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
-      '<button class="ad-btn" type="button" data-do="student-save" data-id="' + esc(id) + '">' + esc(t('save_changes')) + '</button>';
+      (roS
+        ? '<span class="ad-hint" style="margin:0;max-width:16rem">' + esc(ht('الدور ده للقراءة بس، مش بيكتب.', 'This role reads only; it does not save.')) + '</span>'
+        : '<button class="ad-btn" type="button" data-do="student-save" data-id="' + esc(id) + '">' + esc(t('save_changes')) + '</button>');
 
     openPanel(t('panel_student'), (dn(s) || '') + (s.person_code ? ' · ' + s.person_code : ''), body, foot);
   }
@@ -2119,11 +2125,16 @@ if (!window.STEPSY_LAT) {
       body += '<div class="ad-sec-title">' + esc(ht('إجمالي المجموعة', 'Group money')) + '</div>' +
         '<div id="gMoney" class="ad-card" style="padding:12px 14px;margin-bottom:10px"><span class="ad-m">…</span></div>';
     }
+    var roG = readOnly();
+    if (roG) body = '<fieldset disabled style="border:0;margin:0;padding:0;min-width:0">' + body + '</fieldset>';
     openPanel(t('edit_group'), g.name, body,
-      '<button class="ad-btn sec" type="button" data-do="group-extra" data-id="' + esc(id) + '">' + esc(t('g_extra')) + '</button>' +
-      '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
-      '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level')) + '</button>' +
-      '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+      roG
+        ? '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
+          '<span class="ad-hint" style="margin:0;max-width:16rem">' + esc(ht('الدور ده للقراءة بس، مش بيكتب.', 'This role reads only; it does not save.')) + '</span>'
+        : '<button class="ad-btn sec" type="button" data-do="group-extra" data-id="' + esc(id) + '">' + esc(t('g_extra')) + '</button>' +
+          '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
+          '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level')) + '</button>' +
+          '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
     /* the panel asks for this group's own sessions: the shell's shared loaders never reached
        this panel, and a section that says "no sessions" on a group with six is worse than none */
     sb.from('sessions').select('id,group_id,starts_at,held_on,status,duration_min,counts_toward_hours,counted_by,counted_at').eq('group_id', id).order('starts_at', { ascending: false }).limit(12).then(function (r) {
