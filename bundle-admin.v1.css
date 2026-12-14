@@ -2554,8 +2554,8 @@ html.theme-light .ad-gcard { background: #F7F9FF; }
     flex-direction: row; align-items: center; gap: 6px;
     padding: 8px 10px; border-top: 0; border-bottom: 1px solid var(--line);
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    /* one motion: the slide and the fade share the same curve and the same 200ms */
-    transition: transform .2s cubic-bezier(.4, 0, .2, 1), opacity .2s cubic-bezier(.4, 0, .2, 1);
+    /* one motion: the slide and the fade share the same curve and the same 400ms */
+    transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .4s cubic-bezier(.4, 0, .2, 1);
     will-change: transform, opacity;
   }
   /* reading down: the strip slides up and fades out; reading up: it slides back and fades in */
@@ -2735,7 +2735,7 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
 /* the page's own top bar (the site header) gets out of the way while reading down and comes
    back on the way up; scoped to the admin page, which is the only place the script runs */
 body.ad-ready header.nav {
-  transition: transform .2s cubic-bezier(.4, 0, .2, 1), opacity .2s cubic-bezier(.4, 0, .2, 1);
+  transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .4s cubic-bezier(.4, 0, .2, 1);
   will-change: transform, opacity;
 }
 body.ad-ready header.nav.up {

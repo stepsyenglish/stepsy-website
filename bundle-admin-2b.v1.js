@@ -1155,7 +1155,8 @@ if (!window.STEPSY_LAT) {
       var same = (!hdr || hdr.classList.contains('up') === on) && (!bot || bot.classList.contains('up') === on);
       if (same) return;
       var now = Date.now();
-      if (now - lastFlip < 140) return;
+      /* the motion is 400ms now, so a flip inside 300ms would cut it in half */
+      if (now - lastFlip < 300) return;
       lastFlip = now;
       if (hdr) hdr.classList.toggle('up', on);
       if (bot) bot.classList.toggle('up', on);
