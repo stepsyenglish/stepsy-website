@@ -1276,11 +1276,32 @@ if (!window.STEPSY_LAT) {
 
     var start = (location.hash || '').replace(/^#\/?/, '');
     go(NAV.some(function (n) { return n.id === start; }) ? start : 'home');
+    /* the strip starts at its first section on every load, whatever section the URL opened on
+       and whatever scroll position the browser restored after a reload. Centring is for a
+       section he taps, so it is switched on only from here, and the reset never fights a
+       touch that already happened. */
+    stripCenter = true;
+    var strip = document.getElementById('adBot');
+    if (strip) {
+      ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) {
+        strip.addEventListener(ev, function () { strip.__touched = true; }, { passive: true });
+      });
+    }
+    var zeroStrip = function () {
+      var b = document.getElementById('adBot');
+      if (b && !b.__touched) b.scrollLeft = 0;
+    };
+    zeroStrip();
+    (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(zeroStrip);
+    window.addEventListener('load', zeroStrip);
     return root;
   }
 
   function closeSheet() { var s = document.getElementById('adSheet'); if (s) s.classList.remove('on'); }
   function hideQ() { var r = document.getElementById('adQres'); if (r) r.innerHTML = ''; }
+
+  /* false until the shell has finished its own first navigation */
+  var stripCenter = false;
 
   function go(v) {
     if (!visibleNav().some(function (n) { return n.id === v; })) v = 'home';
@@ -1292,10 +1313,12 @@ if (!window.STEPSY_LAT) {
     closePanel(); hideQ();
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
-    /* the strip scrolls sideways now: bring the section you are on back into view */
+    /* the strip scrolls sideways now: bring the section you picked back into view - but only
+       when you picked it. A reload opens on whatever the URL names, and that must not drag the
+       strip to the middle before you have touched anything. */
     var bot = document.getElementById('adBot');
     var cur = bot && bot.querySelector('[data-go="' + v + '"]');
-    if (bot && cur && bot.scrollWidth > bot.clientWidth + 2) {
+    if (stripCenter && bot && cur && bot.scrollWidth > bot.clientWidth + 2) {
       try { cur.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' }); }
       catch (e) { cur.scrollIntoView(false); }
     }
