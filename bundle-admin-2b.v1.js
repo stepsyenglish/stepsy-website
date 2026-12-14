@@ -2541,7 +2541,11 @@ if (!window.STEPSY_LAT) {
          single user_roles row. A second "add role" chip control would reopen permissions the
          role no longer gives, so that control is gone and only removal stays. */
       var mayRole = can('roles.change');
+      /* the owner, and only the owner, can hand someone the owner role; everyone else sees
+         exactly the list they saw before */
+      var viewerIsOwner = !!(ST.me && (ST.me.admin_role === 'owner' || (ST.me.roles || []).indexOf('owner') >= 0));
       var SETTABLE = ['manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
+      if (viewerIsOwner) SETTABLE = ['owner'].concat(SETTABLE);
       function roleCell(u) {
         var label = u.admin_role ? ((t('roles') || {})[u.admin_role] || u.admin_role) : '';
         var locked = !mayRole || u.admin_role === 'owner' || (u.roles || []).indexOf('owner') >= 0;
