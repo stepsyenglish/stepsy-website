@@ -1154,29 +1154,34 @@ if (!window.STEPSY_LAT) {
       var hdr = document.querySelector('header.nav');
       var bot = document.getElementById('adBot');
       var same = (!hdr || hdr.classList.contains('up') === on) && (!bot || bot.classList.contains('up') === on);
-      if (same) return;
+      if (same) return true;
       var now = Date.now();
       /* the motion is 400ms, so a flip inside 300ms would cut it in half - unless the scroll has
          stopped and this is the settled state, which always wins */
-      if (!force && now - lastFlip < 300) return;
+      if (!force && now - lastFlip < 300) return false;
       lastFlip = now;
       if (hdr) hdr.classList.toggle('up', on);
       if (bot) bot.classList.toggle('up', on);
+      return true;
     }
+    /* where the page ended up decides, once the scrolling has stopped */
     function settleNow() {
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       if (y <= 24) { show(false, true); lastY = y; return; }
       var dy = y - lastY;
-      if (dy > 8) { show(true, true); lastY = y; }
-      else if (dy < -8) { show(false, true); lastY = y; }
+      if (dy > 8) show(true, true);
+      else if (dy < -8) show(false, true);
+      lastY = y;
     }
     function run() {
       queued = false;
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       if (y <= 24) { show(false); lastY = y; return; }
       var dy = y - lastY;
-      if (dy > 8) { show(true); lastY = y; }
-      else if (dy < -8) { show(false); lastY = y; }
+      /* lastY only moves when the bar actually moved: a flip the guard skipped must stay pending,
+         otherwise the direction is lost and the bar stays hidden after a quick flick up */
+      if (dy > 8) { if (show(true)) lastY = y; }
+      else if (dy < -8) { if (show(false)) lastY = y; }
     }
     window.addEventListener('scroll', function () {
       if (queued) return;
