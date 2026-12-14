@@ -589,7 +589,7 @@ if (!window.STEPSY_LAT) {
     /* 9 user_roles */ function () { return sb.from('user_roles').select('user_id,role'); },
     /* 10 role_permissions */ function () { return sb.from('role_permissions').select('role,permission'); },
     /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
-    /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar'); },
+    /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar,label_en,note_en'); },
     /* 13 reminders */ function () { return sb.from('settings').select('key,value').eq('key', 'reminders'); },
     /* 14 attendance */ function () { return sb.from('attendance_by_group').select('*'); },
     /* 15 absentees */ function () { return sb.from('attendance_absentees').select('*').limit(8); },
@@ -2822,6 +2822,18 @@ if (!window.STEPSY_LAT) {
     return { owner: ht('الـ Owner', 'Owner'), manager: ht('مدير', 'Manager'), supervisor: ht('مشرف', 'Supervisor'), operations: ht('تشغيل', 'Operations'), finance: ht('مالية', 'Finance'), marketing: ht('تسويق', 'Marketing'), support: ht('دعم (قراءة بس)', 'Support (read-only)') }[r] || r;
   }
   function isOwnerMe() { return !!(ST.me && ST.me.admin_role === 'owner'); }
+  /* the catalog carries every permission in both languages: pick by the language on screen,
+     and fall back to the other one so a missing translation can never leave a blank row */
+  function permLabel(c) {
+    var en = lang() === 'en';
+    return (en ? (c.label_en || c.label_ar) : (c.label_ar || c.label_en)) || c.permission;
+  }
+  function permNote(c) {
+    var en = lang() === 'en';
+    return (en ? (c.note_en || c.note_ar) : (c.note_ar || c.note_en)) || '';
+  }
+  var GROUP_EN = { accounts: 'Accounts', content: 'Content', groups: 'Groups', payments: 'Money', reports: 'Reports', requests: 'Requests', roles: 'Roles', settings: 'Settings', students: 'Students', teachers: 'Teachers' };
+  function groupName(g) { return lang() === 'en' ? (GROUP_EN[g] || GROUP_AR[g] || g) : (GROUP_AR[g] || GROUP_EN[g] || g); }
   /* the account's admin_role is the strongest role it holds: that single column is what decides
      full admin or read-only (is_admin and the app's readOnly both read it), while the union of
      permissions comes from every role row in user_roles */
@@ -2856,15 +2868,15 @@ if (!window.STEPSY_LAT) {
     var groups = {};
     var cat = (ST.permCat && ST.permCat.length ? ST.permCat : (m.cat || []));
     cat.forEach(function (c) {
-      var label = c.label_ar || c.permission;
-      var note = c.note_ar || '';
+      var label = permLabel(c);
+      var note = permNote(c);
       if (q && (label + ' ' + note + ' ' + c.permission).toLowerCase().indexOf(q) < 0) return;
       var g = c.group_key || 'other';
       (groups[g] = groups[g] || []).push({ p: c.permission, label: label, note: note });
     });
     var html = strip + search;
     Object.keys(groups).sort().forEach(function (g) {
-      html += '<div class="ad-sec-title">' + esc(GROUP_AR[g] || g) + '</div><div class="ad-rows">' + groups[g].map(function (x) {
+      html += '<div class="ad-sec-title">' + esc(groupName(g)) + '</div><div class="ad-rows">' + groups[g].map(function (x) {
         var locked = !!OWNER_ONLY[x.p];
         if (role === 'all') {
           var holds = ROLE_LIST.filter(function (r) { return onSet[r + '|' + x.p]; });
@@ -2892,7 +2904,7 @@ if (!window.STEPSY_LAT) {
     if (tab === 'perms') {
       /* the boot payload carries the catalog without its words, so the words are read here once */
       if (!ST.permCat) {
-        sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar').then(function (r) {
+        sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar,label_en,note_en').then(function (r) {
           ST.permCat = (r && r.data) || []; render();
         }, function () { ST.permCat = []; render(); });
       }
@@ -2931,9 +2943,9 @@ if (!window.STEPSY_LAT) {
     var groups = {};
     (ST.permCat && ST.permCat.length ? ST.permCat : (m.cat || [])).forEach(function (c) { var g = c.group_key || 'other'; (groups[g] = groups[g] || []).push(c); });
     var permHtml = Object.keys(groups).sort().map(function (g) {
-      return '<div class="ad-sec-title">' + esc(GROUP_AR[g] || g) + '</div><div class="ad-rows">' + groups[g].map(function (c) {
+      return '<div class="ad-sec-title">' + esc(groupName(g)) + '</div><div class="ad-rows">' + groups[g].map(function (c) {
         var locked = !!OWNER_ONLY[c.permission] && !isOwnerMe();
-        return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow"><b>' + esc(c.label_ar || c.permission) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(c.note_ar || '') + '</div></span>' +
+        return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow"><b>' + esc(permLabel(c)) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(permNote(c)) + '</div></span>' +
           '<input type="checkbox" id="axp_' + esc(c.permission) + '"' + (locked ? ' disabled' : '') + '></label>';
       }).join('') + '</div>';
     }).join('');
@@ -3092,8 +3104,8 @@ if (!window.STEPSY_LAT) {
       (groups[g] = groups[g] || []).push(c);
     });
     Object.keys(groups).sort().forEach(function (g) {
-      html += '<div class="ad-sec-title">' + esc(GROUP_AR[g] || g) + '</div><div class="ad-rows">' +
-        groups[g].map(function (c) { return row(c.permission, c.label_ar || c.permission, c.note_ar || ''); }).join('') + '</div>';
+      html += '<div class="ad-sec-title">' + esc(groupName(g)) + '</div><div class="ad-rows">' +
+        groups[g].map(function (c) { return row(c.permission, permLabel(c), permNote(c)); }).join('') + '</div>';
     });
     return html;
   }
@@ -3103,7 +3115,7 @@ if (!window.STEPSY_LAT) {
     if (!a) return;
     /* the boot payload carries the catalog without its words, so read the words once, here */
     if (!ST.permCat) {
-      sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar').then(function (r) {
+      sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar,label_en,note_en').then(function (r) {
         ST.permCat = (r && r.data) || [];
         var op = document.getElementById('adPanel');
         if (op && op.classList.contains('on')) adminPanel(id);
