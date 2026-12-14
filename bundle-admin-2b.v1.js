@@ -1955,27 +1955,6 @@ if (!window.STEPSY_LAT) {
     ST.panel = { kind: 'group', id: id };
     /* a suspended account is out of the roster and its count until the admin turns it back on */
     var roster = ST.students.filter(function (s) { return s.group_id === id && s.active !== false; });
-    var body = field(t('name'), '<input id="gfName" dir="ltr" value="' + esc(g.name || '') + '">') +
-      '<div class="ad-field-row">' +
-        field(t('level'), '<select id="gfLevel">' + levelOptions(g.level) + '</select>') +
-        field(t('teacher'), '<select id="gfTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
-          /* a suspended teacher is not offered for a new group, but the group that already has
-             them keeps its value so saving the form does not silently unassign anyone */
-          if (x.active === false && g.teacher_id !== x.id) return '';
-          return '<option value="' + esc(x.id) + '"' + (g.teacher_id === x.id ? ' selected' : '') + '>' + esc(dn(x)) + (x.active === false ? ' · ' + esc(t('suspended')) : '') + '</option>';
-        }).join('') + '</select>') +
-      '</div>' +
-      field(t('g_kind'), '<select id="gfKind"><option value="">' + esc(t('g_kind_unset')) + '</option><option value="group"' + (g.kind === 'group' ? ' selected' : '') + '>' + esc(t('g_kind_group')) + '</option><option value="private"' + (g.kind === 'private' ? ' selected' : '') + '>' + esc(t('g_kind_private')) + '</option></select>') +
-      dayPick('gf', g.days) +
-      timeField('gf', g.start_time) +
-      durField('gf', g.duration_min) +
-      field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">', t('zoom_hint')) +
-      sessSec +
-      '<div class="ad-sec-title">' + esc(t('roster')) + ' (' + roster.length + ')</div>' +
-      (roster.length ? '<div class="ad-rows">' + roster.map(function (s) {
-        return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
-      }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_students')) + '</p>');
-
     /* the sessions themselves, where an admin actually works with them. A cancelled session is
        out of the teacher's hours unless someone with the money permission says it counts, and the
        row then says who said so and when. */
@@ -2003,6 +1982,28 @@ if (!window.STEPSY_LAT) {
           (stt === 'cancelled' ? '<div class="ad-hint" style="margin:4px 0 0">' + esc(counted ? ht('محتسبة في ساعات المدرس', 'Counted in the teacher hours') + (who ? ' · ' + who : '') + (when ? ' · ' + when : '') : ht('مش محتسبة في ساعات المدرس', 'Not counted in the teacher hours')) + '</div>' : '') +
           '</span><span class="th-tag' + cls + '">' + esc(tagTxt) + '</span>' + btn + '</div>';
       }).join('') + '</div>' : '<p class="ad-hint">' + esc(ht('مفيش حصص للمجموعة دي', 'No sessions in this group')) + '</p>');
+
+    var body = field(t('name'), '<input id="gfName" dir="ltr" value="' + esc(g.name || '') + '">') +
+      '<div class="ad-field-row">' +
+        field(t('level'), '<select id="gfLevel">' + levelOptions(g.level) + '</select>') +
+        field(t('teacher'), '<select id="gfTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
+          /* a suspended teacher is not offered for a new group, but the group that already has
+             them keeps its value so saving the form does not silently unassign anyone */
+          if (x.active === false && g.teacher_id !== x.id) return '';
+          return '<option value="' + esc(x.id) + '"' + (g.teacher_id === x.id ? ' selected' : '') + '>' + esc(dn(x)) + (x.active === false ? ' · ' + esc(t('suspended')) : '') + '</option>';
+        }).join('') + '</select>') +
+      '</div>' +
+      field(t('g_kind'), '<select id="gfKind"><option value="">' + esc(t('g_kind_unset')) + '</option><option value="group"' + (g.kind === 'group' ? ' selected' : '') + '>' + esc(t('g_kind_group')) + '</option><option value="private"' + (g.kind === 'private' ? ' selected' : '') + '>' + esc(t('g_kind_private')) + '</option></select>') +
+      dayPick('gf', g.days) +
+      timeField('gf', g.start_time) +
+      durField('gf', g.duration_min) +
+      field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">', t('zoom_hint')) +
+      sessSec +
+      '<div class="ad-sec-title">' + esc(t('roster')) + ' (' + roster.length + ')</div>' +
+      (roster.length ? '<div class="ad-rows">' + roster.map(function (s) {
+        return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
+      }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_students')) + '</p>');
+
 
     /* what the group brings in: the sum of its current students' own fees, computed on the server
        behind payments.view. Nothing is stored and nothing is added up in the browser. */
