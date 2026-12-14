@@ -412,7 +412,7 @@
     var done = function () { var o = btn.textContent; btn.textContent = T[lang()].id_copied; setTimeout(function () { btn.textContent = o; }, 1400); };
     try { navigator.clipboard.writeText(code).then(done, function () {}); } catch (e) {}
   }
-    var RC_METHOD_AR = { vodafone_cash: 'فودافون كاش', instapay: 'إنستاباي', cash: 'كاش', bank: 'تحويل بنكي', bank_transfer: 'تحويل بنكي', visa: 'فيزا', mastercard: 'ماستركارد', fawry: 'فوري', wallet: 'محفظة إلكترونية', paypal: 'باي بال', wise: 'وايز' };
+    var RC_METHOD_AR = { vodafone_cash: 'فودافون كاش', instapay: 'InstaPay', cash: 'كاش', bank: 'تحويل بنكي', bank_transfer: 'تحويل بنكي', visa: 'فيزا', mastercard: 'ماستركارد', fawry: 'فوري', wallet: 'محفظة إلكترونية', paypal: 'باي بال', wise: 'وايز' };
   function receiptMethodLabel(list, id, en) {
     if (!id) return '';
     var m = (list || []).filter(function (x) { return x && x.id === id; })[0];

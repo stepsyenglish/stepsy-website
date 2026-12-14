@@ -3551,7 +3551,7 @@ if (!window.STEPSY_LAT) {
     var k = String(m || '');
     var M = {
       cash: ['كاش', 'Cash'],
-      instapay: ['إنستاباي', 'InstaPay'],
+      instapay: ['InstaPay', 'InstaPay'],
       vodafone: ['فودافون كاش', 'Vodafone Cash'],
       vodafone_cash: ['فودافون كاش', 'Vodafone Cash'],
       bank: ['تحويل بنكي', 'Bank transfer']
