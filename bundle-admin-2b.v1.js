@@ -2698,6 +2698,23 @@ if (!window.STEPSY_LAT) {
     return { owner: ht('الـ Owner', 'Owner'), manager: ht('مدير', 'Manager'), supervisor: ht('مشرف', 'Supervisor'), operations: ht('تشغيل', 'Operations'), finance: ht('مالية', 'Finance'), marketing: ht('تسويق', 'Marketing'), support: ht('دعم (قراءة بس)', 'Support (read-only)') }[r] || r;
   }
   function isOwnerMe() { return !!(ST.me && ST.me.admin_role === 'owner'); }
+  /* the account's admin_role is the strongest role it holds: that single column is what decides
+     full admin or read-only (is_admin and the app's readOnly both read it), while the union of
+     permissions comes from every role row in user_roles */
+  var ROLE_RANK = { owner: 100, manager: 90, supervisor: 50, operations: 50, finance: 50, marketing: 50, support: 10 };
+  function primaryRole(roles) {
+    var best = null, bestRank = -1;
+    (roles || []).forEach(function (r) { var k = ROLE_RANK[r] || 0; if (k > bestRank) { bestRank = k; best = r; } });
+    return best || 'support';
+  }
+  function rolePermCount(roles, extra) {
+    var m = ST.permsMatrix || { on: [] };
+    var set = {};
+    (m.on || []).forEach(function (x) { if ((roles || []).indexOf(x.role) >= 0) set[x.permission] = 1; });
+    if ((roles || []).indexOf('owner') >= 0) (m.cat || []).forEach(function (c) { set[c.permission] = 1; });
+    (extra || []).forEach(function (p) { set[p] = 1; });
+    return Object.keys(set).length;
+  }
 
   function permsPanel() {
     var m = ST.permsMatrix || { on: [], def: [], cat: [] };
@@ -2760,12 +2777,20 @@ if (!window.STEPSY_LAT) {
     var pay = {};
     (ST.adminPay || []).forEach(function (x) { pay[x.user_id] = x; });
     var mayPay = isOwnerMe() || can('payments.view');
-    var list = (ST.admins || []).slice().sort(function (a, b) { return String(a.full_name || '').localeCompare(String(b.full_name || '')); });
+    var all = (ST.admins || []).slice().sort(function (a, b) { return String(a.full_name || '').localeCompare(String(b.full_name || '')); });
+    var arole = ST.f.arole || 'all';
+    var countBy = { all: all.length };
+    ROLE_LIST.forEach(function (r) { countBy[r] = all.filter(function (a) { return (a.roles || [a.admin_role]).indexOf(r) >= 0; }).length; });
+    var filterStrip = '<div class="ad-seg" style="flex-wrap:wrap;margin-bottom:12px">' +
+      [['all', ht('الكل', 'All')]].concat(ROLE_LIST.map(function (r) { return [r, roleName(r)]; })).map(function (x) {
+        return '<button type="button" data-f="arole" data-v="' + x[0] + '" class="' + (arole === x[0] ? 'on' : '') + '">' + esc(x[1]) + ' <span class="ad-m">' + (countBy[x[0]] || 0) + '</span></button>';
+      }).join('') + '</div>';
+    var list = arole === 'all' ? all : all.filter(function (a) { return (a.roles || [a.admin_role]).indexOf(arole) >= 0; });
     var rows2 = list.map(function (a) {
       var p = pay[a.id];
       return '<tr data-do="admin-open" data-id="' + esc(a.id) + '">' +
         '<td><span class="ad-name">' + esc(dn(a)) + '</span><span class="ad-sub">' + esc(a.person_code || '') + (a.active === false ? ' · ' + esc(t('suspended')) : '') + '</span></td>' +
-        '<td>' + esc((a.roles && a.roles.length ? a.roles : [a.admin_role || '']).map(roleName).join(' · ')) + '</td>' +
+        '<td>' + ((a.roles && a.roles.length ? a.roles : [a.admin_role || '']).map(function (r) { return tag(roleName(r), r === 'owner' ? 'info' : 'mute'); }).join(' ') || '<span class="ad-m">—</span>') + '</td>' +
         '<td class="ad-ltr ad-num">' + (mayPay ? esc(p && p.monthly_salary != null ? money(p.monthly_salary) : '—') : '—') + '</td>' +
         '<td class="ad-m">' + esc(a.email || '') + '</td></tr>';
     }).join('');
@@ -2773,7 +2798,7 @@ if (!window.STEPSY_LAT) {
     return {
       h: t('nav_admins'), sub: ht(n0(list.length) + ' حساب إداري', n0(list.length) + ' admin accounts'),
       acts: (isOwnerMe() || can('admins.create')) ? '<button class="ad-btn" type="button" data-do="add-admin">' + ic('plus') + esc(ht('أضف أدمن', 'Add an admin')) + '</button>' : '',
-      html: '<div class="ad-card">' + seg + table + '</div>'
+      html: '<div class="ad-card">' + seg + filterStrip + table + '</div>'
     };
   }
 
@@ -2793,16 +2818,36 @@ if (!window.STEPSY_LAT) {
       field(t('email'), '<input id="aaEmail" type="email" dir="ltr" required>') +
       field(t('phone'), '<input id="aaPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx">') +
       field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="aaPass" type="text" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"></div>', ht('سلّمهوله بنفسك.', 'Give it to them yourself.')) +
-      '<div class="ad-field-row">' +
-        /* every role the creation function accepts, and the Owner only for an owner */
-        field(ht('الدور', 'Role'), '<select id="aaRole">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) { return '<option value="' + r + '">' + esc(roleName(r)) + '</option>'; }).join('') + '</select>') +
-        field(ht('راتب شهري', 'Monthly salary'), '<input id="aaSalary" type="number" min="0" step="100" dir="ltr" placeholder="' + esc(t('optional')) + '">') +
-      '</div>' +
+      field(ht('راتب شهري', 'Monthly salary'), '<input id="aaSalary" type="number" min="0" step="100" dir="ltr" placeholder="' + esc(t('optional')) + '">') +
+      '<div class="ad-sec-title">' + esc(ht('الأدوار', 'Roles')) + '</div>' +
+      '<div class="ad-rows">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) {
+        return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow"><b>' + esc(roleName(r)) + '</b></span>' +
+          '<input type="checkbox" class="aaRoleBox" value="' + esc(r) + '"></label>';
+      }).join('') + '</div>' +
+      '<p id="aaPermCount" class="ad-hint" style="margin:8px 0 12px">' + esc(ht('اختار دور واحد على الأقل', 'Pick at least one role')) + '</p>' +
       '<div class="ad-sec-title">' + esc(ht('صلاحيات إضافية', 'Extra permissions')) + '</div>' +
       '<p class="ad-hint" style="margin:0 0 8px">' + esc(ht('الدور لوحده بيدي صلاحياته. اللي تعلّمه هنا بيتضاف للحساب ده لوحده.', 'The role already gives its own permissions. What you tick here is added for this account alone.')) + '</p>' +
       permHtml,
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-admin">' + esc(t('add')) + '</button>');
+    setTimeout(function () {
+      var boxes = document.querySelectorAll('.aaRoleBox');
+      var upd = function () {
+        var roles = [].filter.call(boxes, function (b) { return b.checked; }).map(function (b) { return b.value; });
+        var extras = [];
+        ((ST.permsMatrix && ST.permsMatrix.cat) || []).forEach(function (c) {
+          var el = document.getElementById('axp_' + c.permission);
+          if (el && el.checked && !el.disabled) extras.push(c.permission);
+        });
+        var box = document.getElementById('aaPermCount');
+        if (box) box.textContent = roles.length
+          ? ht('الحساب ده هيطلع بـ ' + rolePermCount(roles, extras) + ' صلاحية', 'This account will hold ' + rolePermCount(roles, extras) + ' permissions')
+          : ht('اختار دور واحد على الأقل', 'Pick at least one role');
+      };
+      [].forEach.call(boxes, function (b) { b.addEventListener('change', upd); });
+      [].forEach.call(document.querySelectorAll('.ad-modal.on input[id^="axp_"]'), function (b) { b.addEventListener('change', upd); });
+      upd();
+    }, 60);
   }
 
   function createAdmin() {
@@ -2817,8 +2862,12 @@ if (!window.STEPSY_LAT) {
       phone: (document.getElementById('aaPhone') || {}).value || '',
       password: (document.getElementById('aaPass') || {}).value || '',
       group_id: null,
-      admin_role: (document.getElementById('aaRole') || {}).value || 'support'
+      admin_role: 'support'
     };
+    var roleBoxes = [].filter.call(document.querySelectorAll('.aaRoleBox'), function (b) { return b.checked; });
+    var pickedRoles = roleBoxes.map(function (b) { return b.value; });
+    if (!pickedRoles.length) { toast(ht('اختار دور واحد على الأقل', 'Pick at least one role'), true); window.__creatingAdmin = false; return; }
+    payload.admin_role = primaryRole(pickedRoles);
     var salaryRaw = String((document.getElementById('aaSalary') || {}).value || '').trim();
     var salary = salaryRaw === '' ? null : Number(salaryRaw);
     if (!payload.full_name || !payload.email || !payload.password) { toast(t('error'), true); window.__creatingAdmin = false; return; }
@@ -2836,6 +2885,11 @@ if (!window.STEPSY_LAT) {
           if (r && r.error) toast(ht('اتعمل الحساب بس الراتب ما اتسجلش', 'Account created, but the salary was not saved') + ': ' + String(r.error.message || ''), true);
         });
       }
+      pickedRoles.filter(function (r) { return r !== payload.admin_role; }).forEach(function (r) {
+        chain = chain.then(function () { return sb.from('user_roles').insert({ user_id: uid, role: r }); }).then(function (rr) {
+          if (rr && rr.error) toast(ht('الدور ما اتسجلش', 'A role was not saved') + ': ' + r, true);
+        });
+      });
       ticks.forEach(function (perm) {
         chain = chain.then(function () { return sb.from('user_permissions').insert({ user_id: uid, permission: perm }); }).then(function (r) {
           if (r && r.error) toast(ht('الصلاحية ما اتسجلتش', 'A permission was not saved') + ': ' + perm, true);
@@ -2864,9 +2918,13 @@ if (!window.STEPSY_LAT) {
     var mine = (ST.personalGrants || []).filter(function (x) { return x.user_id === id; });
     var body = field(t('name'), '<input id="apName" value="' + esc(dn(a)) + '">') +
       field(t('email'), '<input dir="ltr" value="' + esc(a.email || '') + '" disabled>') +
-      field(ht('الدور', 'Role'), '<select id="apRole">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) {
-        return '<option value="' + r + '"' + ((a.admin_role || '') === r ? ' selected' : '') + '>' + esc(roleName(r)) + '</option>';
-      }).join('') + '</select>', ht('تغيير الدور بيمسح صلاحيات الدور القديم. الصلاحيات الشخصية بتفضل زي ما هي.', 'Changing the role drops the old role. Personal grants stay as they are.')) +
+      '<div class="ad-sec-title">' + esc(ht('الأدوار', 'Roles')) + '</div>' +
+      '<div class="ad-rows">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) {
+        var has = (a.roles || [a.admin_role]).indexOf(r) >= 0;
+        return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow"><b>' + esc(roleName(r)) + '</b></span>' +
+          '<input type="checkbox" class="apRoleBox" value="' + esc(r) + '"' + (has ? ' checked' : '') + '></label>';
+      }).join('') + '</div>' +
+      '<p class="ad-hint" style="margin:8px 0 12px">' + esc(ht('الصلاحيات بتيجي من كل الأدوار مع بعض. تغيير الأدوار بيمسح الأدوار القديمة، والصلاحيات الشخصية بتفضل زي ما هي.', 'Permissions come from every role together. Changing roles drops the old ones; personal grants stay as they are.')) + '</p>' +
       (mayPay ? field(ht('راتب شهري', 'Monthly salary'), '<input id="apSalary" type="number" min="0" step="100" dir="ltr" value="' + esc(pay && pay.monthly_salary != null ? String(pay.monthly_salary) : '') + '">') : '') +
       '<div class="ad-sec-title">' + esc(ht('صلاحيات شخصية', 'Personal grants')) + '</div>' +
       (mine.length ? '<div class="ad-rows">' + mine.map(function (x) { return '<div class="ad-row"><span class="ad-grow">' + esc(x.permission) + '</span></div>'; }).join('') + '</div>' : '<p class="ad-hint">' + esc(ht('مفيش صلاحيات شخصية للحساب ده', 'No personal grants on this account')) + '</p>');
@@ -2896,16 +2954,11 @@ if (!window.STEPSY_LAT) {
       var viewerIsOwner = !!(ST.me && (ST.me.admin_role === 'owner' || (ST.me.roles || []).indexOf('owner') >= 0));
       var SETTABLE = ['manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
       if (viewerIsOwner) SETTABLE = ['owner'].concat(SETTABLE);
+      /* roles are edited in one place now, the Admins tab; this screen shows what the account holds
+         and links there instead of offering a second editor that could disagree with it */
       function roleCell(u) {
-        var label = u.admin_role ? ((t('roles') || {})[u.admin_role] || u.admin_role) : '';
-        /* an owner row is only editable by a signed-in owner; everyone else sees a locked tag.
-           The server still refuses the last owner being demoted, so the screen does not need to know the count. */
-        var locked = !mayRole || ((u.admin_role === 'owner' || (u.roles || []).indexOf('owner') >= 0) && !viewerIsOwner);
-        if (locked) return label ? tag(label, 'mute') : '';
-        return '<select data-do="team-set-role" data-id="' + esc(u.id) + '" aria-label="' + esc(t('team_role')) + '">' +
-          '<option value="">—</option>' +
-          SETTABLE.map(function (r) { return '<option value="' + r + '"' + (u.admin_role === r ? ' selected' : '') + '>' + esc((t('roles') || {})[r] || r) + '</option>'; }).join('') +
-          '</select>';
+        var rs = (u.roles && u.roles.length ? u.roles : (u.admin_role ? [u.admin_role] : []));
+        return rs.map(function (r) { return tag(roleName(r), r === 'owner' ? 'info' : 'mute'); }).join(' ') || '<span class="ad-m">—</span>';
       }
       var mayUp = can('roles.change');
       function upCell(u) {
@@ -2944,7 +2997,8 @@ if (!window.STEPSY_LAT) {
       }).join('');
       return {
         h: t('nav_settings'), sub: t('settings_sub'), acts: '',
-        html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(t('team_hint')) + '</p>' +
+        html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(t('team_hint')) + ' ' + esc(ht('الأدوار بتتعدل من تاب الإدارة.', 'Roles are edited in the Admins tab.')) + '</p>' +
+          '<div style="margin:0 0 10px"><button class="ad-btn sec sm" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>' +
           '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('team_role')) + '</th><th>' + esc(t('personal_data')) + '</th><th>' + esc(t('finance_totals')) + '</th><th>' + esc(t('team_roles')) + '</th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards2 + '</div></div>'
       };
     }
@@ -3326,12 +3380,15 @@ if (!window.STEPSY_LAT) {
       case 'admin-save': {
         var arow = (ST.admins || []).filter(function (x) { return x.id === id; })[0] || {};
         var nm2 = (document.getElementById('apName') || {}).value || '';
-        var rl2 = (document.getElementById('apRole') || {}).value || arow.admin_role || 'support';
+        var rBoxes = [].filter.call(document.querySelectorAll('.apRoleBox'), function (b) { return b.checked; });
+        var rl2 = primaryRole(rBoxes.map(function (b) { return b.value; }));
+        var extraRoles = rBoxes.map(function (b) { return b.value; }).filter(function (r) { return r !== rl2; });
         var salEl = document.getElementById('apSalary');
         var sal = salEl && String(salEl.value || '').trim() !== '' ? Number(salEl.value) : null;
         sb.from('profiles').update({ full_name: nm2 }).eq('id', id).then(function () {
           sb.from('user_roles').delete().eq('user_id', id).then(function () {
-            sb.from('user_roles').insert({ user_id: id, role: rl2 }).then(function () {
+            var allRoles = [rl2].concat(extraRoles);
+            sb.from('user_roles').insert(allRoles.map(function (r) { return { user_id: id, role: r }; })).then(function () {
               sb.from('profiles').update({ admin_role: rl2 }).eq('id', id).then(function () {
                 if (sal == null) { toast(t('saved')); closePanel(); refresh(); return; }
                 sb.rpc('admin_set_admin_pay', { p_user: id, p_salary: sal }).then(function (r) {
