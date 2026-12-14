@@ -2816,7 +2816,7 @@ if (!window.STEPSY_LAT) {
   /* who an admin is: a profile with role admin and an admin_role, plus rows in user_roles and,
      for a few keys, a personal grant. Nothing here invents a second account model. */
   var ROLE_LIST = ['owner', 'manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
-  var OWNER_ONLY = { 'requests.purge': 1, 'roles.change': 1, 'groups.purge': 1, 'accounts.manage_owner': 1 };
+  var OWNER_ONLY = { 'requests.purge': 1, 'roles.change': 1, 'groups.purge': 1, 'accounts.manage_owner': 1, 'roles.change_owner': 1 };
   var GROUP_AR = { accounts: 'الحسابات', content: 'المحتوى', groups: 'المجموعات', payments: 'الفلوس', reports: 'التقارير', requests: 'الطلبات', roles: 'الأدوار', settings: 'الإعدادات', students: 'الطلاب', teachers: 'المدرسين' };
   function roleName(r) {
     return { owner: ht('الـ Owner', 'Owner'), manager: ht('مدير', 'Manager'), supervisor: ht('مشرف', 'Supervisor'), operations: ht('تشغيل', 'Operations'), finance: ht('مالية', 'Finance'), marketing: ht('تسويق', 'Marketing'), support: ht('دعم (قراءة بس)', 'Support (read-only)') }[r] || r;
