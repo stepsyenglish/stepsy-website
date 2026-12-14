@@ -2713,7 +2713,8 @@ if (!window.STEPSY_LAT) {
       }).join('') + '</div>';
     var search = '<input data-f="permQ" value="' + esc(ST.f.permQ || '') + '" placeholder="' + esc(ht('دوّر على صلاحية…', 'Search a permission…')) + '" style="width:100%;margin-bottom:12px">';
     var groups = {};
-    (m.cat || []).forEach(function (c) {
+    var cat = (ST.permCat && ST.permCat.length ? ST.permCat : (m.cat || []));
+    cat.forEach(function (c) {
       var label = c.label_ar || c.permission;
       var note = c.note_ar || '';
       if (q && (label + ' ' + note + ' ' + c.permission).toLowerCase().indexOf(q) < 0) return;
@@ -2748,6 +2749,12 @@ if (!window.STEPSY_LAT) {
       '<button type="button" data-f="atab" data-v="perms" class="' + (tab === 'perms' ? 'on' : '') + '">' + esc(ht('الصلاحيات', 'Permissions')) + '</button>' +
       '</div>';
     if (tab === 'perms') {
+      /* the boot payload carries the catalog without its words, so the words are read here once */
+      if (!ST.permCat) {
+        sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar').then(function (r) {
+          ST.permCat = (r && r.data) || []; render();
+        }, function () { ST.permCat = []; render(); });
+      }
       return { h: t('nav_admins'), sub: ht('كل صلاحية وكل دور في مكان واحد', 'Every permission and every role in one place'), acts: '', html: '<div class="ad-card">' + seg + permsPanel() + '</div>' };
     }
     var pay = {};
@@ -2773,7 +2780,7 @@ if (!window.STEPSY_LAT) {
   function addAdminModal() {
     var m = ST.permsMatrix || { on: [], cat: [] };
     var groups = {};
-    (m.cat || []).forEach(function (c) { var g = c.group_key || 'other'; (groups[g] = groups[g] || []).push(c); });
+    (ST.permCat && ST.permCat.length ? ST.permCat : (m.cat || [])).forEach(function (c) { var g = c.group_key || 'other'; (groups[g] = groups[g] || []).push(c); });
     var permHtml = Object.keys(groups).sort().map(function (g) {
       return '<div class="ad-sec-title">' + esc(GROUP_AR[g] || g) + '</div><div class="ad-rows">' + groups[g].map(function (c) {
         var locked = !!OWNER_ONLY[c.permission] && !isOwnerMe();
