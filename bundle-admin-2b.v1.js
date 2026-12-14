@@ -2895,8 +2895,8 @@ if (!window.STEPSY_LAT) {
         field(t('amount'), '<input id="npAmount" type="number" min="0" step="50" dir="ltr" value="1200">') +
       '</div>' +
       '<div class="ad-field-row">' +
-        field(t('th_method'), '<select id="npMethod"><option value="cash">' + (lang() === 'ar' ? 'كاش' : 'Cash') + '</option><option value="instapay">InstaPay</option><option value="vodafone">Vodafone Cash</option><option value="bank">' + (lang() === 'ar' ? 'تحويل بنكي' : 'Bank transfer') + '</option></select>') +
-        field(t('status'), '<select id="npStatus"><option value="paid">' + esc(t('paid')) + '</option><option value="partial">' + esc(t('partial')) + '</option><option value="due">' + esc(t('due')) + '</option></select>') +
+        field(t('th_method'), '<select id="npMethod">' + ['cash', 'instapay', 'vodafone', 'bank'].map(function (c) { return '<option value="' + c + '">' + esc(methodLabel(c)) + '</option>'; }).join('') + '</select>') +
+        field(t('status'), '<select id="npStatus"><option value="paid">' + esc(t('paid')) + '</option><option value="partial">' + esc(t('partial')) + '</option><option value="due">' + esc(t('pay_unpaid')) + '</option></select>') +
       '</div>' + field(t('th_paid_on'), '<input id="npPaidOn" type="date" value="' + todayISO() + '">'),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-pay">' + esc(t('record_pay')) + '</button>');
