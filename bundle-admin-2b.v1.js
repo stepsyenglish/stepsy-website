@@ -1854,9 +1854,15 @@ if (!window.STEPSY_LAT) {
         '<button class="ad-btn sec sm" type="button" data-do="teacher-reset" data-id="' + esc(id) + '">' + esc(t('reset_link')) + '</button>' +
         '<button class="ad-btn ' + (x.active === false ? '' : 'danger') + ' sm" type="button" data-do="teacher-active" data-id="' + esc(id) + '">' + esc(x.active === false ? t('activate_t') : t('suspend_t')) + '</button>' +
       '</div>';
+    /* a role that cannot write must not be offered a Save button the server will refuse: the
+       whole form is disabled and the footer says why, instead of a button that errors. */
+    var roT = readOnly();
+    if (roT) body = '<fieldset disabled style="border:0;margin:0;padding:0;min-width:0">' + body + '</fieldset>';
     openPanel(t('nav_teachers'), dn(x) || '', body,
       '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
-      '<button class="ad-btn" type="button" data-do="teacher-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+      (roT
+        ? '<span class="ad-hint" style="margin:0;max-width:16rem">' + esc(ht('الدور ده للقراءة بس، مش بيكتب.', 'This role reads only; it does not save.')) + '</span>'
+        : '<button class="ad-btn" type="button" data-do="teacher-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>'));
   }
 
   function rateModal(id) {
@@ -3110,9 +3116,14 @@ if (!window.STEPSY_LAT) {
       '<div class="ad-sec-title">' + esc(ht('صلاحيات الحساب', 'Account permissions')) + '</div>' +
       '<p class="ad-hint" style="margin:0 0 8px">' + esc(ht('كل صلاحية وحالتها للحساب ده: «شخصي» يعني متفعّلة للحساب لوحده، و«موروث من» يعني جاية من دوره ومش بتتشال من هنا. كل تغيير بيتحفظ أول ما تدوس عليه، وبيتسجل في سجل التعديلات بمين عمله.', 'Every permission and its state for this account: «personal» means it is on for this account alone, «from» means it comes from its role and is not removed here. Each change saves the moment you press it and is written to the audit log with who made it.')) + '</p>' +
       accountPerms(id, a);
+    /* the admin panel writes roles, so it needs roles.change as well as a non-support role */
+    var roA = readOnly() || !can('roles.change');
+    if (roA) body = '<fieldset disabled style="border:0;margin:0;padding:0;min-width:0">' + body + '</fieldset>';
     openPanel(t('nav_admins'), dn(a) || '', body,
       '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
-      '<button class="ad-btn" type="button" data-do="admin-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+      (roA
+        ? '<span class="ad-hint" style="margin:0;max-width:16rem">' + esc(ht('الدور ده للقراءة بس، مش بيكتب.', 'This role reads only; it does not save.')) + '</span>'
+        : '<button class="ad-btn" type="button" data-do="admin-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>'));
   }
 
   function viewSettings() {
