@@ -3689,19 +3689,21 @@ if (!window.STEPSY_LAT) {
       if (MOCK) { var s = ST.signups.filter(function (y) { return y.id === id; })[0]; if (s) s.status = sel.value; toast(t('saved')); render(); return; }
       W(sb.from('signup_requests').update({ status: sel.value }).eq('id', id), t('saved'));
     } else if (d === 'uperm-toggle') {
-      var puid = el.getAttribute('data-id') || '';
-      var pon = !!el.checked;
-      if (readOnly() && puid === ((ST.me && ST.me.id) || '')) { el.checked = !pon; toast(t('no_perm'), true); return; }
+      /* these three read `sel`, the element the event came from. They read `el`, which in this
+         scope is the DOM helper function, so every one of them threw before it could save. */
+      var puid = sel.getAttribute('data-id') || '';
+      var pon = !!sel.checked;
+      if (readOnly() && puid === ((ST.me && ST.me.id) || '')) { sel.checked = !pon; toast(t('no_perm'), true); return; }
       setPersonal(puid, pon);
     } else if (d === 'fperm-toggle') {
-      var fuid = el.getAttribute('data-id') || '';
-      var fon = !!el.checked;
-      if (readOnly() && fuid === ((ST.me && ST.me.id) || '')) { el.checked = !fon; toast(t('no_perm'), true); return; }
+      var fuid = sel.getAttribute('data-id') || '';
+      var fon = !!sel.checked;
+      if (readOnly() && fuid === ((ST.me && ST.me.id) || '')) { sel.checked = !fon; toast(t('no_perm'), true); return; }
       setFinance(fuid, fon);
     } else if (d === 'lperm-toggle') {
-      var luid = el.getAttribute('data-id') || '';
-      var lon = !!el.checked;
-      if (readOnly() && luid === ((ST.me && ST.me.id) || '')) { el.checked = !lon; toast(t('no_perm'), true); return; }
+      var luid = sel.getAttribute('data-id') || '';
+      var lon = !!sel.checked;
+      if (readOnly() && luid === ((ST.me && ST.me.id) || '')) { sel.checked = !lon; toast(t('no_perm'), true); return; }
       setLeave(luid, lon);
     } else if (d === 'team-set-role') {
       if (!sel.value) return;
