@@ -170,6 +170,8 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} مجموعة على البوابة', add_group: 'أضف مجموعة',
       g_students: '{n} طالب', g_schedule: 'الميعاد', g_duration: 'مدة الحصة', g_days: 'أيام الحصة', g_start: 'وقت البداية', g_teacher: 'المدرس', g_link: 'لينك الحصة',
       no_groups: 'لسه مفيش مجموعات', no_groups_sub: 'أضف أول مجموعة وابدأ تضيف طلاب فيها.',
+      g_kind: 'نوع المجموعة', g_kind_group: 'مجموعة', g_kind_private: 'برايفت', g_kind_unset: 'غير محدد',
+      g_kind_req: 'اختار نوع المجموعة', g_all: 'الكل', g_kind_only_group: 'مجموعة', g_kind_only_private: 'برايفت',
       g_extra: 'أضف حصة زيادة', g_extra_hint: 'الحصة دي مش من الـ٨، بتتسجل كحصة زيادة على المستوى.', g_extra_ok: 'اتضافت حصة زيادة',
       g_extra_date: 'تاريخ الحصة', g_extra_time: 'وقتها',
       gen_level: 'ولّد حصص المستوى (٨ حصص)', gen_level_q: 'هنولّد لحد ٨ حصص للمستوى ده، من أول حصة جاية. لو المستوى خلص ٨ حصص مش هيتولّد حاجة.', gen_mock: 'المعاينة مش بتولّد حصص حقيقية',
@@ -310,6 +312,8 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} groups on the portal', add_group: 'Add group',
       g_students: '{n} students', g_schedule: 'Schedule', g_duration: 'Session length', g_days: 'Session days', g_start: 'Start time', g_teacher: 'Teacher', g_link: 'Class link',
       no_groups: 'No groups yet', no_groups_sub: 'Create the first group, then add students to it.',
+      g_kind: 'Group type', g_kind_group: 'Group', g_kind_private: 'Private', g_kind_unset: 'Not set',
+      g_kind_req: 'Choose the group type', g_all: 'All', g_kind_only_group: 'Group', g_kind_only_private: 'Private',
       g_extra: 'Add an extra session', g_extra_hint: 'This one is not part of the 8; it is recorded as an extra on this level.', g_extra_ok: 'Extra session added',
       g_extra_date: 'Session date', g_extra_time: 'Time',
       gen_level: 'Generate this level (8 sessions)', gen_level_q: 'This creates up to 8 sessions for this level, starting from the next scheduled session. A level that already has its 8 gets nothing.', gen_mock: 'Preview does not create real sessions',
@@ -1732,6 +1736,7 @@ if (!window.STEPSY_LAT) {
 
   /* ---------------- groups ---------------- */
   var GDEL_TAB = 'live';
+  var GKIND = 'all';
   function viewGroups() {
     /* the shell's boot rows for groups can arrive without days/start_time/duration_min, which
        left the cards showing "—". pull the full rows once when the groups view is opened. */
@@ -1744,7 +1749,16 @@ if (!window.STEPSY_LAT) {
         }
       }, function () {});
     }
-    var liveGroups = ST.groups.filter(function (g) { return !g.deleted_at; });
+    var allLive = ST.groups.filter(function (g) { return !g.deleted_at; });
+    var liveGroups = allLive.filter(function (g) {
+      if (GKIND === 'group') return g.kind === 'group';
+      if (GKIND === 'private') return g.kind === 'private';
+      return true;
+    });
+    var kindTag = function (g) {
+      var lbl = g.kind === 'group' ? t('g_kind_group') : (g.kind === 'private' ? t('g_kind_private') : t('g_kind_unset'));
+      return '<span class="ad-tag ' + (g.kind ? 'info' : 'mute') + '">' + esc(lbl) + '</span>';
+    };
     var deadGroups = ST.groups.filter(function (g) { return !!g.deleted_at; });
     var gwho = function (id) { var a = (ST.admins || []).filter(function (x) { return x.id === id; })[0]; return a ? dn(a) : ''; };
     var deadCards = deadGroups.map(function (g) {
@@ -1760,13 +1774,18 @@ if (!window.STEPSY_LAT) {
     var cards = liveGroups.map(function (g) {
       var n = ST.students.filter(function (s) { return s.group_id === g.id && s.active !== false; }).length;
       return '<button class="ad-gcard" type="button" data-do="group-open" data-id="' + esc(g.id) + '">' +
-        '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + tag(g.level || '—', 'info') + '</div>' +
+        '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + kindTag(g) + tag(g.level || '—', 'info') + '</div>' +
         '<span class="ad-m">' + esc(teacherName(g.teacher_id) || t('none')) + ' · ' + esc(t('g_students', { n: n })) + '</span>' +
         '<span class="ad-m">' + esc(groupWhen(g) || schedText(g.schedule) || '—') + '</span>' +
         (g.join_url ? '<span class="ad-tag ok" style="align-self:flex-start">' + esc(t('g_link')) + '</span>' : '') +
         '</button>';
     }).join('');
 
+    var kindRow = '<div class="ad-flex" style="gap:8px;margin:0 0 8px;flex-wrap:wrap">' +
+      [['all', t('g_all'), allLive.length], ['group', t('g_kind_only_group'), allLive.filter(function (g) { return g.kind === 'group'; }).length], ['private', t('g_kind_only_private'), allLive.filter(function (g) { return g.kind === 'private'; }).length]]
+        .map(function (o) {
+          return '<button class="ad-btn ' + (GKIND === o[0] ? '' : 'sec') + ' sm" type="button" data-do="group-kind" data-id="' + o[0] + '">' + esc(o[1]) + ' (' + n0(o[2]) + ')</button>';
+        }).join('') + '</div>';
     var tabs = '<div class="ad-flex" style="gap:8px;margin:0 0 12px">' +
       '<button class="ad-btn ' + (GDEL_TAB === 'live' ? '' : 'sec') + ' sm" type="button" data-do="group-tab" data-id="live">' + esc(t('g_live_tab', { n: n0(liveGroups.length) })) + '</button>' +
       '<button class="ad-btn ' + (GDEL_TAB === 'deleted' ? '' : 'sec') + ' sm" type="button" data-do="group-tab" data-id="deleted">' + esc(t('g_deleted_tab', { n: n0(deadGroups.length) })) + '</button></div>';
@@ -1776,7 +1795,7 @@ if (!window.STEPSY_LAT) {
     return {
       h: t('nav_groups'), sub: t('groups_sub', { n: n0(liveGroups.length) }),
       acts: '<button class="ad-btn" type="button" data-do="add-group">' + ic('plus') + esc(t('add_group')) + '</button>',
-      html: '<div class="ad-card">' + tabs + body + '</div>'
+      html: '<div class="ad-card">' + kindRow + tabs + body + '</div>'
     };
   }
 
@@ -1907,6 +1926,7 @@ if (!window.STEPSY_LAT) {
           return '<option value="' + esc(x.id) + '"' + (g.teacher_id === x.id ? ' selected' : '') + '>' + esc(dn(x)) + (x.active === false ? ' · ' + esc(t('suspended')) : '') + '</option>';
         }).join('') + '</select>') +
       '</div>' +
+      field(t('g_kind'), '<select id="gfKind"><option value="">' + esc(t('g_kind_unset')) + '</option><option value="group"' + (g.kind === 'group' ? ' selected' : '') + '>' + esc(t('g_kind_group')) + '</option><option value="private"' + (g.kind === 'private' ? ' selected' : '') + '>' + esc(t('g_kind_private')) + '</option></select>') +
       dayPick('gf', g.days) +
       timeField('gf', g.start_time) +
       durField('gf', g.duration_min) +
@@ -2907,6 +2927,7 @@ if (!window.STEPSY_LAT) {
     if (!LVL) { levelsLoad(function () { addGroupModal(); }); return; }
     openModal(t('add_group'), lang() === 'ar' ? 'اسم المجموعة زي اللي في الجدول، مثلاً A2 · G3.' : 'Name it the way it appears in your schedule, e.g. A2 · G3.',
       field(t('name'), '<input id="ngName" dir="ltr" placeholder="A2 · G3" required>') +
+      field(t('g_kind'), '<select id="ngKind"><option value="">—</option><option value="group">' + esc(t('g_kind_group')) + '</option><option value="private">' + esc(t('g_kind_private')) + '</option></select>') +
       '<div class="ad-field-row">' +
         field(t('level'), '<select id="ngLevel">' + levelOptions('') + '</select>') +
         field(t('teacher'), '<select id="ngTeacher"><option value="">' + esc(t('none')) + '</option>' + ST.teachers.map(function (x) {
@@ -3089,6 +3110,7 @@ if (!window.STEPSY_LAT) {
         break;
       }
       case 'group-tab': GDEL_TAB = id || 'live'; render(); break;
+      case 'group-kind': GKIND = id || 'all'; render(); break;
       case 'group-del': deleteGroupModal(id); break;
       case 'group-extra': extraSessionModal(id); break;
       case 'group-extra-go': addExtraGo(id); break;
@@ -3104,7 +3126,9 @@ if (!window.STEPSY_LAT) {
         if (dur == null) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'Session length must be a number from 15 to 240 minutes'), true); break; }
         if (rawLink && !/^https:\/\/\S+$/i.test(rawLink)) { toast(t('zoom_bad'), true); break; }
         var lvl = levelRead('gf');
+        var gk = document.getElementById('gfKind');
         var patch = {
+          kind: (gk && gk.value) ? gk.value : null,
           name: (document.getElementById('gfName') || {}).value || '',
           level: lvl.level,
           level_no: lvl.level_no,
@@ -3863,8 +3887,12 @@ if (!window.STEPSY_LAT) {
     var dur = durRead('ng');
     if (dur == null) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'Session length must be a number from 15 to 240 minutes'), true); return; }
     var lvl = levelRead('ng');
+    var kindEl = document.getElementById('ngKind');
+    var kind = kindEl ? (kindEl.value || '') : '';
+    if (!kind) { toast(t('g_kind_req'), true); return; }
     var row = {
       name: (document.getElementById('ngName') || {}).value || '',
+      kind: kind,
       level: lvl.level,
       level_no: lvl.level_no,
       teacher_id: (document.getElementById('ngTeacher') || {}).value || null,
