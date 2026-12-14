@@ -3285,16 +3285,24 @@ if (!window.STEPSY_LAT) {
     go.addEventListener('click', function () {
       go.disabled = true;
       var jobs = [];
-      signIds.forEach(function (id) { jobs.push(sb.rpc('admin_delete_signup', { p_id: id, p_reason: 'حذف نهائي من سلة المحذوفات', p_hard: true })); });
-      leaveIds.forEach(function (id) { jobs.push(sb.rpc('admin_delete_leave', { p_id: id, p_reason: 'حذف نهائي من سلة المحذوفات', p_hard: true })); });
-      Promise.all(jobs).then(function (rs) {
-        var ok = rs.filter(function (r) { return r && !r.error && r.data === 1; }).length;
-        ST.signupsDeleted = (ST.signupsDeleted || []).filter(function (x) { return signIds.indexOf(x.id) < 0; });
-        ST.leavesDeleted = (ST.leavesDeleted || []).filter(function (x) { return leaveIds.indexOf(x.id) < 0; });
-        ST.delSel = {};
+      signIds.forEach(function (id) { jobs.push({ kind: 'signup', id: id, p: sb.rpc('admin_delete_signup', { p_id: id, p_reason: 'حذف نهائي من سلة المحذوفات', p_hard: true }) }); });
+      leaveIds.forEach(function (id) { jobs.push({ kind: 'leave', id: id, p: sb.rpc('admin_delete_leave', { p_id: id, p_reason: 'حذف نهائي من سلة المحذوفات', p_hard: true }) }); });
+      Promise.all(jobs.map(function (j) { return j.p; })).then(function (rs) {
+        /* only a row the server says it removed leaves the basket. A refusal (the owner-only
+           rule, for instance) keeps the row where it is and says why. */
+        var done = [], why = '';
+        rs.forEach(function (r, i) {
+          if (r && !r.error && r.data === 1) done.push(jobs[i]);
+          else if (!why && r && r.error && r.error.message) why = r.error.message;
+        });
+        done.forEach(function (j) {
+          if (j.kind === 'signup') ST.signupsDeleted = (ST.signupsDeleted || []).filter(function (x) { return x.id !== j.id; });
+          else ST.leavesDeleted = (ST.leavesDeleted || []).filter(function (x) { return x.id !== j.id; });
+          delete ST.delSel[j.kind + ':' + j.id];
+        });
         closeModal();
-        if (ok === n) toast(t('purge_done', { n: ok }));
-        else toast(t('purge_part', { ok: ok, n: n }), true);
+        if (done.length === jobs.length) toast(t('purge_done', { n: done.length }));
+        else toast(t('purge_part', { ok: done.length, n: jobs.length }) + (why ? ' — ' + why : ''), true);
         render();
       });
     });
