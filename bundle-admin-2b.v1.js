@@ -868,6 +868,47 @@ if (!window.STEPSY_LAT) {
   /* the support role reads, it does not write: every money/role/personal-data action hangs off this */
   function readOnly() { return String((ST.me && ST.me.admin_role) || '') === 'support'; }
 
+  /* Every personal grant is written through one server function. It re-checks the caller's
+     permission, refuses a grant to yourself and refuses to touch an owner's rows, and it writes
+     an audit row naming who granted or revoked what, so the log answers "who did this". */
+  function setUserPerm(userId, perm, on) {
+    if (!userId || !perm) return;
+    if (MOCK) { toast(t('saved')); return; }
+    sb.rpc('set_user_permission', { p_user: userId, p_permission: perm, p_enabled: !!on }).then(function (r) {
+      if (r && r.error) {
+        console.error(r.error);
+        toast(String(r.error.message || r.error.code || t('save_failed')), true);
+        return;
+      }
+      /* two copies of the same rows live in the client: ST.userPerms drives the switches and
+         ST.personalGrants drives the list. Keep them in step here, or one of them lies until the
+         next reload. */
+      if (on) {
+        if (!(ST.userPerms || []).some(function (x) { return x.user_id === userId && x.permission === perm; })) {
+          (ST.userPerms = ST.userPerms || []).push({ user_id: userId, permission: perm });
+        }
+        if (!(ST.personalGrants || []).some(function (x) { return x.user_id === userId && x.permission === perm; })) {
+          (ST.personalGrants = ST.personalGrants || []).push({ user_id: userId, permission: perm });
+        }
+      } else {
+        ST.userPerms = (ST.userPerms || []).filter(function (x) { return !(x.user_id === userId && x.permission === perm); });
+        ST.personalGrants = (ST.personalGrants || []).filter(function (x) { return !(x.user_id === userId && x.permission === perm); });
+      }
+      toast(t('saved'));
+      dropCache();
+      /* redraw the account panel in place, keeping the reader where they were in a long list */
+      var b = document.querySelector('#adPanel .ad-panel-b');
+      var sy = b ? b.scrollTop : 0;
+      var open = document.getElementById('adPanel');
+      if (open && open.classList.contains('on') && (ST.admins || []).some(function (x) { return x.id === userId; })) {
+        adminPanel(userId);
+        var b2 = document.querySelector('#adPanel .ad-panel-b');
+        if (b2) b2.scrollTop = sy;
+      }
+      try { render(); } catch (e) {}
+    }, function (e) { toast(String((e && e.message) || t('save_failed')), true); });
+  }
+
   /* students.view_personal is granted per account in user_permissions; a support session
      starts with names only and sees email/phone once an admin turns it on. */
   function personalGrant(userId) {
@@ -875,15 +916,8 @@ if (!window.STEPSY_LAT) {
   }
   function canPersonal() { return !readOnly() || personalGrant((ST.me && ST.me.id) || ''); }
   function setPersonal(userId, on) {
-    var q1 = on
-      ? sb.from('user_permissions').insert({ user_id: userId, permission: 'students.view_personal' })
-      : sb.from('user_permissions').delete().eq('user_id', userId).eq('permission', 'students.view_personal');
-    return q1.then(function (r) {
-      if (r && r.error) { toast(t('save_failed'), true); return; }
-      if (on) { if (!personalGrant(userId)) (ST.userPerms = ST.userPerms || []).push({ user_id: userId, permission: 'students.view_personal' }); }
-      else { ST.userPerms = (ST.userPerms || []).filter(function (x) { return !(x.user_id === userId && x.permission === 'students.view_personal'); }); }
-      dropCache(); try { render(); } catch (e) {}
-    });
+    /* one write path for every personal grant: the audit trail and the guards live there */
+    setUserPerm(userId, 'students.view_personal', !!on);
   }
 
   /* finance.view_totals is granted per account in user_permissions, like personal data:
@@ -894,15 +928,8 @@ if (!window.STEPSY_LAT) {
   }
   function canFinance() { return !readOnly() || financeGrant((ST.me && ST.me.id) || ''); }
   function setFinance(userId, on) {
-    var q1 = on
-      ? sb.from('user_permissions').insert({ user_id: userId, permission: 'finance.view_totals' })
-      : sb.from('user_permissions').delete().eq('user_id', userId).eq('permission', 'finance.view_totals');
-    return q1.then(function (r) {
-      if (r && r.error) { toast(t('save_failed'), true); return; }
-      if (on) { if (!financeGrant(userId)) (ST.userPerms = ST.userPerms || []).push({ user_id: userId, permission: 'finance.view_totals' }); }
-      else { ST.userPerms = (ST.userPerms || []).filter(function (x) { return !(x.user_id === userId && x.permission === 'finance.view_totals'); }); }
-      dropCache(); try { render(); } catch (e) {}
-    });
+    /* one write path for every personal grant: the audit trail and the guards live there */
+    setUserPerm(userId, 'finance.view_totals', !!on);
   }
 
   /* leave.approve granted per account, like the two above: the database reads the same
@@ -911,15 +938,8 @@ if (!window.STEPSY_LAT) {
     return (ST.userPerms || []).some(function (x) { return x.user_id === userId && x.permission === 'leave.approve'; });
   }
   function setLeave(userId, on) {
-    var q1 = on
-      ? sb.from('user_permissions').insert({ user_id: userId, permission: 'leave.approve' })
-      : sb.from('user_permissions').delete().eq('user_id', userId).eq('permission', 'leave.approve');
-    return q1.then(function (r) {
-      if (r && r.error) { toast(t('save_failed'), true); return; }
-      if (on) { if (!leaveGrant(userId)) (ST.userPerms = ST.userPerms || []).push({ user_id: userId, permission: 'leave.approve' }); }
-      else { ST.userPerms = (ST.userPerms || []).filter(function (x) { return !(x.user_id === userId && x.permission === 'leave.approve'); }); }
-      dropCache(); try { render(); } catch (e) {}
-    });
+    /* one write path for every personal grant: the audit trail and the guards live there */
+    setUserPerm(userId, 'leave.approve', !!on);
   }
 
   function toast(msg, bad) {
@@ -2993,39 +3013,83 @@ if (!window.STEPSY_LAT) {
     { perm: 'finance.view_totals', do: 'fperm-toggle', label: function () { return t('finance_totals'); } },
     { perm: 'leave.approve', do: 'lperm-toggle', label: function () { return t('leave_approve'); } }
   ];
-  function grantRows(id) {
-    var self = !!(ST.me && ST.me.id === id);
-    /* the same rule the team table used: a support session cannot hand itself more than it has */
-    var may = can('roles.change') && !(self && readOnly());
-    var on = {
-      'students.view_personal': personalGrant(id),
-      'finance.view_totals': financeGrant(id),
-      'leave.approve': leaveGrant(id)
-    };
-    var html = GRANT_SWITCHES.map(function (g) {
-      if (!may) {
-        return '<div class="ad-row"><span class="ad-grow">' + esc(g.label()) + '</span>' +
-          (on[g.perm] ? tag(t('perm_on'), 'info') : '<span class="ad-m">—</span>') + '</div>';
-      }
-      return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow">' + esc(g.label()) + '</span>' +
-        '<input type="checkbox" data-do="' + g.do + '" data-id="' + esc(id) + '"' + (on[g.perm] ? ' checked' : '') + '></label>';
-    }).join('');
-    var others = (ST.personalGrants || []).filter(function (x) {
-      return x.user_id === id && !GRANT_SWITCHES.some(function (g) { return g.perm === x.permission; });
+  /* Every permission the catalog knows, with this account's real state: a personal grant
+     (a user_permissions row), inherited from one of its roles, or neither. The three switches he
+     asked for are the first rows of the same list, so there is still exactly one place that
+     writes these rows. Inherited permissions are shown but not removable here - they come from
+     the role, and roles are edited in the Permissions tab. The three owner-only keys stay locked
+     for everyone but the owner, and the server refuses them too. */
+  function accountPerms(id, a) {
+    var cat = (ST.permCat && ST.permCat.length ? ST.permCat : ((ST.permsMatrix && ST.permsMatrix.cat) || []));
+    var roles = ((a && a.roles && a.roles.length ? a.roles : [(a && a.admin_role) || ''])).filter(Boolean);
+    var roleOn = {};
+    ((ST.permsMatrix && ST.permsMatrix.on) || []).forEach(function (x) {
+      if (roles.indexOf(x.role) >= 0) (roleOn[x.permission] = roleOn[x.permission] || []).push(x.role);
     });
-    return html + others.map(function (x) {
-      return '<div class="ad-row"><span class="ad-grow">' + esc(x.permission) + '</span><span class="ad-m">' + esc(ht('صلاحية شخصية', 'personal grant')) + '</span></div>';
-    }).join('');
+    var personal = {};
+    (ST.personalGrants || []).forEach(function (x) { if (x.user_id === id) personal[x.permission] = 1; });
+    var isOwnerTarget = roles.indexOf('owner') >= 0;
+    var self = !!(ST.me && ST.me.id === id);
+    var may = !isOwnerTarget && can('roles.change') && !(self && readOnly());
+    var quick = {};
+    GRANT_SWITCHES.forEach(function (g) { quick[g.perm] = 1; });
+
+    function row(p, label, note) {
+      var pers = !!personal[p], inh = roleOn[p] || null;
+      var locked = !!OWNER_ONLY[p] && !isOwnerMe();
+      var chips = '';
+      if (pers) chips += tag(ht('شخصي', 'personal'), 'info') + ' ';
+      if (inh) chips += tag(ht('موروث من ', 'from ') + inh.map(roleName).join(' · '), 'mute');
+      var ctrl = '';
+      if (locked) ctrl = '<span class="ad-m">' + esc(ht('للـ Owner بس', 'Owner only')) + '</span>';
+      else if (may && (pers || !inh)) {
+        ctrl = '<input type="checkbox" data-do="acct-perm" data-id="' + esc(id) + '" data-perm="' + esc(p) + '"' + (pers ? ' checked' : '') + '>';
+      }
+      return '<div class="ad-row"><span class="ad-grow"><b>' + esc(label) + '</b>' +
+        (note ? '<div class="ad-hint" style="margin:2px 0 0">' + esc(note) + '</div>' : '') +
+        '</span><span class="ad-kv" style="gap:6px;align-items:center;justify-content:flex-end">' + chips + ctrl + '</span></div>';
+    }
+
+    var html = '';
+    if (!may) {
+      html += '<p class="ad-hint" style="margin:0 0 10px">' + esc(isOwnerTarget
+        ? ht('الـ Owner واخد كل الصلاحيات من دوره، فمفيش صلاحية شخصية هنا.', 'The owner holds every permission from the role, so there is nothing personal to add or remove here.')
+        : ht('مش مسموح تعدّل صلاحيات الحساب ده.', 'You are not allowed to change this account’s permissions.')) + '</p>';
+    }
+    html += '<div class="ad-rows">' + GRANT_SWITCHES.map(function (g) { return row(g.perm, g.label(), ''); }).join('') + '</div>';
+    var groups = {};
+    cat.forEach(function (c) {
+      if (quick[c.permission]) return;
+      var g = c.group_key || 'other';
+      (groups[g] = groups[g] || []).push(c);
+    });
+    Object.keys(groups).sort().forEach(function (g) {
+      html += '<div class="ad-sec-title">' + esc(GROUP_AR[g] || g) + '</div><div class="ad-rows">' +
+        groups[g].map(function (c) { return row(c.permission, c.label_ar || c.permission, c.note_ar || ''); }).join('') + '</div>';
+    });
+    return html;
   }
 
   function adminPanel(id) {
     var a = (ST.admins || []).filter(function (x) { return x.id === id; })[0];
     if (!a) return;
+    /* the boot payload carries the catalog without its words, so read the words once, here */
+    if (!ST.permCat) {
+      sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar').then(function (r) {
+        ST.permCat = (r && r.data) || [];
+        var op = document.getElementById('adPanel');
+        if (op && op.classList.contains('on')) adminPanel(id);
+      }, function () { ST.permCat = []; });
+    }
     var pay = (ST.adminPay || []).filter(function (x) { return x.user_id === id; })[0] || null;
     var mayPay = isOwnerMe() || can('payments.view');
+    var myRoles = ((a.roles && a.roles.length ? a.roles : [a.admin_role || ''])).filter(Boolean);
     var body = field(t('name'), '<input id="apName" value="' + esc(dn(a)) + '">') +
       field(t('email'), '<input dir="ltr" value="' + esc(a.email || '') + '" disabled>') +
-      '<div class="ad-sec-title">' + esc(ht('الأدوار', 'Roles')) + '</div>' +
+      '<div class="ad-kv" style="margin:0 0 12px;gap:6px;align-items:center"><span>' + esc(ht('الأدوار', 'Roles')) + '</span>' +
+      (myRoles.length ? myRoles.map(function (r) { return tag(roleName(r), r === 'owner' ? 'info' : 'mute'); }).join(' ') : '<span class="ad-m">—</span>') +
+      '</div>' +
+      '<div class="ad-sec-title">' + esc(ht('تغيير الأدوار', 'Change roles')) + '</div>' +
       '<div class="ad-rows">' + ROLE_LIST.filter(function (r) { return r !== 'owner' || isOwnerMe(); }).map(function (r) {
         var has = (a.roles || [a.admin_role]).indexOf(r) >= 0;
         return '<label class="ad-row" style="cursor:pointer"><span class="ad-grow"><b>' + esc(roleName(r)) + '</b></span>' +
@@ -3033,9 +3097,9 @@ if (!window.STEPSY_LAT) {
       }).join('') + '</div>' +
       '<p class="ad-hint" style="margin:8px 0 12px">' + esc(ht('الصلاحيات بتيجي من كل الأدوار مع بعض. تغيير الأدوار بيمسح الأدوار القديمة، والصلاحيات الشخصية بتفضل زي ما هي.', 'Permissions come from every role together. Changing roles drops the old ones; personal grants stay as they are.')) + '</p>' +
       (mayPay ? field(ht('راتب شهري', 'Monthly salary'), '<input id="apSalary" type="number" min="0" step="100" dir="ltr" value="' + esc(pay && pay.monthly_salary != null ? String(pay.monthly_salary) : '') + '">') : '') +
-      '<div class="ad-sec-title">' + esc(ht('صلاحيات شخصية', 'Personal grants')) + '</div>' +
-      '<p class="ad-hint" style="margin:0 0 8px">' + esc(ht('الدور بيدي صلاحياته، واللي تعلّمه هنا بيتضاف للحساب ده لوحده. كل مفتاح بيتحفظ أول ما تدوس عليه.', 'The role already gives its own permissions; what you tick here is added for this account alone. Each switch saves the moment you press it.')) + '</p>' +
-      '<div class="ad-rows">' + grantRows(id) + '</div>';
+      '<div class="ad-sec-title">' + esc(ht('صلاحيات الحساب', 'Account permissions')) + '</div>' +
+      '<p class="ad-hint" style="margin:0 0 8px">' + esc(ht('كل صلاحية وحالتها للحساب ده: «شخصي» يعني متفعّلة للحساب لوحده، و«موروث من» يعني جاية من دوره ومش بتتشال من هنا. كل تغيير بيتحفظ أول ما تدوس عليه، وبيتسجل في سجل التعديلات بمين عمله.', 'Every permission and its state for this account: «personal» means it is on for this account alone, «from» means it comes from its role and is not removed here. Each change saves the moment you press it and is written to the audit log with who made it.')) + '</p>' +
+      accountPerms(id, a);
     openPanel(t('nav_admins'), dn(a) || '', body,
       '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="admin-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
@@ -3738,6 +3802,8 @@ if (!window.STEPSY_LAT) {
       addRole(id, sel.value);
     } else if (d === 'perm-toggle') {
       setPerm(sel.getAttribute('data-role'), sel.getAttribute('data-perm'), sel.checked);
+    } else if (d === 'acct-perm') {
+      setUserPerm(sel.getAttribute('data-id') || '', sel.getAttribute('data-perm') || '', !!sel.checked);
     }
   }
 
