@@ -1751,6 +1751,23 @@ if (!window.STEPSY_LAT) {
       '<div class="ad-hint" style="margin:0 0 10px">' + esc(ht('مبلغ داخلي للطالب في المستوى ' + lvNo + '، مش مربوط بأي قائمة أسعار معلنة.', 'An internal amount for this student at level ' + lvNo + ', not tied to any published price list.')) + '</div>' +
       '<div class="ad-flex" style="margin-bottom:12px"><button class="ad-btn sec sm" type="button" data-do="price-save" data-id="' + esc(id) + '">' + esc(ht('حفظ الرسوم', 'Save fee')) + '</button></div>' : '';
 
+    /* the level result: the student's teacher, an admin or the manager records it. Passing moves
+       the student up one level, writes the new level's fee when one is given, and files a renewal
+       request; failing leaves the level alone. The database decides who may write; hiding the
+       buttons from a read-only role here is a courtesy, not the rule. */
+    var canOutcome = !readOnly() && (can('students.assign_group') || can('groups.manage'));
+    var lvNow = (s.level_no != null ? Number(s.level_no) : (Number(s.level) || 1));
+    if (!(lvNow >= 1 && lvNow <= 12)) lvNow = 1;
+    var outcomeSec = canOutcome ? '<div class="ad-sec-title">' + esc(ht('النتيجة', 'Result')) + '</div>' +
+      '<div class="ad-card" style="padding:12px 14px;margin-bottom:10px">' +
+        '<b>' + esc(ht('المستوى الحالي: ', 'Current level: ')) + '<span class="ad-ltr">' + esc(lvLabel(lvNow)) + '</span></b>' +
+        '<div class="ad-m" style="margin:4px 0 10px">' + esc(ht('المدرس أو الأدمن أو المدير بيسجّل النتيجة. النجاح بيرفع الطالب للمستوى اللي بعده وبيعمل طلب تجديد، والرسوب بيسيب المستوى زي ما هو.',
+          'The teacher, an admin or the manager records the result. Passing moves the student up a level and files a renewal request; failing leaves the level as it is.')) + '</div>' +
+        '<div class="ad-flex" style="gap:8px;flex-wrap:wrap">' +
+          '<button class="ad-btn sm" type="button" data-do="student-pass" data-id="' + esc(id) + '">' + esc(ht('نجح', 'Passed')) + '</button>' +
+          '<button class="ad-btn sec sm" type="button" data-do="student-fail" data-id="' + esc(id) + '">' + esc(ht('راسب', 'Failed')) + '</button>' +
+        '</div></div>' : '';
+
     var body = nextAction +
       '<div class="ad-sec-title">' + esc(t('basics')) + '</div>' +
       field(t('name'), '<input id="sfName" value="' + esc(dn(s)) + '">') +
@@ -1772,6 +1789,7 @@ if (!window.STEPSY_LAT) {
       '</div>' +
       field(t('reason'), '<input id="sfReason" placeholder="' + esc(t('optional')) + '">', lang() === 'ar' ? 'بيتسجل مع نقل الطالب في سجل التعديلات.' : 'Recorded with the move in the audit log.') +
       priceSec +
+      outcomeSec +
       (readOnly() ? '' : '<div class="ad-sec-title">' + esc(t('last_payments')) + '</div>' + payRows) +
       (readOnly() ? '' : '<div class="ad-card" style="padding:12px 14px;margin-bottom:10px">' +
         '<b>' + esc(ht('تعيين باسورد جديد', 'Set a new password')) + '</b>' +
@@ -3209,6 +3227,53 @@ if (!window.STEPSY_LAT) {
     }, function (e) { toast(String((e && e.message) || 'network'), true); });
   }
 
+  function lvLabel(n) { n = Number(n) || 1; return n <= 9 ? ('Basic ' + n) : ('Advanced ' + (n - 9)); }
+
+  /* one dialog for both results. Passing offers the next group and the new level's fee, both
+     optional; failing asks only for a note, because the level does not move. */
+  function outcomeModal(id, outcome) {
+    var s = studentById(id); if (!s) return;
+    var isPass = outcome === 'pass';
+    var lvNow = (s.level_no != null ? Number(s.level_no) : (Number(s.level) || 1));
+    if (!(lvNow >= 1 && lvNow <= 12)) lvNow = 1;
+    var myPrice = (ST.prices || []).filter(function (x) { return x.student_id === id && Number(x.level_no) === lvNow; })[0] || null;
+    var body = '';
+    if (isPass) {
+      body += '<div class="ad-hint" style="margin:0 0 10px">' + esc(ht('من ' + lvLabel(lvNow) + ' إلى ' + lvLabel(lvNow + 1) + '.', 'From ' + lvLabel(lvNow) + ' to ' + lvLabel(lvNow + 1) + '.')) + '</div>';
+      body += field(ht('المجموعة اللي بعدها', 'Next group') + ' · ' + ht('اختياري', 'optional'),
+        '<select id="ofGroup"><option value="">' + esc(ht('يسيب مجموعته زي ما هي', 'Keep the current group')) + '</option>' + ST.groups.map(function (g) {
+          return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>';
+        }).join('') + '</select>');
+      body += field(ht('رسوم المستوى الجديد', 'Fee for the new level') + ' · ' + ht('اختياري', 'optional'),
+        '<input id="ofPrice" dir="ltr" inputmode="decimal" placeholder="' + esc(myPrice ? String(myPrice.amount) : ht('من غير تغيير', 'leave unchanged')) + '">',
+        ht('بتتسجل كمبلغ الطالب في المستوى الجديد.', 'Saved as this student\u2019s amount at the new level.'));
+    }
+    body += field(ht('ملاحظة', 'Note') + ' · ' + ht('اختياري', 'optional'), '<input id="ofNote">');
+    openModal(ht('تسجيل النتيجة', 'Record the result'),
+      isPass ? ht('النجاح بيرفع المستوى وبيعمل طلب تجديد.', 'Passing raises the level and files a renewal request.')
+             : ht('الرسوب مش بيغيّر المستوى.', 'Failing does not change the level.'),
+      body,
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn ' + (isPass ? '' : 'danger') + '" type="button" data-do="outcome-save" data-id="' + esc(id) + '" data-outcome="' + esc(outcome) + '">' + esc(isPass ? ht('نجح', 'Passed') : ht('راسب', 'Failed')) + '</button>');
+  }
+
+  function saveOutcome(id, outcome) {
+    var gEl = document.getElementById('ofGroup');
+    var pEl = document.getElementById('ofPrice');
+    var nEl = document.getElementById('ofNote');
+    var gid = (gEl && gEl.value) ? gEl.value : null;
+    var raw = pEl ? String(pEl.value || '').replace(/[^\d.]/g, '') : '';
+    var price = raw === '' ? null : Number(raw);
+    if (price !== null && (!isFinite(price) || price < 0)) { toast(ht('مبلغ غير صحيح', 'Invalid amount'), true); return; }
+    var note = nEl ? (nEl.value || '') : null;
+    sb.rpc('admin_promote_student', { p_student: id, p_outcome: outcome, p_new_group: gid, p_new_price: price, p_note: note }).then(function (r) {
+      if (r && r.error) { toast(String(r.error.message || r.error.code || 'error'), true); return; }
+      closeModal();
+      toast(outcome === 'pass' ? ht('اتسجل النجاح وارتفع المستوى', 'Passed: level raised') : ht('اتسجل الرسوب', 'Failed: recorded'));
+      closePanel(); refresh();
+    }, function (e) { toast(String((e && e.message) || 'network'), true); });
+  }
+
   function saveStudent(id) {
     var s = studentById(id); if (!s) return;
     var name = (document.getElementById('sfName') || {}).value || '';
@@ -3536,6 +3601,9 @@ if (!window.STEPSY_LAT) {
       case 'modal-close': closeModal(); break;
       case 'student-open': openStudent(id); break;
       case 'price-save': savePrice(id); break;
+      case 'student-pass': outcomeModal(id, 'pass'); break;
+      case 'student-fail': outcomeModal(id, 'fail'); break;
+      case 'outcome-save': saveOutcome(id, b.getAttribute('data-outcome') || 'pass'); break;
       case 'add-admin': addAdminModal(); break;
       case 'create-admin': createAdmin(); break;
       case 'admin-open': adminPanel(id); break;
