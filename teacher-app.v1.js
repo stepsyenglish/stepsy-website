@@ -88,7 +88,7 @@
       earn_est: 'تقديري — لسه متسجلش في كشف الرواتب', earn_payroll: 'من كشف الرواتب', earn_none: 'لسه مفيش حصص مسجلة الشهر ده',
       earn_paid: 'مدفوع', earn_due: 'متبقي', egp: 'ج.م', earn_rows: 'آخر الحصص', no_rows: 'مفيش حصص مسجلة',
       leave_h: 'طلبات إجازتي', leave_none: 'مفيش طلبات', leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
-      leave_from: 'من', leave_to: 'لحد', leave_reason: 'السبب (اختياري)', leave_send: 'ابعت طلب إجازة', leave_sent: 'الطلب وصل ومستني الموافقة', leave_bad: 'تاريخ النهاية لازم يكون بعد البداية',
+      leave_from: 'من', leave_to: 'لحد', leave_reason: 'السبب (اختياري)', leave_send: 'ابعت طلب إجازة', leave_sent: 'الطلب وصل ومستني الموافقة', leave_bad: 'تاريخ النهاية لازم يكون بعد البداية', leave_date_bad: 'اكتب التاريخ بصيغة يوم/شهر/سنة، مثال 20/12/2026',
       out: 'تسجيل الخروج', sheet_h: 'كشف حضور', sheet_sub: '{g} · {t}', sheet_hint: 'الطلاب حاضرين افتراضيًا. دوس على الطالب اللي غاب.',
       present: 'حاضر', absent: 'غايب', save_sheet: 'احفظ الحضور', sheet_ok: 'اتسجل الحضور والحصة اتحسبت',
       err: 'مش قادرين نجيب البيانات دلوقتي', retry: 'حاول تاني', loading: 'بنجهز…',
@@ -130,7 +130,7 @@
       earn_est: 'Estimate — not in the payroll sheet yet', earn_payroll: 'From the payroll sheet', earn_none: 'No recorded sessions this month',
       earn_paid: 'Paid', earn_due: 'Remaining', egp: 'EGP', earn_rows: 'Recent sessions', no_rows: 'No recorded sessions',
       leave_h: 'My leave requests', leave_none: 'No requests', leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
-      leave_from: 'From', leave_to: 'To', leave_reason: 'Reason (optional)', leave_send: 'Send leave request', leave_sent: 'Request sent, waiting for approval', leave_bad: 'The end date has to be on or after the start date',
+      leave_from: 'From', leave_to: 'To', leave_reason: 'Reason (optional)', leave_send: 'Send leave request', leave_sent: 'Request sent, waiting for approval', leave_bad: 'The end date has to be on or after the start date', leave_date_bad: 'Type the date as day/month/year, for example 20/12/2026',
       out: 'Log out', sheet_h: 'Attendance', sheet_sub: '{g} · {t}', sheet_hint: 'Everyone starts present. Tap a student who was absent.',
       present: 'Present', absent: 'Absent', save_sheet: 'Save attendance', sheet_ok: 'Attendance saved and the session counted',
       err: "We can't load your data right now", retry: 'Try again', loading: 'Loading…',
@@ -902,8 +902,8 @@
     var d = new Date();
     var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     return '<div class="fl-form" style="display:grid;gap:10px;margin:0 0 12px">' +
-      '<label class="fl-field"><span>' + esc(t('leave_from')) + '</span><input class="fl-in" id="lvFrom2" type="date" dir="ltr" value="' + today + '"></label>' +
-      '<label class="fl-field"><span>' + esc(t('leave_to')) + '</span><input class="fl-in" id="lvTo2" type="date" dir="ltr" value="' + today + '"></label>' +
+      '<label class="fl-field"><span>' + esc(t('leave_from')) + '</span><input class="fl-in" id="lvFrom2" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" value="' + esc(DMY.toText(today)) + '"></label>' +
+      '<label class="fl-field"><span>' + esc(t('leave_to')) + '</span><input class="fl-in" id="lvTo2" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" value="' + esc(DMY.toText(today)) + '"></label>' +
       '<label class="fl-field"><span>' + esc(t('leave_reason')) + '</span><input class="fl-in" id="lvWhy2" type="text" maxlength="200" autocomplete="off"></label>' +
       '<button class="sx-btn pri" type="button" id="lvGo2" style="width:100%">' + esc(t('leave_send')) + '</button>' +
       '<p class="fl-msg" id="lvMsg2" role="status" aria-live="polite"></p>' +
@@ -914,9 +914,12 @@
         r = document.getElementById('lvWhy2'), m = document.getElementById('lvMsg2');
     if (!a || !b) return;
     function say(txt, ok) { if (m) { m.textContent = txt; m.className = 'fl-msg on' + (ok ? ' ok' : ' err'); } }
-    if (!a.value || !b.value || b.value < a.value) { say(t('leave_bad'), false); return; }
+    /* the fields read day/month/year; what goes to the database is still the ISO date */
+    var from = DMY.parse(a.value), to = DMY.parse(b.value);
+    if (!from.ok || !to.ok) { say(t('leave_date_bad'), false); return; }
+    if (to.iso < from.iso) { say(t('leave_bad'), false); return; }
     btn.disabled = true;
-    sb.rpc('create_teacher_leave', { p_starts_on: a.value, p_ends_on: b.value, p_reason: ((r && r.value) || '').trim() || null }).then(function (res) {
+    sb.rpc('create_teacher_leave', { p_starts_on: from.iso, p_ends_on: to.iso, p_reason: ((r && r.value) || '').trim() || null }).then(function (res) {
       btn.disabled = false;
       if (res && res.error) { say(t('err'), false); return; }
       q(sb.from('teacher_leave').select('id,starts_on,ends_on,reason,status,created_at,deleted_at').eq('teacher_id', uid).order('created_at', { ascending: false })).then(function (rows) {

@@ -205,7 +205,7 @@ if (!window.STEPSY_LAT) {
       /* money */
       money_sub: 'التحصيل والإيصالات ومستحقات المدرسين', tab_payments: 'دفعات الطلبة', tab_payroll: 'مستحقات المدرسين', tab_receipts: 'الإيصالات',
       receipts_none: 'مفيش إيصالات مرفوعة لسه', receipts_none_sub: 'أول ما طالب يرفع إيصال تحويل، أو ترفعه إنت من صف الدفعة، هيظهر هنا.', receipts_sub: 'الإيصال اللي اتدفع بيه، جنب حالة الدفع',
-      pay_paid: 'اتحصّل', pay_partial: 'جزئي', pay_due: 'متأخر', pay_unpaid: 'غير مدفوع', pay_wait: 'إيصالات مستنية',
+      pay_paid: 'اتحصّل', pay_partial: 'جزئي', pay_due: 'متأخر', pay_unpaid: 'غير مدفوع', pay_wait: 'إيصالات مستنية', date_bad: 'اكتب التاريخ بصيغة يوم/شهر/سنة، مثال 14/12/2026',
       th_period: 'الشهر', th_method: 'طريقة الدفع', th_due: 'مستحق', th_paid_on: 'تاريخ التحصيل',
       confirm_pay: 'تأكيد الدفعة', open_receipt: 'الإيصال', upload_receipt: 'ارفع إيصال', replace_receipt: 'استبدل الإيصال', receipt_saved: 'الإيصال اتحفظ', receipt_big: 'الملف أكبر من ٥ ميجا', receipt_type: 'ارفع صورة JPG أو PNG أو PDF', remind: 'تذكير واتساب', record_pay: 'تسجيل الدفعة',
       mark_paid: 'اتدفع النهاردة',
@@ -334,7 +334,7 @@ if (!window.STEPSY_LAT) {
 
       money_sub: 'Collections, receipts and teacher pay', tab_payments: 'Student payments', tab_payroll: 'Teacher pay', tab_receipts: 'Receipts',
       receipts_none: 'No receipts uploaded yet', receipts_none_sub: 'When a student uploads a transfer receipt, or you add one on a payment row, it shows here.', receipts_sub: 'The receipt used to pay, next to its payment status',
-      pay_paid: 'Collected', pay_partial: 'Partial', pay_due: 'Behind', pay_unpaid: 'Unpaid', pay_wait: 'Receipts to confirm',
+      pay_paid: 'Collected', pay_partial: 'Partial', pay_due: 'Behind', pay_unpaid: 'Unpaid', pay_wait: 'Receipts to confirm', date_bad: 'Type the date as day/month/year, for example 14/12/2026',
       th_period: 'Month', th_method: 'Method', th_due: 'Due', th_paid_on: 'Paid on',
       confirm_pay: 'Confirm payment', open_receipt: 'Receipt', upload_receipt: 'Add receipt', replace_receipt: 'Replace receipt', receipt_saved: 'Receipt saved', receipt_big: 'File is larger than 5 MB', receipt_type: 'Upload a JPG, PNG or PDF', remind: 'WhatsApp reminder', record_pay: 'Record payment',
       mark_paid: 'Mark paid today',
@@ -2897,7 +2897,7 @@ if (!window.STEPSY_LAT) {
       '<div class="ad-field-row">' +
         field(t('th_method'), '<select id="npMethod">' + ['cash', 'instapay', 'vodafone', 'bank'].map(function (c) { return '<option value="' + c + '">' + esc(methodLabel(c)) + '</option>'; }).join('') + '</select>') +
         field(t('status'), '<select id="npStatus"><option value="paid">' + esc(t('paid')) + '</option><option value="partial">' + esc(t('partial')) + '</option><option value="due">' + esc(t('pay_unpaid')) + '</option></select>') +
-      '</div>' + field(t('th_paid_on'), '<input id="npPaidOn" type="date" value="' + todayISO() + '">'),
+      '</div>' + field(t('th_paid_on'), '<input id="npPaidOn" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" value="' + esc(DMY.toText(todayISO())) + '">'),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-pay">' + esc(t('record_pay')) + '</button>');
   }
@@ -3611,13 +3611,18 @@ if (!window.STEPSY_LAT) {
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   }
   function createPay() {
+    /* the field reads day/month/year; the database still gets the ISO date.
+       an empty field stays empty, it never becomes today */
+    var rawPaidOn = String((document.getElementById('npPaidOn') || {}).value || '').trim();
+    var paidOn = rawPaidOn ? DMY.parse(rawPaidOn) : { ok: true, iso: null };
+    if (!paidOn.ok) { toast(t('date_bad'), true); return; }
     var payload = {
       student_id: (document.getElementById('npStudent') || {}).value,
       period: (document.getElementById('npPeriod') || {}).value,
       amount: Number((document.getElementById('npAmount') || {}).value || 0),
       method: (document.getElementById('npMethod') || {}).value,
       status: (document.getElementById('npStatus') || {}).value,
-      paid_on: (document.getElementById('npPaidOn') || {}).value || null
+      paid_on: paidOn.iso
     };
     if (!payload.student_id) { toast(t('error'), true); return; }
     if (MOCK) {
