@@ -2201,7 +2201,7 @@ if (!window.STEPSY_LAT) {
       return '<tr><td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub ad-ltr">' + esc(s.person_code || '') + '</span></td>' +
         '<td class="ad-ltr"><span>' + esc(monthLabel(p.period)) + '</span>' + payWhen(p) + '</td>' +
         '<td class="ad-ltr ad-num">' + esc(money(p.amount || 0)) + '</td>' +
-        '<td>' + esc(p.method || '—') + '</td>' +
+        '<td>' + esc(p.method ? methodLabel(p.method) : '—') + '</td>' +
         '<td>' + payTag(p.status, p) + '</td>' +
         '<td class="ad-act">' +
           ((p.status === 'pending_review' && !readOnly()) ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
@@ -2217,7 +2217,7 @@ if (!window.STEPSY_LAT) {
       var s = studentById(p.student_id) || {};
       return '<div class="ad-mcard">' +
         '<div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + payTag(p.status, p) + '</div>' +
-        '<div class="ad-kv" style="margin-top:4px"><span class="ad-ltr">' + esc(monthLabel(p.period)) + '</span>' + (payWhenDate(p) ? '<span class="ad-ltr">' + esc(payWhenDate(p)) + '</span>' : '') + '<span class="ad-ltr">' + esc(money(p.amount || 0)) + '</span><span>' + esc(p.method || '—') + '</span></div>' +
+        '<div class="ad-kv" style="margin-top:4px"><span class="ad-ltr">' + esc(monthLabel(p.period)) + '</span>' + (payWhenDate(p) ? '<span class="ad-ltr">' + esc(payWhenDate(p)) + '</span>' : '') + '<span class="ad-ltr">' + esc(money(p.amount || 0)) + '</span><span>' + esc(p.method ? methodLabel(p.method) : '—') + '</span></div>' +
         '<div class="ad-mcard-acts">' +
           ((p.status === 'pending_review' && !readOnly()) ? '<button class="ad-btn sm" type="button" data-do="pay-confirm" data-id="' + esc(p.id) + '">' + esc(t('confirm_pay')) + '</button>' : '') +
           (p.receipt_path ? '<button class="ad-btn sec sm" type="button" data-do="pay-receipt" data-id="' + esc(p.id) + '">' + esc(t('open_receipt')) + '</button>' : '') +
@@ -3545,6 +3545,19 @@ if (!window.STEPSY_LAT) {
   function payWhen(p) {
     var d = p.paid_on ? fmtDate(p.paid_on) : (p.due_on ? fmtDate(p.due_on) : '');
     return d ? '<span class="ad-sub">' + esc(d) + '</span>' : '';
+  }
+  /* payment methods are stored as codes; the screens show what people call them */
+  function methodLabel(m) {
+    var k = String(m || '');
+    var M = {
+      cash: ['كاش', 'Cash'],
+      instapay: ['إنستاباي', 'InstaPay'],
+      vodafone: ['فودافون كاش', 'Vodafone Cash'],
+      vodafone_cash: ['فودافون كاش', 'Vodafone Cash'],
+      bank: ['تحويل بنكي', 'Bank transfer']
+    }[k];
+    if (M) return lang() === 'ar' ? M[0] : M[1];
+    return k ? k.replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }) : '';
   }
   /* the month a payment belongs to is stored as YYYY-MM; the screen shows a month, not that key */
   function payWhenDate(p) { return p.paid_on ? fmtDate(p.paid_on) : (p.due_on ? fmtDate(p.due_on) : ''); }

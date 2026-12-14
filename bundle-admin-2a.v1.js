@@ -2939,6 +2939,20 @@
   function clockText(c, en) {
     return c.h + ':' + c.m + ' ' + (en ? (c.pm ? 'PM' : 'AM') : (c.pm ? 'م' : 'ص'));
   }
+  /* the admin shows dates and months the way the rest of the site reads them */
+  function dmy(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : String(v || '');
+  }
+  function mlabel(iso) {
+    var AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var m = /^(\d{4})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    var i = Number(m[2]) - 1;
+    if (i < 0 || i > 11) return String(iso || '');
+    return (lang() === 'ar' ? AR[i] : EN[i]) + ' ' + m[1];
+  }
   function fmtDT(iso) {
     if (!iso) return '';
     var d = new Date(iso);
@@ -3871,7 +3885,7 @@
           });
           var past = sessions.filter(function (x) { return x.status === 'held'; });
           var pick = '<option value="">' + t('new_session') + '</option>' + past.map(function (x) {
-            return '<option value="' + esc(x.id) + '">' + esc(String(x.held_on || '')) + (x.topic ? ' · ' + esc(x.topic) : '') + '</option>';
+            return '<option value="' + esc(x.id) + '">' + esc(dmy(x.held_on)) + (x.topic ? ' · ' + esc(x.topic) : '') + '</option>';
           }).join('');
           box.innerHTML = '<h2 class="pt-sec-h">' + t('register_session') + ' · ' + esc(group.name || '') + '</h2><div class="glass pt-mini">' +
             '<label><span>' + t('edit_recorded') + '</span><select id="tsPick">' + pick + '</select></label>' +
@@ -5742,7 +5756,7 @@
         h += '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('p8_month') + '</th><th>' + t('p8_new') + '</th><th>' + t('p8_renew') + '</th><th>' + t('p8_collected') + '</th></tr></thead><tbody>';
         if (!rows.length) h += '<tr><td colspan="4">' + t('no_data') + '</td></tr>';
         rows.forEach(function (m) {
-          h += '<tr><td dir="ltr">' + esc(String(m.month || '').slice(0, 7)) + '</td><td>' + esc(String(m.new_students || 0)) + '</td><td>' + esc(String(m.renewals || 0)) + '</td><td>' + esc(String(m.collected == null ? 0 : m.collected)) + '</td></tr>';
+          h += '<tr><td dir="ltr">' + esc(mlabel(m.month)) + '</td><td>' + esc(String(m.new_students || 0)) + '</td><td>' + esc(String(m.renewals || 0)) + '</td><td>' + esc(String(m.collected == null ? 0 : m.collected)) + '</td></tr>';
         });
         h += '</tbody></table></div>';
       }
@@ -5766,7 +5780,7 @@
         if (p8narrow()) {
           h += rows.length ? rows.map(function (x, i) {
             return '<div class="pt-card2">' +
-              '<div class="pt-row"><span class="pt-v">' + esc(names[x.teacher_id] || '') + '</span><span class="pt-m" dir="ltr">' + esc(String(x.month || '').slice(0, 7)) + '</span></div>' +
+              '<div class="pt-row"><span class="pt-v">' + esc(names[x.teacher_id] || '') + '</span><span class="pt-m" dir="ltr">' + esc(mlabel(x.month)) + '</span></div>' +
               '<div class="pt-row"><span class="pt-m">' + t('p8_sessions') + '</span><b>' + esc(String(x.sessions_held || 0)) + '</b></div>' +
               '<div class="pt-row"><span class="pt-m">' + t('p8_rate') + '</span><b dir="ltr">' + esc(String(x.rate || 0)) + '</b></div>' +
               '<div class="pt-row"><span class="pt-m">' + t('p8_due') + '</span><b data-p8due="' + i + '">' + esc(String(x.due || 0)) + '</b></div>' +
@@ -5776,7 +5790,7 @@
           h += '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('p8_month') + '</th><th>' + t('p8_teacher') + '</th><th>' + t('p8_sessions') + '</th><th>' + t('p8_rate') + '</th><th>' + t('p8_due') + '</th><th></th></tr></thead><tbody>';
           if (!rows.length) h += '<tr><td colspan="6">' + t('no_data') + '</td></tr>';
           rows.forEach(function (x, i) {
-            h += '<tr><td dir="ltr">' + esc(String(x.month || '').slice(0, 7)) + '</td><td>' + esc(names[x.teacher_id] || '') + '</td>' +
+            h += '<tr><td dir="ltr">' + esc(mlabel(x.month)) + '</td><td>' + esc(names[x.teacher_id] || '') + '</td>' +
               '<td>' + esc(String(x.sessions_held || 0)) + '</td>' +
               '<td dir="ltr">' + esc(String(x.rate || 0)) + '</td>' +
               '<td data-p8due="' + i + '">' + esc(String(x.due || 0)) + '</td>' +
