@@ -12,11 +12,11 @@
   /* the student / teacher shell scrolls in .sx-main. Padding alone is not enough: when the page
      is shorter than the screen the padding never moves anything, and mid-scroll a control still
      passes under the bubble. So the scroll box itself stops above the bubble band - the bubble
-     sits 74px off the bottom and is 58px tall, so 140px of the screen is never content. Nothing
+     sits 74px off the bottom and is 58px tall, so 148px of the screen is never content. Nothing
      inside the scroller can then be under the bubble at any scroll position, short page or long. */
   html body.sx-ready .sx-main,
   html body.th-ready .sx-main {
-    margin-bottom: calc(140px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+    margin-bottom: calc(148px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
     padding-bottom: 24px !important;
   }
   /* sheet / drawer bodies scroll on their own, so the band goes at the end of their content */
