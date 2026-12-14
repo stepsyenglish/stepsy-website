@@ -1973,11 +1973,30 @@ if (!window.STEPSY_LAT) {
         return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
       }).join('') + '</div>' : '<p class="ad-hint">' + esc(t('no_students')) + '</p>');
 
+    /* what the group brings in: the sum of its current students' own fees, computed on the server
+       behind payments.view. Nothing is stored and nothing is added up in the browser. */
+    var canMoney = (ST.me && ST.me.admin_role === 'owner') || can('payments.view') || can('finance.view_totals');
+    if (canMoney) {
+      body += '<div class="ad-sec-title">' + esc(ht('إجمالي المجموعة', 'Group money')) + '</div>' +
+        '<div id="gMoney" class="ad-card" style="padding:12px 14px;margin-bottom:10px"><span class="ad-m">…</span></div>';
+    }
     openPanel(t('edit_group'), g.name, body,
       '<button class="ad-btn sec" type="button" data-do="group-extra" data-id="' + esc(id) + '">' + esc(t('g_extra')) + '</button>' +
       '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
       '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
+    if (canMoney) {
+      sb.rpc('admin_group_money', { p_group: id }).then(function (r) {
+        var el = document.getElementById('gMoney'); if (!el) return;
+        if (r && r.error) { el.innerHTML = '<span class="ad-m">' + esc(ht('تعذر قراءة الإجمالي', 'The total could not be read')) + '</span>'; return; }
+        var d = r.data || {};
+        el.innerHTML = '<div class="ad-flex" style="align-items:baseline;gap:10px;flex-wrap:wrap">' +
+          '<b class="ad-ltr" style="font-size:1.15em">' + esc(money(d.total || 0)) + '</b>' +
+          '<span class="ad-m">' + esc(ht((d.priced || 0) + ' من ' + (d.students || 0) + ' طالب ليهم رسوم مسجلة', (d.priced || 0) + ' of ' + (d.students || 0) + ' students have a fee')) + '</span></div>';
+      }, function () {
+        var el = document.getElementById('gMoney'); if (el) el.innerHTML = '<span class="ad-m">' + esc(ht('تعذر قراءة الإجمالي', 'The total could not be read')) + '</span>';
+      });
+    }
   }
 
   /* ---------------- requests ---------------- */
