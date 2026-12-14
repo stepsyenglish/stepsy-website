@@ -3637,13 +3637,16 @@ if (!window.STEPSY_LAT) {
       ST.payments.unshift({ id: 'mock-' + Date.now(), student_id: payload.student_id, period: payload.period, status: payload.status, amount: payload.amount, method: payload.method, paid_on: payload.paid_on, created_at: new Date().toISOString() });
       toast(t('pay_recorded')); closeModal(); render(); return;
     }
+    var pbtn = document.querySelector('[data-do="create-pay"]');
+    if (!submitOnce('pay', pbtn)) return;
     sb.rpc('admin_record_payment', {
       p_student: payload.student_id, p_period: payload.period, p_amount: payload.amount,
       p_method: payload.method, p_status: payload.status, p_paid_on: payload.paid_on
     }).then(function (r) {
+      submitDone('pay', pbtn);
       if (r.error) { console.error(r.error); toast(t('error'), true); return; }
       toast(t('pay_recorded')); closeModal(); refresh();
-    });
+    }, function (e) { submitDone('pay', pbtn); console.error(e); toast(t('error'), true); });
   }
   function toggleAnn(id, field2) {
     var a = ST.anns.filter(function (y) { return y.id === id; })[0];
@@ -3666,7 +3669,13 @@ if (!window.STEPSY_LAT) {
     }
     var row = { title: payload.title, body: payload.body, audience: payload.audience };
     if (payload.publish_at) row.publish_at = new Date(payload.publish_at).toISOString();
-    W(sb.from('announcements').insert(row), t('ann_published'), function () { closeModal(); refresh(); });
+    var abtn = document.querySelector('[data-do="create-ann"]');
+    if (!submitOnce('ann', abtn)) return;
+    sb.from('announcements').insert(row).then(function (r) {
+      submitDone('ann', abtn);
+      if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
+      toast(t('ann_published')); closeModal(); refresh();
+    }, function (e) { submitDone('ann', abtn); console.error(e); toast(t('error'), true); });
   }
   function saveReminders() {
     var out = {};
@@ -3728,6 +3737,20 @@ if (!window.STEPSY_LAT) {
       toast(t('saved')); closeModal(); refresh();
     });
   }
+  /* one add makes one row: a double tap, a re-bound handler or a slow reply used to be able to
+     send the same insert more than once. The button is disabled and a flag is held until the
+     server answers, whatever the answer is. */
+  var SUBMITTING = {};
+  function submitOnce(key, btn) {
+    if (SUBMITTING[key]) return false;
+    SUBMITTING[key] = true;
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+    return true;
+  }
+  function submitDone(key, btn) {
+    SUBMITTING[key] = false;
+    if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+  }
   function createGroup() {
     var dur = durRead('ng');
     if (dur == null) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'Session length must be a number from 15 to 240 minutes'), true); return; }
@@ -3742,8 +3765,14 @@ if (!window.STEPSY_LAT) {
       start_time: timeRead('ng')
     };
     if (!row.name) { toast(t('error'), true); return; }
-    if (MOCK) { ST.groups.push({ id: 'mock-g' + Date.now(), name: row.name, level: row.level, teacher_id: row.teacher_id, schedule: row.schedule }); toast(t('saved')); closeModal(); render(); return; }
-    W(sb.from('groups').insert(row), t('saved'), function () { closeModal(); refresh(); });
+    var gbtn = document.querySelector('[data-do="create-group"]');
+    if (!submitOnce('group', gbtn)) return;
+    if (MOCK) { ST.groups.push({ id: 'mock-g' + Date.now(), name: row.name, level: row.level, teacher_id: row.teacher_id, schedule: row.schedule }); toast(t('saved')); submitDone('group', gbtn); closeModal(); render(); return; }
+    sb.from('groups').insert(row).then(function (r) {
+      submitDone('group', gbtn);
+      if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
+      toast(t('saved')); closeModal(); refresh();
+    }, function (e) { submitDone('group', gbtn); console.error(e); toast(t('error'), true); });
   }
   /* the portal caches API responses in sessionStorage for the length of the page session, so a
      refresh after a role change would read the old rows back. Drop those entries first. */
