@@ -34,6 +34,8 @@ if [ "$BRANCH" = "main" ]; then
   SHA=$(git -C /downloads/repo rev-parse --short HEAD)
   SNAP="/downloads/repo-snapshot-$SHA-$(date +%Y%m%dT%H%M).tar.gz"
   tar czf "$SNAP" -C /downloads --exclude=repo/.git repo
-  tools google-drive upload --file-path "$SNAP" --name "$(basename "$SNAP")" \
-    --parent-id 128Uu1aZx7PnrI3DmdeSH23chYG79UU5r --json >/dev/null && echo "snapshot: $(basename "$SNAP")"
+  # the Drive upload needs the tools CLI, which does not exist where this script runs: the
+  # upload silently failed here on 14 Dec and the deploy still reported success. Name the file
+  # instead, and upload it from a shell that has the CLI.
+  echo "SNAPSHOT TO UPLOAD: $SNAP"
 fi
