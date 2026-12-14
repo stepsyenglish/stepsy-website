@@ -1083,8 +1083,9 @@ if (!window.STEPSY_LAT) {
   /* the phone strip, in the owner's order: Home, Students, Groups, Teachers, Requests, Money,
      then More. Admins stays in the More sheet: eight items shrink every tap to 41px on a phone. */
   var BOTTOM = ['home', 'students', 'groups', 'teachers', 'requests', 'money'];
-  /* the phone strip's order: what he approved, with admins after teachers, then the rest */
-  var BOT_ORDER = ['home', 'students', 'groups', 'teachers', 'admins', 'requests', 'money'];
+  /* the phone strip's order, as he set it: new requests come first after home, then students and
+     teachers, then the rest */
+  var BOT_ORDER = ['home', 'requests', 'students', 'teachers', 'groups', 'admins', 'money', 'hw', 'content', 'reports', 'settings'];
 
   /* Repeated taps on «طلب تجديد» created several identical open rows for the same student.
      This is the single place that folds them into one row per (student, type) with a xN count.
