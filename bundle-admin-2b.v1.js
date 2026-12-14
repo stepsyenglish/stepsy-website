@@ -1895,7 +1895,7 @@ if (!window.STEPSY_LAT) {
       '<button type="button" data-f="rtab" data-v="signups" class="' + (tab === 'signups' ? 'on' : '') + '">' + esc(t('tab_signups')) + ' ' + (nNew ? '(' + nNew + ')' : '') + '</button>' +
       '<button type="button" data-f="rtab" data-v="reqs" class="' + (tab === 'reqs' ? 'on' : '') + '">' + esc(t('tab_student_reqs')) + ' ' + (nOpen ? '(' + nOpen + ')' : '') + '</button>' +
       (can('requests.view') ? '<button type="button" data-f="rtab" data-v="leaves" class="' + (tab === 'leaves' ? 'on' : '') + '">' + esc(t('tab_teacher_leave')) + ' ' + (nLeave ? '(' + nLeave + ')' : '') + '</button>' : '') +
-      (can('signups.delete') ? '<button type="button" data-f="rtab" data-v="deleted" class="' + (tab === 'deleted' ? 'on' : '') + '">' + esc(t('tab_deleted_signups')) + ' ' + (nDel ? '(' + nDel + ')' : '') + '</button>' : '') +
+      ((can('signups.delete') || can('leave.approve')) ? '<button type="button" data-f="rtab" data-v="deleted" class="' + (tab === 'deleted' ? 'on' : '') + '">' + esc(t('tab_deleted_signups')) + ' ' + (nDel ? '(' + nDel + ')' : '') + '</button>' : '') +
       '</div>';
 
     if (tab === 'signups') {
