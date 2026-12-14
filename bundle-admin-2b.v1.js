@@ -578,7 +578,7 @@ if (!window.STEPSY_LAT) {
     /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
     /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id,level_no').order('created_at'); },
     /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session,hourly_rate,pay_mode'); },
-    /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
+    /* 3 groups */ function () { return sb.from('groups').select('id,name,kind,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
     /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code,deleted_at,deleted_by,deleted_reason').order('created_at', { ascending: false }).limit(120); },
     /* 6 requests */ function () { return sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at,new_name_ar,new_name_en').order('created_at', { ascending: false }).limit(200); },
@@ -1838,7 +1838,7 @@ if (!window.STEPSY_LAT) {
        left the cards showing "—". pull the full rows once when the groups view is opened. */
     if (!window.__gFresh) {
       window.__gFresh = 1;
-      sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name').then(function (r) {
+      sb.from('groups').select('id,name,kind,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name').then(function (r) {
         if (r && r.data) {
           ST.groups = rows(r.data);
           try { if (!document.querySelector('#adPanel.on, #adModal.on')) render(); } catch (e) {}
@@ -2004,7 +2004,7 @@ if (!window.STEPSY_LAT) {
     if (!LVL) { levelsLoad(function () { openGroup(id); }); return; }
     /* the shell caches its queries, so the list row can be older than the database - a stale
        duration/day/time read back here would be saved over the real one. read the row fresh. */
-    sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').eq('id', id).maybeSingle().then(function (r) {
+    sb.from('groups').select('id,name,kind,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').eq('id', id).maybeSingle().then(function (r) {
       renderGroupPanel((r && r.data) || cached, id);
     }, function () { renderGroupPanel(cached, id); });
   }
