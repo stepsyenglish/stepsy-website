@@ -66,7 +66,9 @@
      mounts, so the form is re-mounted after the switch rather than left in the old language) */
   var J={ar:{h1:'سجّل معانا',home:'الرئيسية',b:'EN'},en:{h1:'Sign up with us',home:'Home',b:'عربي'}};
   function jlang(){try{return localStorage.getItem('stepsy-lang')==='en'?'en':'ar'}catch(e){return 'ar'}}
-  function mount(){var box=document.getElementById('signup-box');if(box&&window.SXSignup)SXSignup.mount(box,'b',null)}
+  /* sx-signup reads the language once, when its script loads, so the mount passes it in
+     explicitly - otherwise the form keeps the language the page was first opened in */
+  function mount(l){var box=document.getElementById('signup-box');if(box&&window.SXSignup)SXSignup.mount(box,'b',null,l)}
   function apply(l){
     var d=J[l]||J.ar;
     var els=document.querySelectorAll('[data-j]');
@@ -81,10 +83,10 @@
     var n=(jlang()==='ar'?'en':'ar');
     try{localStorage.setItem('stepsy-lang',n)}catch(e){}
     apply(n);
-    mount();
+    mount(n);
   });
   apply(jlang());
-  mount();
+  mount(jlang());
 })();
 </script>
 </body>
