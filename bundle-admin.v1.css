@@ -2247,6 +2247,9 @@ html.theme-light .ad-search input { background: #fff; }
 .ad-btn.icon { padding: 9px; }
 html.theme-light .ad-btn { color: #fff; }
 html.theme-light .ad-btn.sec { color: #111827; }
+/* the danger button is transparent with a red edge, so in the light theme the white text above
+   left it looking like an empty box. It keeps its own red in both themes. */
+html.theme-light .ad-btn.danger { color: #C23B31; border-color: rgba(194, 59, 49, .55); }
 
 /* ---------- cards ---------- */
 .ad-card {
