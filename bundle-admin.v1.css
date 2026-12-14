@@ -2551,6 +2551,8 @@ html.theme-light .ad-gcard { background: #F7F9FF; }
 @media (max-width: 1023px) {
   .ad-bot {
     top: var(--ad-hdr, 71px); bottom: auto; inset-inline: var(--ad-inset, 12px); border-radius: 14px;
+    /* under the fixed header (z 50), so it slides away behind it instead of over it */
+    z-index: 45;
     flex-direction: row; align-items: center; gap: 6px;
     padding: 8px 10px; border-top: 0; border-bottom: 1px solid var(--line);
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none;
@@ -2732,18 +2734,8 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
   }
 }
 
-/* the page's own top bar (the site header) gets out of the way while reading down and comes
-   back on the way up; scoped to the admin page, which is the only place the script runs */
-body.ad-ready header.nav {
-  transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .4s cubic-bezier(.4, 0, .2, 1);
-  will-change: transform, opacity;
-}
-body.ad-ready header.nav.up {
-  transform: translateY(calc(-100% - 24px)) !important;
-  opacity: 0;
-  pointer-events: none;
-}
-/* the system setting wins: no slide, no fade, the bar is simply there or simply not */
+/* the site header never moves: logout, AR/EN and light/dark stay where they are. Only the
+   section strip below it steps away while reading down. */
 @media (prefers-reduced-motion: reduce) {
-  body.ad-ready header.nav, body.ad-ready header.nav.up, .ad-bot, .ad-bot.up { transition: none !important; }
+  .ad-bot, .ad-bot.up { transition: none !important; }
 }

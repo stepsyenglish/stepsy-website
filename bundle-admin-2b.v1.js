@@ -1144,6 +1144,13 @@ if (!window.STEPSY_LAT) {
   }
   /* one scroll rule for both top bars: reading down tucks them away, reading up brings them
      back, and the very top of the page always shows them */
+  /* a panel or a modal opens from a row the reader scrolled to, so the strip comes back first:
+     a panel that starts below a tucked-away strip would leave a band of empty page on top */
+  function revealBars() {
+    var bot = document.getElementById('adBot');
+    if (bot) bot.classList.remove('up');
+  }
+
   function initTopBar() {
     if (window.__adTopBar) return;
     window.__adTopBar = true;
@@ -1153,17 +1160,17 @@ if (!window.STEPSY_LAT) {
     var settle = null;
     /* one toggle, and only when the state really changes: a fast back-and-forth scroll must not
        restart the motion every frame, and it must never stop halfway */
+    /* only the section strip moves. The site header (logout, AR/EN, light/dark) stays put: it is
+       the one place those controls live, so it never leaves the screen. */
     function show(on, force) {
-      var hdr = document.querySelector('header.nav');
       var bot = document.getElementById('adBot');
-      var same = (!hdr || hdr.classList.contains('up') === on) && (!bot || bot.classList.contains('up') === on);
+      var same = !bot || bot.classList.contains('up') === on;
       if (same) return true;
       var now = Date.now();
       /* the motion is 400ms, so a flip inside 300ms would cut it in half - unless the scroll has
          stopped and this is the settled state, which always wins */
       if (!force && now - lastFlip < 300) return false;
       lastFlip = now;
-      if (hdr) hdr.classList.toggle('up', on);
       if (bot) bot.classList.toggle('up', on);
       return true;
     }
