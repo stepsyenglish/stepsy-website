@@ -2562,3 +2562,18 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
 /* student screens: room at the end of the scroll so the assistant bubble (58px, sitting about
    144px above the bottom edge) never lands on the last control of a screen. 2026-12-14. */
 .sx-main{padding-bottom:calc(150px + var(--vv-inset,0px) + env(safe-area-inset-bottom,0px))!important}
+
+/* the OS "reduce motion" setting wins over every move on this page, the same rule the admin app
+   carries: drawers, sheets, cards, the assistant and the loading skeleton all settle instantly.
+   A near-zero duration is used instead of `none` so nothing that waits for a transitionend
+   stalls. Scoped to the body so it survives the shell swapping its own classes after sign-in. */
+@media (prefers-reduced-motion: reduce) {
+  body *, body *::before, body *::after {
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
