@@ -974,6 +974,7 @@ if (!window.STEPSY_LAT) {
       '<button class="ad-x" type="button" data-do="panel-close" aria-label="' + esc(t('close')) + '">×</button></div>' +
       '<div class="ad-panel-b">' + body + '</div>' +
       (foot ? '<div class="ad-panel-f">' + foot + '</div>' : '');
+    revealBars();
     document.getElementById('adScrim').classList.add('on');
     p.classList.add('on');
     document.body.style.overflow = 'hidden';
@@ -995,6 +996,7 @@ if (!window.STEPSY_LAT) {
       '<button class="ad-x" type="button" data-do="modal-close" aria-label="' + esc(t('close')) + '">\u00d7</button></div>' +
       (hint ? '<p class="ad-hint">' + esc(hint) + '</p>' : '') + body +
       '<div class="ad-modal-f">' + (foot || '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('close')) + '</button>') + '</div>';
+    revealBars();
     m.classList.add('on');
     var f = m.querySelector('input,select,textarea');
     mountPhones();
@@ -1118,13 +1120,57 @@ if (!window.STEPSY_LAT) {
 
   function syncHdr() {
     var n = document.querySelector('.nav');
-    if (n) {
+    /* while the bar is tucked away its rect sits off-screen, so keep the last good measurement */
+    if (n && !n.classList.contains('up')) {
       var card = n.querySelector('.nav-in') || n;
       var r = card.getBoundingClientRect();
       /* clear the bar's real bottom edge, and line up with its inner card, not the full-width wrapper */
       document.documentElement.style.setProperty('--ad-hdr', Math.round(r.bottom + 10) + 'px');
       document.documentElement.style.setProperty('--ad-inset', Math.round(r.left) + 'px');
     }
+    syncStrip();
+  }
+  /* the phone strip is a fixed bar under the header, so the page reserves its measured height.
+     A guessed 58px left the strip sitting on the first line of the page heading. */
+  function syncStrip() {
+    var bot = document.getElementById('adBot');
+    var h = bot && getComputedStyle(bot).display !== 'none' ? Math.round(bot.offsetHeight) : 0;
+    document.documentElement.style.setProperty('--ad-strip', h + 'px');
+  }
+  /* one scroll rule for both top bars: reading down tucks them away, reading up brings them
+     back, and the very top of the page always shows them */
+  function initTopBar() {
+    if (window.__adTopBar) return;
+    window.__adTopBar = true;
+    var lastY = window.scrollY || document.documentElement.scrollTop || 0;
+    var queued = false;
+    function show(on) {
+      var hdr = document.querySelector('header.nav');
+      var bot = document.getElementById('adBot');
+      if (hdr) hdr.classList.toggle('up', on);
+      if (bot) bot.classList.toggle('up', on);
+    }
+    function run() {
+      queued = false;
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y <= 24) { show(false); lastY = y; return; }
+      var dy = y - lastY;
+      if (dy > 8) { show(true); lastY = y; }
+      else if (dy < -8) { show(false); lastY = y; }
+    }
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(run);
+    }, { passive: true });
+  }
+  /* a panel or a modal opens from a row the reader scrolled to, so the bars come back first:
+     a panel that starts below a tucked-away header would leave a strip of empty page on top */
+  function revealBars() {
+    var hdr = document.querySelector('header.nav');
+    var bot = document.getElementById('adBot');
+    if (hdr) hdr.classList.remove('up');
+    if (bot) bot.classList.remove('up');
   }
   window.addEventListener('resize', syncHdr);
 
@@ -1176,6 +1222,10 @@ if (!window.STEPSY_LAT) {
       if (n) document.body.appendChild(n);
     });
     document.body.classList.add('ad-ready');
+    /* the top bar owns its own height and its own scroll behaviour from here */
+    syncStrip();
+    initTopBar();
+    if (window.ResizeObserver) { try { new ResizeObserver(syncStrip).observe(document.getElementById('adBot')); } catch (e) {} }
     /* the login layout is keyed off html.lf-login and nothing took it off once the app was up,
        so login-fit.v1.css kept styling a page that is not a login page any more. Drop the
        class and the preloader with it; the app owns the page from here. */

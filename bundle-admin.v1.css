@@ -2554,7 +2554,11 @@ html.theme-light .ad-gcard { background: #F7F9FF; }
     flex-direction: row; align-items: center; gap: 6px;
     padding: 8px 10px; border-top: 0; border-bottom: 1px solid var(--line);
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    transition: transform .26s cubic-bezier(.4, 0, .2, 1);
+    will-change: transform;
   }
+  /* reading down: the strip steps out above the screen; reading up: it comes back */
+  .ad-bot.up { transform: translateY(calc(-100% - var(--ad-hdr, 71px) - 10px)); }
   .ad-bot::-webkit-scrollbar { display: none; }
   .ad-bot button {
     flex: 0 0 auto; flex-direction: row; gap: 6px; white-space: nowrap;
@@ -2563,7 +2567,9 @@ html.theme-light .ad-gcard { background: #F7F9FF; }
   .ad-bot button svg { width: 17px; height: 17px; }
   .ad-bot button .ad-nb { position: static; margin-inline-start: 2px; }
   .ad-toast { bottom: 20px; }
-  .ad-app { padding-top: calc(var(--ad-hdr, 59px) + 58px); padding-bottom: 16px; }
+  /* the strip's own measured height, not a guess: a guessed 58px left the strip sitting on
+     the first line of the page heading */
+  .ad-app { padding-top: calc(var(--ad-hdr, 59px) + var(--ad-strip, 64px) + 12px); padding-bottom: 16px; }
   .ad-main { padding-bottom: 8px; }
   .ad-table { font-size: 12px; }
   .ad-table th, .ad-table td { padding: 9px 7px; }
@@ -2720,3 +2726,8 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
     min-width: 14px; height: 14px; padding: 0 3px; font-size: 8.5px; line-height: 14px;
   }
 }
+
+/* the page's own top bar (the site header) gets out of the way while reading down and comes
+   back on the way up; scoped to the admin page, which is the only place the script runs */
+body.ad-ready header.nav { transition: transform .26s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+body.ad-ready header.nav.up { transform: translateY(calc(-100% - 24px)) !important; }
