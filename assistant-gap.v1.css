@@ -26,4 +26,10 @@
   .mn-drawer { padding-bottom: 104px !important; }
   /* the save button row of a sheet keeps its own spacing above the band */
   .sx-panel-f { padding-bottom: 8px; }
+  /* document-scrolling pages cannot end their scroller above the band, so the end of the page
+     keeps an empty band instead: at the bottom of the public home the last footer row (policy
+     links, social row) clears both the bubble and the install bar, and at the bottom of the
+     admin list the last row clears the bubble. Nothing on either page is restructured. */
+  body > footer { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body.ad-ready .ad-main { padding-bottom: 160px !important; }
 }
