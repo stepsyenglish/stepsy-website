@@ -902,8 +902,8 @@
     var d = new Date();
     var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     return '<div class="fl-form" style="display:grid;gap:10px;margin:0 0 12px">' +
-      '<label class="fl-field"><span>' + esc(t('leave_from')) + '</span><input class="fl-in" id="lvFrom2" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" value="' + esc(DMY.toText(today)) + '"></label>' +
-      '<label class="fl-field"><span>' + esc(t('leave_to')) + '</span><input class="fl-in" id="lvTo2" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" value="' + esc(DMY.toText(today)) + '"></label>' +
+      '<label class="fl-field"><span>' + esc(t('leave_from')) + '</span><input class="fl-in" id="lvFrom2" data-dp type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" value="' + esc(DMY.toText(today)) + '"></label>' +
+      '<label class="fl-field"><span>' + esc(t('leave_to')) + '</span><input class="fl-in" id="lvTo2" data-dp type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" value="' + esc(DMY.toText(today)) + '"></label>' +
       '<label class="fl-field"><span>' + esc(t('leave_reason')) + '</span><input class="fl-in" id="lvWhy2" type="text" maxlength="200" autocomplete="off"></label>' +
       '<button class="sx-btn pri" type="button" id="lvGo2" style="width:100%">' + esc(t('leave_send')) + '</button>' +
       '<p class="fl-msg" id="lvMsg2" role="status" aria-live="polite"></p>' +
