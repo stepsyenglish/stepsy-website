@@ -3003,7 +3003,15 @@ if (!window.STEPSY_LAT) {
       field(t('phone'), '<input id="ntPhone" type="tel" dir="ltr">') +
       '<div class="ad-field-row">' +
         field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="ntPass" type="password" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"><button class="ad-btn sec sm" type="button" onclick="__adEye(\'ntPass\',this)">' + ht('إظهار', 'Show') + '</button></div>', ht('مفيش إيميل بيتبعت للمدرس — سلّمه الباسورد بنفسك.', 'No email is sent to the teacher - give them the password yourself.')) +
-      '</div>' + field(t('th_rate'), '<input id="ntRate" type="number" min="0" step="10" dir="ltr" value="150">'),
+      '</div>' +
+      '<div class="ad-field-row">' +
+        field(t('th_rate'), '<input id="ntRate" type="number" min="0" step="10" dir="ltr" value="150">') +
+        field(t('hourly_rate'), '<input id="ntHourly" type="number" min="0" step="10" dir="ltr" placeholder="' + esc(t('optional')) + '">') +
+      '</div>' +
+      field(t('pay_mode'), '<select id="ntMode">' +
+        [['per_session', t('pay_per_session')], ['hourly', t('pay_hourly')], ['salaried', t('pay_salaried')]].map(function (o) {
+          return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>';
+        }).join('') + '</select>', t('pay_note')),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-teacher">' + esc(t('add')) + '</button>');
     gateAddBtn('ntPhone', 'create-teacher');
@@ -3869,6 +3877,26 @@ if (!window.STEPSY_LAT) {
       admin_role: null
     };
     if (!payload.full_name || !payload.email || !payload.password) { toast(t('error'), true); window.__creatingUser = false; return; }
+    /* a teacher is created with the way they are paid and the rate that way uses. Only the rate
+       for the chosen mode is required: a per-session teacher has no hourly rate yet, and the
+       other way round. */
+    var tMode = 'per_session', tRate = 0, tHourly = null;
+    if (isT) {
+      tMode = (document.getElementById('ntMode') || {}).value || 'per_session';
+      var rateRaw = String((document.getElementById('ntRate') || {}).value || '').trim();
+      var hourlyRaw = String((document.getElementById('ntHourly') || {}).value || '').trim();
+      if (tMode === 'per_session') {
+        if (rateRaw === '' || !isFinite(Number(rateRaw)) || Number(rateRaw) <= 0) { toast(ht('اكتب سعر الحصة', 'Enter the rate per session'), true); window.__creatingUser = false; return; }
+        tRate = Number(rateRaw);
+      } else if (tMode === 'hourly') {
+        if (hourlyRaw === '' || !isFinite(Number(hourlyRaw)) || Number(hourlyRaw) <= 0) { toast(ht('اكتب سعر الساعة', 'Enter the hourly rate'), true); window.__creatingUser = false; return; }
+        tHourly = Number(hourlyRaw);
+        tRate = rateRaw === '' ? 0 : Number(rateRaw);
+      } else {
+        tRate = rateRaw === '' ? 0 : Number(rateRaw);
+        tHourly = hourlyRaw === '' ? null : Number(hourlyRaw);
+      }
+    }
     /* a student is added with their attendance type and their own fee, and neither is optional:
        the save refuses an empty fee instead of writing a zero nobody chose */
     var nsType = '', nsLevelNum = 1, nsPriceNum = 0, nsTeacher = null, nsDays = [], nsStart = null, nsDur = null;
@@ -3951,8 +3979,23 @@ if (!window.STEPSY_LAT) {
     }
     createAccount(payload).then(function (res) {
       if (!res.ok) { console.error(res.body); toast(t('error'), true); return; }
-      if (isT) { toast(t('saved')); closeModal(); refresh(); return; }
       var body = res.body || {};
+      if (isT) {
+        var tfinish = function () { closeModal(); refresh(); };
+        var setPay = function (tid) {
+          sb.rpc('admin_set_teacher_rate', { p_teacher_id: tid, p_rate: tRate }).then(function (r1) {
+            if (r1 && r1.error) { toast(ht('اتعمل الحساب بس السعر ما اتسجلش', 'Account created, but the rate was not saved') + ': ' + String(r1.error.message || ''), true); tfinish(); return; }
+            sb.rpc('admin_set_teacher_pay', { p_teacher_id: tid, p_mode: tMode, p_hourly: tHourly }).then(function (r2) {
+              if (r2 && r2.error) { toast(ht('اتسجل السعر بس طريقة الحساب ما اتسجلتش', 'The rate saved, but the pay mode did not') + ': ' + String(r2.error.message || ''), true); tfinish(); return; }
+              toast(t('saved')); tfinish();
+            }, function () { toast(ht('اتسجل السعر بس طريقة الحساب ما اتسجلتش', 'The rate saved, but the pay mode did not'), true); tfinish(); });
+          }, function () { toast(ht('اتعمل الحساب بس السعر ما اتسجلش', 'Account created, but the rate was not saved'), true); tfinish(); });
+        };
+        var tid = body.user_id || body.id || body.uid || null;
+        if (tid) { setPay(tid); return; }
+        uidByEmail(payload.email, function (u) { if (u) setPay(u); else { toast(ht('اتعمل الحساب بس السعر ما اتسجلش', 'Account created, but the rate was not saved'), true); tfinish(); } });
+        return;
+      }
       var uid = body.user_id || body.id || body.uid || null;
       if (uid) { afterStudentCreated(uid, function () { closeModal(); refresh(); }); return; }
       uidByEmail(payload.email, function (u) {
