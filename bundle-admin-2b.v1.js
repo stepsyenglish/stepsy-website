@@ -4476,10 +4476,13 @@ if (!window.STEPSY_LAT) {
   /* an extra session is deliberately outside the level's 8: it is stamped is_extra, the
      generator ignores it when it counts the level, and it is allowed even after the 8 */
   function extraSessionModal(id) {
+    var g = (ST.groups || []).filter(function (x) { return x.id === id; })[0] || {};
     openModal(t('g_extra'), '',
       '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_extra_hint')) + '</p>' +
       field(t('g_extra_date'), '<input id="gxDate" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="dd/mm/yyyy" data-dp>') +
-      field(t('g_extra_time'), '<input id="gxTime" type="time" dir="ltr" value="18:00">'),
+      field(t('g_extra_time'), '<input id="gxTime" type="time" dir="ltr" value="18:00">') +
+      /* only an extra session can carry its own length; a normal one keeps the group's */
+      durField('gx', g.duration_min),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="group-extra-go" data-id="' + esc(id) + '">' + esc(t('g_extra')) + '</button>');
   }
@@ -4488,9 +4491,11 @@ if (!window.STEPSY_LAT) {
     var tval = ((document.getElementById('gxTime') || {}).value || '').trim();
     var p = dtxt ? DMY.parse(dtxt) : { ok: false };
     if (!p.ok || !tval) { toast(t('err'), true); return; }
+    var gxDur = durRead('gx');
+    if (gxDur == null) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'The length must be a number from 15 to 240 minutes'), true); return; }
     var btn = document.querySelector('[data-do="group-extra-go"]');
     if (!submitOnce('groupx', btn)) return;
-    sb.rpc('admin_add_extra_session', { p_group_id: id, p_date: p.iso, p_time: tval }).then(function (r) {
+    sb.rpc('admin_add_extra_session', { p_group_id: id, p_date: p.iso, p_time: tval, p_duration_min: gxDur }).then(function (r) {
       submitDone('groupx', btn);
       if (r && r.error) { toast(r.error.message || t('error'), true); return; }
       closeModal(); toast(t('g_extra_ok')); refresh();
