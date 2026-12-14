@@ -2548,7 +2548,9 @@ if (!window.STEPSY_LAT) {
       if (viewerIsOwner) SETTABLE = ['owner'].concat(SETTABLE);
       function roleCell(u) {
         var label = u.admin_role ? ((t('roles') || {})[u.admin_role] || u.admin_role) : '';
-        var locked = !mayRole || u.admin_role === 'owner' || (u.roles || []).indexOf('owner') >= 0;
+        /* an owner row is only editable by a signed-in owner; everyone else sees a locked tag.
+           The server still refuses the last owner being demoted, so the screen does not need to know the count. */
+        var locked = !mayRole || ((u.admin_role === 'owner' || (u.roles || []).indexOf('owner') >= 0) && !viewerIsOwner);
         if (locked) return label ? tag(label, 'mute') : '';
         return '<select data-do="team-set-role" data-id="' + esc(u.id) + '" aria-label="' + esc(t('team_role')) + '">' +
           '<option value="">—</option>' +
