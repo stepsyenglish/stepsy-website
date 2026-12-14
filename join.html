@@ -33,6 +33,10 @@
   .join-back:hover{border-color:var(--glow);color:#fff}
   .join-h1{font-size:22px;margin:6px 0 14px;line-height:1.4;color:#fff}
   .join-ctl{display:inline-flex;align-items:center;gap:8px}
+  /* the language switch is a button that has to look exactly like the back link next to it:
+     transparent background, inherited font, and the same colour, in both themes */
+  button.join-back{background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  html.theme-light button.join-back{color:var(--ink)}
 </style>
 <link rel="stylesheet" href="light-fix.pages.css?v=df61837b">
 <link rel="stylesheet" href="/tap.v1.css?v=4105c6c8">
