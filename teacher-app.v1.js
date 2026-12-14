@@ -416,6 +416,13 @@
     return root;
   }
 
+  /* the browser tab follows the screen the teacher is on, not the sign-in page it started from */
+  function setTitle() {
+    var key = { today: 'nav_today', students: 'nav_students', hw: 'nav_hw', me: 'nav_me' }[view] || 'nav_today';
+    var want = 'STEPSY | ' + t(key);
+    if (document.title !== want) document.title = want;
+  }
+
   function go(v) {
     if (VIEWS.indexOf(v) < 0) v = 'today';
     if (v !== 'students') groupOpen = null;
@@ -964,6 +971,7 @@
     else if (view === 'students') paintStudents();
     else if (view === 'hw') paintHw();
     else paintMe();
+    setTitle();
     bindInputs();
   }
   function bindInputs() {
