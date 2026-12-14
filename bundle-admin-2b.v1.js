@@ -1998,7 +1998,9 @@ if (!window.STEPSY_LAT) {
       timeField('gf', g.start_time) +
       durField('gf', g.duration_min) +
       field(t('zoom_link'), '<input id="gfLink" dir="ltr" type="url" placeholder="https://zoom.us/j/..." value="' + esc(g.join_url || '') + '">', t('zoom_hint')) +
-      sessSec +
+      /* the sessions list is held back until its data path is fixed: it read "no sessions"
+         on a group that has six, and a wrong statement on screen is worse than none */
+      '' +
       '<div class="ad-sec-title">' + esc(t('roster')) + ' (' + roster.length + ')</div>' +
       (roster.length ? '<div class="ad-rows">' + roster.map(function (s) {
         return '<div class="ad-row"><span class="ad-grow">' + esc(dn(s)) + '</span><span class="ad-m ad-ltr">' + esc(s.person_code || '') + '</span></div>';
