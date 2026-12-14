@@ -20,6 +20,7 @@
 <meta name="twitter:image" content="https://stepsyenglish.com/og.jpg">
 <meta name="theme-color" content="#070B18">
 <script>try{if(localStorage.getItem("stepsy-theme")==="light"){document.documentElement.classList.add("theme-light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#F4F6FC")}}catch(e){}</script>
+<script>try{var JL=localStorage.getItem("stepsy-lang")==="en"?"en":"ar";document.documentElement.lang=JL;document.documentElement.dir=(JL==="en"?"ltr":"rtl");}catch(e){}</script>
 <link rel="stylesheet" href="style.v12.css?v=bb17cbc0">
 <link rel="stylesheet" href="portal.v16.css?v=4593999f">
 <link rel="stylesheet" href="sx-signup.css?v=af040fe2">
@@ -31,6 +32,7 @@
   .join-back{font-size:13px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
   .join-back:hover{border-color:var(--glow);color:#fff}
   .join-h1{font-size:22px;margin:6px 0 14px;line-height:1.4;color:#fff}
+  .join-ctl{display:inline-flex;align-items:center;gap:8px}
 </style>
 <link rel="stylesheet" href="light-fix.pages.css?v=df61837b">
 <link rel="stylesheet" href="/tap.v1.css?v=4105c6c8">
@@ -42,9 +44,12 @@
 <div class="join-wrap">
   <div class="join-top">
     <a class="join-brand" href="/" dir="ltr">STEPSY<i></i></a>
-    <a class="join-back" href="/">الرئيسية</a>
+    <span class="join-ctl">
+      <button class="join-back" id="langb" type="button" aria-label="Language">EN</button>
+      <a class="join-back" href="/" data-j="home">الرئيسية</a>
+    </span>
   </div>
-  <h1 class="join-h1">سجّل معانا</h1>
+  <h1 class="join-h1" data-j="h1">سجّل معانا</h1>
   <div id="signup-box" class="sx-signup"></div>
 </div>
 <script src="data.v3.js?v=a1cf5aa4"></script>
@@ -52,8 +57,30 @@
 <script src="sx-signup.js?v=03ccaafb"></script>
 <script>
 (function(){
-  var box=document.getElementById('signup-box');
-  if(box&&window.SXSignup) SXSignup.mount(box,'b',null);
+  /* the page follows the site's language like every other public page: html lang + dir, the
+     heading and the back link, and the form itself (sx-signup reads the same key when it
+     mounts, so the form is re-mounted after the switch rather than left in the old language) */
+  var J={ar:{h1:'سجّل معانا',home:'الرئيسية',b:'EN'},en:{h1:'Sign up with us',home:'Home',b:'عربي'}};
+  function jlang(){try{return localStorage.getItem('stepsy-lang')==='en'?'en':'ar'}catch(e){return 'ar'}}
+  function mount(){var box=document.getElementById('signup-box');if(box&&window.SXSignup)SXSignup.mount(box,'b',null)}
+  function apply(l){
+    var d=J[l]||J.ar;
+    var els=document.querySelectorAll('[data-j]');
+    for(var i=0;i<els.length;i++){var k=els[i].getAttribute('data-j');if(d[k]!=null)els[i].textContent=d[k]}
+    document.documentElement.lang=l;
+    document.documentElement.dir=(l==='en'?'ltr':'rtl');
+    document.title=(l==='en'?'Sign up | STEPSY English':'سجّل معانا | STEPSY English');
+    var lb=document.getElementById('langb');if(lb)lb.textContent=d.b;
+  }
+  var b=document.getElementById('langb');
+  if(b)b.addEventListener('click',function(){
+    var n=(jlang()==='ar'?'en':'ar');
+    try{localStorage.setItem('stepsy-lang',n)}catch(e){}
+    apply(n);
+    mount();
+  });
+  apply(jlang());
+  mount();
 })();
 </script>
 </body>
