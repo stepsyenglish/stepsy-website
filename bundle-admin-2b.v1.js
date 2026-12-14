@@ -1470,6 +1470,14 @@ if (!window.STEPSY_LAT) {
   function levelOpts(from, to, sel) { var h = ''; for (var i = from; i <= to; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + (i > 9 ? (i - 9) + ' / 3' : i + ' / 9') + '</option>'; return h; }
   window.__adCourse = function (c) { var sel = document.getElementById('sfLevel'); if (!sel) return; sel.innerHTML = c === 'advanced' ? levelOpts(10, 12, 10) : levelOpts(1, 9, 1); };
   window.__adCourseNS = function (c) { var sel = document.getElementById('nsLevel'); if (!sel) return; sel.innerHTML = c === 'advanced' ? levelOpts(10, 12, 10) : levelOpts(1, 9, 1); };
+  /* group or private: the picker only matters for a group, and a private student gets their own
+     group created with them, so neither choice leaves a box that can be answered wrongly */
+  window.__adNsType = function () {
+    var v = (document.getElementById('nsType') || {}).value || '';
+    var gw = document.getElementById('nsGroupWrap'), pn = document.getElementById('nsPrivateNote');
+    if (gw) gw.style.display = v === 'group' ? '' : 'none';
+    if (pn) pn.style.display = v === 'private' ? '' : 'none';
+  };
 
   function viewStudents() {
     var list = studentFiltered();
@@ -2935,18 +2943,23 @@ if (!window.STEPSY_LAT) {
   }
 
   function addStudentModal() {
-    var groups = ST.groups.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join('');
+    /* only real groups here: a private group is one student's own room and must never be a
+       destination on this form. An empty kind counts as group - old rows predate the column. */
+    var groups = ST.groups.filter(function (g) { return !g.deleted_at && (!g.kind || g.kind === 'group'); }).map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join('');
     openModal(t('add_student'), lang() === 'ar' ? 'هيتعمل له حساب بالباسورد اللي تحت. مفيش إيميل بيتبعت للطالب — سلّمه الباسورد بنفسك.' : 'The account is created with the password below. No email is sent to the student - give it to them yourself.',
       field(t('name'), '<input id="nsName" required>') +
       field(t('name_en'), '<input id="nsNameEn" dir="ltr"><div class="ad-hint" style="margin:6px 0 0">' + esc(t('name_en_hint')) + '</div>') +
       field(t('email'), '<input id="nsEmail" type="email" dir="ltr" required>') +
       field(t('phone'), '<select id="nsCC" dir="ltr" hidden>' + ccOptionsHtml() + '</select><input id="nsPhone" type="tel" dir="ltr" placeholder="10xxxxxxxx"><div id="nsMatch" style="display:none;margin-top:6px;font-size:.85em"></div>') +
       field(ht('الباسورد', 'Password'), '<div style="display:flex;gap:6px;align-items:center"><input id="nsPass" type="password" dir="ltr" style="flex:1;min-width:8rem" value="' + esc(randPass()) + '"><button class="ad-btn sec sm" type="button" onclick="__adEye(\'nsPass\',this)">' + ht('إظهار', 'Show') + '</button></div>', ht('الباسورد مخفي — اضغط «إظهار» لو محتاج تشوفه. مفيش إيميل بيتبعت للطالب.', 'The password is hidden - press Show to read it. No email is sent to the student.')) +
-      field(t('group'), '<select id="nsGroup"><option value="">' + esc(t('none')) + '</option>' + groups + '</select>') +
+      field(ht('نوع الحضور', 'Attendance'), '<select id="nsType" onchange="__adNsType()"><option value="">—</option><option value="group">' + esc(t('g_kind_group')) + '</option><option value="private">' + esc(t('g_kind_private')) + '</option></select>', ht('لازم تختار: مجموعة أو خاصة.', 'Required: group or private.')) +
+      '<div id="nsGroupWrap" style="display:none">' + field(t('group'), '<select id="nsGroup"><option value="">' + esc(t('none')) + '</option>' + groups + '</select>') + '</div>' +
+      '<div id="nsPrivateNote" class="ad-hint" style="display:none;margin:0 0 10px">' + esc(ht('هيتعمل للطالب مجموعة خاصة باسمه لوحده، ومحدش بيشوف رسومه.', 'A private group named after the student is created with them.')) + '</div>' +
       '<div class="ad-field-row">' +
         field(t('course'), '<select id="nsCourse" onchange="__adCourseNS(this.value)"><option value="basic">' + courseName('basic') + '</option><option value="advanced">' + courseName('advanced') + '</option></select>') +
         field(t('level'), '<select id="nsLevel" dir="ltr" style="text-align:right">' + levelOpts(1, 9, 1) + '</select>') +
-      '</div>',
+      '</div>' +
+      field(ht('رسوم المستوى', 'Level fee'), '<input id="nsPrice" dir="ltr" inputmode="decimal" placeholder="0"><div class="ad-hint" style="margin:6px 0 0">' + esc(ht('مبلغ الطالب نفسه في المستوى المختار فوق. مطلوب — الفورم مش هيحفظ من غيره.', "This student's own amount at the level chosen above. Required - the form will not save without it.")) + '</div>') +
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-student">' + esc(t('add')) + '</button>');
     gateAddBtn('nsPhone', 'create-student');
@@ -3830,7 +3843,51 @@ if (!window.STEPSY_LAT) {
       group_id: isT ? null : ((document.getElementById('nsGroup') || {}).value || null),
       admin_role: null
     };
-    if (!payload.full_name || !payload.email || !payload.password) { toast(t('error'), true); return; }
+    if (!payload.full_name || !payload.email || !payload.password) { toast(t('error'), true); window.__creatingUser = false; return; }
+    /* a student is added with their attendance type and their own fee, and neither is optional:
+       the save refuses an empty fee instead of writing a zero nobody chose */
+    var nsType = '', nsLevelNum = 1, nsPriceNum = 0;
+    if (!isT) {
+      nsType = (document.getElementById('nsType') || {}).value || '';
+      nsLevelNum = Number((document.getElementById('nsLevel') || {}).value || 1) || 1;
+      var priceRaw = String((document.getElementById('nsPrice') || {}).value || '').trim().replace(/[^\d.]/g, '');
+      if (!nsType) { toast(ht('اختار نوع الحضور: مجموعة أو خاصة', 'Pick the attendance type: group or private'), true); window.__creatingUser = false; return; }
+      if (nsType === 'group' && !payload.group_id) { toast(ht('اختار المجموعة', 'Pick the group'), true); window.__creatingUser = false; return; }
+      if (priceRaw === '') { toast(ht('اكتب رسوم المستوى الأول', 'Enter the level fee first'), true); window.__creatingUser = false; return; }
+      nsPriceNum = Number(priceRaw);
+      if (!isFinite(nsPriceNum) || nsPriceNum <= 0) { toast(ht('رسوم غير صحيحة', 'Invalid fee'), true); window.__creatingUser = false; return; }
+      if (nsType === 'private') payload.group_id = null;
+    }
+
+    /* after the account exists: the group side first, then the fee. A private student gets their
+       own group created with them in one server call, so a half-failure cannot leave an orphan. */
+    function afterStudentCreated(uid, done) {
+      var step1 = (nsType === 'private')
+        ? sb.rpc('admin_create_private_group', { p_student: uid, p_name: payload.full_name, p_level: nsLevelNum, p_level_no: nsLevelNum })
+        : sb.rpc('admin_update_student', { uid: uid, p_level: nsLevelNum, p_group: payload.group_id });
+      step1.then(function (r1) {
+        if (r1 && r1.error) {
+          var m1 = String(r1.error.message || r1.error.code || '');
+          var why = m1 === 'name_taken' ? ht('فيه مجموعة خاصة بالاسم ده ومعاها طالب بالفعل', 'a private group with that name already holds a student') : m1;
+          toast(ht('اتعمل الحساب بس المجموعة ما اتظبطتش', 'Account created, but the group step failed') + (why ? ': ' + why : ''), true);
+          done(); return;
+        }
+        sb.rpc('admin_create_student_price', { p_student: uid, p_level: nsLevelNum, p_amount: nsPriceNum, p_note: '' }).then(function (r2) {
+          if (r2 && r2.error) {
+            toast(ht('اتعمل الحساب بس الرسوم ما اتسجلتش', 'Account created, but the fee was not saved') + ': ' + String(r2.error.message || r2.error.code || ''), true);
+          } else if (r2 && r2.data && r2.data.written === false) {
+            toast(ht('فيه رسوم مسجلة للمستوى ده بالفعل، سيبتها زي ما هي', 'A fee already exists for this level, so it was left as it is'), true);
+          } else { toast(t('saved')); }
+          done();
+        }, function () { toast(ht('اتعمل الحساب بس الرسوم ما اتسجلتش', 'Account created, but the fee was not saved'), true); done(); });
+      }, function () { toast(ht('اتعمل الحساب بس المجموعة ما اتظبطتش', 'Account created, but the group step failed'), true); done(); });
+    }
+    function uidByEmail(email, cb) {
+      sb.from('profiles').select('id').eq('email', email).limit(1).then(function (r) {
+        var row = (r && r.data && r.data[0]) || null;
+        cb(row ? row.id : null);
+      }, function () { cb(null); });
+    }
     if (MOCK) {
       if (isT) ST.teachers.push({ id: 'mock-t' + Date.now(), full_name: payload.full_name, email: payload.email, phone: payload.phone, active: true, rate: Number((document.getElementById('ntRate') || {}).value || 0) });
       else ST.students.push({ id: 'mock-s' + Date.now(), full_name: payload.full_name, email: payload.email, phone: payload.phone, active: true, level: Number((document.getElementById('nsLevel') || {}).value || 1), progress: 0, group_id: payload.group_id });
@@ -3847,18 +3904,24 @@ if (!window.STEPSY_LAT) {
           return;
         }
         var uid = cr.data.user_id;
-        var lvl = Number((document.getElementById('nsLevel') || {}).value || 1);
-        sb.rpc('admin_update_student', { uid: uid, p_level: lvl, p_group: payload.group_id }).then(function () {
+        afterStudentCreated(uid, function () {
           sb.from('profiles').update({ full_name: payload.full_name, phone: payload.phone, name_en: payload.name_en }).eq('id', uid).then(function () {
-            toast(t('saved')); closeModal(); refresh();
-          }, function () { toast(t('saved')); closeModal(); refresh(); });
-        }, function () { toast(t('saved')); closeModal(); refresh(); });
+            closeModal(); refresh();
+          }, function () { closeModal(); refresh(); });
+        });
       });
       return;
     }
     createAccount(payload).then(function (res) {
       if (!res.ok) { console.error(res.body); toast(t('error'), true); return; }
-      toast(t('saved')); closeModal(); refresh();
+      if (isT) { toast(t('saved')); closeModal(); refresh(); return; }
+      var body = res.body || {};
+      var uid = body.user_id || body.id || body.uid || null;
+      if (uid) { afterStudentCreated(uid, function () { closeModal(); refresh(); }); return; }
+      uidByEmail(payload.email, function (u) {
+        if (u) { afterStudentCreated(u, function () { closeModal(); refresh(); }); return; }
+        toast(t('saved')); closeModal(); refresh();
+      });
     });
   }
   /* one add makes one row: a double tap, a re-bound handler or a slow reply used to be able to
