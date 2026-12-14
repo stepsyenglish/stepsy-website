@@ -170,6 +170,8 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} مجموعة على البوابة', add_group: 'أضف مجموعة',
       g_students: '{n} طالب', g_schedule: 'الميعاد', g_duration: 'مدة الحصة', g_days: 'أيام الحصة', g_start: 'وقت البداية', g_teacher: 'المدرس', g_link: 'لينك الحصة',
       no_groups: 'لسه مفيش مجموعات', no_groups_sub: 'أضف أول مجموعة وابدأ تضيف طلاب فيها.',
+      pay_mode: 'طريقة الحساب', pay_per_session: 'بالحصة', pay_hourly: 'بالساعة', pay_salaried: 'راتب شهري',
+      hourly_rate: 'سعر الساعة', pay_note: 'طريقة الحساب بتتغير من هنا. الحساب نفسه لسه بالحصة لحد ما يتفعّل غير كده.',
       g_kind: 'نوع المجموعة', g_kind_group: 'مجموعة', g_kind_private: 'برايفت', g_kind_unset: 'غير محدد',
       g_kind_req: 'اختار نوع المجموعة', g_all: 'الكل', g_kind_only_group: 'مجموعة', g_kind_only_private: 'برايفت',
       g_extra: 'أضف حصة زيادة', g_extra_hint: 'الحصة دي مش من الـ٨، بتتسجل كحصة زيادة على المستوى.', g_extra_ok: 'اتضافت حصة زيادة',
@@ -312,6 +314,8 @@ if (!window.STEPSY_LAT) {
       groups_sub: '{n} groups on the portal', add_group: 'Add group',
       g_students: '{n} students', g_schedule: 'Schedule', g_duration: 'Session length', g_days: 'Session days', g_start: 'Start time', g_teacher: 'Teacher', g_link: 'Class link',
       no_groups: 'No groups yet', no_groups_sub: 'Create the first group, then add students to it.',
+      pay_mode: 'How pay is worked out', pay_per_session: 'Per session', pay_hourly: 'Per hour', pay_salaried: 'Monthly salary',
+      hourly_rate: 'Hourly rate', pay_note: 'The mode is set here. The calculation stays per session until a mode is switched on.',
       g_kind: 'Group type', g_kind_group: 'Group', g_kind_private: 'Private', g_kind_unset: 'Not set',
       g_kind_req: 'Choose the group type', g_all: 'All', g_kind_only_group: 'Group', g_kind_only_private: 'Private',
       g_extra: 'Add an extra session', g_extra_hint: 'This one is not part of the 8; it is recorded as an extra on this level.', g_extra_ok: 'Extra session added',
@@ -573,7 +577,7 @@ if (!window.STEPSY_LAT) {
   var LOADERS = [
     /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
     /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id').order('created_at'); },
-    /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session'); },
+    /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session,hourly_rate,pay_mode'); },
     /* 3 groups */ function () { return sb.from('groups').select('id,name,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
     /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code,deleted_at,deleted_by,deleted_reason').order('created_at', { ascending: false }).limit(120); },
@@ -604,7 +608,7 @@ if (!window.STEPSY_LAT) {
     });
     ST.teachers = profs.filter(function (p) { return p.role === 'teacher'; }).map(function (p) {
       var x = tBy[p.id] || {};
-      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, rate: x.rate_per_session || 0 };
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, phone: p.phone, person_code: p.person_code, active: p.active !== false, rate: x.rate_per_session || 0 , hourly: x.hourly_rate, payMode: x.pay_mode || 'per_session' };
     });
     var roleMap = {};
     rows(slots[9]).forEach(function (x) { (roleMap[x.user_id] = roleMap[x.user_id] || []).push(x.role); });
@@ -1705,7 +1709,12 @@ if (!window.STEPSY_LAT) {
     var body = '<div class="ad-sec-title">' + esc(t('basics')) + '</div>' +
       field(t('name'), '<input id="tfName" value="' + esc(dn(x)) + '">') +
       field(t('phone'), '<input id="tfPhone" dir="ltr" value="' + esc(x.phone || '') + '">') +
-      '<div class="ad-field-row">' + field(t('th_rate'), '<input id="tfRate" type="number" min="0" step="10" dir="ltr" value="' + esc(String(x.rate || 0)) + '">') + '</div>' +
+      '<div class="ad-field-row">' + field(t('th_rate'), '<input id="tfRate" type="number" min="0" step="10" dir="ltr" value="' + esc(String(x.rate || 0)) + '">') +
+        field(t('hourly_rate'), '<input id="tfHourly" type="number" min="0" step="10" dir="ltr" value="' + esc(x.hourly == null ? '' : String(x.hourly)) + '">') + '</div>' +
+      field(t('pay_mode'), '<select id="tfMode">' +
+        [['per_session', t('pay_per_session')], ['hourly', t('pay_hourly')], ['salaried', t('pay_salaried')]].map(function (o) {
+          return '<option value="' + o[0] + '"' + ((x.payMode || 'per_session') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+        }).join('') + '</select>', t('pay_note')) +
       field(t('email'), '<input dir="ltr" value="' + esc(x.email || '') + '" disabled>') +
       '<div class="ad-sec-title">' + esc(t('actions')) + '</div>' +
       '<div class="ad-flex">' +
@@ -3074,10 +3083,17 @@ if (!window.STEPSY_LAT) {
         var ph = phVal('tfPhone');
         var rt = Number((document.getElementById('tfRate') || {}).value || 0);
         if (MOCK) { tt.full_name = nm; tt.phone = ph; tt.rate = rt; toast(t('saved')); closePanel(); render(); break; }
+        var modeEl = document.getElementById('tfMode');
+        var hourlyEl = document.getElementById('tfHourly');
+        var mode = modeEl ? (modeEl.value || 'per_session') : 'per_session';
+        var hourly = hourlyEl && String(hourlyEl.value || '').trim() !== '' ? Number(hourlyEl.value) : null;
         sb.from('profiles').update({ full_name: nm, phone: ph }).eq('id', id).then(function () {
           sb.rpc('admin_set_teacher_rate', { p_teacher_id: id, p_rate: rt }).then(function (r) {
             if (r.error) { toast(t('error'), true); return; }
-            toast(t('saved')); closePanel(); refresh();
+            sb.rpc('admin_set_teacher_pay', { p_teacher_id: id, p_mode: mode, p_hourly: hourly }).then(function (r2) {
+              if (r2 && r2.error) { toast(t('error'), true); return; }
+              toast(t('saved')); closePanel(); refresh();
+            }, function () { toast(t('error'), true); });
           });
         });
         break;
