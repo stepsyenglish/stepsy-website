@@ -1146,20 +1146,29 @@ if (!window.STEPSY_LAT) {
     window.__adTopBar = true;
     var lastY = window.scrollY || document.documentElement.scrollTop || 0;
     var queued = false;
+    var lastFlip = 0;
+    var settle = null;
     /* one toggle, and only when the state really changes: a fast back-and-forth scroll must not
        restart the motion every frame, and it must never stop halfway */
-    var lastFlip = 0;
-    function show(on) {
+    function show(on, force) {
       var hdr = document.querySelector('header.nav');
       var bot = document.getElementById('adBot');
       var same = (!hdr || hdr.classList.contains('up') === on) && (!bot || bot.classList.contains('up') === on);
       if (same) return;
       var now = Date.now();
-      /* the motion is 400ms now, so a flip inside 300ms would cut it in half */
-      if (now - lastFlip < 300) return;
+      /* the motion is 400ms, so a flip inside 300ms would cut it in half - unless the scroll has
+         stopped and this is the settled state, which always wins */
+      if (!force && now - lastFlip < 300) return;
       lastFlip = now;
       if (hdr) hdr.classList.toggle('up', on);
       if (bot) bot.classList.toggle('up', on);
+    }
+    function settleNow() {
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y <= 24) { show(false, true); lastY = y; return; }
+      var dy = y - lastY;
+      if (dy > 8) { show(true, true); lastY = y; }
+      else if (dy < -8) { show(false, true); lastY = y; }
     }
     function run() {
       queued = false;
@@ -1173,15 +1182,11 @@ if (!window.STEPSY_LAT) {
       if (queued) return;
       queued = true;
       (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(run);
+      /* when the scrolling stops, the state has to match where the page ended up: a quick flick
+         up inside the guard would otherwise leave the bar hidden at a scrolled position */
+      clearTimeout(settle);
+      settle = setTimeout(settleNow, 180);
     }, { passive: true });
-  }
-  /* a panel or a modal opens from a row the reader scrolled to, so the bars come back first:
-     a panel that starts below a tucked-away header would leave a strip of empty page on top */
-  function revealBars() {
-    var hdr = document.querySelector('header.nav');
-    var bot = document.getElementById('adBot');
-    if (hdr) hdr.classList.remove('up');
-    if (bot) bot.classList.remove('up');
   }
   window.addEventListener('resize', syncHdr);
 
