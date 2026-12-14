@@ -118,6 +118,12 @@ window.addEventListener('unhandledrejection',function(e){
 @media (max-width: 719px) {
   body:has(#adModal.on [data-do="create-group"]) .st-wrap { visibility: hidden; }
 }
+/* The assistant bubble belongs to students and teachers. The admin panel is the owner's own
+   dashboard and does not show it: on a phone it sat over the "اعرض الطلبات" button of the
+   attention row at the top of the page, and taps there reached the bubble, not the button.
+   Hidden here only - the public pages, the student portal and the teacher portal keep it. */
+body.ad-ready .st-wrap,
+body.ad-ready #st-wrap { display: none !important; }
 </style>
 </head>
 <body class="pt pt-auth">
