@@ -3258,7 +3258,11 @@ if (!window.STEPSY_LAT) {
       row.deleted_reason = reason;
       ST.leaves = (ST.leaves || []).filter(function (y) { return y.id !== id; });
       ST.leavesDeleted = [row].concat(ST.leavesDeleted || []);
+      /* the basket state is authoritative from here: mark both halves loaded so opening
+         المحذوفة straight after a delete renders the rows instead of the loading placeholder
+         while the count in the tab label is already populated */
       ST.lvDelLoaded = true;
+      ST.delLoaded = true;
       if (btn) btn.disabled = false;
       closeModal();
       toast(t('del_leave_done'));
@@ -3406,6 +3410,10 @@ if (!window.STEPSY_LAT) {
         row.deleted_reason = reason;
         ST.signups = (ST.signups || []).filter(function (y) { return y.id !== id; });
         ST.signupsDeleted = [row].concat(ST.signupsDeleted || []);
+        /* same as the leave half: the basket is up to date, so it must not fall back to the
+           loading placeholder when it is opened immediately after this delete */
+        ST.delLoaded = true;
+        ST.lvDelLoaded = true;
         closeModal();
         toast(t('del_signup_done'));
         render();
