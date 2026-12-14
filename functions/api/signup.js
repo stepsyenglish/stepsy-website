@@ -173,6 +173,11 @@ export async function onRequestPost(context) {
   // the hidden field the form already uses to spot bots: answer ok, store nothing
   if (body.company) return reply({ ok: true, skipped: true });
 
+  // consent is mandatory. The browser blocks the submit, but a direct call must be refused
+  // here too, so no account can be created without the person accepting the terms.
+  const agreed = body.agree === true || body.agree === 'true' || body.agree === 1 || body.agree === 'on';
+  if (!agreed) return reply({ ok: false, error: 'consent' }, 400);
+
   const name = String(body.name || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80);
   const email = String(body.email || '').trim().slice(0, 120);
   const rawWa = String(body.wa || '').trim().slice(0, 32);

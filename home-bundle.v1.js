@@ -474,7 +474,7 @@ function detectCountry(){
   detectCountry.p=(async()=>{try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2500);const r=await fetch('/api/country',{signal:ac.signal,cache:'no-store'});clearTimeout(tm);if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();const m=/\(([A-Z]{2})\)\s*$/.exec(String(j.country||''));if(m&&ccBy(m[1]))detIso=m[1]}}catch(e){}
     document.querySelectorAll('form.signup .ccb').forEach(b=>{if(!ccIso)b.innerHTML=ccButtonHTML()})})();
   return detectCountry.p}
-function formHTML(id){const f=F[lang];return `<form class="signup" data-f="${id}"><h3>${f.h}</h3><p class="sub">${f.sub}</p>
+function formHTML(id){const f=F[lang];return `<form class="signup" data-f="${id}" novalidate><h3>${f.h}</h3><p class="sub">${f.sub}</p>
 <div class="fld"><span class="pl-lbl">${f.pl}</span><div class="geo pl-pick" role="radiogroup" aria-label="${f.pl}"><button type="button" class="geo-b" role="radio" aria-checked="true" data-p="group">${f.plg}</button><button type="button" class="geo-b" role="radio" aria-checked="false" data-p="private">${f.plp}</button></div><input type="hidden" name="plan" value="group"></div>
 <div class="fld"><input name="name" required autocomplete="name" placeholder="${f.n}" aria-label="${f.n}"><small class="fe" data-e="name"></small></div>
 <div class="fld fld-wa"><div class="ph" dir="ltr"><button type="button" class="ccb" aria-haspopup="listbox" aria-expanded="false" aria-label="${f.ccl}">${ccButtonHTML()}</button><input name="wa" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="${f.w}" aria-label="${f.w}"></div><div class="ccp" hidden dir="${lang==='ar'?'rtl':'ltr'}"><input type="search" class="ccq" autocomplete="off" placeholder="${f.ccs}" aria-label="${f.ccs}"><ul role="listbox" class="ccl"></ul></div><small class="fe" data-e="wa"></small></div>
@@ -518,7 +518,7 @@ root.querySelectorAll('form.signup').forEach(fm=>{
   let country='',region='',city='';try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2500);const r=await fetch('/api/country',{signal:ac.signal,cache:'no-store'});clearTimeout(tm);if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();country=String(j.country||'').slice(0,60);region=String(j.region||'').slice(0,60);city=String(j.city||'').slice(0,60)}}catch(e){}
   let res=null;
   try{
-    const rq=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name,wa,cc:ph.cc.i,email:em,plan,promo,placement:placement?placement.text:'',lang,page:fm.dataset.f,country,region,city,test_level:(placement?(placement.cefr+' '+placement.num):null)})});
+    const rq=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name,wa,cc:ph.cc.i,email:em,plan,promo,placement:placement?placement.text:'',lang,page:fm.dataset.f,country,region,city,test_level:(placement?(placement.cefr+' '+placement.num):null),agree:true})});
     res=await rq.json();
   }catch(e){res=null}
   if(res&&res.ok){
