@@ -1,0 +1,6 @@
+/* The portal bar carries the logo, EN, the theme switch, sign-out and the menu. At 360 the
+   sign-out label runs under the logo (measured: logo 135-228, sign-out 202-298, 26px of overlap).
+   The drawer already has a خروج row, so on a phone the label goes and the drawer keeps the action. */
+@media (max-width:430px){
+  header .hb-right #navLogout{display:none!important}
+}
