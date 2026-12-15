@@ -295,7 +295,7 @@ if (!window.STEPSY_LAT) {
       students_sub: '{n} students enrolled', add_student: 'Add student', search_students: 'Search by name, email or ID…',
       f_group: 'All groups', f_course: 'All courses', course: 'Course', level_in_course: 'Level in course', f_level: 'All levels', f_pay: 'All payment states',
       th_student: 'Student', th_group: 'Group', th_level: 'Level', th_progress: 'Progress', th_pay: 'Last payment',
-      paid: 'Paid', partial: 'Partial', due: 'Behind', none_pay: 'No payment',
+      paid: 'Paid', partial: 'Partial', due: 'Overdue', none_pay: 'No payment',
       empty_students: 'No student matches this filter', empty_students_sub: 'Clear the filter or search another name.',
       no_students: 'No students yet', no_students_sub: 'The first student you add shows up here.',
       panel_student: 'Student file', basics: 'Details', group_level: 'Group and level',
@@ -361,7 +361,7 @@ if (!window.STEPSY_LAT) {
 
       money_sub: 'Collections, receipts and teacher pay', tab_payments: 'Student payments', tab_payroll: 'Teacher pay', tab_receipts: 'Receipts',
       receipts_none: 'No receipts uploaded yet', receipts_none_sub: 'When a student uploads a transfer receipt, or you add one on a payment row, it shows here.', receipts_sub: 'The receipt used to pay, next to its payment status',
-      pay_paid: 'Collected', pay_partial: 'Partial', pay_due: 'Behind', pay_unpaid: 'Unpaid', pay_wait: 'Receipts to confirm',
+      pay_paid: 'Collected', pay_partial: 'Partial', pay_due: 'Overdue', pay_unpaid: 'Unpaid', pay_wait: 'Receipts to confirm',
       pay_due_now: 'Due now', pay_due_next: 'Upcoming', pay_due_note: 'Due now = the date is today or past, Upcoming = the date is still ahead',
       th_period: 'Month', th_method: 'Method', th_due: 'Due', th_paid_on: 'Paid on',
       confirm_pay: 'Confirm payment', open_receipt: 'Receipt', upload_receipt: 'Add receipt', replace_receipt: 'Replace receipt', receipt_saved: 'Receipt saved', receipt_big: 'File is larger than 5 MB', receipt_type: 'Upload a JPG, PNG or PDF', remind: 'WhatsApp reminder', record_pay: 'Record payment',
