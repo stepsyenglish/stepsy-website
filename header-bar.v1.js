@@ -421,7 +421,9 @@
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
-      if (t.closest('#mnBtn')) { e.stopPropagation(); return; }
+      /* the button's own listener toggles; a capture listener here would stop the click
+         before it ever reached the button, which is exactly how one tap did nothing */
+      if (t.closest('#mnBtn')) return;
       if (t.closest('#mnScrim, #mnClose')) {
         e.stopPropagation();
         setOpen(false);
