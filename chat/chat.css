@@ -145,3 +145,10 @@ button{font:inherit}
 .rule-note .en{color:var(--muted);font-size:.78rem}
 html:not(.theme-light) .rule-note{background:rgba(143,162,255,.10);color:#DFE7FF}
 html:not(.theme-light) .rule-note b{color:var(--brand-2)}
+
+/* admin oversight notice — sits under the availability note, approved wording */
+.rule-note--oversight{margin-top:-4px;border-top:0;border-start-start-radius:0;border-start-end-radius:0}
+.rule-note--oversight b{color:var(--text);font-size:.82rem;line-height:1.5}
+.rule-note--oversight .en{font-size:.76rem;line-height:1.45}
+html:not(.theme-light) .rule-note--oversight{background:rgba(255,255,255,.04)}
+html:not(.theme-light) .rule-note--oversight b{color:#EAF0FF}
