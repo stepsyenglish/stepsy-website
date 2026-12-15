@@ -189,7 +189,8 @@
       err.hidden = false; err.textContent = 'تعذّر قراءة السجل: ' + (e && e.message ? e.message : e);
     });
   }
-  if (document.readyState !== 'loading') loadLog(); else document.addEventListener('DOMContentLoaded', loadLog);
+  try { loadLog(); } catch (e) {}
+  window.addEventListener('load', function () { try { loadLog(); } catch (e) {} });
 
   boot();
 
