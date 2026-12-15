@@ -607,7 +607,7 @@ function onScroll(){const y=scrollY,p=Math.min(1,y/520);
     if(op!==lastHeroOp){lastHeroOp=op;hero.style.opacity=op}
   }
   const nav=Math.min(1,Math.max(0,(y-200)/200));
-  if(nav!==lastNav){lastNav=nav;document.documentElement.style.setProperty('--navlogo',nav.toFixed(2))}
+  if(nav!==lastNav){lastNav=nav;document.documentElement.style.setProperty('--navlogo',nav.toFixed(2));document.documentElement.classList.toggle('nav-logo-visible',nav.toFixed(2)!=='0.00')}
   paintBB(y);
   tick=false}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
