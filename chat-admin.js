@@ -12,7 +12,7 @@
   var KEY = window.STEPSY_CHAT_ANON_KEY || '';
   var DEMO = /[?&]demo=1\b/.test(location.search);
   var el = function (id) { return document.getElementById(id); };
-  var S = { rows: [], enabled: true, q: '', t: null };
+  var S = { rows: [], threads: [], enabled: true, q: '', t: null };
 
   /* ---------- session ---------- */
   function session() {
@@ -107,6 +107,35 @@
       : 'الشات مقفول: أي قراءة أو إرسال هيرجع مرفوض.';
   }
 
+  function renderThreads() {
+    var ul = el('caThreads');
+    if (!ul) return;
+    if (!S.threads.length) {
+      ul.innerHTML = '<li class="ca-thread-empty">مفيش محادثات على السيرفر لسه.</li>';
+      return;
+    }
+    ul.innerHTML = S.threads.map(function (th) {
+      return '<li class="ca-thread-row">' +
+        '<span class="ca-thread-kind">' + esc(KIND[th.kind] || th.kind || '') + '</span>' +
+        '<span class="ca-thread-meta">' + (th.participants || 0) + ' مشارك · ' + fmt(th.last_message_at) + '</span>' +
+        '<button class="ca-open" type="button" data-do="open" data-id="' + esc(th.id) + '">فتح للمراجعة</button>' +
+        '</li>';
+    }).join('');
+  }
+  function openThread(id) {
+    if (DEMO) { toast('فتح المراجعة بيشتغل على البيانات الحقيقية بس'); return; }
+    rpc('chat_oversight_open', { p_thread: id }).then(function (ok) {
+      if (ok !== true) { fail('فتح المراجعة مرفوض: مش عندك صلاحية المراجعة.'); return; }
+      return rpc('chat_thread_read', { p_thread: id, p_mode: 'oversight', p_reason: 'admin review' }).then(function (rows) {
+        var msgs = (rows || []).filter(function (m) { return m && m.id; }).map(function (m) {
+          return { id: m.id, body: m.body, who: '', role: '', thread: '', peer: '', at: m.created_at };
+        });
+        S.rows = msgs; view();
+        toast('اتسجل فتح المراجعة واتعرضت الرسايل');
+      });
+    }).catch(function (e) { fail('فتح المراجعة فشل: ' + (e && e.message ? e.message : e)); });
+  }
+
   /* ---------- actions ---------- */
   function del(id) {
     var row = S.rows.filter(function (r) { return r.id === id; })[0];
@@ -138,7 +167,7 @@
     }
     rpc('chat_admin_feed', {}).then(function (r) {
       var rows = (r && r.rows) || (Array.isArray(r) ? r : []);
-      S.rows = rows; setSwitch(r && r.enabled !== false); view();
+      S.rows = rows; S.threads = (r && r.threads) || []; setSwitch(r && r.enabled !== false); view(); renderThreads();
     }, function (e) {
       fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + e.message +
         '\nللمعاينة: افتح الصفحة بـ ?demo=1.');
@@ -146,6 +175,8 @@
     });
   }
   document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-do="open"]');
+    if (o) { openThread(o.getAttribute('data-id')); return; }
     if (e.target.closest('#caToggle')) { toggle(); return; }
     if (e.target.closest('#caTheme')) {
       var light = document.documentElement.classList.toggle('theme-light');

@@ -6,7 +6,7 @@
 <title>إدارة الشات — STEPSY</title>
 <link rel="stylesheet" href="/chat/chat.css?v=872c65cb">
 <link rel="stylesheet" href="/chat/skin.css?v=69c3d4a2">
-<link rel="stylesheet" href="./chat-admin.css?v=ec00305e">
+<link rel="stylesheet" href="./chat-admin.css?v=a5f7acc9">
 <script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
 </head>
 <body>
@@ -41,6 +41,12 @@
     </button>
   </section>
 
+  <section class="ca-threads" id="caThreadsSec">
+    <h2>المحادثات</h2>
+    <p class="ca-threads-note">افتح المحادثة للمراجعة، والفتح بيتسجل في سجل المراجعة باسم «مراجعة إدارية».</p>
+    <ul class="ca-thread-list" id="caThreads" aria-live="polite"></ul>
+  </section>
+
   <div class="ca-tools">
     <input id="caQ" type="search" placeholder="دوّر في الرسايل…" aria-label="بحث">
     <span class="ca-count" id="caCount"></span>
@@ -60,6 +66,6 @@
   <div class="ca-toast" id="caToast" hidden role="status"></div>
 </main>
 <script>window.STEPSY_CHAT_ANON_KEY='sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';</script>
-<script src="./chat-admin.js?v=b31e8534"></script>
+<script src="./chat-admin.js?v=970f2a12"></script>
 </body>
 </html>

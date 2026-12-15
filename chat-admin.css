@@ -58,3 +58,16 @@ html:not(.theme-light) .ca-toast{background:#EEF1FA;color:#0b1020}
 .ca-log-row.denied em{color:#ff8f84;font-style:normal;font-weight:700}
 .ca-log-empty{color:var(--muted);font-size:.8rem;padding:8px 2px}
 html.theme-light .ca-log-row{background:#F7F9FE}
+
+/* conversations, each with an explicit open-for-review action */
+.ca-threads{margin:18px 0 6px;padding:14px;border:1px solid var(--line);border-radius:14px}
+.ca-threads h2{margin:0 0 4px;font-size:.95rem}
+.ca-threads-note{margin:0 0 10px;color:var(--muted);font-size:.76rem;line-height:1.55}
+.ca-thread-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ca-thread-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.ca-thread-kind{font-weight:700;font-size:.85rem}
+.ca-thread-meta{color:var(--muted);font-size:.75rem;margin-inline-end:auto}
+.ca-open{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:.8rem;cursor:pointer;min-height:40px}
+.ca-open:hover{border-color:var(--brand-2)}
+.ca-thread-empty{color:var(--muted);font-size:.8rem}
+html.theme-light .ca-thread-row{background:#F7F9FE}
