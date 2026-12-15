@@ -10,7 +10,8 @@
   var REF = 'gragwxrldlovyncaawye';
   var API = 'https://' + REF + '.supabase.co';
   var KEY = window.STEPSY_CHAT_ANON_KEY || '';
-  var DEMO = /[?&]demo=1\b/.test(location.search);
+  /* the demo screen is for preview hosts only: on the live domain the page always reads real data */
+  var DEMO = /[?&]demo=1\b/.test(location.search) && /(^|\.)pages\.dev$/.test(location.hostname);
   var el = function (id) { return document.getElementById(id); };
   var S = { rows: [], threads: [], enabled: true, manager: false, q: '', t: null };
 
