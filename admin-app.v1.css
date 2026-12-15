@@ -217,6 +217,8 @@ html.theme-light .ad-mcard { background: #F7F9FF; }
 .ad-mcard-top .ad-spacer { margin-inline-start: auto; }
 .ad-mcard-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .ad-mcard .ad-kv { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--mute); }
+/* a label and its number must never touch: without a gap the strip read "Nothing due9" */
+.ad-row .ad-kv, .ad-kv.inline { display: inline-flex; align-items: baseline; gap: 6px; }
 .ad-mcard .ad-kv b { color: var(--ink); font-weight: 700; }
 
 /* ---------- tags ---------- */

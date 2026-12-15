@@ -2035,7 +2035,7 @@ if (!window.STEPSY_LAT) {
       var n = ST.students.filter(function (s) { return s.group_id === g.id && s.active !== false; }).length;
       return '<button class="ad-gcard" type="button" data-do="group-open" data-id="' + esc(g.id) + '">' +
         '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + kindTag(g) + tag(g.level || '—', 'info') + '</div>' +
-        '<span class="ad-m">' + esc(teacherName(g.teacher_id) || t('none')) + ' · ' + esc(t('g_students', { n: n })) + '</span>' +
+        '<span class="ad-m">' + (teacherName(g.teacher_id) ? esc(teacherName(g.teacher_id)) + ' · ' : '') + esc(n === 0 ? ht('مفيش طلاب', 'No students yet') : (n === 1 ? ht('طالب واحد', '1 student') : t('g_students', { n: n }))) + '</span>' +
         '<span class="ad-m">' + esc(groupWhen(g) || schedText(g.schedule) || '—') + '</span>' +
         (g.join_url ? '<span class="ad-tag ok" style="align-self:flex-start">' + esc(t('g_link')) + '</span>' : '') +
         '</button>';
