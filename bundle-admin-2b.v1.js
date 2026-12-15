@@ -1575,7 +1575,25 @@ if (!window.STEPSY_LAT) {
       'announcement.create': ar ? 'نشر إعلان' : 'posted an announcement',
       'role.update': ar ? 'عدّل صلاحيات' : 'changed permissions',
       'teacher.rate': ar ? 'قيّم مدرس' : 'rated a teacher',
-      'admin_pay_set': ar ? 'ظبط دفع المدرس' : "set a teacher's pay"
+      'admin_pay_set': ar ? 'ظبط دفع المدرس' : "set a teacher's pay",
+      /* the keys the audit table really holds: without these the report printed the raw key */
+      'update': ar ? 'عدّل سجل' : 'edited a record',
+      'insert': ar ? 'أضاف سجل' : 'added a record',
+      'delete': ar ? 'حذف سجل' : 'deleted a record',
+      'admin_role_changed': ar ? 'غيّر دور إداري' : 'changed an admin role',
+      'signup_delete': ar ? 'حذف طلب تسجيل' : 'deleted a sign-up',
+      'signup_restored': ar ? 'رجّع طلب تسجيل' : 'restored a sign-up',
+      'signup_converted': ar ? 'حوّل طلب تسجيل لحساب' : 'converted a sign-up to an account',
+      'submission_delete': ar ? 'حذف تسليم' : 'deleted a submission',
+      'account_created': ar ? 'أنشأ حساب' : 'created an account',
+      'account_active_changed': ar ? 'غيّر حالة حساب' : 'changed an account status',
+      'stale_roles_pruned': ar ? 'شال أدوار قديمة' : 'pruned stale roles',
+      'password_set': ar ? 'ظبط باسورد' : 'set a password',
+      'password_set_refused': ar ? 'محاولة ظبط باسورد مرفوضة' : 'password set refused',
+      'session_status_change': ar ? 'غيّر حالة حصة' : 'changed a session status',
+      'session_counted': ar ? 'احتسب حصة' : 'counted a session',
+      'price_set': ar ? 'حدّد سعر' : 'set a price',
+      'grade_unset': ar ? 'شال درجة' : 'cleared a grade'
     };
     var k = String((a && a.action) || '');
     if (m[k]) return m[k];
@@ -1584,7 +1602,10 @@ if (!window.STEPSY_LAT) {
     if (p[0] === 'perm_revoked') return ar ? ('سحب ' + p.slice(2).join(':') + ' من ' + p[1]) : ('revoked ' + p.slice(2).join(':') + ' from ' + p[1]);
     if (p[0] === 'role_added') return ar ? ('أضاف دور ' + p[1]) : ('added the role ' + p[1]);
     if (p[0] === 'teacher_rated') return ar ? ('قيّم مدرس ' + p.slice(1).join(':')) : ('rated a teacher ' + p.slice(1).join(':'));
-    return k || '';
+    if (p[0] === 'user_perm_granted') return ar ? ('منح صلاحية ' + p.slice(1).join(':') + ' لحساب') : ('granted ' + p.slice(1).join(':') + ' to an account');
+    if (p[0] === 'user_perm_revoked') return ar ? ('سحب صلاحية ' + p.slice(1).join(':') + ' من حساب') : ('revoked ' + p.slice(1).join(':') + ' from an account');
+    /* an action this build does not know yet: still never the bare key on screen */
+    return (ar ? 'إجراء تاني' : 'another action') + (k ? ' · ' + k : '');
   }
 
   /* ---------------- students ---------------- */
