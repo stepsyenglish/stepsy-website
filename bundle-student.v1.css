@@ -1911,6 +1911,15 @@ html.theme-light .sx-btn.sec { background: #fff; }
 .sx-card .sx-k { font-size: 12px; color: var(--mute); font-weight: 600; }
 .sx-card b { font-size: 17px; font-weight: 700; line-height: 1.4; word-break: break-word; }
 .sx-card small { font-size: 12px; color: var(--mute); }
+/* Give the long next-session label room to wrap without changing its words or time format. */
+@media (min-width: 360px) and (max-width: 520px) {
+  html[lang="en"] .sx-home-grid .sx-cards { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  html[lang="en"] .sx-home-grid .sx-card[data-go="sched"] { padding-inline: 10px; }
+  html[lang="en"] .sx-home-grid .sx-card[data-go="sched"] > b { font-size: 15px; text-wrap: balance; }
+}
+@media (min-width: 360px) and (max-width: 379px) {
+  html[lang="en"] .sx-home-grid .sx-cards { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
 .sx-bar { display: block; width: 100%; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .13); overflow: hidden; margin: 5px 0 2px; }
 .sx-bar i { display: block; height: 100%; background: var(--glow); border-radius: 99px; }
 html.theme-light .sx-bar { background: rgba(17, 24, 39, .1); }
