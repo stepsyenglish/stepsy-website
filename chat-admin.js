@@ -178,10 +178,10 @@
   function boot() {
     if (DEMO) {
       el('caDemo').hidden = false;
-      var d = demo(); S.rows = d.rows; setSwitch(d.enabled); view(); return;
+      var d = demo(); S.rows = d.rows; S.manager = true; setSwitch(d.enabled); view(); renderThreads(); return;
     }
     rpc('chat_admin_feed', {}).then(function (r) {
-      var rows = (r && r.rows) || (Array.isArray(r) ? r : []);
+      var rows = (r && r.messages) || (r && r.rows) || (Array.isArray(r) ? r : []);
       S.rows = rows; S.threads = (r && r.threads) || []; S.manager = DEMO ? true : !!(r && r.manager); setSwitch(r && r.enabled !== false); view(); renderThreads();
     }, function (e) {
       fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + e.message +
