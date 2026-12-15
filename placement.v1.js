@@ -20,19 +20,25 @@
   /* The number that is stored and sent to the database stays 1-12. What the student reads is
      the course and their position inside it: levels 1-9 are the Basic Course, 10-12 are
      Advanced Conversation, each renumbered from 1. */
+  /* one course of twelve levels: 1-9 basic, 10-12 Advanced Conversation. A level is always said
+     "X من ١٢", never out of nine, and it is named as well as numbered. */
+  var LEVEL_AR = { 1:'التأسيس', 2:'التواصل اليومي', 3:'التعبير عن نفسك', 4:'الثقة', 5:'الطلاقة',
+                   6:'الإقناع', 7:'الطلاقة المتقدمة', 8:'الاحتراف', 9:'الإتقان',
+                   10:'محادثة متقدمة ١', 11:'محادثة متقدمة ٢', 12:'محادثة متقدمة ٣' };
+  function levelName(level) { return LEVEL_AR[clamp(level)] || ''; }
   function courseOf(level) {
-    if (level >= ADV_FROM) return { name:'Advanced Conversation', short:'Adv', pos:level - 9, of:3 };
-    return { name:'Basic Course', short:'Basic', pos:level, of:9 };
+    if (level >= ADV_FROM) return { name:'Advanced Conversation', short:'Adv', pos:level, of:12 };
+    return { name:'Basic Course', short:'Basic', pos:level, of:12 };
   }
   function levelLabel(level) {
     var c = courseOf(level);
-    return c.name + ' · المستوى ' + ar(c.pos) + ' من ' + ar(c.of);
+    return c.name + ' · المستوى ' + ar(c.pos) + ' من ' + ar(c.of) + ' · ' + levelName(level);
   }
 
   /* one bold line, the only number on the result header: course name + level out of nine */
   function levelLine(level) {
     var c = courseOf(level);
-    return 'ترشيحك لكورس STEPSY: ' + c.name + ' · المستوى <em>' + ar(c.pos) + '</em> من <em>' + ar(c.of) + '</em>';
+    return 'ترشيحك لكورس STEPSY: ' + c.name + ' · المستوى <em>' + ar(c.pos) + '</em> من <em>' + ar(c.of) + '</em> · ' + levelName(level);
   }
   var SKILL_AR = { gv:'قواعد ومفردات', rd:'قراءة', ls:'استماع', wr:'كتابة' };
   function skillTag(level, base) {
