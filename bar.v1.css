@@ -16,7 +16,11 @@
 
 /* ---------- 1. the bar box ---------- */
 header.nav{position:fixed!important;top:12px!important;left:0!important;right:0!important;z-index:1000!important;display:flex!important;justify-content:center!important;padding:0 12px!important;margin:0!important;background:none!important;pointer-events:none}
-header.nav .nav-in{
+@media(max-width:520px){header.nav{padding:0 10px!important}}
+
+/* :not(.hb-raw) is only there to outrank the older per-page bar rules that set a fit-content
+   width or a 44px minimum on the controls; the class is never added to a page. */
+html body:not(.hb-raw) header.nav .nav-in{
   display:grid!important;
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
   align-items:center!important;
@@ -26,6 +30,7 @@ header.nav .nav-in{
   max-width:1060px!important;
   box-sizing:border-box!important;
   margin:0!important;
+  margin-inline:0!important;
   padding:7px 8px 7px 14px!important;
   border-radius:999px!important;
   border:1px solid rgba(255,255,255,.14)!important;
@@ -34,7 +39,7 @@ header.nav .nav-in{
   -webkit-backdrop-filter:blur(14px);
   pointer-events:auto;
 }
-html.theme-light header.nav .nav-in{background:rgba(255,255,255,.92)!important;border-color:rgba(17,24,39,.12)!important}
+html.theme-light body:not(.hb-raw) header.nav .nav-in{background:rgba(255,255,255,.92)!important;border-color:rgba(17,24,39,.12)!important}
 
 /* the two side columns are equal, so the wordmark sits on the bar's centre line everywhere */
 header.nav .nav-in>.hb-left{grid-column:1!important;grid-row:1!important;justify-self:start!important;display:flex!important;align-items:center!important;gap:8px!important;direction:ltr!important;min-width:0}
@@ -48,14 +53,14 @@ header.nav .nav-in>.nav-end:empty{display:none!important}
 
 /* ---------- 2. the controls ---------- */
 /* the language pill and the light/dark switch share one box: 44 wide, 38 tall */
-html body header.nav .nav-in .hb-btn,
-html body header.nav .nav-in #lang,
-html body header.nav .nav-in #hbLang,
-html body header.nav .nav-in #themeBtn,
-html body header.nav .nav-in #themeToggle{
+html body:not(.hb-raw) header.nav .nav-in .hb-btn,
+html body:not(.hb-raw) header.nav .nav-in #lang,
+html body:not(.hb-raw) header.nav .nav-in #hbLang,
+html body:not(.hb-raw) header.nav .nav-in #themeBtn,
+html body:not(.hb-raw) header.nav .nav-in #themeToggle{
   appearance:none!important;-webkit-appearance:none!important;
   box-sizing:border-box!important;
-  height:38px!important;min-width:44px!important;
+  height:38px!important;min-height:38px!important;min-width:44px!important;
   width:auto!important;
   padding:0 12px!important;
   border-radius:999px!important;
@@ -66,25 +71,20 @@ html body header.nav .nav-in #themeToggle{
   display:inline-grid!important;place-items:center!important;
   cursor:pointer;flex:0 0 auto;
 }
-html body header.nav .nav-in #themeBtn,
-html body header.nav .nav-in #themeToggle{width:44px!important;padding:0!important;font-weight:400!important}
-html body.theme-light header.nav .nav-in .hb-btn,
-html body.theme-light header.nav .nav-in #lang,
-html body.theme-light header.nav .nav-in #hbLang,
-html body.theme-light header.nav .nav-in #themeBtn,
-html body.theme-light header.nav .nav-in #themeToggle{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
-html.theme-light body header.nav .nav-in .hb-btn,
-html.theme-light body header.nav .nav-in #lang,
-html.theme-light body header.nav .nav-in #hbLang,
-html.theme-light body header.nav .nav-in #themeBtn,
-html.theme-light body header.nav .nav-in #themeToggle{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
+html body:not(.hb-raw) header.nav .nav-in #themeBtn,
+html body:not(.hb-raw) header.nav .nav-in #themeToggle{width:44px!important;padding:0!important;font-weight:400!important}
+html.theme-light body:not(.hb-raw) header.nav .nav-in .hb-btn,
+html.theme-light body:not(.hb-raw) header.nav .nav-in #lang,
+html.theme-light body:not(.hb-raw) header.nav .nav-in #hbLang,
+html.theme-light body:not(.hb-raw) header.nav .nav-in #themeBtn,
+html.theme-light body:not(.hb-raw) header.nav .nav-in #themeToggle{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
 
 /* the page's action: the log in pill is filled, log out keeps its outline */
-html body header.nav .nav-in .hb-login,
-html body header.nav .nav-in a.nav-login{
+html body:not(.hb-raw) header.nav .nav-in .hb-login,
+html body:not(.hb-raw) header.nav .nav-in a.nav-login{
   display:inline-grid!important;place-items:center!important;
   box-sizing:border-box!important;
-  height:38px!important;
+  height:38px!important;min-height:38px!important;
   padding:0 12px!important;
   border-radius:999px!important;
   border:1px solid transparent!important;
@@ -93,10 +93,10 @@ html body header.nav .nav-in a.nav-login{
   font-family:inherit!important;font-size:13px!important;font-weight:800!important;line-height:1!important;
   text-decoration:none!important;flex:0 0 auto;
 }
-html body header.nav .nav-in #navLogout{
+html body:not(.hb-raw) header.nav .nav-in #navLogout{
   display:inline-grid!important;place-items:center!important;
   box-sizing:border-box!important;
-  height:38px!important;
+  height:38px!important;min-height:38px!important;
   padding:0 14px!important;
   border-radius:999px!important;
   border:1px solid rgba(255,255,255,.24)!important;
@@ -105,13 +105,13 @@ html body header.nav .nav-in #navLogout{
   font-family:inherit!important;font-size:13px!important;font-weight:700!important;line-height:1!important;
   flex:0 0 auto;
 }
-html.theme-light body header.nav .nav-in #navLogout{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
+html.theme-light body:not(.hb-raw) header.nav .nav-in #navLogout{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
 @media(min-width:641px){
-  html body header.nav .nav-in .hb-login,html body header.nav .nav-in a.nav-login{padding:0 16px!important}
+  html body:not(.hb-raw) header.nav .nav-in .hb-login,html body:not(.hb-raw) header.nav .nav-in a.nav-login{padding:0 16px!important}
 }
 
 /* the menu button keeps its full 44px touch target */
-html body header.nav .nav-in #mnBtn{
+html body:not(.hb-raw) header.nav .nav-in #mnBtn{
   width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   display:grid!important;place-items:center!important;
   padding:0!important;
@@ -121,7 +121,7 @@ html body header.nav .nav-in #mnBtn{
   color:#e9ecf5!important;
   cursor:pointer;
 }
-html.theme-light body header.nav .nav-in #mnBtn{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
+html.theme-light body:not(.hb-raw) header.nav .nav-in #mnBtn{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
 .mn-btn .hb-ico{position:relative;display:grid;place-items:center;width:20px;height:20px}
 .mn-btn .hb-ico svg{grid-area:1/1;transition:opacity .2s cubic-bezier(0,0,.2,1),transform .24s cubic-bezier(.2,.8,.2,1)}
 .mn-btn .hb-ico .hb-x{opacity:0;transform:rotate(-45deg) scale(.65)}
@@ -129,7 +129,7 @@ body.mn-open .mn-btn .hb-ico .hb-menu{opacity:0;transform:rotate(45deg) scale(.6
 body.mn-open .mn-btn .hb-ico .hb-x{opacity:1;transform:none}
 
 /* ---------- 3. the wordmark ---------- */
-header.nav .nav-in>.brand{
+html body:not(.hb-raw) header.nav .nav-in>.brand{
   grid-column:2!important;grid-row:1!important;justify-self:center!important;
   position:static!important;left:auto!important;right:auto!important;top:auto!important;
   margin:0!important;translate:none!important;transform:none!important;
@@ -137,12 +137,18 @@ header.nav .nav-in>.brand{
   display:flex!important;align-items:center!important;
   color:#0b1020!important;
 }
-html:not(.theme-light) header.nav .nav-in>.brand{color:#ffffff!important}
+html:not(.theme-light) body:not(.hb-raw) header.nav .nav-in>.brand{color:#ffffff!important}
 header.nav .nav-in>.brand,header.nav .nav-in>.brand *{opacity:1!important}
 header.nav .nav-in>.brand *{animation:none!important}
-header.nav .nav-in>.brand svg,header.nav .nav-in>.brand img{height:22px!important;width:auto!important;max-width:44vw!important;display:block}
+html body:not(.hb-raw) header.nav .nav-in>.brand svg,
+html body:not(.hb-raw) header.nav .nav-in>.brand img,
+html body:not(.hb-raw) header.nav .nav-in a.brand>svg,
+html body:not(.hb-raw) header.nav .nav-in a.brand>img{height:22px!important;width:auto!important;max-width:44vw!important;display:block}
 @media(max-width:520px){
-  header.nav .nav-in>.brand svg,header.nav .nav-in>.brand img{height:19px!important}
+  html body:not(.hb-raw) header.nav .nav-in>.brand svg,
+  html body:not(.hb-raw) header.nav .nav-in>.brand img,
+  html body:not(.hb-raw) header.nav .nav-in a.brand>svg,
+  html body:not(.hb-raw) header.nav .nav-in a.brand>img{height:19px!important}
   header.nav .nav-in>.hb-right{gap:4px!important}
 }
 
