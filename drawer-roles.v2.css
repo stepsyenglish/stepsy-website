@@ -45,8 +45,8 @@ html.theme-light .mn-drawer .mn-links>a{
 
 /* each role carries its own accent, on the whole card */
 .mn-drawer .mn-links>a.dr-student{--dr:#3f6bff;--dr-soft:rgba(63,107,255,.16)}
-.mn-drawer .mn-links>a.dr-teacher{--dr:#18b98a;--dr-soft:rgba(24,185,138,.16)}
-.mn-drawer .mn-links>a.dr-admin{--dr:#a06bff;--dr-soft:rgba(160,107,255,.16)}
+.mn-drawer .mn-links>a.dr-teacher{--dr:#a06bff;--dr-soft:rgba(160,107,255,.16)}
+.mn-drawer .mn-links>a.dr-admin{--dr:#18b98a;--dr-soft:rgba(24,185,138,.16)}
 
 /* the drawer's own stagger, kept short so the last row is in place in ~300ms */
 .mn-drawer .mn-links>a{transition-delay:0ms!important}
