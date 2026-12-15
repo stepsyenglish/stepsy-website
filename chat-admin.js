@@ -12,7 +12,7 @@
   var KEY = window.STEPSY_CHAT_ANON_KEY || '';
   var DEMO = /[?&]demo=1\b/.test(location.search);
   var el = function (id) { return document.getElementById(id); };
-  var S = { rows: [], threads: [], enabled: true, q: '', t: null };
+  var S = { rows: [], threads: [], enabled: true, manager: false, q: '', t: null };
 
   /* ---------- session ---------- */
   function session() {
@@ -83,6 +83,7 @@
         '<div class="ca-body"><p>' + esc(r.body) + '</p>' +
         '<div class="meta"><span class="ca-tag">' + esc(KIND[r.thread] || r.thread || '') + '</span>' +
         '<span>' + esc(r.peer || '') + '</span><span>' + fmt(r.at) + '</span></div></div>' +
+        (S.manager ? '<button class="ca-del" type="button" data-do="del" data-id="' + esc(r.id) + '">حذف</button>' : '') +
         '</li>';
     }).join('');
   }
@@ -121,6 +122,20 @@
         '<button class="ca-open" type="button" data-do="open" data-id="' + esc(th.id) + '">فتح للمراجعة</button>' +
         '</li>';
     }).join('');
+  }
+  function delMsg(id) {
+    if (DEMO) { S.rows = S.rows.filter(function (r) { return r.id !== id; }); view(); toast('الرسالة اتشالت (تجريبي)'); return; }
+    if (!S.manager) { fail('حذف الرسالة للمدير بس.'); return; }
+    if (!confirm('تحذف الرسالة دي؟ بتتشال من العرض وبتتسجل في سجل المراجعة.')) return;
+    rpc('chat_admin_delete_message', { p_id: id }).then(function (res) {
+      var st = res && res.status;
+      if (st === 'ok' || st === 'already_deleted') {
+        S.rows = S.rows.filter(function (r) { return r.id !== id; });
+        view(); toast(st === 'ok' ? 'الرسالة اتشالت واتسجلت' : 'الرسالة كانت محذوفة');
+      } else {
+        fail('الحذف مرفوض: ' + (res && res.code ? res.code : 'غير مصرّح'));
+      }
+    }).catch(function (e) { fail('الحذف فشل: ' + (e && e.message ? e.message : e)); });
   }
   function openThread(id) {
     if (DEMO) { toast('فتح المراجعة بيشتغل على البيانات الحقيقية بس'); return; }
@@ -167,7 +182,7 @@
     }
     rpc('chat_admin_feed', {}).then(function (r) {
       var rows = (r && r.rows) || (Array.isArray(r) ? r : []);
-      S.rows = rows; S.threads = (r && r.threads) || []; setSwitch(r && r.enabled !== false); view(); renderThreads();
+      S.rows = rows; S.threads = (r && r.threads) || []; S.manager = !!(r && r.manager); setSwitch(r && r.enabled !== false); view(); renderThreads();
     }, function (e) {
       fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + e.message +
         '\nللمعاينة: افتح الصفحة بـ ?demo=1.');
@@ -177,6 +192,8 @@
   document.addEventListener('click', function (e) {
     var o = e.target.closest('[data-do="open"]');
     if (o) { openThread(o.getAttribute('data-id')); return; }
+    var d = e.target.closest('[data-do="del"]');
+    if (d) { delMsg(d.getAttribute('data-id')); return; }
     if (e.target.closest('#caToggle')) { toggle(); return; }
     if (e.target.closest('#caTheme')) {
       var light = document.documentElement.classList.toggle('theme-light');
