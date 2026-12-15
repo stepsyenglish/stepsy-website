@@ -361,6 +361,15 @@ html.theme-light .btn{background:linear-gradient(135deg,#2f4fd8,#6b46f0);color:#
 html.theme-light .btn:hover{background:linear-gradient(135deg,#2a47c6,#5f3ce0)}
 html.theme-light .btn.ghost{background:#fff;color:#111827;border:1px solid rgba(17,24,39,.18)}
 html.theme-light .btn.ghost:hover{background:#F1F4FC;color:#111827}
+/* the WhatsApp button on the result screen: same shape and weight as the page's buttons, with the
+   WhatsApp green only as a tint so it still reads as part of the page */
+.btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;
+  background:rgba(37,211,102,.14);color:#EAFBF1!important;border:1.5px solid rgba(37,211,102,.55);
+  border-radius:999px;padding:13px 22px;font:inherit;font-weight:700;text-decoration:none;min-height:46px}
+.btn.wa svg{color:#25D366;flex:0 0 auto}
+.btn.wa:hover{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.8)}
+html.theme-light .btn.wa{background:#EAFBF1;color:#0B3B24!important;border-color:rgba(37,211,102,.6)}
+html.theme-light .btn.wa:hover{background:#DDF7E8}
 html.theme-light .btn[disabled],html.theme-light .btn:disabled{background:#EEF1FA;color:#6B7280;border-color:rgba(17,24,39,.14);opacity:1}
 /* the sound-check button carries an inline transparent background, so it needs the weight */
 html.theme-light #sndchk{background:#EEF1FA!important;color:#1B2340!important;border-color:rgba(17,24,39,.14)!important}

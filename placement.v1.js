@@ -43,6 +43,19 @@
   }
   var PLAYS = 2;          /* listens per clip */
 
+  /* the result screen's WhatsApp button. The student's level travels in the prefilled message so
+     nobody has to type it. WA_NUM is the STEPSY business number in international form, digits
+     only, no plus; while it is empty the button falls back to the business short link the rest of
+     the site uses, which cannot carry a prefilled message. */
+  var WA_NUM = '';
+  var WA_SHORT = 'https://wa.me/message/Z7FOYX2NVGAII1';
+  function waHref(level) {
+    if (!WA_NUM) return WA_SHORT;
+    var msg = 'أهلاً STEPSY، عملت اختبار تحديد المستوى وطلع ترشيحي: ' + levelLabel(level) +
+              '. عايز أعرف المواعيد والتفاصيل.';
+    return 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg);
+  }
+
   var S = null;
 
   function clamp(n){ return Math.max(1, Math.min(12, n)); }
@@ -912,6 +925,10 @@
          '<p class="lead">النتيجة دي مش محفوظة لحد ما تعمل حساب. سيب بياناتك والنتيجة بتتربط بالحساب على طول.</p>' +
          '<div class="note">النتيجة محفوظة على الجهاز ده كمان — تقدر ترجع تشوفها من صفحة البداية أو من لينك النتيجة.</div>' +
          '<div class="sx-signup" id="sxform"></div>' +
+         '<a class="btn wa" id="waBtn" href="' + waHref(finalBand) + '" target="_blank" rel="noopener">' +
+         '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
+         '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.1.2-.3.2-.6.1-.3-.1-1.1-.4-2-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.3 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.9.9 3.4.9.5 0 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3z"/></svg>' +
+         'كلّمنا على واتساب</a>' +
          '<div style="display:flex;gap:10px;margin-top:12px">' +
          '<button class="btn ghost" id="again" type="button" style="flex:1 1 0;min-width:0">أعد الاختبار</button>' +
          '<a class="btn ghost" href="/" style="flex:1 1 0;min-width:0;text-decoration:none">الرئيسية</a>' +
