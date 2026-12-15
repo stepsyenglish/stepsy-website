@@ -11,7 +11,7 @@
   function set(t){if(t==='light')root.classList.add('theme-light');else root.classList.remove('theme-light');try{localStorage.setItem(KEY,t)}catch(e){}paint()}
   if(read()==='light')root.classList.add('theme-light');
   function build(){
-    var nav=document.querySelector('.nav-in');if(!nav||document.getElementById('themeToggle'))return;
+    var nav=document.querySelector('.nav-in');if(!nav||document.getElementById('themeToggle')||document.getElementById('themeBtn'))return;
     var b=document.createElement('button');
     b.type='button';b.id='themeToggle';b.className='btn sm ghost';b.setAttribute('aria-label','التبديل بين الوضع الفاتح والغامق');
     b.innerHTML='<span>فاتح</span>';

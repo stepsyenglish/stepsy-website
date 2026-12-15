@@ -3,15 +3,15 @@
    theme state as theme.v1.js, so the saved choice and the drawer button keep working. */
 (function () {
   var KEY = 'stepsy-theme', root = document.documentElement;
-  var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>';
-  var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+  var SUN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
   function light() { return root.classList.contains('theme-light'); }
   function isEn() { return (document.documentElement.lang || 'ar').toLowerCase().indexOf('en') === 0; }
   function paint() {
     var b = document.getElementById('themeBtn'); if (!b) return;
     var l = light(), e = isEn();
-    /* the same sun/moon the /ielts bar shows: one glyph, so every page looks the same */
-    b.textContent = l ? '🌙' : '☀';               /* shows the mode it switches to */
+    /* the same drawn sun/moon as the bar's own switch, so every page looks the same */
+    b.innerHTML = l ? MOON : SUN;                 /* shows the mode it switches to */
     b.setAttribute('aria-pressed', l ? 'true' : 'false');
     b.title = e ? (l ? 'Switch to dark mode' : 'Switch to light mode')
                 : (l ? 'التبديل للوضع الغامق' : 'التبديل للوضع الفاتح');

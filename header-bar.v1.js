@@ -7,6 +7,10 @@
 (function () {
   var MENU = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>';
   var X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  /* the light/dark switch is drawn, not a text glyph: a glyph depends on the device having an emoji
+     font, and without one the moon showed as an empty box. Same size and weight on every page. */
+  var SUN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
 
   /* bar.v1.css carries the same rules as a normal stylesheet, linked from the page's head, so the
      bar is laid out on the first painted frame instead of snapping into place after DOMContentLoaded.
@@ -261,7 +265,7 @@
     if (!btn) return;
     var light = document.documentElement.classList.contains('theme-light');
     var en = (document.documentElement.lang || 'ar').toLowerCase().indexOf('en') === 0;
-    btn.textContent = light ? '🌙' : '☀';
+    btn.innerHTML = light ? MOON : SUN;
     btn.setAttribute('aria-pressed', light ? 'true' : 'false');
     var t = en ? (light ? 'Switch to dark mode' : 'Switch to light mode')
                : (light ? 'التبديل للوضع الغامق' : 'التبديل للوضع الفاتح');

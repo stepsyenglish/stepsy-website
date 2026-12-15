@@ -73,6 +73,8 @@ html body:not(.hb-raw) header.nav .nav-in #themeToggle{
 }
 html body:not(.hb-raw) header.nav .nav-in #themeBtn,
 html body:not(.hb-raw) header.nav .nav-in #themeToggle{width:44px!important;padding:0!important;font-weight:400!important}
+html body:not(.hb-raw) header.nav .nav-in #themeBtn svg,
+html body:not(.hb-raw) header.nav .nav-in #themeToggle svg{display:block!important;width:16px!important;height:16px!important}
 html.theme-light body:not(.hb-raw) header.nav .nav-in .hb-btn,
 html.theme-light body:not(.hb-raw) header.nav .nav-in #lang,
 html.theme-light body:not(.hb-raw) header.nav .nav-in #hbLang,
