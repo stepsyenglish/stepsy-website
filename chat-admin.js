@@ -182,7 +182,7 @@
     }
     rpc('chat_admin_feed', {}).then(function (r) {
       var rows = (r && r.rows) || (Array.isArray(r) ? r : []);
-      S.rows = rows; S.threads = (r && r.threads) || []; S.manager = !!(r && r.manager); setSwitch(r && r.enabled !== false); view(); renderThreads();
+      S.rows = rows; S.threads = (r && r.threads) || []; S.manager = DEMO ? true : !!(r && r.manager); setSwitch(r && r.enabled !== false); view(); renderThreads();
     }, function (e) {
       fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + e.message +
         '\nللمعاينة: افتح الصفحة بـ ?demo=1.');
