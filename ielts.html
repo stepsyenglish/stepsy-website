@@ -34,10 +34,12 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'
 body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(47,79,216,.28),transparent 70%),var(--bg);line-height:1.9}
 /* the homepage's ambient orbs: three static blurred glows behind the content, no animation */
 .orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28;will-change:transform}
-.o1{width:520px;height:520px;background:radial-gradient(circle,#4a5fd8,transparent 70%);top:-8%;left:8%}
-.o2{width:560px;height:560px;background:radial-gradient(circle,#2f3d8f,transparent 70%);top:45%;right:-8%}
-.o3{width:420px;height:420px;background:radial-gradient(circle,#8FA2FF,transparent 70%);top:80%;left:-6%;opacity:.16}
+/* the same three glows, painted as soft gradients instead of a 90px blur filter: a blur that large
+   on a fixed layer costs frames on phones, and the gradient reads the same */
+.orb{position:absolute;border-radius:50%;opacity:.28;background-repeat:no-repeat}
+.o1{width:900px;height:900px;background:radial-gradient(circle at 50% 50%,rgba(74,95,216,.85) 0%,rgba(74,95,216,.35) 32%,rgba(74,95,216,0) 62%);top:-14%;left:-8%}
+.o2{width:980px;height:980px;background:radial-gradient(circle at 50% 50%,rgba(47,61,143,.85) 0%,rgba(47,61,143,.32) 34%,rgba(47,61,143,0) 64%);top:32%;right:-18%}
+.o3{width:760px;height:760px;background:radial-gradient(circle at 50% 50%,rgba(143,162,255,.75) 0%,rgba(143,162,255,.26) 34%,rgba(143,162,255,0) 64%);top:70%;left:-16%;opacity:.16}
 html.theme-light .orb{opacity:.50}
 .wrap{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.orb{will-change:auto}}
