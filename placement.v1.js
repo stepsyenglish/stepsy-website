@@ -47,7 +47,7 @@
      nobody has to type it. WA_NUM is the STEPSY business number in international form, digits
      only, no plus; while it is empty the button falls back to the business short link the rest of
      the site uses, which cannot carry a prefilled message. */
-  var WA_NUM = '';
+  var WA_NUM = '201090654308';
   var WA_SHORT = 'https://wa.me/message/Z7FOYX2NVGAII1';
   function waHref(level) {
     if (!WA_NUM) return WA_SHORT;
