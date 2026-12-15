@@ -1638,8 +1638,12 @@ if (!window.STEPSY_LAT) {
   function courseOf(no) { no = Number(no) || 0; return no >= 10 ? 'advanced' : 'basic'; }
   function courseLevelOf(no) { no = Number(no) || 0; return no >= 10 ? no - 9 : no; }
   function courseName(c) { return c === 'advanced' ? 'Advanced Conversation' : 'Basic Course'; }
-  function levelText(no) { no = Number(no) || 0; if (!no) return '-'; var c = courseOf(no); return courseName(c) + ' · ' + courseLevelOf(no) + '/' + COURSE_SIZE[c]; }
-  function levelOpts(from, to, sel) { var h = ''; for (var i = from; i <= to; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + (i > 9 ? (i - 9) + ' / 3' : i + ' / 9') + '</option>'; return h; }
+  /* one course of 12 levels (1-9 basic, 10-12 Advanced Conversation): the number shown is the
+     real level out of 12, never an inside-the-track number and never "of 9" */
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function lvlOf12(no) { var k = Number(no) || 0; return ht('المستوى ' + arNum(k) + ' من ١٢', 'Level ' + k + ' of 12'); }
+  function levelText(no) { no = Number(no) || 0; if (!no) return '-'; var c = courseOf(no); return courseName(c) + ' · ' + lvlOf12(no); }
+  function levelOpts(from, to, sel) { var h = ''; for (var i = from; i <= to; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + (lang() === 'en' ? 'Level ' + i + ' of 12' : 'المستوى ' + arNum(i) + ' من ١٢') + '</option>'; return h; }
   window.__adCourse = function (c) { var sel = document.getElementById('sfLevel'); if (!sel) return; sel.innerHTML = c === 'advanced' ? levelOpts(10, 12, 10) : levelOpts(1, 9, 1); };
   window.__adCourseNS = function (c) { var sel = document.getElementById('nsLevel'); if (!sel) return; sel.innerHTML = c === 'advanced' ? levelOpts(10, 12, 10) : levelOpts(1, 9, 1); };
   /* group or private: the picker only matters for a group, and a private student gets their own
@@ -3962,7 +3966,7 @@ if (!window.STEPSY_LAT) {
           break;
         }
         csv('stepsy-students', [t('name'), t('code'), t('email'), t('phone'), t('group'), t('course'), t('level_in_course'), t('level'), t('progress'), t('payment')], list.map(function (s) {
-          return [s.full_name, s.person_code, s.email, s.phone, groupName(s.group_id), courseName(courseOf(s.level)), courseLevelOf(s.level) + '/' + COURSE_SIZE[courseOf(s.level)], s.level, (s.progress || 0) + '%', t(payState(s.id))];
+          return [s.full_name, s.person_code, s.email, s.phone, groupName(s.group_id), courseName(courseOf(s.level)), (Number(s.level) || 0) + '/12', s.level, (s.progress || 0) + '%', t(payState(s.id))];
         }));
         break;
       }
