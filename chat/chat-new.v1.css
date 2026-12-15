@@ -1,0 +1,25 @@
+/* the + button and the new-conversation sheet, in the chat's own colours */
+.cn-btn{margin-inline-end:6px}
+.cn-wrap{position:fixed;inset:0;z-index:2147483000;display:none}
+.cn-wrap.on{display:block}
+.cn-scrim{position:absolute;inset:0;background:rgba(3,6,18,.55)}
+.cn-sheet{position:absolute;left:0;right:0;bottom:0;max-height:76vh;overflow:auto;
+  background:var(--bg-list,#fff);color:var(--ink,#111827);border-radius:18px 18px 0 0;
+  padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.4)}
+.cn-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cn-head b{font-size:1rem;font-weight:800}
+.cn-x{border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}
+.cn-sub{margin:6px 0 12px;font-size:.8rem;color:var(--muted);line-height:1.6}
+.cn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cn-row{width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;
+  border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.cn-row:active{transform:scale(.99)}
+.cn-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;
+  background:rgba(47,79,216,.14);color:var(--brand,#2F4FD8);flex:0 0 auto}
+html:not(.theme-light) .cn-av{background:rgba(143,162,255,.16);color:#8FA2FF}
+.cn-nm{flex:1;min-width:0}
+.cn-nm b{display:block;font-size:.88rem;font-weight:700}
+.cn-nm small{display:block;font-size:.72rem;color:var(--muted)}
+.cn-tag{font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);flex:0 0 auto}
+.cn-err{margin:10px 0 0;font-size:.78rem;color:#b4232a}
+html:not(.theme-light) .cn-err{color:#ff8a8a}
