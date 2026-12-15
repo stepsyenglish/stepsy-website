@@ -78,8 +78,8 @@ li{margin-bottom:8px}
 .rv.in{opacity:1;transform:none}
 /* motion: the same reveal vocabulary the homepage uses, on this page's own styles */
 .split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
-.split .w>span{display:inline-block;transform:translateY(115%);opacity:0;transition:transform 1s cubic-bezier(.16,.84,.24,1),opacity 1s cubic-bezier(.16,.84,.24,1)}
-.split.in .w>span{transform:none;opacity:1}
+html.mo-on .split .w>span{display:inline-block;transform:translateY(115%);opacity:0;transition:transform 1s cubic-bezier(.16,.84,.24,1),opacity 1s cubic-bezier(.16,.84,.24,1)}
+html.mo-on .split.in .w>span{transform:none;opacity:1}
 .d1{transition-delay:.12s}.d2{transition-delay:.24s}
 @media (prefers-reduced-motion:reduce){.split .w>span{transform:none!important;opacity:1!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
@@ -195,8 +195,12 @@ apply(lang());
 <script>
 /* the homepage's word-by-word rise, applied to this page's headings */
 (function () {
+  /* nothing here hides a heading unless the reveal driver is already on the page: with the script
+     missing or blocked the text simply stays as it is */
+  if (!window.STEPSY_REVEAL) return;
   var main = document.querySelector('main') || document.body;
   var els = main.querySelectorAll('h1,h2');
+  var wrapped = 0;
   Array.prototype.forEach.call(els, function (el) {
     if (el.querySelector('.w')) return;
     el.classList.add('split');
@@ -206,7 +210,14 @@ apply(lang());
         return '<span class="w"><span style="transition-delay:' + (k * 70) + 'ms">' + w + '</span></span>';
       }).join(' ');
     }).join('');
+    wrapped++;
   });
+  if (!wrapped) return;
+  document.documentElement.classList.add('mo-on');
+  /* failsafe: if nothing was revealed at all, drop the hiding rather than keep text invisible */
+  setTimeout(function () {
+    if (!document.querySelector('.split.in')) document.documentElement.classList.remove('mo-on');
+  }, 2500);
 })();
 </script>
 <script src="header-bar.v1.js?v=852b711e"></script>
