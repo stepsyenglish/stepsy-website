@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسح الدرجات — صفحة تجريبية</title>
+<link rel="stylesheet" href="./grades-fixtures.css?v=1651060e">
+<script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
+</head>
+<body>
+<main class="gf" id="gf">
+
+  <header class="gf-bar">
+    <h1>مسح الدرجات</h1>
+    <div class="gf-bar-actions">
+      <button class="gf-icon" id="gfTheme" type="button" aria-label="تبديل الوضع">◐</button>
+      <a class="gf-icon" href="/admin.html" aria-label="رجوع للإدارة">رجوع</a>
+    </div>
+  </header>
+
+  <div class="gf-warn">
+    <b>صفحة تجريبية — مفيش أي كتابة على بيانات حقيقية</b>
+    <span>كل الأسماء والدرجات هنا وهمية، وكل زرار بيعمل شغل على الصفحة نفسها بس. الفلو كامل من أول اختيار المجموعة لحد نتيجة المسح.</span>
+  </div>
+
+  <section class="gf-step">
+    <div class="gf-step-h"><span class="gf-n">١</span><b>اختار النطاق</b></div>
+    <div class="gf-scope" id="gfScope">
+      <button type="button" class="on" data-scope="homework">درجات الواجبات</button>
+      <button type="button" data-scope="level">نتيجة المستوى</button>
+    </div>
+    <div class="gf-fields">
+      <label>المجموعة<select id="gfGroup"></select></label>
+      <label>المستوى<select id="gfLevel"></select></label>
+    </div>
+  </section>
+
+  <section class="gf-step">
+    <div class="gf-step-h"><span class="gf-n">٢</span><b>اللي هيتمسح</b><span class="gf-cnt" id="gfCount"></span></div>
+    <ul class="gf-rows" id="gfRows"></ul>
+    <p class="gf-empty" id="gfEmpty" hidden>مفيش درجات في الاختيار ده.</p>
+  </section>
+
+  <section class="gf-step gf-do">
+    <div class="gf-sum" id="gfSum"></div>
+    <label class="gf-ack"><input type="checkbox" id="gfAck"> <span>عرفت إن المسح مش بيرجع، ومفيش بيانات حقيقية هنا.</span></label>
+    <button class="gf-btn" id="gfGo" type="button" disabled>امسح الدرجات المحددة</button>
+  </section>
+
+  <section class="gf-step" id="gfResult" hidden>
+    <div class="gf-step-h"><span class="gf-n">٣</span><b>النتيجة</b></div>
+    <p class="gf-done" id="gfDone"></p>
+    <ul class="gf-rows" id="gfDoneRows"></ul>
+    <button class="gf-btn ghost" id="gfUndo" type="button">رجّع الكل (تجريبي)</button>
+  </section>
+
+</main>
+<script src="./grades-fixtures.js?v=5599ec33"></script>
+</body>
+</html>
