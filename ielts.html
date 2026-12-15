@@ -76,6 +76,12 @@ li{margin-bottom:8px}
 @media(max-width:560px){.about-photo{flex:1 1 100%;max-width:100%}}
 .rv{opacity:0;transform:translateY(46px) scale(.98);transition:opacity .9s cubic-bezier(.16,.84,.24,1),transform .9s cubic-bezier(.16,.84,.24,1)}
 .rv.in{opacity:1;transform:none}
+/* motion: the same reveal vocabulary the homepage uses, on this page's own styles */
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.split .w>span{display:inline-block;transform:translateY(115%);opacity:0;transition:transform 1s cubic-bezier(.16,.84,.24,1),opacity 1s cubic-bezier(.16,.84,.24,1)}
+.split.in .w>span{transform:none;opacity:1}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){.split .w>span{transform:none!important;opacity:1!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 .cta.backrow{margin-top:10px;max-width:620px}
 .cta.backrow .btn{flex:0 1 320px}
@@ -186,6 +192,23 @@ apply(lang());
 </script>
 <script src="/pwa.v1.js?v=7566fe33" defer></script>
 <script src="/reveal.v1.js?v=5ad32958"></script>
+<script>
+/* the homepage's word-by-word rise, applied to this page's headings */
+(function () {
+  var main = document.querySelector('main') || document.body;
+  var els = main.querySelectorAll('h1,h2');
+  Array.prototype.forEach.call(els, function (el) {
+    if (el.querySelector('.w')) return;
+    el.classList.add('split');
+    el.innerHTML = el.innerHTML.split(/(<br\s*\/?>)/).map(function (part) {
+      if (/^<br/.test(part)) return part;
+      return part.trim().split(/\s+/).filter(Boolean).map(function (w, k) {
+        return '<span class="w"><span style="transition-delay:' + (k * 70) + 'ms">' + w + '</span></span>';
+      }).join(' ');
+    }).join('');
+  });
+})();
+</script>
 <script src="header-bar.v1.js?v=852b711e"></script>
 <script>addEventListener('touchstart',function(){document.documentElement.classList.add('hb-touch')},{once:true,passive:true});</script>
 </body>
