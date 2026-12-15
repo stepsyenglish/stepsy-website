@@ -47,7 +47,13 @@ html:not(.theme-light) .ca-err{color:#ff8a8a}
 html:not(.theme-light) .ca-toast{background:#EEF1FA;color:#0b1020}
 
 /* oversight log */
-.ca-log{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.ca-log{margin-top:22px;padding:18px 14px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.ca-log details>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.ca-log details>summary::-webkit-details-marker{display:none}
+.ca-log details>summary::after{content:"فتح التفاصيل · Open";font-size:.7rem;color:var(--muted);margin-top:2px}
+.ca-log details[open]>summary::after{content:"قفل التفاصيل · Close"}
+.ca-log-sub{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+.ca-log-sub .ca-log-row{border:0;background:transparent;padding:2px 0}
 .ca-log h2{margin:0 0 6px;font-size:1rem}
 .ca-log-note{margin:0 0 12px;color:var(--muted);font-size:.8rem;line-height:1.6}
 .ca-log-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}

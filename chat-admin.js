@@ -258,14 +258,16 @@
     var v = m[k] || fallback;
     return v ? (v[0] + ' · ' + v[1]) : '';
   }
-  function logRow(r) {
+  function logRow(r, inner) {
     var when = new Date(r.created_at);
-    var t = when.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    var t = when.toLocaleString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     var act = pair(LOG_ACT, r.action, ['إجراء تاني', 'Other action']);
-    var auth = pair(LOG_AUTH, r.authority, ['صلاحية تانية', 'Other permission']);
     var cls = r.outcome === 'denied' ? 'ca-log-row denied' : 'ca-log-row';
-    /* the hidden message's opening words, and the note that they were erased for good once the
-       retention window passed: the row and everything else in it stays */
+    /* who did it, in their own name and role */
+    var who = r.actor_name ? (r.actor_name + (r.actor_code ? ' · ' + r.actor_code : '') +
+      (r.actor_role ? ' · ' + roleWord(r.actor_role) : '')) : 'حساب مش معروف · Unknown account';
+    var where = r.thread_label ? ' · ' + r.thread_label : '';
+    var outcome = r.outcome === 'denied' ? ' · <em>مرفوض · Refused</em>' : '';
     var d = r.detail || {};
     var note = '';
     if (d.body_prefix) {
@@ -278,9 +280,43 @@
       note = '<span class="ca-log-meta">المقتطف اتمسح بعد ٦ شهور · Excerpt erased after 6 months' +
         (pt ? ' — ' + pt : '') + '</span>';
     }
+    if (inner) return '<li class="' + cls + '"><b>' + act + '</b>' +
+      '<span class="ca-log-meta">' + esc(who) + esc(where) + ' · ' + t + outcome + '</span>' + note + '</li>';
     return '<li class="' + cls + '"><b>' + act + '</b>' +
-      '<span class="ca-log-meta">' + auth + ' · ' + t +
-      (r.outcome === 'denied' ? ' · <em>مرفوض · Refused</em>' : '') + '</span>' + note + '</li>';
+      '<span class="ca-log-meta">' + esc(who) + esc(where) + '</span>' +
+      '<span class="ca-log-meta">' + t + outcome + '</span>' + note + '</li>';
+  }
+
+  function roleWord(role) {
+    var m = { owner: ['مالك', 'Owner'], manager: ['مدير', 'Manager'], supervisor: ['مشرف', 'Supervisor'],
+              finance: ['مالية', 'Finance'], marketing: ['تسويق', 'Marketing'],
+              operations: ['تشغيل', 'Operations'], support: ['دعم', 'Support'] };
+    var v = m[role];
+    return v ? (lang() === 'en' ? v[1] : v[0]) : role;
+  }
+
+  /* the same refusal repeated in a burst is one line that opens to show every attempt */
+  function logRows(rows) {
+    var out = [], i = 0;
+    while (i < rows.length) {
+      var r = rows[i];
+      if (r.outcome !== 'denied') { out.push(logRow(r)); i++; continue; }
+      var j = i;
+      while (j + 1 < rows.length && rows[j + 1].outcome === 'denied' &&
+             rows[j + 1].action === r.action && rows[j + 1].actor_id === r.actor_id) j++;
+      var n = j - i + 1;
+      if (n < 2) { out.push(logRow(r)); i++; continue; }
+      var first = new Date(rows[i].created_at), last = new Date(rows[j].created_at);
+      var mins = Math.max(1, Math.round((first - last) / 60000));
+      var act = pair(LOG_ACT, r.action, ['إجراء تاني', 'Other action']);
+      var who = r.actor_name ? (r.actor_name + (r.actor_code ? ' · ' + r.actor_code : '')) : '';
+      out.push('<li class="ca-log-row denied"><details><summary><b>' + act + '</b>' +
+        '<span class="ca-log-meta">' + esc(who) + ' · ' + n + ' محاولات في ' + mins + ' دقايق · ' +
+        n + ' attempts in ' + mins + ' min</span></summary><ul class="ca-log-sub">' +
+        rows.slice(i, j + 1).map(function (x) { return logRow(x, true); }).join('') + '</ul></details></li>');
+      i = j + 1;
+    }
+    return out;
   }
   function loadLog() {
     var list = el('caLogList'), err = el('caLogErr');
@@ -289,7 +325,11 @@
       list.innerHTML = '<li class="ca-log-empty">العرض التجريبي مابيقراش السجل. افتح الصفحة بجلسة أدمن عنده صلاحية المراجعة.</li>';
       return;
     }
-    rpc('chat_access_log_read', { p_limit: 200 }).then(function (rows) {
+    /* v2 carries the names, the role and the conversation; v1 is the fallback so an older
+       server never leaves the log blank */
+    rpc('chat_access_log_read_v2', { p_limit: 200 }).catch(function () {
+      return rpc('chat_access_log_read', { p_limit: 200 });
+    }).then(function (rows) {
       if (!Array.isArray(rows)) rows = [];
       if (rows.length && rows[0].denied) {
         err.hidden = false; err.textContent = 'الحساب ده مالوش صلاحية chat.oversee، فالسجل مش هيظهر.';
@@ -297,7 +337,7 @@
         return;
       }
       err.hidden = true;
-      list.innerHTML = rows.length ? rows.map(logRow).join('')
+      list.innerHTML = rows.length ? logRows(rows).join('')
         : '<li class="ca-log-empty">مفيش أي عملية متسجلة لسه.</li>';
     }).catch(function (e) {
       err.hidden = false; err.textContent = 'تعذّر قراءة السجل: ' + (e && e.message ? e.message : e);
