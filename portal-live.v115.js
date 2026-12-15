@@ -513,14 +513,13 @@
     if (k >= 1 && k <= 9) return ORD_AR[k - 1];
     return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
   }
+  /* twelve levels in one course: 1-9 basic, 10-12 Advanced Conversation, always "X من ١٢" */
   function lvlLabel(n) {
     var k = Number(n) || 1;
     var adv = k >= 10;
-    var inC = adv ? k - 9 : k;
-    var size = adv ? 3 : 9;
     var cname = adv ? 'Advanced Conversation' : 'Basic Course';
-    if (lang() === 'en') return cname + ' · Level ' + inC + ' of ' + size;
-    return cname + ' · المستوى ' + inC + ' من ' + size;
+    if (lang() === 'en') return cname + ' · Level ' + k + ' of 12';
+    return cname + ' · المستوى ' + ordAr(k) + ' من ١٢';
   }
 
   /* v67: wide tables become labelled cards on narrow screens (no horizontal scroll) */

@@ -964,7 +964,7 @@
     if (window.SXSignup) {
       SXSignup.mount(document.getElementById('sxform'), 'placement', {
         cefr: CEFR[finalBand], num: String(finalBand),
-        lvl: 'المستوى', of: (finalBand > 9 ? 'من ٣' : 'من ٩'),
+        lvl: 'المستوى', of: 'من ١٢',
         text: plcText, line: false
       }, 'ar');
     }
