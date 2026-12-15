@@ -184,6 +184,10 @@ html[lang=ar] [data-en],html[lang=en] [data-ar]{display:none}
     if(arBlk) arBlk.style.display=en?'none':'';
     if(enBlk) enBlk.style.display=en?'':'none';
     var b=document.getElementById('lang'); if(b) b.textContent=en?'ع':'EN';
+    /* the heading of the language on screen is the page's h1; the hidden one is a plain heading */
+    function retag(el, tag){ if(!el || el.tagName===tag) return; var n=document.createElement(tag); n.className=el.className; if(el.id) n.id=el.id; n.innerHTML=el.innerHTML; el.parentNode.replaceChild(n, el); }
+    retag(document.querySelector('[data-ar] .pt-h'), en?'H2':'H1');
+    retag(document.querySelector('[data-en] .pt-h'), en?'H1':'H2');
     var h=document.querySelector('[data-home]'); if(h) h.textContent=en?'Back to sign-up':'رجوع للتسجيل';
     if(h) h.dir=en?'ltr':'rtl';
     var pl=document.querySelector('[data-policy]'); if(pl){pl.textContent=en?'Student policy':'سياسة الطالب'; pl.dir=en?'ltr':'rtl'; pl.setAttribute('href',en?'policy-en.html':'policy.html');}

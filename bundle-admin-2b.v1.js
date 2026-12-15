@@ -2944,7 +2944,7 @@ if (!window.STEPSY_LAT) {
   var OWNER_ONLY = { 'requests.purge': 1, 'accounts.manage_owner': 1, 'roles.change_owner': 1 };
   var GROUP_AR = { accounts: 'الحسابات', content: 'المحتوى', groups: 'المجموعات', payments: 'الفلوس', reports: 'التقارير', requests: 'الطلبات', roles: 'الأدوار', settings: 'الإعدادات', students: 'الطلاب', teachers: 'المدرسين' };
   function roleName(r) {
-    return { owner: ht('الـ Owner', 'Owner'), manager: ht('مدير', 'Manager'), supervisor: ht('مشرف', 'Supervisor'), operations: ht('تشغيل', 'Operations'), finance: ht('مالية', 'Finance'), marketing: ht('تسويق', 'Marketing'), support: ht('دعم (قراءة بس)', 'Support (read-only)') }[r] || r;
+    return { owner: ht('المالك', 'Owner'), manager: ht('مدير', 'Manager'), supervisor: ht('مشرف', 'Supervisor'), operations: ht('تشغيل', 'Operations'), finance: ht('مالية', 'Finance'), marketing: ht('تسويق', 'Marketing'), support: ht('دعم (قراءة بس)', 'Support (read-only)') }[r] || r;
   }
   function isOwnerMe() { return !!(ST.me && ST.me.admin_role === 'owner'); }
   /* the catalog carries every permission in both languages: pick by the language on screen,
