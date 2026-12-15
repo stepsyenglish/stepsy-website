@@ -2946,7 +2946,13 @@ if (!window.STEPSY_LAT) {
     return (en ? (c.note_en || c.note_ar) : (c.note_ar || c.note_en)) || '';
   }
   var GROUP_EN = { accounts: 'Accounts', content: 'Content', groups: 'Groups', payments: 'Money', reports: 'Reports', requests: 'Requests', roles: 'Roles', settings: 'Settings', students: 'Students', teachers: 'Teachers' };
-  function groupName(g) { return lang() === 'en' ? (GROUP_EN[g] || GROUP_AR[g] || g) : (GROUP_AR[g] || GROUP_EN[g] || g); }
+  function groupName(g) {
+    var v = lang() === 'en' ? (GROUP_EN[g] || GROUP_AR[g]) : (GROUP_AR[g] || GROUP_EN[g]);
+    if (v) return v;
+    /* a student can still carry the id of a group that was deleted: print words, never a raw uuid */
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(g || ''))) return ht('مجموعة محذوفة', 'Deleted group');
+    return g;
+  }
   /* the account's admin_role is the strongest role it holds: that single column is what decides
      full admin or read-only (is_admin and the app's readOnly both read it), while the union of
      permissions comes from every role row in user_roles */
