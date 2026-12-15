@@ -140,9 +140,14 @@ async function dropRow(env, id) {
 
 /* the sheet. Three tries, then give up: the row is already safe, the sheet copy can be replayed
    from signup_requests (see the report on this deploy). */
-async function notifySheet(params) {
+async function notifySheet(env, params) {
   const q = new URLSearchParams();
   Object.keys(params).forEach((k) => q.set(k, params[k] == null ? '' : String(params[k])));
+  /* the web app is published ANYONE_ANONYMOUS and refuses every write without the shared
+     secret it keeps in its Script Properties (SHEET_SECRET). It lived only on the script side
+     for a while, so every call was answered {ok:false,error:'auth'} and the sheet copy was
+     dropped without a trace. */
+  q.set('secret', env.SHEET_SECRET || '');
   q.set('callback', 'stepsySrv');
   for (let i = 0; i < 3; i++) {
     const g = guard(8000);
@@ -158,6 +163,19 @@ async function notifySheet(params) {
     await new Promise((res) => setTimeout(res, 400 * (i + 1)));
   }
   return null;
+}
+
+/* the row is already safe in the database; a sheet copy that fails must still be visible
+   somewhere, so it goes to the function log with enough to replay it */
+function reportSheetMiss(id, email, sheet) {
+  try {
+    console.error('signup_sheet_sync_failed ' + JSON.stringify({
+      id: id || '',
+      email: email || '',
+      answer: sheet ? String(JSON.stringify(sheet)).slice(0, 200) : 'no-answer',
+      at: new Date().toISOString()
+    }));
+  } catch (e) { /* logging must never break the signup */ }
 }
 
 export async function onRequestPost(context) {
@@ -226,7 +244,7 @@ export async function onRequestPost(context) {
   const saved = await createRow(env, row);
   if (!saved.ok) return reply({ ok: false, error: 'save', status: saved.status || 0 }, 502);
 
-  const sheet = await notifySheet({
+  const sheet = await notifySheet(env, {
     name: name,
     plan: plan,
     whatsapp: ph.full,
@@ -245,6 +263,8 @@ export async function onRequestPost(context) {
 
   // an unknown promo code used to mean "nothing is stored"; keep that: the sheet is the only
   // place that knows the codes, so it answers, and the row we just wrote goes away again.
+  if (!sheet || sheet.ok !== true) reportSheetMiss(saved.id, email, sheet);
+
   if (sheet && sheet.error === 'promo') {
     await dropRow(env, saved.id);
     return reply({ ok: false, error: 'promo' });
