@@ -137,3 +137,11 @@ button{font:inherit}
   width:26px;height:26px;font-size:1rem;line-height:1;cursor:pointer}
 .msg .imgchip{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 9px;
   background:rgba(15,118,110,.10);color:var(--brand);border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer}
+
+/* the chat's own rule, in both languages, right under the header */
+.rule-note{display:flex;flex-direction:column;gap:3px;padding:10px 14px;
+  border-bottom:1px solid var(--line);background:rgba(47,79,216,.06);font-size:.82rem;line-height:1.55}
+.rule-note b{font-weight:800;color:var(--brand);font-size:.86rem}
+.rule-note .en{color:var(--muted);font-size:.78rem}
+html:not(.theme-light) .rule-note{background:rgba(143,162,255,.10);color:#DFE7FF}
+html:not(.theme-light) .rule-note b{color:var(--brand-2)}

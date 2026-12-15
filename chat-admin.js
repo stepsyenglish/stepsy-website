@@ -1,0 +1,161 @@
+/* STEPSY chat admin v1.
+   Three things: the switch that opens or closes the whole chat, the rule in both languages,
+   and every message with one delete per message. No account actions in v1.
+
+   ?demo=1 renders the screen on fixtures with no network at all, so the flow can be reviewed
+   before the server side exists. Without it the page talks to the chat's own RPCs with the
+   signed-in admin's token; if the server refuses, the page says so and shows nothing else. */
+(function () {
+  'use strict';
+  var REF = 'gragwxrldlovyncaawye';
+  var API = 'https://' + REF + '.supabase.co';
+  var KEY = window.STEPSY_CHAT_ANON_KEY || '';
+  var DEMO = /[?&]demo=1\b/.test(location.search);
+  var el = function (id) { return document.getElementById(id); };
+  var S = { rows: [], enabled: true, q: '', t: null };
+
+  /* ---------- session ---------- */
+  function session() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') > -1) {
+          var v = JSON.parse(localStorage.getItem(k) || 'null');
+          if (v && v.access_token) return v;
+          if (v && v.currentSession && v.currentSession.access_token) return v.currentSession;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function rpc(fn, args) {
+    var s = session();
+    return fetch(API + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + ((s && s.access_token) || KEY), 'content-type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(t || ('HTTP ' + r.status));
+        try { return JSON.parse(t); } catch (e) { return t; }
+      });
+    });
+  }
+
+  /* ---------- fixtures ---------- */
+  function demo() {
+    var now = Date.now(), m = 60000;
+    return {
+      enabled: true,
+      rows: [
+        { id: 'm1', thread: 'student_teacher', peer: 'STU-1001 · سارة', who: 'سارة', role: 'student', at: new Date(now - 6 * m).toISOString(), body: 'مساء الخير يا مستر، ينفع أعيد الواجب بتاع المستوى 3؟' },
+        { id: 'm2', thread: 'student_teacher', peer: 'STU-1001 · سارة', who: 'أ. أحمد سامي', role: 'teacher', at: new Date(now - 4 * m).toISOString(), body: 'أهلاً سارة، أعديه قبل يوم الخميس والدرجة تتحسب كاملة.' },
+        { id: 'm3', thread: 'student_admin', peer: 'STU-1007 · كريم', who: 'كريم', role: 'student', at: new Date(now - 95 * m).toISOString(), body: 'محتاج أغير رقم الموبايل المسجل عندكم.' },
+        { id: 'm4', thread: 'student_admin', peer: 'STU-1007 · كريم', who: 'الإدارة', role: 'admin', at: new Date(now - 92 * m).toISOString(), body: 'تم يا كريم، الرقم اتحدّث على حسابك.' },
+        { id: 'm5', thread: 'teacher_admin', peer: 'أ. منى', who: 'أ. منى', role: 'teacher', at: new Date(now - 300 * m).toISOString(), body: 'حصة بكرة هتتأجل لخميس؟' }
+      ]
+    };
+  }
+
+  /* ---------- render ---------- */
+  function fmt(iso) {
+    try {
+      var d = new Date(iso), diff = (Date.now() - d.getTime()) / 60000;
+      if (diff < 1) return 'الآن';
+      if (diff < 60) return Math.round(diff) + ' د';
+      if (diff < 1440) return Math.round(diff / 60) + ' س';
+      return d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  var ROLE = { student: 'طالب', teacher: 'مدرس', admin: 'إدارة' };
+  var KIND = { student_teacher: 'طالب ↔ مدرس', student_admin: 'طالب ↔ إدارة', teacher_admin: 'مدرس ↔ إدارة' };
+
+  function view() {
+    var list = el('caList'), q = S.q.trim().toLowerCase();
+    var rows = S.rows.filter(function (r) {
+      return !q || (r.body + ' ' + r.who + ' ' + (r.peer || '')).toLowerCase().indexOf(q) > -1;
+    });
+    el('caCount').textContent = rows.length + ' من ' + S.rows.length;
+    el('caEmpty').hidden = rows.length > 0;
+    list.innerHTML = rows.map(function (r) {
+      return '<li class="ca-row" data-id="' + esc(r.id) + '">' +
+        '<span class="who"><b>' + esc(r.who || '—') + '</b><small>' + esc(ROLE[r.role] || r.role || '') + '</small></span>' +
+        '<div class="ca-body"><p>' + esc(r.body) + '</p>' +
+        '<div class="meta"><span class="ca-tag">' + esc(KIND[r.thread] || r.thread || '') + '</span>' +
+        '<span>' + esc(r.peer || '') + '</span><span>' + fmt(r.at) + '</span></div></div>' +
+        '<button class="ca-del" type="button" data-do="del" data-id="' + esc(r.id) + '">حذف</button></li>';
+    }).join('');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(t) {
+    var b = el('caToast'); b.textContent = t; b.hidden = false;
+    clearTimeout(S.t); S.t = setTimeout(function () { b.hidden = true; }, 2200);
+  }
+  function fail(msg) {
+    var b = el('caErr'); b.textContent = msg; b.hidden = false;
+  }
+  function setSwitch(on) {
+    S.enabled = !!on;
+    var t = el('caToggle');
+    t.setAttribute('aria-checked', on ? 'true' : 'false');
+    el('caSwitchNote').textContent = on
+      ? 'الشات شغال للكل دلوقتي.'
+      : 'الشات مقفول: أي قراءة أو إرسال هيرجع مرفوض.';
+  }
+
+  /* ---------- actions ---------- */
+  function del(id) {
+    var row = S.rows.filter(function (r) { return r.id === id; })[0];
+    if (!row) return;
+    if (!confirm('تحذف الرسالة دي نهائيًا؟\n\n' + row.body.slice(0, 120))) return;
+    if (DEMO) {
+      S.rows = S.rows.filter(function (r) { return r.id !== id; });
+      view(); toast('الرسالة اتشالت (تجريبي)'); return;
+    }
+    rpc('chat_admin_delete_message', { p_id: id }).then(function () {
+      S.rows = S.rows.filter(function (r) { return r.id !== id; });
+      view(); toast('الرسالة اتشالت');
+    }, function (e) { fail('الحذف مرفوض: ' + e.message); });
+  }
+  function toggle() {
+    var next = !S.enabled;
+    if (!confirm(next ? 'تفتح الشات للكل؟' : 'تقفل الشات للكل؟ أي حد هيتبعه رسالة إن الشات مقفول.')) return;
+    if (DEMO) { setSwitch(next); toast(next ? 'الشات اتفتح (تجريبي)' : 'الشات اتقفل (تجريبي)'); return; }
+    rpc('chat_admin_set_enabled', { p_on: next }).then(function () {
+      setSwitch(next); toast(next ? 'الشات اتفتح' : 'الشات اتقفل');
+    }, function (e) { fail('مش قادر أغيّر حالة الشات: ' + e.message); });
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    if (DEMO) {
+      el('caDemo').hidden = false;
+      var d = demo(); S.rows = d.rows; setSwitch(d.enabled); view(); return;
+    }
+    rpc('chat_admin_feed', {}).then(function (r) {
+      var rows = (r && r.rows) || (Array.isArray(r) ? r : []);
+      S.rows = rows; setSwitch(r && r.enabled !== false); view();
+    }, function (e) {
+      fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + e.message +
+        '\nللمعاينة: افتح الصفحة بـ ?demo=1.');
+      el('caCount').textContent = '';
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-do="del"]');
+    if (d) { del(d.getAttribute('data-id')); return; }
+    if (e.target.closest('#caToggle')) { toggle(); return; }
+    if (e.target.closest('#caTheme')) {
+      var light = document.documentElement.classList.toggle('theme-light');
+      try { localStorage.setItem('stepsy-theme', light ? 'light' : 'dark'); } catch (err) {}
+      return;
+    }
+    if (e.target.closest('#caBack')) location.href = '/admin.html';
+  });
+  el('caQ').addEventListener('input', function (e) { S.q = e.target.value; view(); });
+  boot();
+})();
