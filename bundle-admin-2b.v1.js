@@ -2769,7 +2769,17 @@ if (!window.STEPSY_LAT) {
     }).slice(0, 40).map(function (a) {
       var who = dn(ST.admins.filter(function (x) { return x.id === a.actor; })[0]) || (lang() === 'ar' ? 'النظام' : 'System');
       var why = String((a && a.reason) || (a && a.after && a.after.reason) || '');
-      return '<tr><td class="ad-m">' + esc(fmtDT(a.at)) + '</td><td>' + esc(who) + '</td><td>' + esc(humanAction(a)) + (why ? '<div class="ad-m" style="font-size:11.5px;margin-top:2px">' + esc(why) + '</div>' : '') + '</td><td class="ad-m">' + esc(entLabel(a)) + (a.entity_id ? ' <span class="ad-ltr">· ' + esc(String(a.entity_id).slice(0, 8)) + '</span>' : '') + '</td></tr>';
+      var ent = entLabel(a) + (a.entity_id ? ' · ' + String(a.entity_id).slice(0, 8) : '');
+      return { at: fmtDT(a.at), who: who, act: humanAction(a), why: why, ent: ent };
+    });
+    var auditRows = audit.map(function (a) {
+      return '<tr><td class="ad-m ad-nowrap">' + esc(a.at) + '</td><td>' + esc(a.who) + '</td><td>' + esc(a.act) + (a.why ? '<div class="ad-m" style="font-size:11.5px;margin-top:2px">' + esc(a.why) + '</div>' : '') + '</td><td class="ad-m">' + esc(a.ent) + '</td></tr>';
+    }).join('');
+    /* phone: the same row as a card, so the date and time stay whole instead of being cut by the column */
+    var auditCards = audit.map(function (a) {
+      return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(a.act) + '</b><span class="ad-spacer"></span><span class="ad-sub ad-nowrap">' + esc(a.at) + '</span></div>' +
+        '<div class="ad-kv"><span>' + esc(a.who) + '</span><span>' + esc(a.ent) + '</span></div>' +
+        (a.why ? '<div class="ad-hint" style="margin:2px 0 0">' + esc(a.why) + '</div>' : '') + '</div>';
     }).join('');
 
     var auditFilters = '<div class="ad-filters">' +
@@ -2803,7 +2813,8 @@ if (!window.STEPSY_LAT) {
             (lb ? '<div class="ad-tablewrap"><table class="ad-table ad-rank"><thead><tr><th>#</th><th>' + esc(t('name')) + '</th><th>' + esc(t('th_sessions')) + '</th><th>' + esc(t('th_rating')) + '</th><th>' + esc(t('tscore_rated') || '') + '</th></tr></thead><tbody>' + lb + '</tbody></table></div>' : empty(t('no_rows'), '', 'star')) + '</div>' +
         '</div>' +
         '<div class="ad-card" style="margin-top:16px"><div class="ad-card-h"><h2>' + esc(t('rep_audit')) + '</h2></div>' + auditFilters +
-          (audit ? '<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>' + esc(t('th_at')) + '</th><th>' + esc(t('th_who')) + '</th><th>' + esc(t('th_action')) + '</th><th>' + esc(t('th_entity')) + '</th></tr></thead><tbody>' + audit + '</tbody></table></div>' : empty(t('no_audit'), '', 'clock')) + '</div>'
+          (auditRows ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('th_at')) + '</th><th>' + esc(t('th_who')) + '</th><th>' + esc(t('th_action')) + '</th><th>' + esc(t('th_entity')) + '</th></tr></thead><tbody>' + auditRows + '</tbody></table></div>' +
+            '<div class="ad-cards-mobile">' + auditCards + '</div>' : empty(t('no_audit'), '', 'clock')) + '</div>'
     };
   }
 
