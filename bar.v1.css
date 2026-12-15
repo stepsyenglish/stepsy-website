@@ -256,3 +256,9 @@ html body header.nav .nav-in .hb-right>button,
   align-items:center!important;
   justify-content:center!important;
 }
+/* the portal bundle sets the logo to 22px tall with its own !important; this has to out-rank it */
+html body:not(.hb-raw) header.nav .nav-in>a.brand[data-logo="nav"]{
+  min-height:44px!important;
+  height:44px!important;
+  box-sizing:border-box!important;
+}
