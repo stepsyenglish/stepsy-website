@@ -2346,7 +2346,10 @@ html.theme-light .ad-card { background: #fff; box-shadow: 0 10px 26px rgba(17, 2
 }
 html.theme-light .ad-mcard { background: #F7F9FF; }
 .ad-mcard-top { display: flex; align-items: center; gap: 8px; }
-.ad-mcard-top b { font-size: 14px; }
+.ad-mcard-top b { font-size: 14px; min-width: 0; }
+/* the date-time is one token: it keeps its own width and never breaks mid-way ("15/12/2026 · 9:42 م") */
+.ad-nowrap { white-space: nowrap; }
+.ad-mcard-top .ad-sub.ad-nowrap { flex: 0 0 auto; }
 .ad-mcard-top .ad-spacer { margin-inline-start: auto; }
 .ad-mcard-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .ad-mcard .ad-kv { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--mute); }
