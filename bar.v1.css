@@ -242,3 +242,17 @@ html body:not(.hb-raw) header.nav .nav-in>.brand{
   min-height:44px!important;
   box-sizing:border-box!important;
 }
+
+/* Touch targets in both headers: the box reaches 44 tall, the art and the destination stay put. */
+html body header.nav .nav-in .hb-left>button,
+html body header.nav .nav-in .hb-left>a,
+html body header.nav .nav-in .hb-right>a,
+html body header.nav .nav-in .hb-right>button,
+#acctIdCopy,#notifBell{
+  min-height:44px!important;
+  height:44px!important;
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
