@@ -13,6 +13,7 @@
   /* the demo screen is for preview hosts only: on the live domain the page always reads real data */
   var DEMO = /[?&]demo=1\b/.test(location.search) && /(^|\.)pages\.dev$/.test(location.hostname);
   var el = function (id) { return document.getElementById(id); };
+  function lang() { try { return document.documentElement.lang === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
   var S = { rows: [], threads: [], enabled: true, manager: false, q: '', t: null };
 
   /* ---------- session ---------- */
@@ -176,16 +177,48 @@
   }
 
   /* ---------- boot ---------- */
+  function goLogin() {
+    var next = encodeURIComponent(location.pathname + location.search);
+    location.replace('/login?next=' + next);
+  }
+
+  function roleLabel(w) {
+    if (!w) return '';
+    if (w.owner) return lang() === 'en' ? 'Owner' : 'مالك';
+    if (w.manager) return lang() === 'en' ? 'Manager' : 'مدير';
+    var roles = w.roles || [];
+    if (roles.indexOf('supervisor') > -1) return lang() === 'en' ? 'Supervisor' : 'مشرف';
+    if (roles.length) return roles.join(' · ');
+    return lang() === 'en' ? 'No role' : 'من غير دور';
+  }
+
+  function showWho() {
+    var box = el('caWho');
+    if (!box) return;
+    rpc('chat_admin_whoami', {}).then(function (w) {
+      if (!w || !w.name) return;
+      box.textContent = w.name + (w.code ? ' · ' + w.code : '') + ' · ' + roleLabel(w);
+      box.hidden = false;
+    }, function () {});
+  }
+
   function boot() {
     if (DEMO) {
       el('caDemo').hidden = false;
       var d = demo(); S.rows = d.rows; S.manager = true; setSwitch(d.enabled); view(); renderThreads(); return;
     }
+    /* no session means the page has nothing to show: send the visitor to the login page instead of
+       painting the shell and then failing */
+    if (!session()) { goLogin(); return; }
     rpc('chat_admin_feed', {}).then(function (r) {
       var rows = (r && r.messages) || (r && r.rows) || (Array.isArray(r) ? r : []);
       S.rows = rows; S.threads = (r && r.threads) || []; S.manager = DEMO ? true : !!(r && r.manager); setSwitch(r && r.enabled !== false); view(); renderThreads();
+      showWho();
     }, function (e) {
-      fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + e.message +
+      var m = String((e && e.message) || '');
+      if (/jwt|401|permission denied/i.test(m) && !session()) { goLogin(); return; }
+      if (/jwt|401/i.test(m)) { goLogin(); return; }
+      fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + m +
         '\nللمعاينة: افتح الصفحة بـ ?demo=1.');
       el('caCount').textContent = '';
     });

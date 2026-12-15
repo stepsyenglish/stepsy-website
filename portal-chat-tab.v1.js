@@ -5,7 +5,52 @@
    round assistant bubble that floats at the bottom of the site. */
 (function () {
   'use strict';
-  var UNREAD = 2; /* until the chat's unread count has a server call, the badge shows the fixture */
+  var REF = 'gragwxrldlovyncaawye';
+  var API = 'https://' + REF + '.supabase.co';
+  var KEY = window.STEPSY_CHAT_ANON_KEY || 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+  /* the badge counts what the conversation list itself counts: the unread field of chat_inbox_v2,
+     the same call /chat uses. It used to be the number 2 written into this file, which is why the
+     tab could promise messages the list did not have. No server answer, no badge. */
+  var unread = 0;
+
+  function session() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') > -1) {
+          var v = JSON.parse(localStorage.getItem(k) || 'null');
+          if (v && v.access_token) return v;
+          if (v && v.currentSession && v.currentSession.access_token) return v.currentSession;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function paintBadge() {
+    var b = document.querySelector('#ptChatTab .pt-chat-badge');
+    if (!b) return;
+    var n = Number(unread) || 0;
+    b.textContent = n > 9 ? '9+' : String(n);
+    b.hidden = n < 1;
+    b.setAttribute('aria-label', (lang() === 'en' ? n + ' new messages' : n + ' رسايل جديدة'));
+  }
+
+  function refresh() {
+    var s = session();
+    if (!s || !s.access_token) { unread = 0; paintBadge(); return; }
+    fetch(API + '/rest/v1/rpc/chat_inbox_v2', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' },
+      body: '{}'
+    }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) { unread = 0; paintBadge(); return; }
+        unread = rows.reduce(function (n, t) { return n + (Number(t && t.unread) || 0); }, 0);
+        paintBadge();
+      })
+      .catch(function () { unread = 0; paintBadge(); });
+  }
 
   function lang() {
     try { return document.documentElement.lang === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
@@ -43,13 +88,14 @@
     a.setAttribute('role', 'button');
     a.style.cssText = 'display:inline-flex;align-items:center;gap:8px;text-decoration:none;position:relative;min-height:44px';
     a.innerHTML = icon() + '<span class="pt-chat-lbl">' + label() + '</span>' +
-      (UNREAD ? '<i class="pt-chat-badge" aria-label="' + UNREAD + ' رسايل جديدة">' + UNREAD + '</i>' : '');
+      '<i class="pt-chat-badge" hidden></i>';
     if (last && last.parentNode) last.parentNode.insertBefore(a, last);
     else n.appendChild(a);
     var st = document.createElement('style');
     st.textContent = '.pt-chat-badge{position:absolute;top:2px;inset-inline-start:2px;min-width:17px;height:17px;border-radius:999px;' +
       'background:#E2564A;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px;line-height:1}';
     document.head.appendChild(st);
+    refresh();
     return true;
   }
 
@@ -63,5 +109,6 @@
     if (build() || ++tries > 60) clearInterval(iv);
   }, 250);
   window.addEventListener('resize', relabel);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 400); });
 })();
