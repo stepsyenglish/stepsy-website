@@ -273,7 +273,6 @@
     if (!navIn) return;
     var btn = document.getElementById('mnBtn');
     if (!btn) return;
-    wireButton(btn);
     css();
     fillBrand();
     if (document.body.classList.contains('hb-auto')) loadLogoThenFill();
@@ -302,6 +301,7 @@
     sync();
     barHeight();
     styleDrawer(document.body.classList.contains('mn-open'));
+    setTimeout(function () { styleDrawer(document.body.classList.contains('mn-open')); }, 60);
   }
 
   function barHeight() {
@@ -394,19 +394,11 @@
         }
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
-    /* one toggle, on the button itself. Two handlers that each toggled made one tap either
-       flip twice or do nothing at all, and iOS Safari does not deliver the same sequence of
-       pointer and click events as Chrome. The capture listeners below only keep the gesture
-       away from the page's own "tapped outside the drawer" handlers. */
-    function wireButton(btn) {
-      if (!btn || btn.getAttribute('data-hb-wired')) return;
-      btn.setAttribute('data-hb-wired', '1');
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        toggle();
-      });
-    }
+    /* One handler, delegated from the document in the capture phase. It survives the bar being
+       rebuilt (the admin app does that), and it is the only thing that toggles: two handlers that
+       each toggled made one tap either flip twice or do nothing, and iOS Safari does not send the
+       same pointer/click sequence as Chrome. The pointerdown and touchstart listeners below only
+       keep the gesture away from the page's own "tapped outside the drawer" handlers. */
     function onBtn(e) {
       var t = e.target;
       return t && t.closest ? t.closest('#mnBtn') : null;
@@ -421,9 +413,12 @@
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
-      /* the button's own listener toggles; a capture listener here would stop the click
-         before it ever reached the button, which is exactly how one tap did nothing */
-      if (t.closest('#mnBtn')) return;
+      if (t.closest('#mnBtn')) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle();
+        return;
+      }
       if (t.closest('#mnScrim, #mnClose')) {
         e.stopPropagation();
         setOpen(false);
