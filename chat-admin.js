@@ -271,7 +271,12 @@
     if (d.body_prefix) {
       note = '<span class="ca-log-excerpt" dir="auto">' + esc(String(d.body_prefix)) + '</span>';
     } else if (d.body_prefix_purged_at) {
-      note = '<span class="ca-log-meta">المقتطف اتمسح بعد ٦ شهور · Excerpt erased after 6 months</span>';
+      var p = new Date(d.body_prefix_purged_at);
+      var pt = isNaN(p.getTime()) ? '' : p.toLocaleString('ar-EG', {
+        day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      note = '<span class="ca-log-meta">المقتطف اتمسح بعد ٦ شهور · Excerpt erased after 6 months' +
+        (pt ? ' — ' + pt : '') + '</span>';
     }
     return '<li class="' + cls + '"><b>' + act + '</b>' +
       '<span class="ca-log-meta">' + auth + ' · ' + t +
