@@ -1933,6 +1933,16 @@ html.theme-light .sx-bar { background: rgba(17, 24, 39, .1); }
 }
 .sx-block-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
 .sx-block-h h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.sx-home-plan, .sx-sched-text { min-width: 0; }
+.sx-home-grid .sx-upcoming { margin: 12px 0 18px; }
+.sx-upcoming-list { margin: 0; list-style: none; padding: 0; }
+.sx-upcoming-list li { padding: 9px 0; border-top: 1px solid var(--line); }
+.sx-upcoming-list .sx-session-time { font-weight: 700; font-size: 14px; }
+.sx-session-time { display: block; max-width: 100%; white-space: nowrap; overflow-x: auto; }
+.sx-upcoming-list small { display: block; color: var(--mute); font-size: 12px; overflow-wrap: anywhere; }
+.sx-sched-row .sx-sched-topic { display: block; white-space: normal; overflow-wrap: anywhere; }
+@media(max-width:520px){.sx-sched-row{display:grid;gap:5px;justify-content:stretch}.sx-sched-row .pt-tag{justify-self:start}}
+
 .sx-more {
   border: 0; background: transparent; color: var(--glow); font: inherit; font-size: 13px;
   font-weight: 600; cursor: pointer; padding: 4px;

@@ -2539,13 +2539,15 @@
         var h = '';
 
         /* جدولي */
-        var future = sess.filter(function (x) { return x.starts_at && new Date(x.starts_at).getTime() > Date.now() - 60 * 60000; });
+        var future = sess.filter(function (x) { return x.starts_at && new Date(x.starts_at).getTime() > Date.now() - 60 * 60000; })
+          .sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); });
         h += '<h2 class="pt-sec-h">' + t('schedule_h') + '</h2><div class="glass pt-mini">';
         if (!future.length) h += '<p class="pt-m">' + t('no_upcoming') + '</p>';
         else {
           future.forEach(function (x) {
             var isCancelled = x.status === 'cancelled';
-            h += '<div class="pt-row"><span class="pt-m"' + dirltr() + '>' + esc(fmtDT(x.starts_at)) + (x.topic ? ' · ' + esc(x.topic) : '') + '</span>' +
+            h += '<div class="pt-row sx-sched-row"><div class="pt-m sx-sched-text"' + dirltr() + '><time class="sx-session-time" datetime="' + esc(x.starts_at) + '">' + esc(fmtDT(x.starts_at)) + '</time>' +
+              (x.topic ? '<span class="sx-sched-topic"> · ' + esc(x.topic) + '</span>' : '') + '</div>' +
               (isCancelled ? '<span class="pt-tag no">' + t('holiday') + (x.cancel_reason ? ': ' + esc(x.cancel_reason) : '') + '</span>' :
                 (x.status === 'postponed' ? '<span class="pt-tag late">' + t('postponed') + '</span>' : '<span class="pt-tag ok">' + t('scheduled') + '</span>')) + '</div>';
           });

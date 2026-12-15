@@ -60,7 +60,7 @@
       bn_calm_sub2: 'استعد لحصتك الجاية',
       btn_submit: 'سلّم الواجب', btn_sched: 'شوف الجدول', btn_open: 'افتح', btn_view: 'عرض التسليم',
       c_session: 'حصتك الجاية', c_session_none: 'مفيش حصة مسجّلة',
-      c_session_sched: 'جدولك: {s}',
+      c_session_sched: 'جدولك: {s}', c_upcoming: 'الحصص الجاية',
       c_prog: 'تقدمك', c_prog_note: 'المستوى {o} من 9',
       tasks_h: 'مهامي', tasks_none: 'مفيش واجبات مطلوبة منك',
       st_late: 'متأخر', st_today: 'النهاردة', st_soon: 'قادم', st_done: 'اتسلّم',
@@ -105,7 +105,7 @@
       bn_calm_sub2: 'Get ready for your next session',
       btn_submit: 'Submit homework', btn_sched: 'See schedule', btn_open: 'Open', btn_view: 'View submission',
       c_session: 'Next session', c_session_none: 'No session recorded yet',
-      c_session_sched: 'Your schedule: {s}',
+      c_session_sched: 'Your schedule: {s}', c_upcoming: 'Upcoming sessions',
       c_prog: 'Your progress', c_prog_note: 'Level {o} of 9',
       tasks_h: 'My tasks', tasks_none: 'No homework to do',
       st_late: 'Late', st_today: 'Today', st_soon: 'Upcoming', st_done: 'Submitted',
@@ -323,6 +323,8 @@
     Array.prototype.forEach.call(root.querySelectorAll('#sxNav [data-go]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-go') === v);
     });
+    var content = root.querySelector('.sx-main');
+    if (content) content.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'auto' });
     distribute();
   }
@@ -603,10 +605,24 @@
       if (new Date(s.starts_at).getTime() > now.getTime() - 30 * 60000) nextSess = s;
     });
 
-    return { now: now, curLv: curLv, pct: pct, tasks: tasks, nextSess: nextSess, group: x.group, prof: x.prof, assigns: x.assigns || [], subs: subMap, mats: x.mats || [], st: x.st || null };
+    var upcoming = (x.sessions || []).filter(function (s) {
+      return s.starts_at && (!s.status || s.status === 'scheduled') && Date.parse(s.starts_at) >= now.getTime();
+    }).sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); });
+
+    return { now: now, curLv: curLv, pct: pct, tasks: tasks, nextSess: nextSess, upcoming: upcoming, group: x.group, prof: x.prof, assigns: x.assigns || [], subs: subMap, mats: x.mats || [], st: x.st || null };
   }
 
   /* ---------- home ---------- */
+  function upcomingHtml(rows) {
+    if (!rows || !rows.length) return '';
+    return '<section class="sx-block sx-upcoming" aria-labelledby="sxUpcomingTitle">' +
+      '<div class="sx-block-h"><h2 id="sxUpcomingTitle">' + esc(t('c_upcoming')) + '</h2></div>' +
+      '<ol class="sx-upcoming-list">' + rows.map(function (s) {
+        return '<li><time class="sx-session-time" datetime="' + esc(s.starts_at) + '">' + esc(fullDT(s.starts_at)) + '</time>' +
+          (s.topic ? '<small>' + esc(s.topic) + '</small>' : '') + '</li>';
+      }).join('') + '</ol></section>';
+  }
+
   /* the homework tab list, re-rendered on every paint so a row always shows the state it is
      actually in: every task stays listed, including the ones already submitted, because the
      assignment sheet is the only place a student can read what they sent or withdraw it */
@@ -734,7 +750,7 @@ function paintHwList() {
     } else {
       sessTxt = t('c_session_none');
     }
-    h += '<div class="sx-home-grid">';
+    h += '<div class="sx-home-grid"><div class="sx-home-plan">';
     h += '<div class="sx-cards">' +
       '<button class="sx-card" type="button" data-go="sched">' +
       '<span class="sx-k">' + esc(t('c_session')) + '</span>' +
@@ -747,7 +763,7 @@ function paintHwList() {
       '<span class="sx-bar"><i style="width:' + D.pct + '%"></i></span>' +
       '<small>' + esc(progNote(D.curLv)) + '</small>' +
       '</button>' +
-      '</div>';
+      '</div>' + upcomingHtml(D.upcoming) + '</div>';
 
     /* 3. my tasks - the banner above already shows the first one, so it is not listed again */
     var pickId = pick ? pick.id : null;
