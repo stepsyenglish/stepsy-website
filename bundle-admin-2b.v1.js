@@ -2768,7 +2768,9 @@ if (!window.STEPSY_LAT) {
         '<td class="ad-num">' + (Number(x.avg || x.rating || 0) ? Number(x.avg || x.rating).toFixed(1) : '—') + '</td>' +
         '<td class="ad-num">' + n0(x.rated || x.ratings || 0) + '</td></tr>';
     }).join('');
-    var abs = ST.absentees.map(function (x) {
+    /* "most absent" must not list a student who has no absences: a zero here is not a ranking,
+       it is the empty state */
+    var abs = ST.absentees.filter(function (x) { return Number(x.absent || x.count || 0) > 0; }).map(function (x) {
       return '<div class="ad-row"><span class="ad-grow"><b>' + esc(dn(x) || x.name || '') + '</b> <span class="ad-m">' + esc(x.group_name || '') + '</span></span><span class="ad-tag bad">' + n0(x.absent || x.count || 0) + '</span></div>';
     }).join('');
 
