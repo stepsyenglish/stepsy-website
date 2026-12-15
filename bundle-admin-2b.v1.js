@@ -1097,17 +1097,20 @@ if (!window.STEPSY_LAT) {
   /* ---------------- navigation ---------------- */
   /* the desktop sidebar, in the same order as the phone strip the owner set: new requests come
      first after home, then the people, then the rest. One order, both shapes. */
+  /* desktop order: what is waiting on you first, then the people, then money, then the work,
+     then what you publish, then the team and its permissions last. The phone strip keeps its
+     own order below and is not affected by this list. */
   var NAV = [
     { id: 'home', k: 'nav_home', i: 'home', perm: '' },
     { id: 'requests', k: 'nav_requests', i: 'inbox', perm: 'requests' },
     { id: 'students', k: 'nav_students', i: 'users', perm: 'students' },
-    { id: 'teachers', k: 'nav_teachers', i: 'teach', perm: 'teachers' },
     { id: 'groups', k: 'nav_groups', i: 'grid', perm: 'groups' },
-    { id: 'admins', k: 'nav_admins', i: 'users', perm: '' },
+    { id: 'teachers', k: 'nav_teachers', i: 'teach', perm: 'teachers' },
     { id: 'money', k: 'nav_money', i: 'cash', perm: 'payments' },
     { id: 'hw', k: 'nav_hw', i: 'inbox', perm: 'groups' },
-    { id: 'content', k: 'nav_content', i: 'megaphone', perm: 'announcements' },
     { id: 'reports', k: 'nav_reports', i: 'chart', perm: 'reports' },
+    { id: 'content', k: 'nav_content', i: 'megaphone', perm: 'announcements' },
+    { id: 'admins', k: 'nav_admins', i: 'users', perm: '' },
     { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' }
   ];
   /* the phone strip, in the owner's order: Home, Students, Groups, Teachers, Requests, Money,
@@ -2740,8 +2743,8 @@ if (!window.STEPSY_LAT) {
         return '<option value="' + esc(g.id) + '"' + (R.attendance.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
       }).join('') + '</select></div>';
     var salesFilters = '<div class="ad-filters">' +
-      '<input type="month" data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '">' +
-      '<input type="month" data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '">' +
+      '<input type="text" data-dp-month data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">' +
+      '<input type="text" data-dp-month data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">' +
       '</div>';
 
     return {
