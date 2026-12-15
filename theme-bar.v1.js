@@ -10,7 +10,8 @@
   function paint() {
     var b = document.getElementById('themeBtn'); if (!b) return;
     var l = light(), e = isEn();
-    b.innerHTML = l ? MOON : SUN;                 /* shows the mode it switches to */
+    /* the same sun/moon the /ielts bar shows: one glyph, so every page looks the same */
+    b.textContent = l ? '🌙' : '☀';               /* shows the mode it switches to */
     b.setAttribute('aria-pressed', l ? 'true' : 'false');
     b.title = e ? (l ? 'Switch to dark mode' : 'Switch to light mode')
                 : (l ? 'التبديل للوضع الغامق' : 'التبديل للوضع الفاتح');

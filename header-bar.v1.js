@@ -8,8 +8,15 @@
   var MENU = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>';
   var X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
+  /* bar.v1.css carries the same rules as a normal stylesheet, linked from the page's head, so the
+     bar is laid out on the first painted frame instead of snapping into place after DOMContentLoaded.
+     The injected copy below stays as the fallback for a page that does not link the file. */
+  function hasBarSheet() {
+    return !!document.querySelector('link[rel="stylesheet"][href*="bar.v1.css"]');
+  }
+
   function css() {
-    if (document.getElementById('hb-css')) return;
+    if (document.getElementById('hb-css') || hasBarSheet()) return;
     var s = document.createElement('style');
     s.id = 'hb-css';
     s.textContent = [
@@ -122,7 +129,7 @@
      the wordmark in the middle, log in then the menu button on the right, and the same drawer
      under the bar. Nothing is built on a page that already has header.nav. */
   function hbAutoCss() {
-    if (document.getElementById('hb-auto-css')) return;
+    if (document.getElementById('hb-auto-css') || hasBarSheet()) return;
     var s = document.createElement('style');
     s.id = 'hb-auto-css';
     s.textContent = [
@@ -244,23 +251,66 @@
 
     makeDrawer(T);
 
-    themeBtn.addEventListener('click', function () {
+    wireTheme(themeBtn);
+    wireLang(langBtn);
+  }
+
+  /* The light/dark switch: one shape and one icon on every page, the way /ielts has it. The button
+     is in the markup now, so this only wires the click and paints the current mode. */
+  function paintTheme(btn) {
+    if (!btn) return;
+    var light = document.documentElement.classList.contains('theme-light');
+    var en = (document.documentElement.lang || 'ar').toLowerCase().indexOf('en') === 0;
+    btn.textContent = light ? '🌙' : '☀';
+    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+    var t = en ? (light ? 'Switch to dark mode' : 'Switch to light mode')
+               : (light ? 'التبديل للوضع الغامق' : 'التبديل للوضع الفاتح');
+    btn.title = t; btn.setAttribute('aria-label', t);
+  }
+
+  function wireTheme(btn) {
+    if (!btn || btn.getAttribute('data-hb-wired')) { paintTheme(btn); return; }
+    btn.setAttribute('data-hb-wired', '1');
+    btn.addEventListener('click', function () {
       var root = document.documentElement, light = root.classList.contains('theme-light');
       if (light) root.classList.remove('theme-light'); else root.classList.add('theme-light');
       try { localStorage.setItem('stepsy-theme', light ? 'dark' : 'light'); } catch (e) {}
       var m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute('content', light ? '#1B2340' : '#F4F6FC');
-      themeBtn.innerHTML = light ? '☀' : '🌙';
+      paintTheme(btn);
     });
-    langBtn.addEventListener('click', function () {
-      var next = ar ? 'en' : 'ar';
-      try { localStorage.setItem('stepsy-lang', next); } catch (e) {}
+    paintTheme(btn);
+  }
+
+  function wireLang(btn) {
+    if (!btn || btn.getAttribute('data-hb-wired')) return;
+    btn.setAttribute('data-hb-wired', '1');
+    btn.addEventListener('click', function () {
+      var ar = hbLang() !== 'en';
+      try { localStorage.setItem('stepsy-lang', ar ? 'en' : 'ar'); } catch (e) {}
       location.reload();
     });
   }
 
+  /* the bar is in the markup, so its words are written here rather than at creation time */
+  function relabel() {
+    if (!document.body.classList.contains('hb-auto')) return;
+    var ar = hbLang() !== 'en';
+    var l = document.getElementById('hbLang'); if (l) l.textContent = ar ? 'EN' : 'عربي';
+    var g = document.querySelector('header.nav .hb-login'); if (g) g.textContent = ar ? 'دخول' : 'Log in';
+    var b = document.getElementById('mnBtn'); if (b) b.setAttribute('aria-label', ar ? 'القائمة' : 'Menu');
+  }
+
+  /* the wordmark is inline in the markup; the script only fetches it for a page that left it empty */
+  function needsLogo() {
+    var all = document.querySelectorAll('[data-logo]');
+    for (var i = 0; i < all.length; i++) if (!all[i].children.length) return true;
+    return false;
+  }
+
   function loadLogoThenFill() {
     if (window.STEPSY_LOGO) { fillBrand(); return; }
+    if (!needsLogo()) return;
     var sc = document.createElement('script');
     sc.src = '/logo.v3.js';
     sc.onload = function () { fillBrand(); barHeight(); };
@@ -276,6 +326,10 @@
     css();
     fillBrand();
     if (document.body.classList.contains('hb-auto')) loadLogoThenFill();
+    /* the switches and the menu button are in the markup on every page now */
+    wireTheme(navIn.querySelector('#themeBtn') || navIn.querySelector('#themeToggle') || navIn.querySelector('.theme-btn'));
+    wireLang(navIn.querySelector('#hbLang'));
+    relabel();
     /* the icons live on top of each other and cross-fade, so the button never jumps size */
     if (!btn.querySelector('.hb-ico')) {
       btn.innerHTML = '<span class="hb-ico">' + MENU.replace('<svg ', '<svg class="hb-menu" ') + X.replace('<svg ', '<svg class="hb-x" ') + '</span>';
