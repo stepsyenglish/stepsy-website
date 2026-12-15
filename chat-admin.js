@@ -157,8 +157,6 @@
     if (e.target.closest('#caBack')) location.href = '/admin.html';
   });
   el('caQ').addEventListener('input', function (e) { S.q = e.target.value; view(); });
-  boot();
-
   /* ---------- oversight log ---------- */
   function logRow(r) {
     var when = new Date(r.created_at);
@@ -192,5 +190,8 @@
     });
   }
   if (document.readyState !== 'loading') loadLog(); else document.addEventListener('DOMContentLoaded', loadLog);
+
+  boot();
+
 })();
 
