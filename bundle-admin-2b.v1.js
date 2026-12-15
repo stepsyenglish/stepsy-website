@@ -1535,7 +1535,8 @@ if (!window.STEPSY_LAT) {
       'signup.convert': ar ? 'حوّل طلب تسجيل لحساب' : 'converted a sign-up',
       'announcement.create': ar ? 'نشر إعلان' : 'posted an announcement',
       'role.update': ar ? 'عدّل صلاحيات' : 'changed permissions',
-      'teacher.rate': ar ? 'قيّم مدرس' : 'rated a teacher'
+      'teacher.rate': ar ? 'قيّم مدرس' : 'rated a teacher',
+      'admin_pay_set': ar ? 'ظبط دفع المدرس' : "set a teacher's pay"
     };
     var k = String((a && a.action) || '');
     if (m[k]) return m[k];
