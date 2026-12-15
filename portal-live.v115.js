@@ -443,7 +443,7 @@
     pay_h: 'Payment', pay_status: 'Payment status', pay_due: 'Due', pay_partial: 'Partial', pay_pending: 'Under review', pay_paid: 'Paid',
     how_to_pay: 'How to pay', pay_no_methods: 'Payment details are not set yet. Message the admin on WhatsApp.',
     upload_receipt: 'Upload payment receipt', receipt_ok: 'Receipt sent, waiting for the admin to confirm.', receipt_big: 'File is larger than 5 MB.',
-    receipt_type: 'Upload a JPG, PNG or PDF.', pay_admin_h: 'Payments and receipts', pay_late: 'Late', pay_waiting: 'Receipts waiting',
+    receipt_type: 'Upload a JPG, PNG or PDF.', pay_admin_h: 'Payments and receipts', pay_late: 'Overdue', pay_waiting: 'Receipts waiting',
     record_pay: 'Record payment', confirm: 'Confirm', open_receipt: 'Open receipt', remind: 'Send reminder', filter_all: 'All',
     pay_confirmed: 'Payment confirmed.', pay_recorded: 'Payment recorded.', pay_confirm_q: 'Confirm this payment?',
     student_lbl: 'Student', reference: 'Reference', paid_on: 'Paid on', th_period: 'Period', th_amount: 'Amount', th_method: 'Method', th_due_date: 'Due date', th_status: 'Status',
