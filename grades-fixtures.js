@@ -119,5 +119,5 @@
     if (e.target.id === 'gfGroup') { S.group = e.target.value; rebuild(); return; }
     if (e.target.id === 'gfLevel') { S.level = Number(e.target.value); rebuild(); return; }
   });
-  render();
+  rebuild();
 })();
