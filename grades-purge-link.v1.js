@@ -9,7 +9,8 @@
   var API = 'https://' + REF + '.supabase.co';
   var KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
   var HREF = '/grades-purge';
-  var LABEL = 'مسح الدرجات';
+  var LABEL_AR = 'مسح الدرجات', LABEL_EN = 'Purge grades';
+  function label() { return document.documentElement.lang === 'en' ? LABEL_EN : LABEL_AR; }
   var state = 'idle';   /* idle | asking | yes | no */
 
   function session() {
@@ -55,12 +56,15 @@
   function paint() {
     if (state !== 'yes') return;
     var found = row();
-    if (!found || found.row.querySelector('[data-gp-link]')) return;
+    if (!found) return;
+    var have = found.row.querySelector('[data-gp-link]');
+    /* the label follows the interface language, including after a switch */
+    if (have) { if (have.textContent !== label()) have.textContent = label(); return; }
     /* a real button, not a bare anchor: the row styles its own buttons, so the tab gets the
        same font, weight and padding as «الحسابات» and «الصلاحيات» next to it */
     var b = document.createElement('button');
     b.type = 'button';
-    b.textContent = LABEL;
+    b.textContent = label();
     b.setAttribute('data-gp-link', '1');
     b.className = '';
     b.addEventListener('click', function (e) { e.preventDefault(); location.href = HREF; });

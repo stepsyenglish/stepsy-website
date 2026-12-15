@@ -1281,6 +1281,13 @@ if (!window.STEPSY_LAT) {
       if (n) document.body.appendChild(n);
     });
     document.body.classList.add('ad-ready');
+    /* the old login card stays in the DOM behind the app; its <h1> made a second, hidden page
+       heading ("Admin login"). Once the app owns the page the card is gone visually, so its
+       heading goes too — the app's own heading is the only h1 left. */
+    try {
+      var lh = document.querySelector('.pt-main h1.pt-h');
+      if (lh) { var ld = document.createElement('div'); ld.className = lh.className; if (lh.getAttribute('data-p')) ld.setAttribute('data-p', lh.getAttribute('data-p')); ld.textContent = lh.textContent; lh.parentNode.replaceChild(ld, lh); }
+    } catch (e) {}
     /* the top bar owns its own height and its own scroll behaviour from here */
     syncStrip();
     initTopBar();
