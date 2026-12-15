@@ -159,3 +159,37 @@
   el('caQ').addEventListener('input', function (e) { S.q = e.target.value; view(); });
   boot();
 })();
+
+  /* ---------- oversight log ---------- */
+  function logRow(r) {
+    var when = new Date(r.created_at);
+    var t = when.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    var act = { thread_open: 'فتح محادثة', chat_switch: 'فتح/قفل الشات', purge_denied: 'محاولة مسح مرفوضة', log_read_denied: 'محاولة قراءة السجل مرفوضة' }[r.action] || r.action;
+    var who = (r.actor_id || '').slice(0, 8);
+    var cls = r.outcome === 'denied' ? ' ca-log-row denied' : ' ca-log-row';
+    return '<li class="' + cls.trim() + '"><b>' + act + '</b>' +
+      '<span class="ca-log-meta">' + (r.authority || '') + ' · ' + who + ' · ' + t +
+      (r.outcome === 'denied' ? ' · <em>مرفوض</em>' : '') + '</span></li>';
+  }
+  function loadLog() {
+    var list = el('caLogList'), err = el('caLogErr');
+    if (!list) return;
+    if (DEMO) {
+      list.innerHTML = '<li class="ca-log-empty">العرض التجريبي مابيقراش السجل. افتح الصفحة بجلسة أدمن عنده صلاحية chat.oversee.</li>';
+      return;
+    }
+    rpc('chat_access_log_read', { p_limit: 200 }).then(function (rows) {
+      if (!Array.isArray(rows)) rows = [];
+      if (rows.length && rows[0].denied) {
+        err.hidden = false; err.textContent = 'الحساب ده مالوش صلاحية chat.oversee، فالسجل مش هيظهر.';
+        list.innerHTML = '';
+        return;
+      }
+      err.hidden = true;
+      list.innerHTML = rows.length ? rows.map(logRow).join('')
+        : '<li class="ca-log-empty">مفيش أي عملية متسجلة لسه.</li>';
+    }).catch(function (e) {
+      err.hidden = false; err.textContent = 'تعذّر قراءة السجل: ' + (e && e.message ? e.message : e);
+    });
+  }
+  if (document.readyState !== 'loading') loadLog(); else document.addEventListener('DOMContentLoaded', loadLog);

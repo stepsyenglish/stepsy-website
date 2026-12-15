@@ -6,7 +6,7 @@
 <title>إدارة الشات — STEPSY</title>
 <link rel="stylesheet" href="/chat/chat.css?v=872c65cb">
 <link rel="stylesheet" href="/chat/skin.css?v=69c3d4a2">
-<link rel="stylesheet" href="./chat-admin.css?v=719ca0bb">
+<link rel="stylesheet" href="./chat-admin.css?v=ec00305e">
 <script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
 </head>
 <body>
@@ -48,10 +48,17 @@
 
   <p class="ca-err" id="caErr" hidden role="alert"></p>
   <ul class="ca-list" id="caList" aria-live="polite"></ul>
+
+  <section class="ca-log" id="caLogSec">
+    <h2>سجل المراجعة</h2>
+    <p class="ca-log-note">كل فتح لمحادثة من الإدارة بيتسجّل هنا: مين فتح، وأنهي محادثة، وبأي صلاحية، وإمتى. الطالب اللي بيقرا رسايله بيتسجل باسم participant، والإدارة باسم chat.oversee.</p>
+    <p class="ca-err" id="caLogErr" hidden role="alert"></p>
+    <ul class="ca-log-list" id="caLogList" aria-live="polite"></ul>
+  </section>
   <p class="ca-empty" id="caEmpty" hidden>مفيش رسايل.</p>
 
   <div class="ca-toast" id="caToast" hidden role="status"></div>
 </main>
-<script src="./chat-admin.js?v=beb871a0"></script>
+<script src="./chat-admin.js?v=9b91414f"></script>
 </body>
 </html>
