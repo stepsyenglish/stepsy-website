@@ -171,7 +171,7 @@
     var LINKS = [
       ['/login', T('دخول', 'Log in'), true],
       ['/', T('الرئيسية', 'Home'), false],
-      ['/about', T('عن مصطفى', 'About'), false],
+      ['/about', T('عن STEPSY', 'About STEPSY'), false],
       ['/ielts', 'IELTS', false],
       ['/#courses', T('الكورسات', 'Courses'), false],
       ['/#reviews', T('آراء الطلبة', 'Student reviews'), false],
