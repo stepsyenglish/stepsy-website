@@ -1070,15 +1070,17 @@ if (!window.STEPSY_LAT) {
   }
 
   /* ---------------- navigation ---------------- */
+  /* the desktop sidebar, in the same order as the phone strip the owner set: new requests come
+     first after home, then the people, then the rest. One order, both shapes. */
   var NAV = [
     { id: 'home', k: 'nav_home', i: 'home', perm: '' },
+    { id: 'requests', k: 'nav_requests', i: 'inbox', perm: 'requests' },
     { id: 'students', k: 'nav_students', i: 'users', perm: 'students' },
     { id: 'teachers', k: 'nav_teachers', i: 'teach', perm: 'teachers' },
-    { id: 'admins', k: 'nav_admins', i: 'users', perm: '' },
     { id: 'groups', k: 'nav_groups', i: 'grid', perm: 'groups' },
-    { id: 'hw', k: 'nav_hw', i: 'inbox', perm: 'groups' },
-    { id: 'requests', k: 'nav_requests', i: 'inbox', perm: 'requests' },
+    { id: 'admins', k: 'nav_admins', i: 'users', perm: '' },
     { id: 'money', k: 'nav_money', i: 'cash', perm: 'payments' },
+    { id: 'hw', k: 'nav_hw', i: 'inbox', perm: 'groups' },
     { id: 'content', k: 'nav_content', i: 'megaphone', perm: 'announcements' },
     { id: 'reports', k: 'nav_reports', i: 'chart', perm: 'reports' },
     { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' }
