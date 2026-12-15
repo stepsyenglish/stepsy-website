@@ -176,6 +176,11 @@ html[lang=ar] [data-en],html[lang=en] [data-ar]{display:none}
   function apply(){
     document.documentElement.lang=en?'en':'ar';
     document.documentElement.dir=en?'ltr':'rtl';
+    /* the title has to match the language the document declares, otherwise an English page
+       announces itself in English and still shows an Arabic title */
+    document.title = en ? 'STEPSY | Terms of use and privacy policy' : 'STEPSY | الشروط والأحكام وسياسة الخصوصية';
+    var md=document.querySelector('meta[name=description]');
+    if(md) md.setAttribute('content', en ? 'STEPSY terms of use and privacy policy in one page.' : 'شروط استخدام STEPSY وسياسة الخصوصية في صفحة واحدة.');
     if(arBlk) arBlk.style.display=en?'none':'';
     if(enBlk) enBlk.style.display=en?'':'none';
     var b=document.getElementById('lang'); if(b) b.textContent=en?'ع':'EN';
