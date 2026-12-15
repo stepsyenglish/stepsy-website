@@ -160,18 +160,18 @@ html body:not(.hb-raw) header.nav .nav-in a.brand>img{height:22px!important;widt
 }
 /* narrow phones: the bar gives back its gutters and gaps so the bigger wordmark still fits beside
    the language pill, the switch, the page's action and the menu button */
+@media(max-width:420px){
+  header.nav{padding:0 8px!important}
+  html body:not(.hb-raw) header.nav .nav-in{padding:7px 6px 7px 10px!important;column-gap:6px!important}
+  header.nav .nav-in>.hb-left{gap:6px!important}
+  html body:not(.hb-raw) header.nav .nav-in a.nav-home:not(.nav-login){padding:0 10px!important}
+}
 /* the tightest phones: a little more air between the wordmark and the page's action */
 @media(max-width:370px){
   header.nav{padding:0 8px!important}
   html body:not(.hb-raw) header.nav .nav-in{padding:7px 5px 7px 9px!important;column-gap:4px!important}
   header.nav .nav-in>.hb-left{gap:4px!important}
   html body:not(.hb-raw) header.nav .nav-in a.nav-home:not(.nav-login){padding:0 8px!important}
-}
-@media(max-width:420px){
-  header.nav{padding:0 8px!important}
-  html body:not(.hb-raw) header.nav .nav-in{padding:7px 6px 7px 10px!important;column-gap:6px!important}
-  header.nav .nav-in>.hb-left{gap:6px!important}
-  html body:not(.hb-raw) header.nav .nav-in a.nav-home:not(.nav-login){padding:0 10px!important}
 }
 
 /* The home hero owns the original scroll fade: the wordmark is hidden at the top of the page and
