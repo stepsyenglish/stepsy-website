@@ -1123,7 +1123,7 @@ if (!window.STEPSY_LAT) {
   var BOTTOM = ['home', 'students', 'groups', 'teachers', 'requests', 'money'];
   /* the phone strip's order, as he set it: new requests come first after home, then students and
      teachers, then the rest */
-  var BOT_ORDER = ['home', 'requests', 'students', 'teachers', 'groups', 'admins', 'money', 'hw', 'content', 'reports', 'settings'];
+  var BOT_ORDER = ['home', 'requests', 'students', 'teachers', 'groups', 'admins', 'chat', 'money', 'hw', 'content', 'reports', 'settings'];
 
   /* Repeated taps on «طلب تجديد» created several identical open rows for the same student.
      This is the single place that folds them into one row per (student, type) with a xN count.

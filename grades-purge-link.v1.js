@@ -45,7 +45,7 @@
     var nodes = document.querySelectorAll('button, [role="tab"], a');
     for (var i = 0; i < nodes.length; i++) {
       var t = (nodes[i].textContent || '').trim();
-      if (t !== 'الحسابات' && t !== 'الصلاحيات') continue;
+      if (t !== 'الحسابات' && t !== 'الصلاحيات' && t !== 'Accounts' && t !== 'Permissions') continue;
       var p = nodes[i].parentElement;
       if (p && p.querySelector('button, [role="tab"], a')) return { row: p, model: nodes[i] };
     }
