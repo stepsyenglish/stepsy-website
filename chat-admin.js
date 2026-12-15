@@ -156,15 +156,35 @@
   });
   el('caQ').addEventListener('input', function (e) { S.q = e.target.value; view(); });
   /* ---------- oversight log ---------- */
+  /* every action and authority reads as plain bilingual wording, never an internal key */
+  var LOG_ACT = {
+    thread_open: ['فتح محادثة', 'Conversation opened'],
+    chat_switch: ['تشغيل/إيقاف الشات', 'Chat switched'],
+    chat_switch_denied: ['محاولة تغيير الشات مرفوضة', 'Chat switch refused'],
+    purge_denied: ['محاولة مسح مرفوضة', 'Purge refused'],
+    log_read_denied: ['محاولة قراءة السجل مرفوضة', 'Log read refused'],
+    read_oversight_denied: ['محاولة مراجعة مرفوضة', 'Review refused']
+  };
+  var LOG_AUTH = {
+    participant: ['مشارك', 'Participant'],
+    'settings.manage': ['إعدادات الشات', 'Chat settings'],
+    'chat.purge': ['مسح المحادثة', 'Conversation purge'],
+    'chat.oversee': ['مراجعة إدارية', 'Admin review'],
+    'chat.initiate': ['بدء محادثة', 'Conversation started']
+  };
+  function pair(m, k, fallback) {
+    var v = m[k] || fallback;
+    return v ? (v[0] + ' · ' + v[1]) : '';
+  }
   function logRow(r) {
     var when = new Date(r.created_at);
     var t = when.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    var act = { thread_open: 'فتح محادثة', chat_switch: 'فتح/قفل الشات', purge_denied: 'محاولة مسح مرفوضة', log_read_denied: 'محاولة قراءة السجل مرفوضة' }[r.action] || r.action;
-    var who = (r.actor_id || '').slice(0, 8);
-    var cls = r.outcome === 'denied' ? ' ca-log-row denied' : ' ca-log-row';
-    return '<li class="' + cls.trim() + '"><b>' + act + '</b>' +
-      '<span class="ca-log-meta">' + (r.authority || '') + ' · ' + who + ' · ' + t +
-      (r.outcome === 'denied' ? ' · <em>مرفوض</em>' : '') + '</span></li>';
+    var act = pair(LOG_ACT, r.action, ['إجراء تاني', 'Other action']);
+    var auth = pair(LOG_AUTH, r.authority, ['صلاحية تانية', 'Other permission']);
+    var cls = r.outcome === 'denied' ? 'ca-log-row denied' : 'ca-log-row';
+    return '<li class="' + cls + '"><b>' + act + '</b>' +
+      '<span class="ca-log-meta">' + auth + ' · ' + t +
+      (r.outcome === 'denied' ? ' · <em>مرفوض · Refused</em>' : '') + '</span></li>';
   }
   function loadLog() {
     var list = el('caLogList'), err = el('caLogErr');
