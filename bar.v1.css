@@ -262,3 +262,12 @@ html body:not(.hb-raw) header.nav .nav-in>a.brand[data-logo="nav"]{
   height:44px!important;
   box-sizing:border-box!important;
 }
+/* icon buttons in the portal greet row, and any header control nested one level deeper */
+.sx-ic{min-width:44px!important;min-height:44px!important}
+html body header.nav .nav-in .hb-left a,
+html body header.nav .nav-in .hb-left button,
+html body header.nav .nav-in .hb-right a,
+html body header.nav .nav-in .hb-right button{
+  min-height:44px!important;
+  box-sizing:border-box!important;
+}
