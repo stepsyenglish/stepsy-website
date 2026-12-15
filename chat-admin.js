@@ -83,7 +83,7 @@
         '<div class="ca-body"><p>' + esc(r.body) + '</p>' +
         '<div class="meta"><span class="ca-tag">' + esc(KIND[r.thread] || r.thread || '') + '</span>' +
         '<span>' + esc(r.peer || '') + '</span><span>' + fmt(r.at) + '</span></div></div>' +
-        '<button class="ca-del" type="button" data-do="del" data-id="' + esc(r.id) + '">حذف</button></li>';
+        '</li>';
     }).join('');
   }
   function esc(s) {
@@ -146,8 +146,6 @@
     });
   }
   document.addEventListener('click', function (e) {
-    var d = e.target.closest('[data-do="del"]');
-    if (d) { del(d.getAttribute('data-id')); return; }
     if (e.target.closest('#caToggle')) { toggle(); return; }
     if (e.target.closest('#caTheme')) {
       var light = document.documentElement.classList.toggle('theme-light');
