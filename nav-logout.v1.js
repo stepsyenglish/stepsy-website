@@ -46,7 +46,7 @@
     b.id = 'navLogout';
     b.setAttribute('data-nav-logout', '1');
     b.setAttribute('style', 'cursor:pointer');
-    b.textContent = en() ? 'Log out' : 'تسجيل خروج';
+    b.textContent = en() ? 'Log out' : 'خروج';
     b.addEventListener('click', out);
     a.parentNode.replaceChild(b, a);
   }
