@@ -2740,8 +2740,8 @@ if (!window.STEPSY_LAT) {
         return '<option value="' + esc(g.id) + '"' + (R.attendance.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
       }).join('') + '</select></div>';
     var salesFilters = '<div class="ad-filters">' +
-      '<input type="month" data-dp-month data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '">' +
-      '<input type="month" data-dp-month data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '">' +
+      '<input type="month" data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '">' +
+      '<input type="month" data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '">' +
       '</div>';
 
     return {
