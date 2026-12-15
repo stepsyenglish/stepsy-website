@@ -238,7 +238,7 @@
     var list = el('caLogList'), err = el('caLogErr');
     if (!list) return;
     if (DEMO) {
-      list.innerHTML = '<li class="ca-log-empty">العرض التجريبي مابيقراش السجل. افتح الصفحة بجلسة أدمن عنده صلاحية chat.oversee.</li>';
+      list.innerHTML = '<li class="ca-log-empty">العرض التجريبي مابيقراش السجل. افتح الصفحة بجلسة أدمن عنده صلاحية المراجعة.</li>';
       return;
     }
     rpc('chat_access_log_read', { p_limit: 200 }).then(function (rows) {
