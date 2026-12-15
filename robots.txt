@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 
+# App screens behind sign-in: nothing there for a search engine, and they carry noindex already.
+Disallow: /admin
+Disallow: /student
+Disallow: /teacher
+
 Sitemap: https://stepsyenglish.com/sitemap.xml
