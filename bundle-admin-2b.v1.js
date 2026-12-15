@@ -2770,8 +2770,11 @@ if (!window.STEPSY_LAT) {
     }).join('');
     /* "most absent" must not list a student who has no absences: a zero here is not a ranking,
        it is the empty state */
-    var abs = ST.absentees.filter(function (x) { return Number(x.absent || x.count || 0) > 0; }).map(function (x) {
-      return '<div class="ad-row"><span class="ad-grow"><b>' + esc(dn(x) || x.name || '') + '</b> <span class="ad-m">' + esc(x.group_name || '') + '</span></span><span class="ad-tag bad">' + n0(x.absent || x.count || 0) + '</span></div>';
+    /* the view returns `absences` — reading absent/count printed 0 for everyone, which made the
+       card show a student with no absences and hid the real number */
+    var absN = function (x) { return Number(x.absences != null ? x.absences : (x.absent != null ? x.absent : (x.count || 0))) || 0; };
+    var abs = ST.absentees.filter(function (x) { return absN(x) > 0; }).map(function (x) {
+      return '<div class="ad-row"><span class="ad-grow"><b>' + esc(dn(x) || x.full_name || x.name || '') + '</b> <span class="ad-m">' + esc(x.group_name || '') + '</span></span><span class="ad-tag bad">' + n0(absN(x)) + '</span></div>';
     }).join('');
 
     var audit = ST.audit.filter(function (a) {
