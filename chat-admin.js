@@ -48,11 +48,11 @@
     return {
       enabled: true,
       rows: [
-        { id: 'm1', thread: 'student_teacher', peer: 'STU-1001 · سارة', who: 'سارة', role: 'student', at: new Date(now - 6 * m).toISOString(), body: 'مساء الخير يا مستر، ينفع أعيد الواجب بتاع المستوى 3؟' },
-        { id: 'm2', thread: 'student_teacher', peer: 'STU-1001 · سارة', who: 'أ. أحمد سامي', role: 'teacher', at: new Date(now - 4 * m).toISOString(), body: 'أهلاً سارة، أعديه قبل يوم الخميس والدرجة تتحسب كاملة.' },
-        { id: 'm3', thread: 'student_admin', peer: 'STU-1007 · كريم', who: 'كريم', role: 'student', at: new Date(now - 95 * m).toISOString(), body: 'محتاج أغير رقم الموبايل المسجل عندكم.' },
-        { id: 'm4', thread: 'student_admin', peer: 'STU-1007 · كريم', who: 'الإدارة', role: 'admin', at: new Date(now - 92 * m).toISOString(), body: 'تم يا كريم، الرقم اتحدّث على حسابك.' },
-        { id: 'm5', thread: 'teacher_admin', peer: 'أ. منى', who: 'أ. منى', role: 'teacher', at: new Date(now - 300 * m).toISOString(), body: 'حصة بكرة هتتأجل لخميس؟' }
+        { id: 'm1', thread: 'student_teacher', peer: 'TEST-0001 · طالب تجريبي ١', who: 'طالب تجريبي ١', role: 'student', at: new Date(now - 6 * m).toISOString(), body: 'مساء الخير يا مستر، ينفع أعيد الواجب بتاع المستوى 3؟' },
+        { id: 'm2', thread: 'student_teacher', peer: 'TEST-0001 · طالب تجريبي ١', who: 'مدرس تجريبي ١', role: 'teacher', at: new Date(now - 4 * m).toISOString(), body: 'أهلاً طالب تجريبي ١، أعديه قبل يوم الخميس والدرجة تتحسب كاملة.' },
+        { id: 'm3', thread: 'student_admin', peer: 'TEST-0002 · طالب تجريبي ٢', who: 'طالب تجريبي ٢', role: 'student', at: new Date(now - 95 * m).toISOString(), body: 'محتاج أغير رقم الموبايل المسجل عندكم.' },
+        { id: 'm4', thread: 'student_admin', peer: 'TEST-0002 · طالب تجريبي ٢', who: 'الإدارة', role: 'admin', at: new Date(now - 92 * m).toISOString(), body: 'تم يا طالب تجريبي ٢، الرقم اتحدّث على حسابك.' },
+        { id: 'm5', thread: 'teacher_admin', peer: 'مدرس تجريبي ٢', who: 'مدرس تجريبي ٢', role: 'teacher', at: new Date(now - 300 * m).toISOString(), body: 'حصة بكرة هتتأجل لخميس؟' }
       ]
     };
   }
