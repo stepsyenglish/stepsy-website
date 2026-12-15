@@ -114,13 +114,139 @@
     return g;
   }
 
+
+  /* ---------- pages that never had the portal bar ----------
+     about, ielts, legal, policy, learn-english-online, level-test, join, placement, 404 and
+     offline carry their own small header or none at all, so the bar is built here instead of
+     being restyled. It keeps the same shape as the home bar: language and theme on the left,
+     the wordmark in the middle, log in then the menu button on the right, and the same drawer
+     under the bar. Nothing is built on a page that already has header.nav. */
+  function hbAutoCss() {
+    if (document.getElementById('hb-auto-css')) return;
+    var s = document.createElement('style');
+    s.id = 'hb-auto-css';
+    s.textContent = [
+      'body.hb-auto{padding-top:92px!important}',
+      'body.hb-auto header.nav{position:fixed!important;top:12px!important;left:0!important;right:0!important;z-index:1000!important;display:flex!important;justify-content:center!important;padding:0 12px!important;margin:0!important;background:none!important}',
+      'body.hb-auto header.nav .nav-in{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:1060px!important;box-sizing:border-box!important;padding:7px 8px 7px 14px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.14)!important;background:rgba(11,16,32,.9)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);direction:ltr!important;margin:0!important}',
+      'html.theme-light body.hb-auto header.nav .nav-in{background:rgba(255,255,255,.92)!important;border-color:rgba(17,24,39,.12)!important}',
+      'body.hb-auto .hb-left,body.hb-auto .hb-right{display:flex!important;align-items:center!important;gap:8px!important;min-width:0;direction:ltr!important}',
+      'body.hb-auto .hb-left{grid-column:1!important;justify-self:start!important}',
+      'body.hb-auto .hb-right{grid-column:3!important;justify-self:end!important}',
+      'body.hb-auto header.nav .brand{grid-column:2!important;justify-self:center!important;display:flex!important;align-items:center!important;color:#fff!important;text-decoration:none}',
+      'html.theme-light body.hb-auto header.nav .brand{color:#0b1020!important}',
+      'body.hb-auto header.nav .brand svg{height:22px!important;width:auto!important;display:block}',
+      'body.hb-auto .hb-btn{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.24);background:transparent;color:#e9ecf5!important;border-radius:999px;height:38px;min-width:44px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;display:grid;place-items:center;cursor:pointer;line-height:1}',
+      'html.theme-light body.hb-auto .hb-btn{color:#0b1020!important;border-color:rgba(17,24,39,.18)}',
+      'body.hb-auto .hb-login{display:grid;place-items:center;height:38px;padding:0 16px;border-radius:999px;font-weight:800;font-size:13px;text-decoration:none;color:#fff!important;background:linear-gradient(135deg,#2f4fd8,#6b46f0);border:1px solid transparent}',
+      'body.hb-auto #mnBtn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:transparent;color:#e9ecf5!important;cursor:pointer;padding:0}',
+      'html.theme-light body.hb-auto #mnBtn{color:#0b1020!important;border-color:rgba(17,24,39,.18)}',
+      'body.hb-auto #mnBtn svg{display:block}',
+      'body.hb-auto .mn-drawer{background:#0b1020!important}',
+      'html.theme-light body.hb-auto .mn-drawer{background:#fff!important}',
+      'body.hb-auto .mn-links{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px 14px 26px!important;margin:0!important;list-style:none}',
+      'body.hb-auto .mn-links a{display:flex!important;align-items:center!important;gap:10px!important;padding:14px 16px!important;border-radius:16px!important;text-decoration:none!important;font-weight:700!important;font-size:15px!important;color:#e9ecf5!important;border:1px solid rgba(255,255,255,.09)!important;background:rgba(255,255,255,.03)!important}',
+      'html.theme-light body.hb-auto .mn-links a{color:#0b1020!important;border-color:rgba(17,24,39,.1)!important;background:rgba(17,24,39,.03)!important}',
+      'body.hb-auto .mn-links a.hb-primary{background:linear-gradient(135deg,#2f4fd8,#6b46f0)!important;border-color:transparent!important;color:#fff!important}',
+      'body.hb-auto .mn-links a.hb-primary svg{color:#fff}',
+      '@media(max-width:520px){body.hb-auto{padding-top:84px!important}body.hb-auto header.nav{padding:0 10px!important}body.hb-auto .hb-login{padding:0 12px!important}body.hb-auto header.nav .brand svg{height:19px!important}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+
+  function hbLang() {
+    try { return (localStorage.getItem('stepsy-lang') === 'en') ? 'en' : 'ar'; } catch (e) { return 'ar'; }
+  }
+
+  function ensureChrome() {
+    if (document.querySelector('header.nav .nav-in')) return;
+    var lang = hbLang(), ar = lang !== 'en';
+    var T = function (a, e) { return ar ? a : e; };
+    hbAutoCss();
+    var header = document.createElement('header');
+    header.className = 'nav';
+    var login = document.createElement('a');
+    login.className = 'hb-login';
+    login.href = '/login';
+    login.textContent = T('دخول', 'Log in');
+    var langBtn = document.createElement('button');
+    langBtn.type = 'button'; langBtn.className = 'hb-btn'; langBtn.id = 'hbLang';
+    langBtn.textContent = ar ? 'EN' : 'عربي';
+    var themeBtn = document.createElement('button');
+    themeBtn.type = 'button'; themeBtn.className = 'hb-btn'; themeBtn.id = 'themeToggle';
+    themeBtn.setAttribute('aria-label', 'theme');
+    themeBtn.innerHTML = document.documentElement.classList.contains('theme-light') ? '🌙' : '☀';
+    var navIn = document.createElement('div');
+    navIn.className = 'wrap nav-in';
+    var left = document.createElement('div'); left.className = 'hb-left';
+    left.appendChild(langBtn); left.appendChild(themeBtn);
+    var right = document.createElement('div'); right.className = 'hb-right';
+    right.appendChild(login);
+    var brand = document.createElement('a');
+    brand.className = 'brand'; brand.href = '/'; brand.setAttribute('aria-label', 'STEPSY');
+    brand.setAttribute('data-logo', 'nav');
+    navIn.appendChild(left); navIn.appendChild(brand); navIn.appendChild(right);
+    header.appendChild(navIn);
+    document.body.insertBefore(header, document.body.firstChild);
+    document.body.classList.add('hb-auto');
+
+    /* the same links the home drawer carries, written in the page's language */
+    var LINKS = [
+      ['/login', T('دخول', 'Log in'), true],
+      ['/', T('الرئيسية', 'Home'), false],
+      ['/about', T('عن مصطفى', 'About'), false],
+      ['/ielts', 'IELTS', false],
+      ['/#courses', T('الكورسات', 'Courses'), false],
+      ['/#reviews', T('آراء الطلبة', 'Student reviews'), false],
+      ['/#test', T('اعرف مستواك', 'Find your level'), false],
+      ['/#contact', T('تواصل معنا', 'Contact us'), false]
+    ];
+    var aside = document.createElement('aside');
+    aside.className = 'mn-drawer'; aside.id = 'mnDrawer';
+    aside.setAttribute('aria-hidden', 'true'); aside.setAttribute('inert', '');
+    var nav = document.createElement('nav');
+    nav.className = 'mn-links';
+    LINKS.forEach(function (l) {
+      var a = document.createElement('a');
+      a.href = l[0]; a.textContent = l[1];
+      if (l[2]) a.className = 'hb-primary';
+      nav.appendChild(a);
+    });
+    aside.appendChild(nav);
+    document.body.appendChild(aside);
+
+    themeBtn.addEventListener('click', function () {
+      var root = document.documentElement, light = root.classList.contains('theme-light');
+      if (light) root.classList.remove('theme-light'); else root.classList.add('theme-light');
+      try { localStorage.setItem('stepsy-theme', light ? 'dark' : 'light'); } catch (e) {}
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', light ? '#1B2340' : '#F4F6FC');
+      themeBtn.innerHTML = light ? '☀' : '🌙';
+    });
+    langBtn.addEventListener('click', function () {
+      var next = ar ? 'en' : 'ar';
+      try { localStorage.setItem('stepsy-lang', next); } catch (e) {}
+      location.reload();
+    });
+  }
+
+  function loadLogoThenFill() {
+    if (window.STEPSY_LOGO) { fillBrand(); return; }
+    var sc = document.createElement('script');
+    sc.src = '/logo.v3.js';
+    sc.onload = function () { fillBrand(); barHeight(); };
+    document.head.appendChild(sc);
+  }
+
   function build() {
+    ensureChrome();
     var navIn = document.querySelector('header.nav .nav-in');
     if (!navIn) return;
     var btn = document.getElementById('mnBtn');
     if (!btn) return;
     css();
     fillBrand();
+    if (document.body.classList.contains('hb-auto')) loadLogoThenFill();
     /* the icons live on top of each other and cross-fade, so the button never jumps size */
     if (!btn.querySelector('.hb-ico')) {
       btn.innerHTML = '<span class="hb-ico">' + MENU.replace('<svg ', '<svg class="hb-menu" ') + X.replace('<svg ', '<svg class="hb-x" ') + '</span>';
