@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسح الدرجات — STEPSY</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="./grades-purge.css?v=eaceebdc">
+<script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
+</head>
+<body>
+<main class="gf" id="gf">
+
+  <header class="gf-bar">
+    <h1>مسح الدرجات</h1>
+    <div class="gf-bar-actions">
+      <span class="gf-chip" id="gpDemo" hidden>معاينة — بيانات تجريبية</span>
+      <button class="gf-icon" id="gfTheme" type="button" aria-label="تبديل الوضع">◐</button>
+      <a class="gf-icon" href="/admin" aria-label="رجوع للإدارة">رجوع</a>
+    </div>
+  </header>
+
+  <div class="gf-warn" id="gpWarn">
+    <b>المسح مش بيرجع من الشاشة</b>
+    <span>الدرجة بتتشال من الطالب، وبنسيب نسخة منها في سجل المراجعة بنفس الرقم المرجعي اللي هيظهرلك في الآخر. الصلاحية للمالك والمدير والمشرف، وأي حد تاني بيترفض والرفض بيتسجل.</span>
+  </div>
+
+  <div class="gf-warn" id="gpDenied" hidden>
+    <b>مش من حقك تمسح درجات</b>
+    <span>حسابك مش معاه صلاحية مسح الدرجات (الصلاحية دي للمالك والمدير والمشرف). المحاولة اتسجلت في سجل المراجعة.</span>
+  </div>
+
+  <div id="gpBody">
+
+    <section class="gf-step">
+      <div class="gf-step-h"><span class="gf-n">١</span><b>اختار النطاق</b></div>
+      <div class="gf-scope" id="gpScope">
+        <button type="button" class="on" data-scope="homework">درجات الواجبات</button>
+        <button type="button" data-scope="level">نتيجة المستوى</button>
+      </div>
+      <div class="gf-fields">
+        <label>المجموعة<select id="gpGroup"></select></label>
+        <label>المستوى<select id="gpLevel"></select></label>
+      </div>
+    </section>
+
+    <section class="gf-step">
+      <div class="gf-step-h"><span class="gf-n">٢</span><b>اللي هيتمسح</b><span class="gf-cnt" id="gpCount"></span></div>
+      <ul class="gf-rows" id="gpRows"></ul>
+      <p class="gf-empty" id="gpEmpty" hidden>مفيش درجات في الاختيار ده.</p>
+      <p class="gf-empty" id="gpLoading" hidden>بقرا الدرجات…</p>
+    </section>
+
+    <section class="gf-step gf-do">
+      <div class="gf-step-h"><span class="gf-n">٣</span><b>السبب والتأكيد</b></div>
+      <div class="gf-sum" id="gpSum"></div>
+      <label class="gf-reason">سبب المسح
+        <textarea id="gpReason" rows="2" placeholder="مثال: درجة اتسجلت على الطالب الغلط"></textarea>
+      </label>
+      <label class="gf-ack"><input type="checkbox" id="gpAck"> <span>عرفت إن الدرجات هتتشال من الطلبة المحددين، وإن نسخة منها بتتحفظ في سجل المراجعة.</span></label>
+      <button class="gf-btn" id="gpGo" type="button" disabled>امسح الدرجات المحددة</button>
+      <p class="gf-msg" id="gpMsg" role="alert" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="gf-step" id="gpResult" hidden>
+      <div class="gf-step-h"><span class="gf-n">٤</span><b>النتيجة</b></div>
+      <div class="gf-ref">
+        <span class="gf-ref-l">الرقم المرجعي</span>
+        <b id="gpRef">—</b>
+        <small>ده رقم صف سجل المراجعة: مين مسح، أنهي نطاق، كام درجة، وامتى. أي متابعة أو استرجاع بيتم بالرقم ده.</small>
+      </div>
+      <p class="gf-done" id="gpDone"></p>
+      <ul class="gf-rows" id="gpDoneRows"></ul>
+      <button class="gf-btn ghost" id="gpAgain" type="button">مسح تاني</button>
+    </section>
+
+  </div>
+
+</main>
+<script>window.STEPSY_GRADES_ANON_KEY='sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';</script>
+<script src="./grades-purge.js?v=e10326e9"></script>
+</body>
+</html>

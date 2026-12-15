@@ -1,0 +1,53 @@
+/* Grades purge - the real screen: pick a scope, see exactly what would be cleared, say why,
+   clear it, and read back the audit reference number. ?demo=1 on a preview host runs the same
+   flow on fixtures and never touches the network. */
+*{box-sizing:border-box}
+html{--bg:#070B18;--card:#111935;--line:rgba(223,231,255,.12);--ink:#EEF1FA;--muted:#9AA4C4;--brand:#2F4FD8;--danger:#ff8a8a}
+html.theme-light{--bg:#F6F7FB;--card:#fff;--line:rgba(17,24,39,.12);--ink:#0b1020;--muted:#5b6478;--brand:#2F4FD8;--danger:#b4232a}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif}
+.gf{max-width:760px;margin:0 auto;padding-bottom:40px}
+.gf-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.gf-bar h1{margin:0;font-size:1.05rem;font-weight:800}
+.gf-bar-actions{display:flex;gap:8px;align-items:center}
+.gf-chip{font-size:.7rem;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(255,212,121,.14);color:#ffd479;white-space:nowrap}
+html.theme-light .gf-chip{color:#8a6b1f;background:rgba(255,212,121,.28)}
+.gf-icon{border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;min-height:40px;min-width:40px;display:grid;place-items:center;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:none;padding:0 10px}
+.gf-warn{padding:12px 14px;background:rgba(255,212,121,.10);border-bottom:1px solid var(--line);font-size:.82rem;line-height:1.6}
+.gf-warn b{display:block;color:#ffd479;font-size:.86rem;margin-bottom:2px}
+html.theme-light .gf-warn b{color:#8a6b1f}
+#gpDenied{background:rgba(226,86,74,.12)}
+#gpDenied b{color:#ff8f84}
+.gf-step{padding:14px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.gf-step-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.95rem}
+.gf-n{width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:800;flex:0 0 auto}
+.gf-cnt{margin-inline-start:auto;font-size:.78rem;color:var(--muted)}
+.gf-scope{display:flex;gap:8px;margin-bottom:10px}
+.gf-scope button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.gf-scope button.on{background:var(--brand);border-color:transparent;color:#fff;font-weight:800}
+.gf-fields{display:flex;gap:10px;flex-wrap:wrap}
+.gf-fields label{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:var(--muted);flex:1;min-width:140px}
+.gf-fields select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;padding:0 10px}
+.gf-rows{list-style:none;margin:0;padding:0}
+.gf-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gf-row input{width:20px;height:20px;flex:0 0 auto}
+.gf-row .nm{flex:1;min-width:0}
+.gf-row .nm b{display:block;font-size:.85rem;font-weight:700}
+.gf-row .nm small{font-size:.72rem;color:var(--muted)}
+.gf-row .sc{font-size:.85rem;font-weight:800;color:var(--brand);white-space:nowrap}
+.gf-empty{padding:14px 0;font-size:.82rem;color:var(--muted)}
+.gf-do{display:flex;flex-direction:column;gap:10px}
+.gf-sum{font-size:.85rem;line-height:1.6}
+.gf-reason{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:var(--muted)}
+.gf-reason textarea{border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;padding:10px;resize:vertical}
+.gf-ack{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--muted)}
+.gf-ack input{width:20px;height:20px;flex:0 0 auto}
+.gf-btn{min-height:48px;border-radius:12px;border:0;background:#b4232a;color:#fff;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
+.gf-btn[disabled]{opacity:.45;cursor:not-allowed}
+.gf-btn.ghost{background:transparent;border:1px solid var(--line);color:inherit;font-weight:700}
+.gf-msg{font-size:.82rem;line-height:1.6;margin:0;color:var(--danger)}
+.gf-done{font-size:.85rem;line-height:1.6;margin:0 0 8px}
+.gf-ref{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid rgba(47,79,216,.45);border-radius:12px;background:rgba(47,79,216,.10);margin-bottom:12px}
+.gf-ref-l{font-size:.74rem;color:var(--muted)}
+.gf-ref b{font-size:1.05rem;font-weight:800;letter-spacing:.02em;direction:ltr;text-align:start;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.gf-ref small{font-size:.72rem;color:var(--muted);line-height:1.5}
+html.theme-light .gf-ref{background:#F0F3FF}
