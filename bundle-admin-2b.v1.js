@@ -2777,7 +2777,7 @@ if (!window.STEPSY_LAT) {
     }).join('');
     /* phone: the same row as a card, so the date and time stay whole instead of being cut by the column */
     var auditCards = audit.map(function (a) {
-      return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(a.act) + '</b><span class="ad-spacer"></span><span class="ad-sub ad-nowrap">' + esc(a.at) + '</span></div>' +
+      return '<div class="ad-mcard ad-audit-card"><div class="ad-mcard-top"><b>' + esc(a.act) + '</b><span class="ad-spacer"></span><span class="ad-sub ad-nowrap">' + esc(a.at) + '</span></div>' +
         '<div class="ad-kv"><span>' + esc(a.who) + '</span><span>' + esc(a.ent) + '</span></div>' +
         (a.why ? '<div class="ad-hint" style="margin:2px 0 0">' + esc(a.why) + '</div>' : '') + '</div>';
     }).join('');
