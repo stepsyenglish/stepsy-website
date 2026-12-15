@@ -71,3 +71,4 @@ html.theme-light .ca-log-row{background:#F7F9FE}
 .ca-open:hover{border-color:var(--brand-2)}
 .ca-thread-empty{color:var(--muted);font-size:.8rem}
 html.theme-light .ca-thread-row{background:#F7F9FE}
+.ca-log-excerpt{display:block;margin-top:4px;font-size:.8rem;color:var(--ink);opacity:.85;line-height:1.55}

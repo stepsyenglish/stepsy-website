@@ -264,9 +264,18 @@
     var act = pair(LOG_ACT, r.action, ['إجراء تاني', 'Other action']);
     var auth = pair(LOG_AUTH, r.authority, ['صلاحية تانية', 'Other permission']);
     var cls = r.outcome === 'denied' ? 'ca-log-row denied' : 'ca-log-row';
+    /* the hidden message's opening words, and the note that they were erased for good once the
+       retention window passed: the row and everything else in it stays */
+    var d = r.detail || {};
+    var note = '';
+    if (d.body_prefix) {
+      note = '<span class="ca-log-excerpt" dir="auto">' + esc(String(d.body_prefix)) + '</span>';
+    } else if (d.body_prefix_purged_at) {
+      note = '<span class="ca-log-meta">المقتطف اتمسح بعد ٦ شهور · Excerpt erased after 6 months</span>';
+    }
     return '<li class="' + cls + '"><b>' + act + '</b>' +
       '<span class="ca-log-meta">' + auth + ' · ' + t +
-      (r.outcome === 'denied' ? ' · <em>مرفوض · Refused</em>' : '') + '</span></li>';
+      (r.outcome === 'denied' ? ' · <em>مرفوض · Refused</em>' : '') + '</span>' + note + '</li>';
   }
   function loadLog() {
     var list = el('caLogList'), err = el('caLogErr');
