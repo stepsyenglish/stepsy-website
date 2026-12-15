@@ -75,7 +75,7 @@
     return {
       me: 'demo-me',
       threads: [
-        { thread_id: t1, kind: 'student_teacher', status: 'open', last_message_at: new Date(now - 4 * 60000).toISOString(), unread: 2, peer_name: 'مدرس تجريبي ١' },
+        { thread_id: t1, kind: 'student_teacher', status: 'open', last_message_at: new Date(now - 4 * 60000).toISOString(), unread: 2, peer_name: 'مدرس ١' },
         { thread_id: t2, kind: 'student_admin', status: 'open', last_message_at: new Date(now - 26 * 3600000).toISOString(), unread: 0 }
       ],
       messages: {

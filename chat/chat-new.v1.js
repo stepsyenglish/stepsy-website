@@ -13,8 +13,8 @@
   var KEY = window.STEPSY_CHAT_ANON_KEY || '';
 
   var PEOPLE = [
-    { id: 't1', name: 'مدرس تجريبي ١', role: 'teacher', sub: 'مدرس المستوى ٣' },
-    { id: 't2', name: 'مدرس تجريبي ٢', role: 'teacher', sub: 'مدرس المستوى ٤' },
+    { id: 't1', name: 'مدرس ١', role: 'teacher', sub: 'مدرس المستوى ٣' },
+    { id: 't2', name: 'مدرس ٢', role: 'teacher', sub: 'مدرس المستوى ٤' },
     { id: 'a1', name: 'الإدارة', role: 'admin', sub: 'أسئلة الحساب والدفع' }
   ];
   var ROLE = { teacher: 'مدرس', admin: 'إدارة', student: 'طالب' };
