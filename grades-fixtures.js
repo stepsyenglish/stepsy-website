@@ -41,8 +41,9 @@
     });
   }
 
+  function rebuild() { S.rows = build(); S.sel = {}; el('gfResult').hidden = true; render(); }
+
   function render() {
-    S.rows = build();
     var picked = S.rows.filter(function (r) { return S.sel[r.id]; });
     el('gfRows').innerHTML = S.rows.map(function (r) {
       return '<li class="gf-row"><input type="checkbox" data-do="sel" data-id="' + r.id + '"' + (S.sel[r.id] ? ' checked' : '') + '>' +
@@ -83,7 +84,7 @@
     S.sel = {};
     el('gfResult').hidden = true;
     el('gfAck').checked = false;
-    render();
+    rebuild();
   }
 
   /* ---------- boot ---------- */
@@ -102,7 +103,7 @@
       [].forEach.call(document.querySelectorAll('#gfScope button'), function (x) {
         x.classList.toggle('on', x === b);
       });
-      S.sel = {}; el('gfResult').hidden = true; render(); return;
+      rebuild(); return;
     }
     if (e.target.closest('#gfGo')) { erase(); return; }
     if (e.target.closest('#gfUndo')) { undo(); return; }
@@ -115,8 +116,8 @@
     var s = e.target.closest('[data-do="sel"]');
     if (s) { S.sel[s.getAttribute('data-id')] = s.checked; render(); return; }
     if (e.target.id === 'gfAck') { render(); return; }
-    if (e.target.id === 'gfGroup') { S.group = e.target.value; S.sel = {}; el('gfResult').hidden = true; render(); return; }
-    if (e.target.id === 'gfLevel') { S.level = Number(e.target.value); S.sel = {}; el('gfResult').hidden = true; render(); return; }
+    if (e.target.id === 'gfGroup') { S.group = e.target.value; rebuild(); return; }
+    if (e.target.id === 'gfLevel') { S.level = Number(e.target.value); rebuild(); return; }
   });
   render();
 })();
