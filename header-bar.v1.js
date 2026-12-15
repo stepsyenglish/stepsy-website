@@ -56,7 +56,7 @@
       'body.mn-open{overflow:hidden!important}',
       /* on a desktop the panel keeps the width it always had on the live site, 370px, and it
          slides in from the right edge the menu button now sits on */
-      '@media(min-width:641px) and (pointer:fine){:root{--hb-dw:370px}}',
+      '@media(min-width:641px){:root{--hb-dw:370px}}',
       '@media(max-width:640px),(pointer:coarse){html.hb-drawer-open{overflow:hidden!important;overscroll-behavior-y:none}#mnDrawer{height:calc(100dvh - var(--hb-bar,71px))!important;padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px))!important}}',
       '#mnDrawer .mn-head{display:none!important}',
       /* Keep keyboard focus visible as an underline, not as a filled or outlined row. */
