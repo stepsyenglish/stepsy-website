@@ -35,6 +35,11 @@
     return out;
   }
 
+  function pl(n, one, two, many) { return n === 1 ? one : n === 2 ? two : many; }
+  function what(n) { return S.scope === 'homework'
+      ? pl(n, 'درجة واجب', 'درجتين واجب', 'درجات واجب')
+      : pl(n, 'نتيجة مستوى', 'نتيجتين مستوى', 'نتائج مستوى'); }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -53,12 +58,13 @@
     el('gfEmpty').hidden = S.rows.length > 0;
     el('gfCount').textContent = picked.length + ' محدد من ' + S.rows.length;
     el('gfSum').innerHTML = picked.length
-      ? 'هيتمسح <b>' + picked.length + '</b> ' + (S.scope === 'homework' ? 'درجة واجب' : 'نتيجة مستوى') +
-        ' لـ <b>' + picked.length + '</b> طالب في ' + esc(GROUPS.filter(function (g) { return g.id === S.group; })[0].name) +
+      ? 'هيتمسح <b>' + picked.length + '</b> ' + what(picked.length) +
+        ' لـ <b>' + picked.length + '</b> ' + pl(picked.length, 'طالب', 'طالبين', 'طلاب') +
+        ' في ' + esc(GROUPS.filter(function (g) { return g.id === S.group; })[0].name) +
         ' — المستوى ' + S.level + '.'
       : 'اختار الطلاب اللي عايز تمسح درجاتهم.';
     el('gfGo').disabled = !picked.length || !el('gfAck').checked;
-    el('gfGo').textContent = picked.length ? 'امسح ' + picked.length + ' درجة' : 'امسح الدرجات المحددة';
+    el('gfGo').textContent = picked.length ? 'امسح ' + picked.length + ' ' + pl(picked.length, 'درجة', 'درجتين', 'درجات') : 'امسح الدرجات المحددة';
   }
 
   function erase() {
@@ -70,7 +76,7 @@
     S.rows = S.rows.filter(function (r) { return !S.sel[r.id]; });
     S.sel = {};
     el('gfResult').hidden = false;
-    el('gfDone').innerHTML = 'اتمسح <b>' + picked.length + '</b> ' + label + ' (تجريبي). الباقي في القايمة فوق اتحدّث.';
+    el('gfDone').innerHTML = 'اتمسح <b>' + picked.length + '</b> ' + what(picked.length) + ' (تجريبي). الباقي في القايمة فوق اتحدّث.';
     el('gfDoneRows').innerHTML = picked.map(function (r) {
       return '<li class="gf-row"><span class="nm"><b>' + esc(r.name) + '</b><small>' + esc(r.code) + ' · ' + esc(r.meta) + '</small></span>' +
         '<span class="sc" style="opacity:.6;text-decoration:line-through">' + esc(r.grade) + '</span></li>';
