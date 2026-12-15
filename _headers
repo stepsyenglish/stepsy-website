@@ -14,3 +14,9 @@
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# Security headers for every response. HSTS tells the browser to stay on HTTPS for a year;
+# X-Frame-Options stops the site being framed by another origin (clickjacking).
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: SAMEORIGIN
