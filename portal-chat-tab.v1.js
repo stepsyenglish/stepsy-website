@@ -32,7 +32,9 @@
     if (!b) return;
     var n = Number(unread) || 0;
     b.textContent = n > 9 ? '9+' : String(n);
+    /* the class sets display:grid, which beats the user-agent [hidden] rule, so hide it explicitly */
     b.hidden = n < 1;
+    b.style.display = n < 1 ? 'none' : 'grid';
     b.setAttribute('aria-label', (lang() === 'en' ? n + ' new messages' : n + ' رسايل جديدة'));
   }
 
