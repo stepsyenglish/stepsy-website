@@ -400,11 +400,13 @@
       var t = e.target;
       return t && t.closest ? t.closest('#mnBtn') : null;
     }
+    var actedAt = 0;
     document.addEventListener('pointerdown', function (e) {
       if (!onBtn(e)) return;
       /* the page's own "tapped outside the drawer" handler must not see this touch: it closed the
          menu inside the same gesture, which read as "the button sometimes does nothing" */
       e.stopPropagation();
+      actedAt = Date.now();
       toggle();
     }, true);
     if (!window.PointerEvent) {
@@ -420,9 +422,12 @@
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
       if (t.closest('#mnBtn')) {
-        /* the button already acted on pointerdown: swallow the click completely */
+        /* the button already acted on pointerdown: swallow the click completely. If no pointerdown
+           reached us (a browser or gesture that only sends a click), this click is the only signal,
+           so it toggles instead of being thrown away. */
         e.preventDefault();
         e.stopImmediatePropagation();
+        if (Date.now() - actedAt > 700) toggle();
         return;
       }
       if (t.closest('#mnScrim, #mnClose')) {

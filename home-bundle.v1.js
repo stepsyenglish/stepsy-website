@@ -1143,7 +1143,10 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     if (btn) { btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus({ preventScroll: true }); }
     if (drawer) { drawer.setAttribute('aria-hidden', 'true'); drawer.setAttribute('inert', ''); }
   }
-  if (btn) btn.addEventListener('click', function (e) {
+  /* the header bar owns the button when it is in charge: its pointerdown handler already toggles,
+     and a second toggle here is what made one tap close the menu straight away */
+  var hbOwnsBtn = !!(window.StepsyHeaderBar && btn && btn.closest('header.nav .hb-right'));
+  if (btn && !hbOwnsBtn) btn.addEventListener('click', function (e) {
     e.preventDefault();
     if (document.body.classList.contains('mn-open')) closeDrawer(true); else openDrawer();
   });
