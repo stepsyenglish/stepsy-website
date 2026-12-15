@@ -2224,6 +2224,14 @@ html[dir="ltr"] .ad-app { text-align: left; }
 html.theme-light .ad-search input { background: #fff; }
 .ad-search input::placeholder { color: var(--mute); opacity: .9; }
 .ad-search input:focus { outline: 2px solid var(--glow); outline-offset: 1px; }
+/* the permissions search box sits inside a card, not in .ad-search, so it kept the browser's
+   white default on the dark page; same field look as the header search */
+.ad-q { width: 100%; margin-bottom: 12px; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--line);
+  background: rgba(10, 14, 30, .45); color: var(--ink); font: inherit; font-size: 14px; -webkit-appearance: none; appearance: none; }
+.ad-q::placeholder { color: var(--mute); opacity: .9; }
+.ad-q:focus { outline: 2px solid var(--glow); outline-offset: 1px; }
+html.theme-light .ad-q { background: #fff; }
+.ad-q:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px rgba(10, 14, 30, .45) inset; -webkit-text-fill-color: var(--ink); }
 /* the results list drops onto its own row under the search box: as a zero-width flex item it
    collapsed into a sliver at the box edge, so it never showed, not even "no matches" */
 .ad-search { flex-wrap: wrap; }

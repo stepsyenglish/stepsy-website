@@ -116,6 +116,7 @@ if (!window.STEPSY_LAT) {
     ar: {
       app: 'لوحة الإدارة',
       nav_home: 'الرئيسية', nav_students: 'الطلاب', nav_teachers: 'المدرسين', nav_admins: 'الإدارة', nav_groups: 'المجموعات',
+      nav_chat: 'إدارة الشات',
       mark_paid_zero: 'الصف ده مبلغه صفر — مفيش حاجة تتسدد.',
       nav_requests: 'الطلبات', nav_money: 'الفلوس', nav_content: 'المحتوى', nav_reports: 'التقارير', nav_settings: 'الإعدادات', nav_hw: 'الواجبات',
       more: 'المزيد', all_sections: 'كل الأقسام', logout: 'خروج', owner: 'مالك', admin: 'إدارة',
@@ -266,6 +267,7 @@ if (!window.STEPSY_LAT) {
     en: {
       app: 'Admin',
       nav_home: 'Home', nav_students: 'Students', nav_teachers: 'Teachers', nav_admins: 'Admins', nav_groups: 'Groups',
+      nav_chat: 'Chat admin',
       mark_paid_zero: 'This row is zero — there is nothing to settle.',
       nav_requests: 'Requests', nav_money: 'Money', nav_content: 'Content', nav_reports: 'Reports', nav_settings: 'Settings', nav_hw: 'Homework',
       more: 'More', all_sections: 'All sections', logout: 'Log out', owner: 'Owner', admin: 'Admin',
@@ -500,6 +502,7 @@ if (!window.STEPSY_LAT) {
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
     inbox: '<path d="M3.5 12.5 6 5.5h12l2.5 7v5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 12.5h5l1 2h5l1-2h5"/>',
     cash: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/>',
+    chat: '<path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 9.5h8M8 12.5h5"/>',
     megaphone: '<path d="M4 10v4a1 1 0 0 0 1 1h2l7 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',
     chart: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
     cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.4l2 1.2M17.4 15.4l2 1.2M4.6 16.6l2-1.2M17.4 8.6l2-1.2"/>',
@@ -1111,6 +1114,8 @@ if (!window.STEPSY_LAT) {
     { id: 'reports', k: 'nav_reports', i: 'chart', perm: 'reports' },
     { id: 'content', k: 'nav_content', i: 'megaphone', perm: 'announcements' },
     { id: 'admins', k: 'nav_admins', i: 'users', perm: '' },
+    /* the chat review screen is its own page, so this entry navigates instead of switching view */
+    { id: 'chat', k: 'nav_chat', i: 'chat', perm: 'chat.oversee', href: '/chat-admin' },
     { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' }
   ];
   /* the phone strip, in the owner's order: Home, Students, Groups, Teachers, Requests, Money,
@@ -1355,6 +1360,12 @@ if (!window.STEPSY_LAT) {
   function hideQ() { var r = document.getElementById('adQres'); if (r) r.innerHTML = ''; }
 
   function go(v) {
+    var target = NAV.filter(function (n) { return n.id === v; })[0];
+    /* an entry with its own page leaves the panel instead of switching to a view */
+    if (target && target.href) {
+      if (!visibleNav().some(function (n) { return n.id === v; })) return;
+      location.href = target.href; return;
+    }
     if (!visibleNav().some(function (n) { return n.id === v; })) v = 'home';
     ST.view = v;
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'home' ? '' : '#/' + v)); } catch (e) {}
@@ -2921,7 +2932,7 @@ if (!window.STEPSY_LAT) {
       [['all', ht('الكل', 'All')]].concat(ROLE_LIST.map(function (r) { return [r, roleName(r)]; })).map(function (x) {
         return '<button type="button" data-f="permRole" data-v="' + x[0] + '" class="' + (role === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>';
       }).join('') + '</div>';
-    var search = '<input data-f="permQ" value="' + esc(ST.f.permQ || '') + '" placeholder="' + esc(ht('دوّر على صلاحية…', 'Search a permission…')) + '" style="width:100%;margin-bottom:12px">';
+    var search = '<input data-f="permQ" class="ad-q" type="search" autocomplete="off" value="' + esc(ST.f.permQ || '') + '" placeholder="' + esc(ht('دوّر على صلاحية…', 'Search a permission…')) + '">';
     var groups = {};
     var cat = (ST.permCat && ST.permCat.length ? ST.permCat : (m.cat || []));
     cat.forEach(function (c) {

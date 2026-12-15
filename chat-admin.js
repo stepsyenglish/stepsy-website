@@ -254,20 +254,44 @@
     'chat.oversee': ['مراجعة إدارية', 'Admin review'],
     'chat.initiate': ['بدء محادثة', 'Conversation started']
   };
+  /* Arabic and English never share one text run: the Arabic sits on its own line and the
+     English under it, so a narrow screen cannot shuffle the two directions together */
+  function bi(ar, en, cls) {
+    return '<span class="ca-bi' + (cls ? ' ' + cls : '') + '">' +
+      '<span class="ca-bi-ar" dir="rtl">' + ar + '</span>' +
+      '<span class="ca-bi-en" dir="ltr">' + en + '</span></span>';
+  }
   function pair(m, k, fallback) {
     var v = m[k] || fallback;
-    return v ? (v[0] + ' · ' + v[1]) : '';
+    return v ? bi(esc(v[0]), esc(v[1])) : '';
   }
-  function logRow(r, inner) {
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function num(n) {
+    var s = String(n);
+    return lang() === 'en' ? s : s.replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(+d); });
+  }
+  /* every part of a meta line is its own isolated run, so a code or a number never drags
+     the Arabic around it and no separator dot is left hanging at the edge */
+  function metaParts(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (v === null || v === undefined || String(v) === '') continue;
+      out.push('<span class="ca-meta-i" dir="auto">' + esc(String(v)) + '</span>');
+    }
+    return out.length ? '<span class="ca-meta-line">' + out.join('') + '</span>' : '';
+  }
+  function splitLabel(s) {
+    return String(s || '').split('·').map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function logRow(r) {
     var when = new Date(r.created_at);
     var t = when.toLocaleString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     var act = pair(LOG_ACT, r.action, ['إجراء تاني', 'Other action']);
     var cls = r.outcome === 'denied' ? 'ca-log-row denied' : 'ca-log-row';
     /* who did it, in their own name and role */
-    var who = r.actor_name ? (r.actor_name + (r.actor_code ? ' · ' + r.actor_code : '') +
-      (r.actor_role ? ' · ' + roleWord(r.actor_role) : '')) : 'حساب مش معروف · Unknown account';
-    var where = r.thread_label ? ' · ' + r.thread_label : '';
-    var outcome = r.outcome === 'denied' ? ' · <em>مرفوض · Refused</em>' : '';
+    var who = r.actor_name ? [r.actor_name, r.actor_code, r.actor_role ? roleWord(r.actor_role) : ''] :
+      ['حساب مش معروف', lang() === 'en' ? '' : '', ''];
     var d = r.detail || {};
     var note = '';
     if (d.body_prefix) {
@@ -277,14 +301,21 @@
       var pt = isNaN(p.getTime()) ? '' : p.toLocaleString('ar-EG', {
         day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-      note = '<span class="ca-log-meta">المقتطف اتمسح بعد ٦ شهور · Excerpt erased after 6 months' +
-        (pt ? ' — ' + pt : '') + '</span>';
+      note = '<span class="ca-log-note-line">' +
+        bi('المقتطف اتمسح بعد ٦ شهور', 'Excerpt erased after 6 months') + '</span>' +
+        (pt ? metaParts([pt]) : '');
     }
-    if (inner) return '<li class="' + cls + '"><b>' + act + '</b>' +
-      '<span class="ca-log-meta">' + esc(who) + esc(where) + ' · ' + t + outcome + '</span>' + note + '</li>';
-    return '<li class="' + cls + '"><b>' + act + '</b>' +
-      '<span class="ca-log-meta">' + esc(who) + esc(where) + '</span>' +
-      '<span class="ca-log-meta">' + t + outcome + '</span>' + note + '</li>';
+    var refused = r.outcome === 'denied'
+      ? '<span class="ca-meta-i">' + bi('مرفوض', 'Refused', 'ca-refused') + '</span>' : '';
+    return '<li class="' + cls + '">' +
+      '<b class="ca-act">' + act + '</b>' +
+      metaParts(who) +
+      (r.thread_label ? metaParts(splitLabel(r.thread_label).filter(function (x) {
+        /* the line above already carries the person and the code: don't print them twice */
+        return x !== r.actor_name && x !== r.actor_code;
+      })) : '') +
+      '<span class="ca-meta-line"><span class="ca-meta-i" dir="rtl">' + esc(t) + '</span>' + refused + '</span>' +
+      note + '</li>';
   }
 
   function roleWord(role) {
@@ -309,11 +340,18 @@
       var first = new Date(rows[i].created_at), last = new Date(rows[j].created_at);
       var mins = Math.max(1, Math.round((first - last) / 60000));
       var act = pair(LOG_ACT, r.action, ['إجراء تاني', 'Other action']);
-      var who = r.actor_name ? (r.actor_name + (r.actor_code ? ' · ' + r.actor_code : '')) : '';
-      out.push('<li class="ca-log-row denied"><details><summary><b>' + act + '</b>' +
-        '<span class="ca-log-meta">' + esc(who) + ' · ' + n + ' محاولات في ' + mins + ' دقايق · ' +
-        n + ' attempts in ' + mins + ' min</span></summary><ul class="ca-log-sub">' +
-        rows.slice(i, j + 1).map(function (x) { return logRow(x, true); }).join('') + '</ul></details></li>');
+      var who = r.actor_name ? [r.actor_name, r.actor_code] : ['حساب مش معروف'];
+      var arBurst = (n === 2 ? 'محاولتين' : num(n) + ' محاولات') + ' في ' +
+        (mins === 1 ? 'دقيقة' : mins === 2 ? 'دقيقتين' : num(mins) + ' دقايق');
+      var enBurst = n + (n === 1 ? ' attempt' : ' attempts') + ' in ' + mins + ' min';
+      out.push('<li class="ca-log-row denied"><details><summary>' +
+        '<b class="ca-act">' + act + '</b>' +
+        metaParts(who) +
+        '<span class="ca-meta-line"><span class="ca-meta-i">' + bi(arBurst, enBurst) + '</span></span>' +
+        '<span class="ca-lbl-open"><span class="ar">فتح التفاصيل</span><span class="en">Open details</span></span>' +
+        '<span class="ca-lbl-close"><span class="ar">قفل التفاصيل</span><span class="en">Close details</span></span>' +
+        '</summary><ul class="ca-log-sub">' +
+        rows.slice(i, j + 1).map(function (x) { return logRow(x); }).join('') + '</ul></details></li>');
       i = j + 1;
     }
     return out;

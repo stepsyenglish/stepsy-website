@@ -56,16 +56,15 @@
     if (state !== 'yes') return;
     var found = row();
     if (!found || found.row.querySelector('[data-gp-link]')) return;
-    var a = document.createElement('a');
-    a.href = HREF;
-    a.textContent = LABEL;
-    a.setAttribute('data-gp-link', '1');
-    a.className = (found.model.className || '').replace(/\b(on|active|is-active|sel)\b/g, '').trim();
-    a.style.textDecoration = 'none';
-    a.style.display = 'inline-flex';
-    a.style.alignItems = 'center';
-    a.style.minHeight = '39px';
-    found.row.appendChild(a);
+    /* a real button, not a bare anchor: the row styles its own buttons, so the tab gets the
+       same font, weight and padding as «الحسابات» and «الصلاحيات» next to it */
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = LABEL;
+    b.setAttribute('data-gp-link', '1');
+    b.className = '';
+    b.addEventListener('click', function (e) { e.preventDefault(); location.href = HREF; });
+    found.row.appendChild(b);
   }
 
   function tick() {
