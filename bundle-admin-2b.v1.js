@@ -2934,7 +2934,6 @@ if (!window.STEPSY_LAT) {
     var html = strip + search;
     Object.keys(groups).sort().forEach(function (g) {
       html += '<div class="ad-sec-title">' + esc(groupName(g)) + '</div><div class="ad-rows">' + groups[g].map(function (x) {
-        var locked = !!OWNER_ONLY[x.p];
         if (role === 'all') {
           var holds = ROLE_LIST.filter(function (r) { return onSet[r + '|' + x.p]; });
           return '<div class="ad-row"><span class="ad-grow"><b>' + esc(x.label) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(x.note) + '</div></span>' +
@@ -2942,13 +2941,11 @@ if (!window.STEPSY_LAT) {
             (personal[x.p] ? '<div>' + esc(ht(personal[x.p] + ' حساب بصلاحية شخصية', personal[x.p] + ' personal grant')) + '</div>' : '') + '</span></div>';
         }
         var on = role === 'owner' ? true : !!onSet[role + '|' + x.p];
-        var disabled = (role === 'owner') || (locked && !isOwnerMe()) || locked;
+        var disabled = (role === 'owner');
         return '<div class="ad-row"><span class="ad-grow"><b>' + esc(x.label) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(x.note) + '</div></span>' +
-          '<label class="ad-kv" style="gap:6px;align-items:center"><input type="checkbox" data-do="perm-toggle" data-role="' + esc(role) + '" data-perm="' + esc(x.p) + '"' + (on ? ' checked' : '') + (disabled ? ' disabled' : '') + '> ' +
-          (locked ? '<span class="ad-m">' + esc(ht('Owner بس', 'Owner only')) + '</span>' : '') + '</label></div>';
+          '<label class="ad-kv" style="gap:6px;align-items:center"><input type="checkbox" data-do="perm-toggle" data-role="' + esc(role) + '" data-perm="' + esc(x.p) + '"' + (on ? ' checked' : '') + (disabled ? ' disabled' : '') + '></label></div>';
       }).join('') + '</div>';
     });
-    if (role === 'owner') html = '<p class="ad-hint">' + esc(ht('الـ Owner بيملك كل الصلاحيات بحكم إنه Owner، فالأعمدة دي مقفولة.', 'The owner holds every permission by definition, so this column is locked.')) + '</p>' + html;
     return html;
   }
 
