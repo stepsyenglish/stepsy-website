@@ -93,7 +93,8 @@ html body:not(.hb-raw) header.nav .nav-in a.nav-login{
   font-family:inherit!important;font-size:13px!important;font-weight:800!important;line-height:1!important;
   text-decoration:none!important;flex:0 0 auto;
 }
-html body:not(.hb-raw) header.nav .nav-in #navLogout{
+html body:not(.hb-raw) header.nav .nav-in #navLogout,
+html body:not(.hb-raw) header.nav .nav-in a.nav-home:not(.nav-login){
   display:inline-grid!important;place-items:center!important;
   box-sizing:border-box!important;
   height:38px!important;min-height:38px!important;
@@ -105,7 +106,8 @@ html body:not(.hb-raw) header.nav .nav-in #navLogout{
   font-family:inherit!important;font-size:13px!important;font-weight:700!important;line-height:1!important;
   flex:0 0 auto;
 }
-html.theme-light body:not(.hb-raw) header.nav .nav-in #navLogout{color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
+html.theme-light body:not(.hb-raw) header.nav .nav-in #navLogout,
+html.theme-light body:not(.hb-raw) header.nav .nav-in a.nav-home:not(.nav-login){color:#0b1020!important;border-color:rgba(17,24,39,.18)!important}
 @media(min-width:641px){
   html body:not(.hb-raw) header.nav .nav-in .hb-login,html body:not(.hb-raw) header.nav .nav-in a.nav-login{padding:0 16px!important}
 }
