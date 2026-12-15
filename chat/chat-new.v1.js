@@ -50,6 +50,8 @@
           '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
         '</button></div>' +
         '<p class="cn-sub">اختار مين تحب تكلّمه. الطلاب بيكلّموا مدرسيهم والإدارة بس.</p>' +
+        '<p class="cn-rule">مفيش رسايل بين طالب وطالب.</p>' +
+        '<p class="cn-rule cn-rule-en" dir="ltr">Students cannot message each other.</p>' +
         '<ul class="cn-list">' + PEOPLE.map(function (p) {
           return '<li><button type="button" class="cn-row" data-cn="pick" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '">' +
             '<span class="cn-av">' + esc(p.name.replace(/^(أ\.|ال)/, '').trim().charAt(0)) + '</span>' +

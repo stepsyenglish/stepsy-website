@@ -25,3 +25,7 @@ html:not(.theme-light) .cn-av{background:rgba(143,162,255,.16);color:#8FA2FF}
 .cn-tag{font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);flex:0 0 auto}
 .cn-err{margin:10px 0 0;font-size:.78rem;color:#b4232a}
 html:not(.theme-light) .cn-err{color:#ff8a8a}
+
+/* the rule that used to sit in the list banner, said once where a conversation starts */
+.cn-rule{margin:-2px 0 0;font-size:.8rem;line-height:1.55;color:var(--muted)}
+.cn-rule-en{font-size:.74rem;line-height:1.45;margin-top:0;opacity:.85}
