@@ -65,8 +65,6 @@
     var w = document.getElementById('cnSheet');
     w.classList.add('on');
     document.documentElement.style.overflow = 'hidden';
-    var f = w.querySelector('.cn-row');
-    if (f) f.focus();
   }
   function close() {
     var w = document.getElementById('cnSheet');
