@@ -273,6 +273,7 @@
     if (!navIn) return;
     var btn = document.getElementById('mnBtn');
     if (!btn) return;
+    wireButton(btn);
     css();
     fillBrand();
     if (document.body.classList.contains('hb-auto')) loadLogoThenFill();
@@ -393,43 +394,34 @@
         }
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
-    /* a phone fires pointerdown, pointerup and then a click, and anything can swallow the click
-       (a widget's touch handler, a layout shift under the finger). The button therefore acts on
-       pointerdown and the click that follows is cancelled outright, so one touch is one toggle. */
+    /* one toggle, on the button itself. Two handlers that each toggled made one tap either
+       flip twice or do nothing at all, and iOS Safari does not deliver the same sequence of
+       pointer and click events as Chrome. The capture listeners below only keep the gesture
+       away from the page's own "tapped outside the drawer" handlers. */
+    function wireButton(btn) {
+      if (!btn || btn.getAttribute('data-hb-wired')) return;
+      btn.setAttribute('data-hb-wired', '1');
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle();
+      });
+    }
     function onBtn(e) {
       var t = e.target;
       return t && t.closest ? t.closest('#mnBtn') : null;
     }
-    var actedAt = 0;
     document.addEventListener('pointerdown', function (e) {
-      if (!onBtn(e)) return;
-      /* the page's own "tapped outside the drawer" handler must not see this touch: it closed the
-         menu inside the same gesture, which read as "the button sometimes does nothing" */
-      e.stopPropagation();
-      actedAt = Date.now();
-      toggle();
+      if (onBtn(e)) e.stopPropagation();
     }, true);
-    if (!window.PointerEvent) {
-      document.addEventListener('touchstart', function (e) {
-        if (!onBtn(e)) return;
-        toggle();
-      }, { capture: true, passive: true });
-    }
     document.addEventListener('touchstart', function (e) {
+      if (onBtn(e)) e.stopPropagation();
       lastTouchY = e.touches.length === 1 ? e.touches[0].clientY : null;
     }, { capture: true, passive: true });
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
-      if (t.closest('#mnBtn')) {
-        /* the button already acted on pointerdown: swallow the click completely. If no pointerdown
-           reached us (a browser or gesture that only sends a click), this click is the only signal,
-           so it toggles instead of being thrown away. */
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (Date.now() - actedAt > 700) toggle();
-        return;
-      }
+      if (t.closest('#mnBtn')) { e.stopPropagation(); return; }
       if (t.closest('#mnScrim, #mnClose')) {
         e.stopPropagation();
         setOpen(false);
