@@ -3036,7 +3036,19 @@ if (!window.STEPSY_LAT) {
         '<td class="ad-ltr ad-num">' + (mayPay ? esc(p && p.monthly_salary != null ? money(p.monthly_salary) : '—') : '—') + '</td>' +
         '<td class="ad-m">' + esc(a.email || '') + '</td></tr>';
     }).join('');
-    var table = '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(ht('الدور', 'Role')) + '</th><th>' + esc(ht('راتب شهري', 'Monthly salary')) + '</th><th>' + esc(t('email')) + '</th></tr></thead><tbody>' + rows2 + '</tbody></table></div>';
+    /* phone: the table is hidden below 720px, so the same accounts are listed as cards —
+       without them the whole Admins screen was empty on a phone (13 accounts invisible) */
+    var cards2 = list.map(function (a) {
+      var p = pay[a.id];
+      var rl = (a.roles && a.roles.length ? a.roles : [a.admin_role || '']).map(function (r) { return tag(roleName(r), r === 'owner' ? 'info' : 'mute'); }).join(' ') || '<span class="ad-m">—</span>';
+      return '<div class="ad-mcard" data-do="admin-open" data-id="' + esc(a.id) + '"><div class="ad-mcard-top"><b>' + esc(dn(a)) + '</b>' +
+        '<span class="ad-spacer"></span><span class="ad-sub ad-nowrap">' + (mayPay && p && p.monthly_salary != null ? esc(money(p.monthly_salary)) : '') + '</span></div>' +
+        '<div class="ad-kv"><span>' + esc(a.person_code || '') + '</span>' + (a.active === false ? '<span>' + esc(t('suspended')) + '</span>' : '') + '</div>' +
+        '<div class="ad-kv">' + rl + '</div>' +
+        (a.email ? '<div class="ad-kv"><span class="ad-ltr">' + esc(a.email) + '</span></div>' : '') + '</div>';
+    }).join('');
+    var table = '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(ht('الدور', 'Role')) + '</th><th>' + esc(ht('راتب شهري', 'Monthly salary')) + '</th><th>' + esc(t('email')) + '</th></tr></thead><tbody>' + rows2 + '</tbody></table></div>' +
+      '<div class="ad-cards-mobile">' + cards2 + '</div>';
     return {
       h: t('nav_admins'), sub: ht(n0(list.length) + ' حساب إداري', n0(list.length) + ' admin accounts'),
       acts: (isOwnerMe() || can('admins.create')) ? '<button class="ad-btn" type="button" data-do="add-admin">' + ic('plus') + esc(ht('أضف أدمن', 'Add an admin')) + '</button>' : '',
