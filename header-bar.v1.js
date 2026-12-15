@@ -235,6 +235,12 @@
     header.appendChild(navIn);
     document.body.insertBefore(header, document.body.firstChild);
     document.body.classList.add('hb-auto');
+    /* these pages carry a small header of their own (.navr on about and ielts, .top on the
+       level test and its siblings). The bar replaces it, so it is hidden rather than stacked. */
+    var olds = document.querySelectorAll('.navr, .top');
+    for (var i = 0; i < olds.length; i++) {
+      if (olds[i].querySelector('a[href="/"]')) olds[i].style.setProperty('display', 'none', 'important');
+    }
 
     makeDrawer(T);
 
