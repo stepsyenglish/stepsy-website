@@ -171,3 +171,23 @@ section.pt-card p a{display:inline-block!important;padding-block:12.5px!importan
      pill pulls back and the wordmark keeps real clearance. */
   html[lang="en"] header.nav .nav-in #navLogin{font-size:13px!important}
 }
+
+/* ---------- 15 Dec: the last small targets on a phone (audit: 26x26 / 31px rows) ---------- */
+@media(max-width:520px){
+  /* the level number in each card is a jump link; its box is 44x44 now, the digit stays put */
+  .ldr-card .ldr-hash{
+    min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    border-radius:14px!important;font-size:15px!important;line-height:1!important;
+  }
+  /* every FAQ row opens on tap, so the row itself is the target */
+  .faq-item>summary,.faq-item summary{
+    min-height:44px!important;display:flex!important;align-items:center!important;
+    padding-top:10px!important;padding-bottom:10px!important;
+  }
+  /* the IELTS pointer under the courses */
+  a[data-i="ielts_link"],.ielts-link{
+    min-height:44px!important;display:inline-flex!important;align-items:center!important;
+    padding-top:10px!important;padding-bottom:10px!important;
+  }
+}
