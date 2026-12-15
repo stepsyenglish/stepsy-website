@@ -182,6 +182,12 @@
     left.appendChild(langBtn); left.appendChild(themeBtn);
     var right = document.createElement('div'); right.className = 'hb-right';
     right.appendChild(login);
+    var mn = document.createElement('button');
+    mn.type = 'button'; mn.id = 'mnBtn'; mn.className = 'mn-btn';
+    mn.setAttribute('aria-label', T('القائمة', 'Menu'));
+    mn.setAttribute('aria-expanded', 'false');
+    mn.setAttribute('aria-controls', 'mnDrawer');
+    right.appendChild(mn);
     var brand = document.createElement('a');
     brand.className = 'brand'; brand.href = '/'; brand.setAttribute('aria-label', 'STEPSY');
     brand.setAttribute('data-logo', 'nav');
