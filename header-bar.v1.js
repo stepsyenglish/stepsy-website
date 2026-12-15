@@ -142,13 +142,13 @@
       'body.hb-auto #mnBtn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:transparent;color:#e9ecf5!important;cursor:pointer;padding:0}',
       'html.theme-light body.hb-auto #mnBtn{color:#0b1020!important;border-color:rgba(17,24,39,.18)}',
       'body.hb-auto #mnBtn svg{display:block}',
-      'body.hb-auto .mn-drawer{background:#0b1020!important}',
-      'html.theme-light body.hb-auto .mn-drawer{background:#fff!important}',
-      'body.hb-auto .mn-links{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px 14px 26px!important;margin:0!important;list-style:none}',
-      'body.hb-auto .mn-links a{display:flex!important;align-items:center!important;gap:10px!important;padding:14px 16px!important;border-radius:16px!important;text-decoration:none!important;font-weight:700!important;font-size:15px!important;color:#e9ecf5!important;border:1px solid rgba(255,255,255,.09)!important;background:rgba(255,255,255,.03)!important}',
-      'html.theme-light body.hb-auto .mn-links a{color:#0b1020!important;border-color:rgba(17,24,39,.1)!important;background:rgba(17,24,39,.03)!important}',
-      'body.hb-auto .mn-links a.hb-primary{background:linear-gradient(135deg,#2f4fd8,#6b46f0)!important;border-color:transparent!important;color:#fff!important}',
-      'body.hb-auto .mn-links a.hb-primary svg{color:#fff}',
+      'body.hb-auto .mn-drawer,.mn-drawer.hb-built{background:#0b1020!important}',
+      'html.theme-light body.hb-auto .mn-drawer,html.theme-light .mn-drawer.hb-built{background:#fff!important}',
+      '.mn-drawer.hb-built .mn-links,body.hb-auto .mn-links{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px 14px 26px!important;margin:0!important;list-style:none}',
+      '.mn-drawer.hb-built .mn-links a,body.hb-auto .mn-links a{display:flex!important;align-items:center!important;gap:10px!important;padding:14px 16px!important;border-radius:16px!important;text-decoration:none!important;font-weight:700!important;font-size:15px!important;color:#e9ecf5!important;border:1px solid rgba(255,255,255,.09)!important;background:rgba(255,255,255,.03)!important}',
+      'html.theme-light .mn-drawer.hb-built .mn-links a,html.theme-light body.hb-auto .mn-links a{color:#0b1020!important;border-color:rgba(17,24,39,.1)!important;background:rgba(17,24,39,.03)!important}',
+      '.mn-drawer.hb-built .mn-links a.hb-primary,body.hb-auto .mn-links a.hb-primary{background:linear-gradient(135deg,#2f4fd8,#6b46f0)!important;border-color:transparent!important;color:#fff!important}',
+      '.mn-drawer.hb-built .mn-links a.hb-primary svg,body.hb-auto .mn-links a.hb-primary svg{color:#fff}',
       '@media(max-width:520px){body.hb-auto{padding-top:84px!important}body.hb-auto header.nav{padding:0 10px!important}body.hb-auto .hb-login{padding:0 12px!important}body.hb-auto header.nav .brand svg{height:19px!important}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -158,10 +158,55 @@
     try { return (localStorage.getItem('stepsy-lang') === 'en') ? 'en' : 'ar'; } catch (e) { return 'ar'; }
   }
 
+  function makeMenuButton(T) {
+    var mn = document.createElement('button');
+    mn.type = 'button'; mn.id = 'mnBtn'; mn.className = 'mn-btn';
+    mn.setAttribute('aria-label', T('القائمة', 'Menu'));
+    mn.setAttribute('aria-expanded', 'false');
+    mn.setAttribute('aria-controls', 'mnDrawer');
+    return mn;
+  }
+
+  function makeDrawer(T) {
+    var LINKS = [
+      ['/login', T('دخول', 'Log in'), true],
+      ['/', T('الرئيسية', 'Home'), false],
+      ['/about', T('عن مصطفى', 'About'), false],
+      ['/ielts', 'IELTS', false],
+      ['/#courses', T('الكورسات', 'Courses'), false],
+      ['/#reviews', T('آراء الطلبة', 'Student reviews'), false],
+      ['/#test', T('اعرف مستواك', 'Find your level'), false],
+      ['/#contact', T('تواصل معنا', 'Contact us'), false]
+    ];
+    var aside = document.createElement('aside');
+    aside.className = 'mn-drawer hb-built'; aside.id = 'mnDrawer';
+    aside.setAttribute('aria-hidden', 'true'); aside.setAttribute('inert', '');
+    var nav = document.createElement('nav');
+    nav.className = 'mn-links';
+    LINKS.forEach(function (l) {
+      var a = document.createElement('a');
+      a.href = l[0]; a.textContent = l[1];
+      if (l[2]) a.className = 'hb-primary';
+      nav.appendChild(a);
+    });
+    aside.appendChild(nav);
+    document.body.appendChild(aside);
+    return aside;
+  }
+
   function ensureChrome() {
-    if (document.querySelector('header.nav .nav-in')) return;
     var lang = hbLang(), ar = lang !== 'en';
     var T = function (a, e) { return ar ? a : e; };
+    var existing = document.querySelector('header.nav .nav-in');
+    if (existing) {
+      /* legal and reset already carry the bar's own markup, they only lack the menu button */
+      if (!document.getElementById('mnBtn')) {
+        var host = existing.querySelector('.nav-end') || existing;
+        host.appendChild(makeMenuButton(T));
+      }
+      if (!document.getElementById('mnDrawer')) makeDrawer(T);
+      return;
+    }
     hbAutoCss();
     var header = document.createElement('header');
     header.className = 'nav';
@@ -182,12 +227,7 @@
     left.appendChild(langBtn); left.appendChild(themeBtn);
     var right = document.createElement('div'); right.className = 'hb-right';
     right.appendChild(login);
-    var mn = document.createElement('button');
-    mn.type = 'button'; mn.id = 'mnBtn'; mn.className = 'mn-btn';
-    mn.setAttribute('aria-label', T('القائمة', 'Menu'));
-    mn.setAttribute('aria-expanded', 'false');
-    mn.setAttribute('aria-controls', 'mnDrawer');
-    right.appendChild(mn);
+    right.appendChild(makeMenuButton(T));
     var brand = document.createElement('a');
     brand.className = 'brand'; brand.href = '/'; brand.setAttribute('aria-label', 'STEPSY');
     brand.setAttribute('data-logo', 'nav');
@@ -196,30 +236,7 @@
     document.body.insertBefore(header, document.body.firstChild);
     document.body.classList.add('hb-auto');
 
-    /* the same links the home drawer carries, written in the page's language */
-    var LINKS = [
-      ['/login', T('دخول', 'Log in'), true],
-      ['/', T('الرئيسية', 'Home'), false],
-      ['/about', T('عن مصطفى', 'About'), false],
-      ['/ielts', 'IELTS', false],
-      ['/#courses', T('الكورسات', 'Courses'), false],
-      ['/#reviews', T('آراء الطلبة', 'Student reviews'), false],
-      ['/#test', T('اعرف مستواك', 'Find your level'), false],
-      ['/#contact', T('تواصل معنا', 'Contact us'), false]
-    ];
-    var aside = document.createElement('aside');
-    aside.className = 'mn-drawer'; aside.id = 'mnDrawer';
-    aside.setAttribute('aria-hidden', 'true'); aside.setAttribute('inert', '');
-    var nav = document.createElement('nav');
-    nav.className = 'mn-links';
-    LINKS.forEach(function (l) {
-      var a = document.createElement('a');
-      a.href = l[0]; a.textContent = l[1];
-      if (l[2]) a.className = 'hb-primary';
-      nav.appendChild(a);
-    });
-    aside.appendChild(nav);
-    document.body.appendChild(aside);
+    makeDrawer(T);
 
     themeBtn.addEventListener('click', function () {
       var root = document.documentElement, light = root.classList.contains('theme-light');
