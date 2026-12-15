@@ -531,6 +531,31 @@ if (!window.STEPSY_LAT) {
     panel: null, sel: {}, rf: null
   };
 
+  /* Only Students filter controls are saved, scoped to this admin in this browser. */
+  function studentFilterKey() {
+    return ST.me && ST.me.id ? 'stepsy-student-filters-v1:' + ST.me.id : '';
+  }
+  function loadStudentFilters() {
+    var key = studentFilterKey(), raw = {};
+    if (!key) return;
+    try { raw = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
+    ST.f.course = ['basic', 'advanced'].indexOf(raw.course) >= 0 ? raw.course : '';
+    ST.f.level = /^(?:[1-9]|1[0-2])$/.test(String(raw.level || '')) ? String(raw.level) : '';
+    if (ST.f.course && ST.f.level && courseOf(ST.f.level) !== ST.f.course) ST.f.level = '';
+    ST.f.group = typeof raw.group === 'string' ? raw.group : '';
+    ST.f.pay = ['paid', 'partial', 'due'].indexOf(raw.pay) >= 0 ? raw.pay : '';
+    ST.f.showInactive = raw.showInactive === true;
+  }
+  function saveStudentFilters() {
+    var key = studentFilterKey();
+    if (!key) return;
+    try {
+      var saved = { course: ST.f.course, level: ST.f.level, group: ST.f.group, showInactive: ST.f.showInactive === true };
+      if (!readOnly()) saved.pay = ST.f.pay;
+      localStorage.setItem(key, JSON.stringify(saved));
+    } catch (e) {}
+  }
+
   /* report filters remembered per section */
   var RF_KEY = 'stepsy-rep-filters';
   function rfLoad() {
@@ -1560,7 +1585,7 @@ if (!window.STEPSY_LAT) {
       if (ST.f.group && s.group_id !== ST.f.group) return false;
       if (ST.f.course && courseOf(s.level) !== ST.f.course) return false;
       if (ST.f.level && String(s.level) !== String(ST.f.level)) return false;
-      if (ST.f.pay && payState(s.id) !== ST.f.pay) return false;
+      if (!readOnly() && ST.f.pay && payState(s.id) !== ST.f.pay) return false;
       return true;
     });
   }
@@ -1585,6 +1610,8 @@ if (!window.STEPSY_LAT) {
   };
 
   function viewStudents() {
+    if (ST.f.group && !ST.groups.some(function (g) { return g.id === ST.f.group; })) ST.f.group = '';
+    if (readOnly()) ST.f.pay = '';
     var list = studentFiltered();
     var levels = [];
     for (var i = 1; i <= 12; i++) levels.push(i);
@@ -3900,6 +3927,10 @@ if (!window.STEPSY_LAT) {
       else if (f.type === 'checkbox') ST.f[key] = f.checked;
       else ST.f[key] = f.value;
       if (key === 'q') ST.f.q = f.value;
+      if (ST.view === 'students' && ['course', 'level', 'group', 'pay', 'showInactive'].indexOf(key) >= 0) {
+        if (key === 'course' && ST.f.course && ST.f.level && courseOf(ST.f.level) !== ST.f.course) ST.f.level = '';
+        saveStudentFilters();
+      }
       render();
       return;
     }
@@ -4793,6 +4824,7 @@ if (!window.STEPSY_LAT) {
     window.__admStopLock = setTimeout(function () { if (window.__admBooting) { window.__admStep = 'boot watchdog fired'; try { admStop('timeout'); } catch (e) {} } }, 20000);
     if (MOCK) {
       applyMock();
+      loadStudentFilters();
       var qp = new URLSearchParams(location.search);
       var v0 = qp.get('view');
       if (v0) { try { location.hash = '#/' + v0; } catch (e) {} }
@@ -4824,6 +4856,7 @@ if (!window.STEPSY_LAT) {
             if (p.role !== 'admin') { window.__admStep = 'this account is not an admin (role=' + p.role + ')'; admStop('notadmin'); return; }
             window.__admStep = 'profile ok, loading data';
             ST.me = p;
+            loadStudentFilters();
             loadAll().then(function () { window.__admStep = 'building shell'; try { buildShell(); } catch (e) { window.__admErr = window.__admErr || ('buildShell: ' + String((e && e.message) || e)); try { admSoftShell(); } catch (e2) {} } window.__admBooting = 0; clearTimeout(window.__admBootLock); }, function () { window.__admStep = 'data load failed'; window.__admBooting = 0; clearTimeout(window.__admBootLock); admStop('loadfail'); });
           }, function () { admStop('error'); });
         }, function () { admStop('error'); });
