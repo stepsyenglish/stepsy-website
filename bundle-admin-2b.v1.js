@@ -195,6 +195,8 @@ if (!window.STEPSY_LAT) {
       leave_none: 'مفيش طلبات إجازة', leave_none_sub: 'أول ما مدرس يطلب إجازة هتلاقيها هنا.',
       leave_open: 'مستنية', leave_done: 'مقبولة', leave_rejected: 'مرفوضة',
       leave_approve: 'يعتمد الإجازات', leave_set: 'الإجازة اتحدثت', leave_fail: 'التحديث مشي — جرّب تاني',
+      /* the button says what it does; the tag beside it says what the request is */
+      leave_btn_ok: 'اعتمد', leave_btn_no: 'ارفض',
       st_nothing: 'مفيش مستحق', st_upcoming: 'قادم', st_overdue: 'متأخر', st_unknown: 'محتاج مراجعة',
       role_confirm: 'تشيل الدور ده؟', role_refused: 'مش مسموح تغيّر دور المالك',
       name_en: 'الاسم بالإنجليزي', name_en_hint: 'مقترح تلقائي من الاسم العربي — عدّله لو مش مظبوط',
@@ -340,6 +342,7 @@ if (!window.STEPSY_LAT) {
       leave_none: 'No leave requests', leave_none_sub: 'A teacher leave request lands here.',
       leave_open: 'Pending', leave_done: 'Approved', leave_rejected: 'Rejected',
       leave_approve: 'Approves leave', leave_set: 'Leave updated', leave_fail: 'The update did not go through — try again',
+      leave_btn_ok: 'Approve', leave_btn_no: 'Reject',
       st_nothing: 'Nothing due', st_upcoming: 'Upcoming', st_overdue: 'Overdue', st_unknown: 'Needs review',
       role_confirm: 'Remove this role?', role_refused: 'Only an owner can change an owner role',
       name_en: 'Name in English', name_en_hint: 'Suggested from the Arabic name — edit it if it is wrong',
@@ -2521,8 +2524,8 @@ if (!window.STEPSY_LAT) {
           '<td>' + esc(x.reason || '—') + '</td>' +
           '<td>' + tag(word, tone) + '</td>' +
           '<td class="ad-act">' + (x.status === 'open' && can('leave.approve')
-            ? '<button class="ad-btn sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="done">' + esc(t('leave_done')) + '</button> ' +
-              '<button class="ad-btn danger sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="rejected">' + esc(t('leave_rejected')) + '</button>'
+            ? '<button class="ad-btn sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="done">' + esc(t('leave_btn_ok')) + '</button> ' +
+              '<button class="ad-btn danger sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="rejected">' + esc(t('leave_btn_no')) + '</button>'
             : '') +
             (can('leave.approve') ? '<button class="ad-btn sec sm" type="button" data-do="leave-del" data-id="' + esc(x.id) + '">' + esc(t('del_leave')) + '</button>' : '') + '</td></tr>';
       }).join('');
@@ -2534,8 +2537,8 @@ if (!window.STEPSY_LAT) {
           '<div class="ad-kv"><span class="ad-ltr">' + esc(fmtDate(x.starts_on)) + ' → ' + esc(fmtDate(x.ends_on || x.starts_on)) + '</span></div>' +
           (x.reason ? '<div class="ad-hint" style="margin:6px 0 0">' + esc(String(x.reason).slice(0, 90)) + '</div>' : '') +
           (x.status === 'open' && can('leave.approve')
-            ? '<div class="ad-mcard-acts"><button class="ad-btn sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="done">' + esc(t('leave_done')) + '</button> ' +
-              '<button class="ad-btn danger sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="rejected">' + esc(t('leave_rejected')) + '</button>' +
+            ? '<div class="ad-mcard-acts"><button class="ad-btn sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="done">' + esc(t('leave_btn_ok')) + '</button> ' +
+              '<button class="ad-btn danger sm" type="button" data-do="leave-set" data-id="' + esc(x.id) + '" data-v="rejected">' + esc(t('leave_btn_no')) + '</button>' +
               (can('leave.approve') ? '<button class="ad-btn sec sm" type="button" data-do="leave-del" data-id="' + esc(x.id) + '">' + esc(t('del_leave')) + '</button>' : '') + '</div>'
             : (can('leave.approve') ? '<div class="ad-mcard-acts"><button class="ad-btn sec sm" type="button" data-do="leave-del" data-id="' + esc(x.id) + '">' + esc(t('del_leave')) + '</button></div>' : '')) + '</div>';
       }).join('');
