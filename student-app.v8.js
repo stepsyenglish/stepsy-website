@@ -318,14 +318,18 @@
     paintDrawer();
     /* the portal's own menu builder rewrites this list when the account lands, so keep the
        portal's drawer as the last word on it rather than racing it with timers */
-    var mn = document.querySelector('#mnDrawer .mn-links');
-    if (mn && window.MutationObserver) {
-      var guard = new MutationObserver(function () {
+    /* the portal's own menu builder rewrites this list whenever the account lands, and it runs
+       after the shell, so the portal's drawer is re-applied for the first seconds and then left
+       alone; a guard also catches a late rewrite so the public list never sticks */
+    var ticks = 0;
+    var keep = setInterval(function () {
+      var mn = document.querySelector('#mnDrawer .mn-links');
+      if (mn) {
         var first = mn.firstElementChild;
-        if (!first || !first.classList.contains('th-mn-sec')) { guard.disconnect(); paintDrawer(); guard.observe(mn, { childList: true }); }
-      });
-      guard.observe(mn, { childList: true });
-    }
+        if (!first || !first.classList.contains('th-mn-sec')) paintDrawer();
+      }
+      if (++ticks > 16) clearInterval(keep);
+    }, 500);
     return root;
   }
 
