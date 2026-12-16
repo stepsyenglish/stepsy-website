@@ -243,6 +243,10 @@ export async function onRequestPost(context) {
 
   const saved = await createRow(env, row);
   if (!saved.ok) return reply({ ok: false, error: 'save', status: saved.status || 0 }, 502);
+  /* no id back means the database found the same phone+email inside 24 hours and stored
+     nothing: the person already has a request, so the form still says "sent" and the sheet
+     gets no second row either. */
+  if (!saved.id) return reply({ ok: true, promo: '', pct: 0, sheet: false, duplicate: true, id: '' });
 
   const sheet = await notifySheet(env, {
     name: name,
