@@ -6,10 +6,13 @@
 @media (max-width: 719px) {
   /* the shell is a column that owns the whole visible height: the header stays, main takes
      the rest and scrolls, and the fixed bottom bars float above it */
+  /* the shell starts under the fixed header (12px offset + 60px tall) with a small gap, so the
+     tab strip sits right below it instead of floating in empty space */
+  body.sx-ready .pt-main { padding-top: calc(84px + env(safe-area-inset-top, 0px)) !important; }
   body.sx-ready .sx {
     display: flex !important;
     flex-direction: column !important;
-    height: calc(100dvh - 104px - env(safe-area-inset-top, 0px)) !important;
+    height: calc(100dvh - 84px - env(safe-area-inset-top, 0px)) !important;
     min-height: 0 !important;
   }
   body.sx-ready .sx-main {
