@@ -80,7 +80,7 @@
       groups_h: 'الجروبات', group_students: 'طالب', no_groups: 'مفيش جروبات مربوطة بحسابك',
       back: 'رجوع', students_h: 'الطلاب',
       flt_group: 'الجروب', flt_hw: 'الواجب', flt_att: 'الحضور', flt_lvl: 'المستوى', flt_all: 'الكل',
-      flt_q: 'ابحث باسم الطالب', flt_clear: 'مسح الفلاتر', flt_none: 'مفيش طالب مطابق للفلاتر دي',
+      flt_q: 'ابحث باسم الطالب', flt_clear: 'مسح الكل', flt_none: 'مفيش طالب مطابق للفلاتر دي',
       fhw_done: 'سلّم', fhw_none: 'لسه مسلّمش', fhw_wait: 'مستني تصحيح',
       att_lastp: 'حاضر آخر حصة', att_lasta: 'غايب آخر حصة', att_high: 'غياب ٢٥٪ أو أكتر', att_none: 'مفيش سجل حضور',
       col_last: 'آخر تسليم', grp_open: 'افتح الجروب', grp_gstu: 'طلاب الجروب',
@@ -135,7 +135,7 @@
       groups_h: 'Groups', group_students: 'students', no_groups: 'No groups are linked to your account',
       back: 'Back', students_h: 'Students',
       flt_group: 'Group', flt_hw: 'Homework', flt_att: 'Attendance', flt_lvl: 'Level', flt_all: 'All',
-      flt_q: 'Search by student name', flt_clear: 'Clear filters', flt_none: 'No student matches these filters',
+      flt_q: 'Search by student name', flt_clear: 'Clear all', flt_none: 'No student matches these filters',
       fhw_done: 'Submitted', fhw_none: "Hasn't submitted", fhw_wait: 'Awaiting grading',
       att_lastp: 'Present last session', att_lasta: 'Absent last session', att_high: '25% absence or more', att_none: 'No attendance yet',
       col_last: 'Last submission', grp_open: 'Open group', grp_gstu: 'Group students',
@@ -497,19 +497,31 @@
     out.sort(function (x, y) { return String(nameOf(x.s.id)).localeCompare(String(nameOf(y.s.id)), 'ar'); });
     return out;
   }
+  /* one control per filter, each showing its own current value, so the state is never a guess */
+  function fldHtml(dim, key) {
+    var cur = String(fVal(dim) || '');
+    return '<label class="th-fld"><span class="th-fld-l">' + esc(t(key)) + '</span>' +
+      '<select class="th-fld-s" data-fld="' + dim + '">' + fOpts(dim).map(function (o) {
+        var lbl = o.k ? t(o.k) : o.label;
+        return '<option value="' + esc(o.v) + '"' + (cur === String(o.v) ? ' selected' : '') + '>' + esc(lbl) + '</option>';
+      }).join('') + '</select></label>';
+  }
+  function activeChips() {
+    var out = [];
+    if (F.group) out.push(['group', t('flt_group'), gname(F.group)]);
+    if (F.hw !== 'all') out.push(['hw', t('flt_hw'), t('fhw_' + F.hw)]);
+    if (F.att !== 'all') out.push(['att', t('flt_att'), t('att_' + F.att)]);
+    if (F.lvl) out.push(['lvl', t('flt_lvl'), lang() === 'en' ? 'Level ' + F.lvl : 'المستوى ' + arN(F.lvl)]);
+    return out;
+  }
   function filterCard() {
-    var dims = [['group', 'flt_group'], ['hw', 'flt_hw'], ['att', 'flt_att'], ['lvl', 'flt_lvl']];
-    var cur = String(fVal(F.dim) || '');
+    var chips = activeChips();
     return '<div class="th-flt">' +
       '<input class="th-flt-q" id="thFq" type="search" autocomplete="off" dir="auto" value="' + esc(F.q) + '" placeholder="' + esc(t('flt_q')) + '" aria-label="' + esc(t('flt_q')) + '">' +
-      '<div class="th-flt-dims">' + dims.map(function (d) {
-        return '<button class="th-fchip dim' + (F.dim === d[0] ? ' on' : '') + '" type="button" data-flt-dim="' + d[0] + '">' + esc(t(d[1])) +
-          (fActive(d[0]) ? '<i class="th-fdot"></i>' : '') + '</button>';
-      }).join('') + '</div>' +
-      '<div class="th-flt-opts">' + fOpts(F.dim).map(function (o) {
-        var lbl = o.k ? t(o.k) : o.label;
-        return '<button class="th-fchip' + (cur === String(o.v) ? ' on' : '') + '" type="button" data-flt-opt="' + esc(o.v) + '">' + esc(lbl) + '</button>';
-      }).join('') + '</div>' +
+      '<div class="th-flds">' + fldHtml('group', 'flt_group') + fldHtml('hw', 'flt_hw') + fldHtml('att', 'flt_att') + fldHtml('lvl', 'flt_lvl') + '</div>' +
+      (chips.length ? '<div class="th-chips">' + chips.map(function (c) {
+        return '<button class="th-chip" type="button" data-chip="' + c[0] + '">' + esc(c[1]) + ': ' + esc(c[2]) + '<i aria-hidden="true">\u00d7</i></button>';
+      }).join('') + '</div>' : '') +
       '<div class="th-flt-bar"><span id="thFCount">' + esc(stuCount(filteredStudents().length)) + '</span>' +
       (fAny() ? '<button class="th-flt-clear" type="button" data-flt-clear>' + esc(t('flt_clear')) + '</button>' : '') +
       '</div></div>';
@@ -657,6 +669,10 @@
     root.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'thFq') { F.q = e.target.value || ''; paintStudentList(); }
     });
+    root.addEventListener('change', function (e) {
+      var f = e.target && e.target.closest ? e.target.closest('[data-fld]') : null;
+      if (f) { fSet(f.getAttribute('data-fld'), f.value); paint(); }
+    });
     root.querySelector('#thNav').addEventListener('click', function (e) {
       var b = e.target.closest('[data-go]');
       if (b) go(b.getAttribute('data-go'));
@@ -666,10 +682,8 @@
       if (g && !g.closest('#thNav')) { go(g.getAttribute('data-go')); return; }
       var gop = e.target.closest('[data-group-open]');
       if (gop) { groupOpen = gop.getAttribute('data-group-open'); view = 'groups'; paint(); return; }
-      var fdim = e.target.closest('[data-flt-dim]');
-      if (fdim) { F.dim = fdim.getAttribute('data-flt-dim'); paint(); return; }
-      var fopt = e.target.closest('[data-flt-opt]');
-      if (fopt) { fSet(F.dim, fopt.getAttribute('data-flt-opt')); paint(); return; }
+      var chip = e.target.closest('[data-chip]');
+      if (chip) { var cd = chip.getAttribute('data-chip'); fSet(cd, (cd === 'hw' || cd === 'att') ? 'all' : ''); paint(); return; }
       if (e.target.closest('[data-flt-clear]')) { F = { q: '', dim: F.dim, group: '', hw: 'all', att: 'all', lvl: '' }; paint(); return; }
       var gstu = e.target.closest('[data-gstu]');
       if (gstu) { F.group = gstu.getAttribute('data-gstu'); F.dim = 'group'; groupOpen = null; go('students'); return; }
