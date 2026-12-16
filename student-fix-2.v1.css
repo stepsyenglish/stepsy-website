@@ -18,6 +18,7 @@
     overflow-y: auto !important;
     padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  /* the bar already shows which tab is open; the heading repeated it under the bar */
-  body.sx-ready .sx-screen[data-view="home"] .sx-tabh { display: none !important; }
+  /* the bar already shows which tab is open, so the heading repeated it under the bar.
+     the heading is a direct child of .sx-main, not part of the screen sections. */
+  body.sx-ready .sx-main > .sx-tabh { display: none !important; }
 }

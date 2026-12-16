@@ -19,6 +19,7 @@
       <h1>المحادثات</h1>
       <div class="bar-actions">
         <span class="chip" id="demo-chip" hidden>عرض تجريبي</span>
+        <a class="chip" id="chatBack" href="/student" aria-label="رجوع">→ <span>رجوع</span></a>
         <button class="icon" id="refresh" type="button" aria-label="تحديث">&#8635;</button>
       </div>
     </header>
@@ -88,5 +89,39 @@
 </div>
 <script src="./chat.js?v=f34cb7ff"></script>
 <script src="./chat-new.v1.js?v=1cff14e0"></script>
+<script>(function(){
+  var REF='gragwxrldlovyncaawye';
+  var KEY=window.STEPSY_CHAT_ANON_KEY||'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+  var a=document.getElementById('chatBack');
+  if(!a) return;
+  function token(){
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i)||'';
+        if(k.indexOf('sb-')===0&&k.indexOf('auth-token')>-1){
+          var v=JSON.parse(localStorage.getItem(k)||'null');
+          if(v&&v.access_token) return v.access_token;
+          if(v&&v.currentSession&&v.currentSession.access_token) return v.currentSession.access_token;
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function uid(t){
+    try{ var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p&&p.sub; }catch(e){ return null; }
+  }
+  function home(role){
+    if(role==='teacher') return '/teacher';
+    if(role==='admin'||role==='supervisor'||role==='operations'||role==='manager') return '/admin';
+    return '/student';
+  }
+  var t=token(), u=t&&uid(t);
+  if(!t||!u) return;
+  fetch('https://'+REF+'.supabase.co/rest/v1/profiles?select=role&id=eq.'+encodeURIComponent(u),{
+    headers:{apikey:KEY,Authorization:'Bearer '+t}
+  }).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+    if(rows&&rows[0]&&rows[0].role) a.setAttribute('href',home(rows[0].role));
+  }).catch(function(){});
+})();</script>
 </body>
 </html>
