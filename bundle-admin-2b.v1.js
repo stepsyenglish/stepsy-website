@@ -4034,7 +4034,12 @@ if (!window.STEPSY_LAT) {
         for (kk in cjOld) { if (Object.prototype.hasOwnProperty.call(cjOld, kk)) cjNew[kk] = cjOld[kk]; }
         gdNew.duration_min = cDur; gdNew.quick_durations = cq;
         cjNew.opens_before_min = cjv;
-        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }]), ht('اتحفظ', 'Saved'));
+        /* always write the close window too: a partial row would drop the value the portal reads */
+        cjNew.close_after_min = cfgJoin().after;
+        ST.cfg = ST.cfg || {};
+        ST.cfg.groupDefaults = gdNew;
+        ST.cfg.sessionJoin = cjNew;
+        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
       }
       case 'group-save': {
