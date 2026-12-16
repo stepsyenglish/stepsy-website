@@ -1646,7 +1646,7 @@ if (!window.STEPSY_LAT) {
   function courseLevelOf(no) { no = Number(no) || 0; return no >= 10 ? no - 9 : no; }
   function courseName(c) { return c === 'advanced' ? 'Advanced Conversation' : 'Basic Course'; }
   /* one course of 12 levels (1-9 basic, 10-12 Advanced Conversation): the number shown is the
-     real level out of 12, never an inside-the-track number and never "of 9" */
+     real level out of 12, never an inside-the-track number and never the old nine-level denominator */
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   /* counted nouns, the way Arabic counts them: 0 «مفيش …», 1 «… واحد», 2 «…ين», 3-10 «n …» plural,
      11 and up back to the singular. English keeps its own 1/n form. */
