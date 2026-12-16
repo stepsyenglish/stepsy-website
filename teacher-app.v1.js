@@ -308,6 +308,38 @@
     var arN = function (x) { return String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
     return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'طلاب' : 'طالب');
   }
+  function arN(x) { return String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  /* groups, submissions and sessions count the way students do: 1 واحد، 2 dual، 3-10 جمع، 11+ مفرد.
+     Each one is a whole phrase, because the verb has to agree with the noun. */
+  function grpCount(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k === 0 ? 'No groups' : (k === 1 ? '1 group' : k + ' groups');
+    if (k === 0) return 'مفيش جروبات';
+    if (k === 1) return 'جروب واحد';
+    if (k === 2) return 'جروبين';
+    return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'جروبات' : 'جروب');
+  }
+  function gradeSubCount(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k + (k === 1 ? ' submission is waiting for a grade' : ' submissions are waiting for a grade');
+    if (k === 1) return 'تسليم واحد مستني درجة';
+    if (k === 2) return 'تسليمين مستنيين درجة';
+    return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'تسليمات مستنية درجة' : 'تسليم مستني درجة');
+  }
+  function missedCount(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k + (k === 1 ? ' session passed without a record' : ' sessions passed without a record');
+    if (k === 1) return 'حصة واحدة عدّت ولسه متسجلتش';
+    if (k === 2) return 'حصتين عدّوا ولسه متسجلوش';
+    return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'حصص عدّت ولسه متسجلتش' : 'حصة عدّت ولسه متسجلتش');
+  }
+  function heldCount(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k + ' recorded this month';
+    if (k === 1) return 'حصة واحدة اتسجلت الشهر ده';
+    if (k === 2) return 'حصتين اتسجلوا الشهر ده';
+    return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'حصص اتسجلت الشهر ده' : 'حصة اتسجلت الشهر ده');
+  }
   function lvlSpan(id) {
     var k = lvlNo(id);
     if (!k) return '';
@@ -508,13 +540,13 @@
     }
     if (ug.length) {
       return '<div class="sx-banner warn"><p class="sx-k">' + IC.pen + esc(t('bn_grade_k')) + '</p>' +
-        '<h2>' + esc(t('bn_grade_sub', { n: num(ug.length) })) + '</h2>' +
+        '<h2>' + esc(gradeSubCount(ug.length)) + '</h2>' +
         '<p>' + esc((D.assignments.filter(function (a) { return a.id === ug[0].assignment_id; })[0] || {}).title || '') + '</p>' +
         '<button class="sx-btn pri" type="button" data-go="hw">' + esc(t('bn_grade_btn')) + '</button></div>';
     }
     if (ms.length) {
       return '<div class="sx-banner warn"><p class="sx-k">' + IC.cal + esc(t('bn_missed_k')) + '</p>' +
-        '<h2>' + esc(t('bn_missed_sub', { n: num(ms.length) })) + '</h2>' +
+        '<h2>' + esc(missedCount(ms.length)) + '</h2>' +
         '<p>' + esc(gname(ms[0].group_id) + ' · ' + dayLabel(ms[0].starts_at)) + '</p>' +
         '<button class="sx-btn pri" type="button" data-att="' + esc(ms[0].id) + '">' + esc(t('bn_missed_btn')) + '</button></div>';
     }
@@ -543,8 +575,8 @@
       '<p>' + esc(t('role')) + ' · ' + esc(dayLabel(new Date().toISOString())) + '</p></div></div>' +
       bannerHtml() +
       '<div class="sx-cards">' +
-      '<div class="sx-card"><span class="sx-k">' + esc(t('k_today')) + '</span><b>' + num(today.length) + '</b><small>' + esc(held.length ? t('k_held_month', { n: num(held.length) }) : '') + '</small></div>' +
-      '<div class="sx-card"><span class="sx-k">' + esc(t('k_students')) + '</span><b>' + num(studentsCount) + '</b><small>' + num(D.groups.length) + ' ' + esc(t(D.groups.length === 1 ? 'group1' : 'groups_h')) + '</small></div>' +
+      '<div class="sx-card"><span class="sx-k">' + esc(t('k_today')) + '</span><b>' + num(today.length) + '</b><small>' + esc(held.length ? heldCount(held.length) : '') + '</small></div>' +
+      '<div class="sx-card"><span class="sx-k">' + esc(t('k_students')) + '</span><b>' + num(studentsCount) + '</b><small>' + esc(grpCount(D.groups.length)) + '</small></div>' +
       '<div class="sx-card"><span class="sx-k">' + esc(t('k_tograde')) + '</span><b>' + num(ug.length) + '</b><small>' + esc(t('nav_hw')) + '</small></div>' +
       '<div class="sx-card"><span class="sx-k">' + esc(t('k_due')) + '</span><b>' + money(earn.amount) + '</b><small>' + esc(t('egp')) + ' · ' + esc(earn.source === 'payroll' ? t('earn_payroll') : t('earn_est')) + '</small></div>' +
       '</div>' +
@@ -561,7 +593,7 @@
     if (!D.groups.length) { host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2></div></div>' + empty(t('no_groups')); return; }
     if (groupOpen) {
       var g = groupOf(groupOpen), list = (D.students[groupOpen] || []);
-      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(g ? g.name : '') + '</h2><p>' + esc((g && g.level) || '') + ' · ' + num(list.length) + ' ' + esc(t(list.length === 1 ? 'student1' : 'group_students')) + '</p></div>' +
+      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(g ? g.name : '') + '</h2><p>' + esc((g && g.level) || '') + ' · ' + esc(stuCount(list.length)) + '</p></div>' +
         '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
         (list.length ? '<div class="th-rows">' + list.map(function (s) {
           var sc = D.scores[s.id];
@@ -573,7 +605,7 @@
         }).join('') + '</div>' : empty(t('none_today')));
       return;
     }
-    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2><p>' + num(D.groups.length) + ' ' + esc(t(D.groups.length === 1 ? 'group1' : 'groups_h')) + '</p></div></div>' +
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2><p>' + esc(grpCount(D.groups.length)) + '</p></div></div>' +
       '<div class="th-groups">' + D.groups.map(function (g) {
         var n = (D.students[g.id] || []).length;
         return '<button class="sx-card th-gcard" type="button" data-group="' + esc(g.id) + '"><span class="sx-k">' + esc(g.level || '') + '</span>' +

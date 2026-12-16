@@ -209,7 +209,7 @@ if (!window.STEPSY_LAT) {
       del_signup_hint: 'الطلب: {n}', del_none: 'مفيش طلبات محذوفة', del_none_sub: 'الطلب اللي بتحذفه بيفضل محفوظ هنا بسبب الحذف ومين مسحه.', del_by: 'مسحه', del_when: 'وقت الحذف', restore_signup: 'استرجاع', restored: 'الطلب رجع للقائمة', restore_fail: 'الاسترجاع مشي — جرّب تاني', del_reason: 'سبب الحذف', del_reason_hint: 'إجباري، ٣ حروف على الأقل — السجل بيحفظ نسخة من الطلب.',
       del_leave: 'حذف', del_leave_t: 'حذف طلب إجازة', del_leave_q: 'الطلب هيسيب قائمة الإجازات ويروح سلة المحذوفات.', del_leave_hint: 'الإجازة: {n}', del_leave_done: 'الطلب اتحذف وراح سلة المحذوفات', del_leave_fail: 'الحذف مشي — جرّب تاني',
       deleted_signups_h: 'طلبات التسجيل المحذوفة', deleted_leaves_h: 'إجازات محذوفة', select_all: 'تحديد الكل', select_one: 'تحديد',
-      purge_sel: 'حذف نهائي', purge_t: 'حذف نهائي', purge_q: 'الحذف النهائي مش بيرجع.', purge_warn: '{n} طلب هيتشال من الداتا خالص، ومش هينفع نرجّعه بعد كده.', purge_go: 'امسح خالص', purge_done: 'اتمسح {n} طلب خالص', purge_part: 'اتمسح {ok} من {n} — الباقي فشل',
+      purge_sel: 'حذف نهائي', purge_t: 'حذف نهائي', purge_q: 'الحذف النهائي مش بيرجع.', purge_warn: '{c} هيتشال من الداتا خالص، ومش هينفع نرجّعه بعد كده.', purge_go: 'امسح خالص', purge_done: 'اتمسح {n} طلب خالص', purge_part: 'اتمسح {ok} من {n} — الباقي فشل',
       del_reason_short: 'اكتب سبب الحذف الأول', del_signup_done: 'الطلب اتشال من القائمة', del_signup_fail: 'الحذف ماحصلش — جرّب تاني',
       req_none: 'مفيش طلبات مفتوحة', req_none_sub: 'طلبات الإجازة والاستفسار بتوصل هنا.',
       panel_request: 'تفاصيل الطلب', rq_student: 'الطالب', rq_type: 'نوع الطلب', rq_date: 'تاريخ الطلب', rq_body: 'نص الطلب', rq_status: 'الحالة', rq_handled: 'اتعامل معاه', rq_none_body: 'الطلب ده مفيش معاه نص.',
@@ -355,7 +355,7 @@ if (!window.STEPSY_LAT) {
       del_signup_hint: 'Request: {n}', del_none: 'No deleted sign-ups', del_none_sub: 'A sign-up you delete stays here with the reason and who removed it.', del_by: 'Deleted by', del_when: 'Deleted at', restore_signup: 'Restore', restored: 'The request is back in the list', restore_fail: 'The restore did not go through — try again', del_reason: 'Reason for deleting', del_reason_hint: 'Required, at least 3 characters — the log keeps a copy of the request.',
       del_leave: 'Delete', del_leave_t: 'Delete leave request', del_leave_q: 'The request leaves the leave list and moves to the Deleted basket.', del_leave_hint: 'Leave: {n}', del_leave_done: 'Request deleted and moved to the basket', del_leave_fail: 'The delete did not go through — try again',
       deleted_signups_h: 'Deleted sign-up requests', deleted_leaves_h: 'Deleted leave requests', select_all: 'Select all', select_one: 'Select',
-      purge_sel: 'Delete for good', purge_t: 'Delete for good', purge_q: 'This cannot be undone.', purge_warn: '{n} request(s) will be removed from the data completely and cannot be brought back.', purge_go: 'Delete permanently', purge_done: '{n} request(s) removed for good', purge_part: 'Removed {ok} of {n} — the rest failed',
+      purge_sel: 'Delete for good', purge_t: 'Delete for good', purge_q: 'This cannot be undone.', purge_warn: '{c} will be removed from the data completely and cannot be brought back.', purge_go: 'Delete permanently', purge_done: '{n} request(s) removed for good', purge_part: 'Removed {ok} of {n} — the rest failed',
       del_reason_short: 'Write the reason first', del_signup_done: 'Request removed from the list', del_signup_fail: 'The delete did not go through — try again',
       req_none: 'No open requests', req_none_sub: 'Leave and question requests arrive here.',
       panel_request: 'Request details', rq_student: 'Student', rq_type: 'Request type', rq_date: 'Requested', rq_body: 'Request text', rq_status: 'Status', rq_handled: 'Handled', rq_none_body: 'This request has no text.',
@@ -1664,7 +1664,11 @@ if (!window.STEPSY_LAT) {
     teachers: { none: 'مفيش مدرسين', one: 'مدرس واحد', two: 'مدرسين', few: 'مدرسين', many: 'مدرس', en1: '1 teacher', enN: 'teachers', enNone: 'No teachers' },
     groups: { none: 'مفيش مجموعات', one: 'مجموعة واحدة', two: 'مجموعتين', few: 'مجموعات', many: 'مجموعة', en1: '1 group', enN: 'groups', enNone: 'No groups' },
     sessions: { none: 'مفيش حصص', one: 'حصة واحدة', two: 'حصتين', few: 'حصص', many: 'حصة', en1: '1 session', enN: 'sessions', enNone: 'No sessions' },
-    enrolled: { none: 'مفيش مسجلين', one: 'مسجل واحد', two: 'مسجلين', few: 'مسجلين', many: 'مسجل', en1: '1 enrolled', enN: 'enrolled', enNone: 'no one enrolled' }
+    enrolled: { none: 'مفيش مسجلين', one: 'مسجل واحد', two: 'مسجلين', few: 'مسجلين', many: 'مسجل', en1: '1 enrolled', enN: 'enrolled', enNone: 'no one enrolled' },
+    files: { none: 'مفيش ملفات', one: 'ملف واحد', two: 'ملفين', few: 'ملفات', many: 'ملف', en1: '1 file', enN: 'files', enNone: 'No files' },
+    asgs: { none: 'مفيش واجبات', one: 'واجب واحد', two: 'واجبين', few: 'واجبات', many: 'واجب', en1: '1 homework', enN: 'homework items', enNone: 'No homework' },
+    subs: { none: 'مفيش تسليمات', one: 'تسليم واحد', two: 'تسليمين', few: 'تسليمات', many: 'تسليم', en1: '1 submission', enN: 'submissions', enNone: 'No submissions' },
+    reqs: { none: 'مفيش طلبات', one: 'طلب واحد', two: 'طلبين', few: 'طلبات', many: 'طلب', en1: '1 request', enN: 'requests', enNone: 'No requests' }
   };
   function cnt(n, kind) {
     var k = Number(n) || 0;
@@ -4218,7 +4222,7 @@ if (!window.STEPSY_LAT) {
     });
     var n = signIds.length + leaveIds.length;
     openModal(t('purge_t'), t('purge_q'),
-      '<p class="ad-hint" style="margin:0">' + esc(t('purge_warn', { n: n })) + '</p>',
+      '<p class="ad-hint" style="margin:0">' + esc(t('purge_warn', { c: cnt(n, 'reqs') })) + '</p>',
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn danger" type="button" id="purgeGo">' + esc(t('purge_go')) + '</button>');
     var go = document.getElementById('purgeGo');
@@ -5288,8 +5292,8 @@ if (!window.STEPSY_LAT) {
       var blob = hwZipBlob(out);
       hwSave(blob, hwSafe(zipName) + '.zip');
       toast(miss.length
-        ? ht('اتنزّل {a} ملف، و{b} ملف مش موجود', '{a} files downloaded, {b} missing').replace('{a}', out.length).replace('{b}', miss.length)
-        : ht('اتنزّل {n} ملف', '{n} files downloaded').replace('{n}', out.length));
+        ? ht('نزّلنا ' + cnt(out.length, 'files') + '، و' + cnt(miss.length, 'files') + ' مش موجود', 'Downloaded ' + cnt(out.length, 'files') + ', ' + cnt(miss.length, 'files') + ' missing')
+        : ht('نزّلنا ' + cnt(out.length, 'files'), 'Downloaded ' + cnt(out.length, 'files')));
     }
     step();
   }
@@ -5327,8 +5331,7 @@ if (!window.STEPSY_LAT) {
         '<b>' + esc(g.name || '') + '</b>' + state +
         (st.pend ? tag(ht('مستني تنضيف', 'To clean'), 'bad') : '') + '</div>' +
         '<div class="ad-m" style="margin-top:4px">' + esc(ht('مستوى ', 'Level ') + hwLevelTxt(g) + (teacherName(g.teacher_id) ? ' · ' + teacherName(g.teacher_id) : '')) + '</div>' +
-        '<div class="ad-m">' + esc(ht(st.asgs.length + ' واجب، ' + st.subs.length + ' تسليم، ' + st.files.length + ' ملف',
-          st.asgs.length + ' homework, ' + st.subs.length + ' submissions, ' + st.files.length + ' files')) + '</div>' +
+        '<div class="ad-m">' + esc(cnt(st.asgs.length, 'asgs') + '، ' + cnt(st.subs.length, 'subs') + '، ' + cnt(st.files.length, 'files')) + '</div>' +
         '</div>';
     }).join('');
 
@@ -5397,7 +5400,7 @@ if (!window.STEPSY_LAT) {
       var s = studentById(k) || {};
       return '<div class="ad-row"><span class="ad-grow"><b>' + esc(dn(s) || s.email || '') + '</b>' +
         (s.person_code ? '<span class="ad-sub"> · ' + esc(s.person_code) + '</span>' : '') + '</span>' +
-        '<span class="ad-m">' + esc(ht(by[k] + ' ملف', by[k] + ' files')) + '</span></div>';
+        '<span class="ad-m">' + esc(cnt(by[k], 'files')) + '</span></div>';
     }).join('');
     var warn = st.cl.closed
       ? ''
@@ -5415,7 +5418,7 @@ if (!window.STEPSY_LAT) {
       ht('المجموعة: ', 'Group: ') + (g.name || '') + ' · ' + ht('مستوى ', 'Level ') + hwLevelTxt(g),
       body,
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('no')) + '</button>' +
-      '<button class="ad-btn danger" type="button" id="hwGo" disabled>' + esc(ht('امسح ' + files.length + ' ملف', 'Delete ' + files.length + ' files')) + '</button>');
+      '<button class="ad-btn danger" type="button" id="hwGo" disabled>' + esc(ht('امسح ' + cnt(files.length, 'files'), 'Delete ' + cnt(files.length, 'files'))) + '</button>');
     var inp = document.getElementById('hwConfirm'), go = document.getElementById('hwGo');
     if (inp && go) inp.addEventListener('input', function () {
       var want = ht('امسح', 'delete');
@@ -5440,8 +5443,8 @@ if (!window.STEPSY_LAT) {
         HW.loaded = false;
         hwLoad(true).then(function () { try { render(); } catch (e) {} });
         toast(failed
-          ? ht('اتمسح {a} ملف، و{b} فشلوا', '{a} deleted, {b} failed').replace('{a}', done).replace('{b}', failed)
-          : ht('اتمسح {n} ملف — الدرجات والشهادات زي ما هي', '{n} files deleted — grades and certificates untouched').replace('{n}', done));
+          ? ht('اتمسح ' + cnt(done, 'files') + '، و' + cnt(failed, 'files') + ' فشلوا', cnt(done, 'files') + ' deleted, ' + cnt(failed, 'files') + ' failed')
+          : ht('اتمسح ' + cnt(done, 'files') + ' — الدرجات والشهادات زي ما هي', cnt(done, 'files') + ' deleted — grades and certificates untouched'));
       });
     }
     step();
