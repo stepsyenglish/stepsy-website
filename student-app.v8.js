@@ -329,7 +329,7 @@
         return !f || !f.classList.contains('th-mn-sec');
       };
       try {
-        new MutationObserver(function () { if (foreign()) paintDrawer(); }).observe(mn, { childList: true });
+        new MutationObserver(function () { if (foreign()) drawerGuard(paintDrawer); }).observe(mn, { childList: true });
       } catch (e) { }
       document.addEventListener('click', function () {
         setTimeout(function () { if (foreign()) paintDrawer(); }, 60);
@@ -1487,12 +1487,24 @@ function paintHwList() {
     nav.innerHTML = drawerHtml();
   }
 
+  /* buildDrawer() and paintDrawer() both write the same .mn-links list, and each one's observer
+     reacts to the other's write. Without a guard the two repaint each other forever in microtasks:
+     no timer, no paint and no event ever runs again, which is the frozen /student page. drawerBusy
+     is released in a later task, so a repaint can never schedule the next one. */
+  var drawerBusy = false;
+  function drawerGuard(fn) {
+    if (drawerBusy) return;
+    drawerBusy = true;
+    try { fn(); } catch (e) { }
+    setTimeout(function () { drawerBusy = false; }, 0);
+  }
+
   function watchDrawer() {
     var nav = document.querySelector('.mn-links');
     if (!nav) return;
     buildDrawer();
     try {
-      new MutationObserver(function () { buildDrawer(); }).observe(nav, { childList: true });
+      new MutationObserver(function () { drawerGuard(buildDrawer); }).observe(nav, { childList: true });
     } catch (e) { }
   }
 
