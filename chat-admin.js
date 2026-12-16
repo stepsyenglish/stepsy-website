@@ -202,6 +202,18 @@
     }, function () {});
   }
 
+  /* what a signed-in account without chat rights sees: a plain refusal, and the preview hint
+     only on a preview host, never on the live domain */
+  function refusalText(m) {
+    var refused = /42501|permission|not allowed|صلاحي|denied/i.test(m);
+    var ar = refused ? 'مش عندك صلاحية قراءة الشات. الشاشة دي للإدارة والمشرفين بس.'
+                     : 'مش قادرين نقرا الشات دلوقتي. حدّث الصفحة بعد شوية.';
+    var en = refused ? 'You do not have permission to read the chat. This screen is for admins and supervisors.'
+                     : 'Could not read the chat right now. Reload in a moment.';
+    var out = ar + '\n' + en;
+    if (/(^|\.)pages\.dev$/.test(location.hostname)) out += '\nللمعاينة: افتح الصفحة بـ ?demo=1.';
+    return out;
+  }
   function boot() {
     if (DEMO) {
       el('caDemo').hidden = false;
@@ -216,10 +228,9 @@
       showWho();
     }, function (e) {
       var m = String((e && e.message) || '');
-      if (/jwt|401|permission denied/i.test(m) && !session()) { goLogin(); return; }
       if (/jwt|401/i.test(m)) { goLogin(); return; }
-      fail('شاشة الإدارة محتاجة صلاحية قراءة الشات على السيرفر، ودي لسه مش موجودة: ' + m +
-        '\nللمعاينة: افتح الصفحة بـ ?demo=1.');
+      /* a refusal is a refusal: the server's own wording stays out of the screen */
+      fail(refusalText(m));
       el('caCount').textContent = '';
     });
   }
@@ -377,8 +388,8 @@
       err.hidden = true;
       list.innerHTML = rows.length ? logRows(rows).join('')
         : '<li class="ca-log-empty">مفيش أي عملية متسجلة لسه.</li>';
-    }).catch(function (e) {
-      err.hidden = false; err.textContent = 'تعذّر قراءة السجل: ' + (e && e.message ? e.message : e);
+    }).catch(function () {
+      err.hidden = false; err.textContent = 'مش قادرين نقرا سجل المراجعة دلوقتي. حدّث الصفحة بعد شوية.';
     });
   }
   try { loadLog(); } catch (e) {}
