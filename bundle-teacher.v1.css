@@ -2133,7 +2133,9 @@ body.th-ready .pt-main { padding-bottom: 0; }
 @media (min-width: 720px) { body.th-ready .pt-main { padding-bottom: 40px; } }
 /* keep the fixed header and the page clear of the iPhone notch */
 body.th-ready header.nav { top: calc(12px + env(safe-area-inset-top, 0px)); }
-body.th-ready .sx { padding-top: env(safe-area-inset-top, 0px); }
+/* the notch inset is already inside .pt-main's 104px padding above; adding it again pushed the
+   tab row a notch-height below the header on a notched iPhone (owner, 16 Dec) */
+body.th-ready .sx { padding-top: 0; }
 
 .sx { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 14px 40px; position: relative; z-index: 2; }
 
