@@ -98,3 +98,22 @@ body.sx-ready .sx-main > .sx-tabh { display: none !important; }
 .sx-hello { justify-content: flex-start !important; }
 .sx-hello-t { flex: 0 1 auto; }
 .sx-hello > .sx-ic { margin-inline-start: 12px; }
+
+/* settings card on the Account tab (appearance, notification preferences, log out) */
+.sx-setwrap{margin:0 0 18px}
+.sx-set{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px 14px 16px}
+html.theme-light .sx-set{background:rgba(15,23,42,.03);border-color:rgba(15,23,42,.10)}
+.sx-set-lab{margin:0 0 8px;font-size:13px;font-weight:600;opacity:.78}
+.sx-seg{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.sx-seg-b{flex:1 1 0;min-width:0;padding:9px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font:inherit;font-size:14px;line-height:1.2;cursor:pointer;white-space:nowrap}
+html.theme-light .sx-seg-b{border-color:rgba(15,23,42,.16)}
+.sx-seg-b.on{background:#6C7BF6;border-color:#6C7BF6;color:#fff;font-weight:600}
+.sx-set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+html.theme-light .sx-set-row{border-top-color:rgba(15,23,42,.08)}
+.sx-set-row>span{flex:1 1 auto;min-width:0}
+.sx-set-sel{flex:0 0 auto;max-width:52%;font-size:13px;padding:7px 8px}
+.sx-sw{flex:0 0 auto;appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;transition:background .15s;border:0}
+.sx-sw:checked{background:#6C7BF6}
+.sx-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.sx-sw:checked::after{inset-inline-start:23px}
+.sx-set-out{width:100%;margin-top:14px}

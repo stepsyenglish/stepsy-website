@@ -65,6 +65,10 @@
       tasks_h: 'مهامي', tasks_none: 'مفيش واجبات مطلوبة منك',
       st_late: 'متأخر', st_today: 'النهاردة', st_soon: 'قادم', st_done: 'اتسلّم',
       notif_h: 'التنبيهات', notif_none: 'مفيش تنبيهات', notif_mark: 'علّم الكل مقروء', close: 'إغلاق',
+      set_h: 'الإعدادات', set_theme: 'المظهر', set_day: 'نهاري', set_night: 'ليلي', set_auto: 'تلقائي',
+      set_notif: 'الإشعارات', set_rem: 'تذكير قبل الحصة', set_off: 'من غير تذكير',
+      set_15: '١٥ دقيقة قبل', set_30: '٣٠ دقيقة قبل', set_60: '٦٠ دقيقة قبل',
+      set_hw: 'واجبات مستحقة', set_msg: 'رسائل', set_ann: 'إعلانات', set_saved: 'اتحفظ',
       out: 'خروج', acct_open: 'بيانات الحساب',
       mn_outside: 'خارج البوابة', mn_logout: 'تسجيل الخروج',
       due: 'الموعد: {d}',
@@ -111,6 +115,10 @@
       tasks_h: 'My tasks', tasks_none: 'No homework to do',
       st_late: 'Late', st_today: 'Today', st_soon: 'Upcoming', st_done: 'Submitted',
       notif_h: 'Notifications', notif_none: 'No notifications', notif_mark: 'Mark all as read', close: 'Close',
+      set_h: 'Settings', set_theme: 'Appearance', set_day: 'Day', set_night: 'Night', set_auto: 'Auto',
+      set_notif: 'Notifications', set_rem: 'Remind me before a session', set_off: 'No reminder',
+      set_15: '15 minutes before', set_30: '30 minutes before', set_60: '60 minutes before',
+      set_hw: 'Homework due', set_msg: 'Messages', set_ann: 'Announcements', set_saved: 'Saved',
       out: 'Log out', acct_open: 'Account details',
       mn_outside: 'Leaves the portal', mn_logout: 'Log out',
       due: 'Due: {d}',
@@ -546,6 +554,7 @@
         acctWrap.appendChild(acct);
         meHost.appendChild(acctWrap);
       }
+      try { paintSettings(); } catch (e) { console.error(e); }
       var meSec = root.querySelector('.sx-screen[data-view="me"]');
       if (meSec && !meSec.querySelector('#sxAcctOpen')) {
         var ab = document.createElement('button');
@@ -613,6 +622,109 @@
         if (me) { var f2 = document.createElement('div'); f2.className = 'sx-fb'; f2.appendChild(body); me.appendChild(f2); }
       }
     }
+  }
+
+
+  /* ---------- settings on the Account tab ----------
+     One card for the things a student changes about their own account: appearance, notification
+     preferences and the way out. Name, phone, language and password stay in the details sheet
+     that already writes them through the portal's own calls. Preferences are kept on this device
+     for now; making them follow the student across devices needs a column on profiles. */
+  var NP_KEY = 'stepsy-notif-prefs';
+  function notifPrefs() {
+    var d = { rem: '30', hw: 1, msg: 1, ann: 1 };
+    try {
+      var raw = localStorage.getItem(NP_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (o.rem !== undefined) d.rem = String(o.rem);
+          ['hw', 'msg', 'ann'].forEach(function (k) { if (o[k] !== undefined) d[k] = o[k] ? 1 : 0; });
+        }
+      }
+    } catch (e) { }
+    return d;
+  }
+  function saveNotifPrefs(p) { try { localStorage.setItem(NP_KEY, JSON.stringify(p)); } catch (e) { } }
+  function themeMode() {
+    var v = 'dark';
+    try { v = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { }
+    return (v === 'light' || v === 'auto') ? v : 'dark';
+  }
+  function applyThemeMode(m) {
+    try { localStorage.setItem(THEME_KEY, m); } catch (e) { }
+    var lt = (m === 'light') || (m === 'auto' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches));
+    document.documentElement.classList.toggle('theme-light', lt);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', lt ? '#F4F6FC' : '#1B2340');
+    var tb = document.getElementById('themeBtn');
+    if (tb) { tb.setAttribute('aria-pressed', lt ? 'true' : 'false'); }
+  }
+  function setSay(txt) {
+    var m = document.getElementById('sxSetMsg');
+    if (!m) return;
+    m.textContent = txt || '';
+    m.className = 'fl-msg' + (txt ? ' on ok' : '');
+    if (txt) setTimeout(function () { if (m.textContent === txt) { m.textContent = ''; m.className = 'fl-msg'; } }, 1800);
+  }
+  function settingsHtml() {
+    var p = notifPrefs(), m = themeMode();
+    function seg(v, k) {
+      return '<button type="button" class="sx-seg-b' + (m === v ? ' on' : '') + '" data-set-theme="' + v + '" aria-pressed="' + (m === v ? 'true' : 'false') + '">' + esc(t(k)) + '</button>';
+    }
+    function row(id, key, on) {
+      return '<label class="sx-set-row"><span>' + esc(t(key)) + '</span>' +
+        '<input type="checkbox" class="sx-sw" data-set-notif="' + id + '"' + (on ? ' checked' : '') + '></label>';
+    }
+    return '<h2 class="sx-h2">' + esc(t('set_h')) + '</h2>' +
+      '<div class="sx-set">' +
+      '<p class="sx-set-lab">' + esc(t('set_theme')) + '</p>' +
+      '<div class="sx-seg" role="group">' + seg('light', 'set_day') + seg('dark', 'set_night') + seg('auto', 'set_auto') + '</div>' +
+      '<p class="sx-set-lab">' + esc(t('set_notif')) + '</p>' +
+      '<label class="sx-set-row"><span>' + esc(t('set_rem')) + '</span>' +
+      '<select class="fl-in sx-set-sel" id="sxSetRem">' +
+      '<option value="off"' + (p.rem === 'off' ? ' selected' : '') + '>' + esc(t('set_off')) + '</option>' +
+      '<option value="15"' + (p.rem === '15' ? ' selected' : '') + '>' + esc(t('set_15')) + '</option>' +
+      '<option value="30"' + (p.rem === '30' ? ' selected' : '') + '>' + esc(t('set_30')) + '</option>' +
+      '<option value="60"' + (p.rem === '60' ? ' selected' : '') + '>' + esc(t('set_60')) + '</option>' +
+      '</select></label>' +
+      row('hw', 'set_hw', p.hw) + row('msg', 'set_msg', p.msg) + row('ann', 'set_ann', p.ann) +
+      '<p class="fl-msg" id="sxSetMsg" role="status" aria-live="polite"></p>' +
+      '<button class="sx-btn sec sx-set-out" type="button" id="sxSetOut">' + esc(t('mn_logout')) + '</button>' +
+      '</div>';
+  }
+  function paintSettings() {
+    var meSec = root.querySelector('.sx-screen[data-view="me"]');
+    if (!meSec || document.getElementById('sxSet')) return;
+    var box = document.createElement('div');
+    box.className = 'sx-setwrap';
+    box.id = 'sxSet';
+    box.innerHTML = settingsHtml();
+    meSec.insertBefore(box, meSec.firstChild);
+    box.addEventListener('click', function (e) {
+      var th = e.target.closest('[data-set-theme]');
+      if (th) {
+        var v = th.getAttribute('data-set-theme');
+        applyThemeMode(v);
+        Array.prototype.forEach.call(box.querySelectorAll('[data-set-theme]'), function (b) {
+          var on = (b === th);
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        setSay(t('set_saved'));
+        return;
+      }
+      if (e.target.closest('#sxSetOut')) {
+        var lo = document.getElementById('logout') || document.getElementById('liveOut');
+        if (lo) lo.click(); else if (sb) sb.auth.signOut().then(function () { location.reload(); });
+      }
+    });
+    box.addEventListener('change', function (e) {
+      var p = notifPrefs();
+      var sw = e.target.closest('[data-set-notif]');
+      if (sw) { p[sw.getAttribute('data-set-notif')] = sw.checked ? 1 : 0; saveNotifPrefs(p); setSay(t('set_saved')); return; }
+      if (e.target.id === 'sxSetRem') { p.rem = e.target.value; saveNotifPrefs(p); setSay(t('set_saved')); }
+    });
   }
 
   /* ---------- data ---------- */
