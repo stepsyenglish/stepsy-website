@@ -316,8 +316,16 @@
     /* the portal's own drawer is painted after the shell, and again once the account lands,
        because the public menu builder rewrites the same list when it first sees the user */
     paintDrawer();
-    setTimeout(paintDrawer, 700);
-    setTimeout(paintDrawer, 1600);
+    /* the portal's own menu builder rewrites this list when the account lands, so keep the
+       portal's drawer as the last word on it rather than racing it with timers */
+    var mn = document.querySelector('#mnDrawer .mn-links');
+    if (mn && window.MutationObserver) {
+      var guard = new MutationObserver(function () {
+        var first = mn.firstElementChild;
+        if (!first || !first.classList.contains('th-mn-sec')) { guard.disconnect(); paintDrawer(); guard.observe(mn, { childList: true }); }
+      });
+      guard.observe(mn, { childList: true });
+    }
     return root;
   }
 
