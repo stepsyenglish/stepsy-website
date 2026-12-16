@@ -318,18 +318,24 @@
     paintDrawer();
     /* the portal's own menu builder rewrites this list when the account lands, so keep the
        portal's drawer as the last word on it rather than racing it with timers */
-    /* the portal's own menu builder rewrites this list whenever the account lands, and it runs
-       after the shell, so the portal's drawer is re-applied for the first seconds and then left
-       alone; a guard also catches a late rewrite so the public list never sticks */
-    var ticks = 0;
-    var keep = setInterval(function () {
+    /* the public menu builder rewrites this list whenever the account lands, and it can run at any
+       time; watch the list itself and repaint the moment anything but the portal's own drawer is in
+       it, so the marketing menu never sticks and no timer races it */
+    (function watchDrawer() {
       var mn = document.querySelector('#mnDrawer .mn-links');
-      if (mn) {
-        var first = mn.firstElementChild;
-        if (!first || !first.classList.contains('th-mn-sec')) paintDrawer();
-      }
-      if (++ticks > 16) clearInterval(keep);
-    }, 500);
+      if (!mn) { setTimeout(watchDrawer, 400); return; }
+      var foreign = function () {
+        var f = mn.firstElementChild;
+        return !f || !f.classList.contains('th-mn-sec');
+      };
+      try {
+        new MutationObserver(function () { if (foreign()) paintDrawer(); }).observe(mn, { childList: true });
+      } catch (e) { }
+      document.addEventListener('click', function () {
+        setTimeout(function () { if (foreign()) paintDrawer(); }, 60);
+      }, true);
+      if (foreign()) paintDrawer();
+    })();
     return root;
   }
 
