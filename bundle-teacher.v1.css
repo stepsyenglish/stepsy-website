@@ -2720,6 +2720,7 @@ html.theme-light #thMnLinks .th-mn-site { border-color: rgba(17, 24, 39, .22); c
 .th-fdot { width: 6px; height: 6px; border-radius: 50%; background: #6FD6A0; }
 .th-flt-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--mute); }
 .th-flt-clear { padding: 0; background: none; border: 0; color: var(--glow, #8fa2ff); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.th-row-t b, .th-row-t small { text-align: start; }
 .th-stags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
 .th-gind { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .th-gstu { width: 100%; margin-top: 4px; }

@@ -81,7 +81,7 @@
       back: 'رجوع', students_h: 'الطلاب',
       flt_group: 'الجروب', flt_hw: 'الواجب', flt_att: 'الحضور', flt_lvl: 'المستوى', flt_all: 'الكل',
       flt_q: 'ابحث باسم الطالب', flt_clear: 'مسح الفلاتر', flt_none: 'مفيش طالب مطابق للفلاتر دي',
-      hw_done: 'سلّم', hw_none: 'لسه مسلّمش', hw_wait: 'مستني تصحيح',
+      fhw_done: 'سلّم', fhw_none: 'لسه مسلّمش', fhw_wait: 'مستني تصحيح',
       att_lastp: 'حاضر آخر حصة', att_lasta: 'غايب آخر حصة', att_high: 'غياب ٢٥٪ أو أكتر', att_none: 'مفيش سجل حضور',
       col_last: 'آخر تسليم', grp_open: 'افتح الجروب', grp_gstu: 'طلاب الجروب',
       grp_ind: 'مؤشرات سريعة', grp_next: 'الحصص الجاية', grp_sched: 'المواعيد',
@@ -136,7 +136,7 @@
       back: 'Back', students_h: 'Students',
       flt_group: 'Group', flt_hw: 'Homework', flt_att: 'Attendance', flt_lvl: 'Level', flt_all: 'All',
       flt_q: 'Search by student name', flt_clear: 'Clear filters', flt_none: 'No student matches these filters',
-      hw_done: 'Submitted', hw_none: "Hasn't submitted", hw_wait: 'Awaiting grading',
+      fhw_done: 'Submitted', fhw_none: "Hasn't submitted", fhw_wait: 'Awaiting grading',
       att_lastp: 'Present last session', att_lasta: 'Absent last session', att_high: '25% absence or more', att_none: 'No attendance yet',
       col_last: 'Last submission', grp_open: 'Open group', grp_gstu: 'Group students',
       grp_ind: 'At a glance', grp_next: 'Upcoming sessions', grp_sched: 'Schedule',
@@ -462,7 +462,7 @@
   /* the options under the open dimension; levels list only what this teacher actually has */
   function fOpts(dim) {
     if (dim === 'group') return [{ v: '', k: 'flt_all' }].concat(D.groups.map(function (g) { return { v: g.id, label: g.name }; }));
-    if (dim === 'hw') return [{ v: 'all', k: 'flt_all' }, { v: 'done', k: 'hw_done' }, { v: 'none', k: 'hw_none' }, { v: 'wait', k: 'hw_wait' }];
+    if (dim === 'hw') return [{ v: 'all', k: 'flt_all' }, { v: 'done', k: 'fhw_done' }, { v: 'none', k: 'fhw_none' }, { v: 'wait', k: 'fhw_wait' }];
     if (dim === 'att') return [{ v: 'all', k: 'flt_all' }, { v: 'lastp', k: 'att_lastp' }, { v: 'lasta', k: 'att_lasta' }, { v: 'high', k: 'att_high' }];
     var seen = {}, out = [{ v: '', k: 'flt_all' }];
     D.groups.forEach(function (g) {
@@ -516,9 +516,9 @@
   }
   function studentRow(x) {
     var s = x.s, g = x.g, st = hwStateOf(s.id), a = attStat(s.id), at = lastSubOf(s.id);
-    var hwTag = st === 'wait' ? '<span class="th-tag warn">' + esc(t('hw_wait')) + '</span>'
-      : (st === 'done' ? '<span class="th-tag ok">' + esc(t('hw_done')) + '</span>'
-        : '<span class="th-tag">' + esc(t('hw_none')) + '</span>');
+    var hwTag = st === 'wait' ? '<span class="th-tag warn">' + esc(t('fhw_wait')) + '</span>'
+      : (st === 'done' ? '<span class="th-tag ok">' + esc(t('fhw_done')) + '</span>'
+        : '<span class="th-tag">' + esc(t('fhw_none')) + '</span>');
     return '<div class="th-row"><div class="th-row-t"><b>' + esc(nameOf(s.id)) + '</b>' +
       '<small>' + esc(g.name) + (stuLevel(s) ? ' · ' + esc(stuLevel(s)) : '') + '</small>' +
       '<div class="th-stags">' + hwTag +
