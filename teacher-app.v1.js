@@ -81,7 +81,7 @@
       back: 'رجوع', students_h: 'الطلاب',
       flt_group: 'الجروب', flt_hw: 'الواجب', flt_att: 'الحضور', flt_lvl: 'المستوى', flt_all: 'الكل',
       flt_q: 'ابحث باسم الطالب', flt_clear: 'مسح الكل', flt_none: 'مفيش طالب مطابق للفلاتر دي',
-      flt_btn: 'فلترة', flt_sheet_h: 'فلترة الطلاب', flt_show: 'اعرض {n}',
+      flt_btn: 'فلترة', flt_sheet_h: 'فلترة الطلاب', flt_show: 'اعرض {n}', flt_show_any: 'اعرض النتايج',
       flt_quick_grade: 'مستني تصحيح', flt_quick_lowatt: 'حضور ضعيف',
       fhw_done: 'سلّم', fhw_none: 'لسه مسلّمش', fhw_wait: 'مستني تصحيح',
       att_lastp: 'حاضر آخر حصة', att_lasta: 'غايب آخر حصة', att_high: 'غياب ٢٥٪+', att_none: 'مفيش سجل حضور',
@@ -138,7 +138,7 @@
       back: 'Back', students_h: 'Students',
       flt_group: 'Group', flt_hw: 'Homework', flt_att: 'Attendance', flt_lvl: 'Level', flt_all: 'All',
       flt_q: 'Search by student name', flt_clear: 'Clear all', flt_none: 'No student matches these filters',
-      flt_btn: 'Filters', flt_sheet_h: 'Filter students', flt_show: 'Show {n}',
+      flt_btn: 'Filters', flt_sheet_h: 'Filter students', flt_show: 'Show {n}', flt_show_any: 'Show results',
       flt_quick_grade: 'To grade', flt_quick_lowatt: 'Low attendance',
       fhw_done: 'Submitted', fhw_none: "Hasn't submitted", fhw_wait: 'Awaiting grading',
       att_lastp: 'Present last session', att_lasta: 'Absent last session', att_high: '25%+', att_none: 'No attendance yet',
@@ -564,7 +564,7 @@
     h.textContent = t('flt_sheet_h');
     b.innerHTML = '<div class="th-flds th-flds-sheet">' + fldHtml('group', 'flt_group') + fldHtml('hw', 'flt_hw') + fldHtml('att', 'flt_att') + fldHtml('lvl', 'flt_lvl') + '</div>';
     f.innerHTML = '<div class="th-sheet-f"><button class="th-flt-clear" type="button" data-flt-clear>' + esc(t('flt_clear')) + '</button>' +
-      '<button class="th-sheet-go" type="button" data-close>' + esc(t('flt_show', { n: stuCount(filteredStudents().length) })) + '</button></div>';
+      '<button class="th-sheet-go" type="button" data-close>' + esc(filteredStudents().length ? t('flt_show', { n: stuCount(filteredStudents().length) }) : t('flt_show_any')) + '</button></div>';
   }
   function studentRow(x) {
     var s = x.s, g = x.g, st = hwStateOf(s.id), a = attStat(s.id), at = lastSubOf(s.id);
