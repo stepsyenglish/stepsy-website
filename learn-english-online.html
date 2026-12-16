@@ -29,8 +29,19 @@ html.theme-light{--bg:#F4F6FC;--ink:#141B33;--mute:#4C5878;--line:rgba(20,27,51,
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(47,79,216,.28),transparent 70%),var(--bg);line-height:1.9}
+/* the homepage's ambient orbs, the same three shapes and colours its own bundle paints, so the
+   courses page sits on the same background as the home page; static gradients, no blur layer */
+.orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;opacity:.28;will-change:auto}
+.o1{width:520px;height:520px;background:radial-gradient(circle,#4a5fd8,transparent 70%);top:-8%;left:8%}
+.o2{width:560px;height:560px;background:radial-gradient(circle,#2f3d8f,transparent 70%);top:45%;right:-8%}
+.o3{width:420px;height:420px;background:radial-gradient(circle,#8FA2FF,transparent 70%);top:80%;left:-6%;opacity:.16}
+html.theme-light .orb{opacity:.50}
+html.theme-light .o1{background:radial-gradient(circle,#5B72F0,transparent 70%)!important}
+html.theme-light .o2{background:radial-gradient(circle,#3B4FB8,transparent 70%)!important}
+html.theme-light .o3{background:radial-gradient(circle,#7C8FF5,transparent 70%)!important;opacity:.40}
 a{color:var(--blue2)}
-.wrap{max-width:820px;margin:0 auto;padding:18px 16px 70px}
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:18px 16px 70px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
 .brand{font-weight:800;letter-spacing:.5px;color:var(--ink);font-size:20px;direction:ltr;text-decoration:none}
 .brand i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--blue2);margin-inline-end:8px;vertical-align:middle}
@@ -43,7 +54,7 @@ p{margin:0 0 14px}
 .lead{color:var(--mute);font-size:16px;margin-bottom:18px}
 ul,ol{padding-inline-start:22px;margin:0 0 16px}
 li{margin-bottom:8px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;text-decoration:none}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:6px 0 18px}
@@ -77,6 +88,7 @@ li{margin-bottom:8px}
     </div>
   </div>
 </header>
+<div class="orbs" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
 <div class="wrap">
   <div class="top">
     <a class="brand" href="/"><i></i>STEPSY</a>
