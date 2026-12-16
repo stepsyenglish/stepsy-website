@@ -2272,6 +2272,7 @@ html[dir="ltr"] .sx-nav::after { background: linear-gradient(to left, var(--navf
     border-radius: 999px !important;
   }
   .sx-nav button svg { width: 17px !important; height: 17px !important; }
+  .sx-nav button { border: 0 !important; }
   .sx-nav button.on { border-color: transparent !important; }
   body.th-ready .st-wrap { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
 }
