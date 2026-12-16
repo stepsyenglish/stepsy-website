@@ -2580,16 +2580,12 @@ html.theme-light .ad-gcard { background: #F7F9FF; }
     touch-action: pan-x; overscroll-behavior-x: contain;
   }
   .ad-bot::-webkit-scrollbar { display: none; }
-  /* the strip scrolls sideways with the scrollbar hidden, so the cut-off edge is the only hint
-     that there is more: fade the last 22px on the reading-end side */
-  html[dir="ltr"] .ad-bot {
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
-  }
-  html[dir="rtl"] .ad-bot {
-    -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 22px), transparent 100%);
-    mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 22px), transparent 100%);
-  }
+  /* the strip scrolls sideways: give it a thin, visible bar so it reads as scrollable instead of
+     looking cut off (a mask-image fade on this element was silently ignored by the engine) */
+  .ad-bot { scrollbar-width: thin; scrollbar-color: rgba(143, 162, 255, .5) transparent; }
+  .ad-bot::-webkit-scrollbar { display: block; height: 4px; }
+  .ad-bot::-webkit-scrollbar-thumb { background: rgba(143, 162, 255, .5); border-radius: 999px; }
+  .ad-bot::-webkit-scrollbar-track { background: transparent; }
   .ad-bot button {
     flex: 0 0 auto; flex-direction: row; gap: 6px; white-space: nowrap;
     padding: 8px 12px; border-radius: 999px; font-size: 12px;
