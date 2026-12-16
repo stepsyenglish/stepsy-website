@@ -112,8 +112,8 @@ html.theme-light .sx-seg-b{border-color:rgba(15,23,42,.16)}
 html.theme-light .sx-set-row{border-top-color:rgba(15,23,42,.08)}
 .sx-set-row>span{flex:1 1 auto;min-width:0}
 .sx-set-sel{flex:0 0 auto;max-width:52%;font-size:13px;padding:7px 8px}
-.sx-sw{flex:0 0 auto;appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;transition:background .15s;border:0}
-.sx-sw:checked{background:#6C7BF6}
-.sx-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
-.sx-sw:checked::after{inset-inline-start:23px}
+.sx-set input.sx-sw{flex:0 0 auto;appearance:none;-webkit-appearance:none;-moz-appearance:none;width:46px;height:26px;min-width:46px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;transition:background .15s;border:0;padding:0;margin:0;box-shadow:none}
+.sx-set input.sx-sw:checked{background:#6C7BF6;border:0}
+.sx-set input.sx-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s;margin:0}
+.sx-set input.sx-sw:checked::after{inset-inline-start:23px}
 .sx-set-out{width:100%;margin-top:14px}
