@@ -18,6 +18,7 @@
   /* the scrolling column keeps a gap at its end as tall as the fixed bars, so the last card on a
      long list (homework, materials) is never under the next-session bar or the phone's own toolbar */
   body.sx-ready .pt-main .sx-main,
+  body.sx-ready .pt-main .sx-main,
   body.sx-ready .sx-main {
     flex: 1 1 auto !important;
     min-height: 0 !important;
