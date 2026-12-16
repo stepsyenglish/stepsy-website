@@ -1,0 +1,23 @@
+/* STEPSY student portal fixes v2 (loaded last on student.html).
+   1. the shell fills the phone screen, so the last card is not cut off and the page
+      scrolls inside .sx-main instead of ending mid-card
+   2. the tab heading does not repeat the tab the bar already highlights */
+
+@media (max-width: 719px) {
+  /* the shell is a column that owns the whole visible height: the header stays, main takes
+     the rest and scrolls, and the fixed bottom bars float above it */
+  body.sx-ready .sx {
+    display: flex !important;
+    flex-direction: column !important;
+    height: calc(100dvh - 104px - env(safe-area-inset-top, 0px)) !important;
+    min-height: 0 !important;
+  }
+  body.sx-ready .sx-main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* the bar already shows which tab is open; the heading repeated it under the bar */
+  body.sx-ready .sx-screen[data-view="home"] .sx-tabh { display: none !important; }
+}
