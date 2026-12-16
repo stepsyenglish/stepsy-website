@@ -2760,10 +2760,11 @@ html.theme-light .th-fld { background: rgba(17, 24, 39, .04); }
 html.theme-light .th-chip { background: rgba(47, 79, 216, .1); border-color: rgba(47, 79, 216, .38); color: #23306b; }
 
 /* ---------- «طلابي»: three one-tap chips and a single filter button ---------- */
-.th-quickrow { display: flex; align-items: center; gap: 8px; }
-.th-quick { display: flex; gap: 8px; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.th-quick::-webkit-scrollbar { display: none; }
-.th-qchip { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* the chips wrap onto a second line instead of scrolling off the edge: at 360 the third chip
+   used to be clipped with no sign that the row continued. The filter button is a sibling in the
+   same wrapping row, so it stays with the chips and never gets cut either. */
+.th-quickrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.th-qchip { flex: 0 0 auto; max-width: 100%; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .th-qchip.on { background: linear-gradient(135deg, #2f4fd8, #6b46f0); border-color: transparent; color: #fff; }
 .th-fbtn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .th-fbtn.on { border-color: rgba(143, 162, 255, .55); }

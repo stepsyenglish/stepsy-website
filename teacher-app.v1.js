@@ -527,7 +527,7 @@
     var n = advCount();
     return '<div class="th-flt">' +
       '<input class="th-flt-q" id="thFq" type="search" autocomplete="off" dir="auto" value="' + esc(F.q) + '" placeholder="' + esc(t('flt_q')) + '" aria-label="' + esc(t('flt_q')) + '">' +
-      '<div class="th-quickrow"><div class="th-quick">' + qchip('all', 'flt_all') + qchip('grade', 'flt_quick_grade') + qchip('lowatt', 'flt_quick_lowatt') + '</div>' +
+      '<div class="th-quickrow">' + qchip('all', 'flt_all') + qchip('grade', 'flt_quick_grade') + qchip('lowatt', 'flt_quick_lowatt') +
       '<button class="th-fbtn' + (n ? ' on' : '') + '" type="button" data-flt-open aria-label="' + esc(t('flt_btn')) + '">' + FICN + '<span>' + esc(t('flt_btn')) + '</span>' + (n ? '<b class="th-fbtn-n">' + n + '</b>' : '') + '</button></div>' +
       '<div class="th-flt-bar"><span id="thFCount">' + esc(stuCount(filteredStudents().length)) + '</span>' +
       (fAny() ? '<button class="th-flt-clear" type="button" data-flt-clear>' + esc(t('flt_clear')) + '</button>' : '') +
