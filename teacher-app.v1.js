@@ -775,11 +775,7 @@
     /* a new tab always starts at its own top: the previous tab's scroll left the heading half cut */
     var smTop = root.querySelector('.sx-main');
     if (smTop) smTop.scrollTop = 0;
-    var th = root.querySelector('#thTabH');
-    if (th) th.textContent = t({ today: 'nav_today', students: 'nav_students', groups: 'nav_groups', hw: 'nav_hw', reqs: 'nav_reqs', me: 'nav_me' }[v] || 'nav_today');
-    /* some screens print the tab name as their own big line; that would repeat the heading */
-    var greet = root.querySelector('.sx-screen.on .sx-greet');
-    if (greet && th) greet.style.display = greet.textContent.trim() === th.textContent.trim() ? 'none' : '';
+    head();
     var m = root.querySelector('#thMain'); if (m) m.scrollTop = 0;
   }
 
@@ -1416,6 +1412,19 @@
     }
   }
 
+  /* the heading follows the screen, and keeps following it after a language or theme switch
+     rebuilds the shell: the rebuild started from «Today», so «طلابي» stayed open under a
+     «Today» heading in English until the tab was tapped again */
+  function head() {
+    if (!root) return;
+    var th = root.querySelector('#thTabH');
+    if (!th) return;
+    th.textContent = t(NAVKEY[view] || 'nav_today');
+    /* some screens print the tab name as their own big line; that would repeat the heading */
+    var greet = root.querySelector('.sx-screen.on .sx-greet');
+    if (greet) greet.style.display = greet.textContent.trim() === th.textContent.trim() ? 'none' : '';
+  }
+
   function paint() {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll('.sx-screen'), function (s) {
@@ -1431,6 +1440,7 @@
     else if (view === 'hw') paintHw();
     else if (view === 'reqs') paintReqs();
     else paintMe();
+    head();
     setTitle();
     bindInputs();
   }
