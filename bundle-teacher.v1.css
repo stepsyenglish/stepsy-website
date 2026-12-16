@@ -2172,7 +2172,9 @@ body.th-ready .sx { padding-top: 0; }
   body.th-ready { height: 100vh; height: 100dvh; overflow: hidden; }
   body.th-ready .pt-main {
     height: 100%; display: block; box-sizing: border-box;
-    padding-top: calc(104px + env(safe-area-inset-top, 0px)); padding-bottom: 0;
+    /* the header sits at 12px + the notch inset and is 60 tall, and the admin strip starts 10px
+       under it: 82 is that same line, so the tab row begins where the admin strip does (owner, 16 Dec) */
+    padding-top: calc(82px + env(safe-area-inset-top, 0px)); padding-bottom: 0;
   }
   .sx { height: 100%; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
   .sx-main { order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
