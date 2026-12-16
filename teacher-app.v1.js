@@ -467,7 +467,7 @@
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'today' ? '' : '#' + v)); } catch (e) {}
     paint();
     var th = root.querySelector('#thTabH');
-    if (th) th.textContent = t(key);
+    if (th) th.textContent = t({ today: 'nav_today', students: 'nav_students', hw: 'nav_hw', me: 'nav_me' }[v] || 'nav_today');
     var m = root.querySelector('#thMain'); if (m) m.scrollTop = 0;
   }
 
