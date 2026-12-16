@@ -177,7 +177,7 @@ if (!window.STEPSY_LAT) {
       g_kind_req: 'اختار نوع المجموعة', g_all: 'الكل', g_kind_only_group: 'مجموعة', g_kind_only_private: 'برايفت',
       g_extra: 'أضف حصة زيادة', g_extra_hint: 'الحصة دي مش من الـ٨، بتتسجل كحصة زيادة على المستوى.', g_extra_ok: 'اتضافت حصة زيادة',
       g_extra_date: 'تاريخ الحصة', g_extra_time: 'وقتها',
-      gen_level: 'ولّد حصص المستوى (٨ حصص)', gen_level_q: 'هنولّد لحد ٨ حصص للمستوى ده، من أول حصة جاية. لو المستوى خلص ٨ حصص مش هيتولّد حاجة.', gen_mock: 'المعاينة مش بتولّد حصص حقيقية',
+      gen_level: 'ولّد حصص المستوى ({n} حصص)', gen_level_q: 'هنولّد لحد {n} حصص للمستوى ده، من أول حصة جاية. لو المستوى خلص {n} حصص مش هيتولّد حاجة.', gen_mock: 'المعاينة مش بتولّد حصص حقيقية',
       g_live_tab: 'المجموعات ({n})', g_deleted_tab: 'المحذوفة ({n})', g_delete: 'حذف المجموعة',
       g_delete_warn: '{c}. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
       g_reason: 'سبب الحذف', g_reason_short: 'اكتب سبب (٣ حروف على الأقل)', g_deleted_ok: 'المجموعة اتنقلت للمحذوفة',
@@ -325,7 +325,7 @@ if (!window.STEPSY_LAT) {
       g_kind_req: 'Choose the group type', g_all: 'All', g_kind_only_group: 'Group', g_kind_only_private: 'Private',
       g_extra: 'Add an extra session', g_extra_hint: 'This one is not part of the 8; it is recorded as an extra on this level.', g_extra_ok: 'Extra session added',
       g_extra_date: 'Session date', g_extra_time: 'Time',
-      gen_level: 'Generate this level (8 sessions)', gen_level_q: 'This creates up to 8 sessions for this level, starting from the next scheduled session. A level that already has its 8 gets nothing.', gen_mock: 'Preview does not create real sessions',
+      gen_level: 'Generate this level ({n} sessions)', gen_level_q: 'This creates up to {n} sessions for this level, starting from the next scheduled session. A level that already has its {n} gets nothing.', gen_mock: 'Preview does not create real sessions',
       g_live_tab: 'Groups ({n})', g_deleted_tab: 'Deleted ({n})', g_delete: 'Delete group',
       g_delete_warn: '{c}. Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
       g_reason: 'Reason for deleting', g_reason_short: 'Write a reason (at least 3 characters)', g_deleted_ok: 'Group moved to Deleted',
@@ -628,7 +628,7 @@ if (!window.STEPSY_LAT) {
     /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
     /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar,label_en,note_en'); },
     /* 13 settings: reminders, the group defaults and the join window. One query, three keys */
-    /* 13 reminders */ function () { return sb.from('settings').select('key,value').in('key', ['reminders', 'group_defaults', 'session_join']); },
+    /* 13 reminders */ function () { return sb.from('settings').select('key,value').in('key', ['reminders', 'group_defaults', 'session_join', 'sessions_per_level']); },
     /* 14 attendance */ function () { return sb.from('attendance_by_group').select('*'); },
     /* 15 absentees */ function () { return sb.from('attendance_absentees').select('*').limit(8); },
     /* 16 sales */ function () { return sb.from('sales_by_month').select('*').limit(12); },
@@ -670,7 +670,7 @@ if (!window.STEPSY_LAT) {
       var cfgRows = rows(slots[13]), byKey = {};
       cfgRows.forEach(function (x) { if (x && x.key) byKey[x.key] = x.value; });
       ST.reminders = byKey.reminders || null;
-      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null };
+      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null };
     }
   }
 
@@ -2220,6 +2220,14 @@ if (!window.STEPSY_LAT) {
     if (!(a >= 15 && a <= 240)) a = 90;
     return { before: b, after: a };
   }
+  /* how many sessions one level holds. The generator function in the database reads the same
+     key, so this number and the button label can never drift apart from what it actually does. */
+  function cfgSessionsPerLevel() {
+    var v = (ST.cfg && ST.cfg.sessionsPerLevel) || {};
+    var n = Math.round(Number(v.count));
+    if (!(n >= 1 && n <= 40)) n = 8;
+    return n;
+  }
   function durField(prefix, cur) {
     var gd = cfgGroupDefaults();
     var id = prefix + 'Duration';
@@ -2369,7 +2377,7 @@ if (!window.STEPSY_LAT) {
           '<span class="ad-hint" style="margin:0;max-width:16rem">' + esc(ht('الدور ده للقراءة بس، مش بيكتب.', 'This role reads only; it does not save.')) + '</span>'
         : '<button class="ad-btn sec" type="button" data-do="group-extra" data-id="' + esc(id) + '">' + esc(t('g_extra')) + '</button>' +
           '<button class="ad-btn danger" type="button" data-do="group-del" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>' +
-          '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level')) + '</button>' +
+          '<button class="ad-btn sec" type="button" data-do="group-gen" data-id="' + esc(id) + '">' + esc(t('gen_level', { n: n0(cfgSessionsPerLevel()) })) + '</button>' +
           '<button class="ad-btn" type="button" data-do="group-save" data-id="' + esc(id) + '">' + esc(t('save')) + '</button>');
     /* the panel asks for this group's own sessions: the shell's shared loaders never reached
        this panel, and a section that says "no sessions" on a group with six is worse than none */
@@ -3453,6 +3461,9 @@ if (!window.STEPSY_LAT) {
         field(ht('الانضمام يفتح قبل الحصة بـ', 'Join opens before the session'),
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgJoin" type="number" min="1" max="120" step="1" dir="ltr" style="width:5rem" value="' + cj.before + '"><span class="ad-m">' + esc(ht('دقيقة', 'min')) + '</span></div>',
           ht('الطالب بيشوف العدّاد والنص بالرقم ده في «الحصة الجاية» و«جدولي».', 'The student sees the countdown and the note with this number on the next-session card and the schedule.')) +
+        field(ht('عدد الحصص لكل مستوى', 'Sessions per level'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgSess" type="number" min="1" max="40" step="1" dir="ltr" style="width:5rem" value="' + cfgSessionsPerLevel() + '"><span class="ad-m">' + esc(ht('حصة', 'sessions')) + '</span></div>',
+          ht('ده الرقم اللي زرار «ولّد حصص المستوى» بيولّد على أساسه، وشرط إن المستوى خلص.', 'The generator uses this number, and it is the point where a level counts as finished.')) +
       '</div>' +
       '<button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button>' +
       '</div>';
@@ -4029,18 +4040,23 @@ if (!window.STEPSY_LAT) {
         if (!cq.length) { toast(ht('اكتب أرقام دقايق صحيحة في الأزرار السريعة', 'Enter valid minutes for the quick buttons'), true); break; }
         var cjv = Math.round(Number((document.getElementById('cfgJoin') || {}).value));
         if (!(cjv >= 1 && cjv <= 120)) { toast(ht('نافذة الانضمام من دقيقة لـ١٢٠ دقيقة', 'The join window must be 1 to 120 minutes'), true); break; }
-        var gdOld = (ST.cfg && ST.cfg.groupDefaults) || {}, cjOld = (ST.cfg && ST.cfg.sessionJoin) || {};
-        var gdNew = {}, cjNew = {}, kk;
+        var csv = Math.round(Number((document.getElementById('cfgSess') || {}).value));
+        if (!(csv >= 1 && csv <= 40)) { toast(ht('عدد الحصص لازم يكون من ١ لـ٤٠', 'Sessions per level must be 1 to 40'), true); break; }
+        var gdOld = (ST.cfg && ST.cfg.groupDefaults) || {}, cjOld = (ST.cfg && ST.cfg.sessionJoin) || {}, spOld = (ST.cfg && ST.cfg.sessionsPerLevel) || {};
+        var gdNew = {}, cjNew = {}, spNew = {}, kk;
         for (kk in gdOld) { if (Object.prototype.hasOwnProperty.call(gdOld, kk)) gdNew[kk] = gdOld[kk]; }
         for (kk in cjOld) { if (Object.prototype.hasOwnProperty.call(cjOld, kk)) cjNew[kk] = cjOld[kk]; }
+        for (kk in spOld) { if (Object.prototype.hasOwnProperty.call(spOld, kk)) spNew[kk] = spOld[kk]; }
         gdNew.duration_min = cDur; gdNew.quick_durations = cq;
         cjNew.opens_before_min = cjv;
         /* always write the close window too: a partial row would drop the value the portal reads */
         cjNew.close_after_min = cfgJoin().after;
+        spNew.count = csv;
         ST.cfg = ST.cfg || {};
         ST.cfg.groupDefaults = gdNew;
         ST.cfg.sessionJoin = cjNew;
-        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
+        ST.cfg.sessionsPerLevel = spNew;
+        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
       }
       case 'group-save': {
@@ -4072,7 +4088,7 @@ if (!window.STEPSY_LAT) {
       }
       case 'group-gen': {
         var from = todayISO();
-        ask(t('gen_level_q'), t('gen_level'), function () {
+        ask(t('gen_level_q', { n: n0(cfgSessionsPerLevel()) }), t('gen_level', { n: n0(cfgSessionsPerLevel()) }), function () {
           if (MOCK) { toast(t('gen_mock')); return; }
           sb.rpc('admin_generate_sessions', { p_group_id: id, p_from: from }).then(function (r) {
             if (r && r.error) { toast(r.error.message || t('error'), true); return; }
