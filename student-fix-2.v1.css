@@ -21,9 +21,7 @@
     overflow-y: auto !important;
     padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  /* the bar already shows which tab is open, so the heading repeated it under the bar.
-     the heading is a direct child of .sx-main, not part of the screen sections. */
-  body.sx-ready .sx-main > .sx-tabh { display: none !important; }
+
 }
 
 /* 3. the tab strip matches the admin and teacher bars: a row of pills that swipes sideways,
@@ -71,3 +69,16 @@
 
 /* the chat tab's badge is display:grid, which beats [hidden]; an empty count must stay invisible */
 .sx-nav .pt-chat-badge[hidden] { display: none !important; }
+
+/* the bar already shows which tab is open, so the heading under it is a repeat at every size.
+   the heading is a direct child of .sx-main, not part of the screen sections. */
+body.sx-ready .sx-main > .sx-tabh { display: none !important; }
+
+/* no upcoming sessions: the two cards take the whole width instead of leaving half the row empty */
+.sx-home-grid--single { grid-template-columns: minmax(0, 1fr) !important; }
+.sx-home-grid--single .sx-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+
+/* the bell belongs beside the greeting, not at the far edge of a wide screen */
+.sx-hello { justify-content: flex-start !important; }
+.sx-hello-t { flex: 0 1 auto; }
+.sx-hello > .sx-ic { margin-inline-start: 12px; }

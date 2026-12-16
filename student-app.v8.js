@@ -841,7 +841,8 @@ function paintHwList() {
     } else {
       sessTxt = t('c_session_none');
     }
-    h += '<div class="sx-home-grid"><div class="sx-home-plan">';
+    var upHtml = upcomingHtml(D.upcoming);
+    h += '<div class="sx-home-grid' + (upHtml ? '' : ' sx-home-grid--single') + '"><div class="sx-home-plan">';
     h += '<div class="sx-cards">' +
       '<button class="sx-card" type="button" data-go="sched">' +
       '<span class="sx-k">' + esc(t('c_session')) + '</span>' +
@@ -854,7 +855,7 @@ function paintHwList() {
       '<span class="sx-bar"><i style="width:' + D.pct + '%"></i></span>' +
       '<small>' + esc(progNote(D.curLv)) + '</small>' +
       '</button>' +
-      '</div>' + upcomingHtml(D.upcoming) + '</div>';
+      '</div>' + upHtml + '</div>';
 
     /* 3. my tasks - the banner above already shows the first one, so it is not listed again */
     var pickId = pick ? pick.id : null;

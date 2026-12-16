@@ -3433,9 +3433,6 @@ if (!window.STEPSY_LAT) {
       '<button type="button" data-f="stab" data-v="team" class="' + (tab === 'team' ? 'on' : '') + '">' + esc(t('tab_team')) + '</button>' +
       '<button type="button" data-f="stab" data-v="perms" class="' + (tab === 'perms' ? 'on' : '') + '">' + esc(t('tab_perms')) + '</button>' +
       '</div>';
-    /* which build is this: a person can read the stamp on the settings screen and we can both name it */
-    var BUILD = window.STEPSY_BUILD || null;
-    if (BUILD) seg += '<p class="ad-hint ad-ltr" style="margin:-4px 0 10px">' + esc(String(BUILD.id || '') + (BUILD.at ? ' · ' + BUILD.at : '')) + '</p>';
     /* every part of this screen lives in the Admins tab now: the roles, the three per-account
        switches (on each account's own panel) and the permission matrix. One place writes those
        rows, so this screen only points there and keeps no second copy that could disagree. */
