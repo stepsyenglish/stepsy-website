@@ -2680,3 +2680,20 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- the portal side menu: home, this teacher's tabs, then sign-out on its own ---------- */
+#thMnLinks { display: flex !important; flex-direction: column !important; gap: 6px !important; padding: 10px 14px 26px !important; margin: 0 !important; list-style: none; }
+#thMnLinks .th-mn-a {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .09);
+  background: rgba(255, 255, 255, .03); color: #e9ecf5; font: inherit; font-size: 15px; font-weight: 700;
+  text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#thMnLinks .th-mn-a svg { width: 18px; height: 18px; flex: 0 0 auto; }
+#thMnLinks .th-mn-a.on { background: linear-gradient(135deg, #2f4fd8, #6b46f0); border-color: transparent; color: #fff; }
+#thMnLinks .th-mn-sep { height: 1px; background: rgba(255, 255, 255, .16); margin: 8px 8px; }
+#thMnLinks .th-mn-out { color: #ffb4ae; border-color: rgba(226, 86, 74, .35); }
+html.theme-light #thMnLinks .th-mn-a { color: #0b1020; border-color: rgba(17, 24, 39, .1); background: rgba(17, 24, 39, .03); }
+html.theme-light #thMnLinks .th-mn-a.on { background: linear-gradient(135deg, #2f4fd8, #6b46f0); border-color: transparent; color: #fff; }
+html.theme-light #thMnLinks .th-mn-sep { background: rgba(17, 24, 39, .14); }
+html.theme-light #thMnLinks .th-mn-out { color: #b3271c; }

@@ -64,6 +64,7 @@
   var S = {
     ar: {
       nav_today: 'النهاردة', nav_students: 'طلابي', nav_groups: 'مجموعاتي', nav_hw: 'الواجبات', nav_reqs: 'طلباتي', nav_me: 'حسابي',
+      menu_home: 'الرئيسية',
       groups_h2: 'الجروبات اللي بتدرّسها', groups_sub: 'كل جروب بمواعيده وعدد طلابه', group_open: 'افتح الطلاب',
       reqs_h2: 'طلباتي', reqs_sub: 'طلب الإجازة وحالته في مكان واحد',
       role: 'مدرس', greet_m: 'صباح الخير', greet_e: 'مساء الخير',
@@ -109,6 +110,7 @@
     },
     en: {
       nav_today: 'Today', nav_students: 'My students', nav_groups: 'My groups', nav_hw: 'Homework', nav_reqs: 'My requests', nav_me: 'Account',
+      menu_home: 'Home',
       groups_h2: 'The groups you teach', groups_sub: 'Each group with its schedule and its students', group_open: 'Open students',
       reqs_h2: 'My requests', reqs_sub: 'Your leave request and its state in one place',
       role: 'Teacher', greet_m: 'Good morning', greet_e: 'Good evening',
@@ -511,7 +513,7 @@
       var lvgo = e.target.closest('#lvGo2');
       if (lvgo) { sendLeave(lvgo); return; }
       var out = e.target.closest('#thOut');
-      if (out) { var lo = document.getElementById('liveOut'); if (lo) lo.click(); else sb.auth.signOut().then(function () { location.reload(); }); }
+      if (out) { doLogout(); }
       var rt = e.target.closest('[data-retry]');
       if (rt) { boot(true); }
     });
@@ -1121,6 +1123,41 @@
     nav.classList.toggle('can-e', max > 2 && x < max - 2);
   }
 
+  var NAVKEY = { today: 'nav_today', students: 'nav_students', groups: 'nav_groups', hw: 'nav_hw', reqs: 'nav_reqs', me: 'nav_me' };
+
+  /* the side menu belongs to the portal: home first, then this teacher's own tabs, then sign-out
+     in a section of its own (owner, 16 Dec) */
+  function closeDrawer() {
+    document.body.classList.remove('mn-open');
+    var b = document.getElementById('mnBtn');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  function doLogout() {
+    var lo = document.getElementById('liveOut');
+    if (lo) { lo.click(); return; }
+    if (sb && sb.auth) sb.auth.signOut().then(function () { location.reload(); });
+  }
+  function paintDrawer() {
+    var nav = document.getElementById('thMnLinks');
+    if (!nav) return;
+    var home = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    nav.innerHTML =
+      '<a class="th-mn-a" href="/">' + home + '<span>' + esc(t('menu_home')) + '</span></a>' +
+      VIEWS.map(function (v) {
+        return '<button type="button" class="th-mn-a' + (v === view ? ' on' : '') + '" data-thgo="' + v + '">' + IC[v] + '<span>' + esc(t(NAVKEY[v])) + '</span></button>';
+      }).join('') +
+      '<div class="th-mn-sep" aria-hidden="true"></div>' +
+      '<button type="button" class="th-mn-a th-mn-out" id="thMnOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button>';
+    if (!nav.__b) {
+      nav.__b = 1;
+      nav.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-thgo]');
+        if (b) { go(b.getAttribute('data-thgo')); closeDrawer(); return; }
+        if (e.target.closest('#thMnOut')) { closeDrawer(); doLogout(); }
+      });
+    }
+  }
+
   function paint() {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll('.sx-screen'), function (s) {
@@ -1129,6 +1166,7 @@
     var nav = root.querySelector('#thNav');
     if (nav) { var nin = nav.querySelector('.sx-navin'); (nin || nav).innerHTML = navHtml(); }
     navFades();
+    paintDrawer();
     if (view === 'today') paintToday();
     else if (view === 'students') paintStudents();
     else if (view === 'groups') paintGroups();
