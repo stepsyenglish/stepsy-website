@@ -137,7 +137,7 @@
       flt_group: 'Group', flt_hw: 'Homework', flt_att: 'Attendance', flt_lvl: 'Level', flt_all: 'All',
       flt_q: 'Search by student name', flt_clear: 'Clear all', flt_none: 'No student matches these filters',
       fhw_done: 'Submitted', fhw_none: "Hasn't submitted", fhw_wait: 'Awaiting grading',
-      att_lastp: 'Present last session', att_lasta: 'Absent last session', att_high: '25%+ absence', att_none: 'No attendance yet',
+      att_lastp: 'Present last session', att_lasta: 'Absent last session', att_high: 'Absent 25%+', att_none: 'No attendance yet',
       col_last: 'Last submission', grp_open: 'Open group', grp_gstu: 'Group students',
       grp_ind: 'At a glance', grp_next: 'Upcoming sessions', grp_sched: 'Schedule',
       grp_none_next: 'No upcoming sessions', grp_clean: 'Nothing waiting',
