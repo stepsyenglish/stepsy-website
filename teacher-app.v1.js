@@ -446,7 +446,7 @@
   function buildShell() {
     if (root) return root;
     root = el('<div class="sx">' +
-      '<nav class="sx-nav" id="thNav" aria-label="' + esc(t('nav_today')) + '">' + navHtml() + '</nav>' +
+      '<nav class="sx-nav" id="thNav" aria-label="' + esc(t('nav_today')) + '"><div class="sx-navin">' + navHtml() + '</div></nav>' +
       '<main class="sx-main" id="thMain">' +
       /* the screen's only h1: it names the tab you are on and is rewritten when you move */
       '<h1 class="sx-tabh" id="thTabH">' + esc(t('nav_today')) + '</h1>' +
@@ -1106,13 +1106,29 @@
       '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="thOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>';
   }
 
+  /* the strip fades at an edge only when there is another tab past it, so it reads as scrollable */
+  function navFades() {
+    if (!root) return;
+    var nav = root.querySelector('#thNav'), nin = root.querySelector('.sx-navin');
+    if (!nav || !nin) return;
+    if (!nin.__f) {
+      nin.__f = 1;
+      nin.addEventListener('scroll', navFades, { passive: true });
+      window.addEventListener('resize', navFades);
+    }
+    var max = nin.scrollWidth - nin.clientWidth, x = Math.abs(nin.scrollLeft);
+    nav.classList.toggle('can-s', x > 2);
+    nav.classList.toggle('can-e', max > 2 && x < max - 2);
+  }
+
   function paint() {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll('.sx-screen'), function (s) {
       s.classList.toggle('on', s.getAttribute('data-view') === view);
     });
     var nav = root.querySelector('#thNav');
-    if (nav) nav.innerHTML = navHtml();
+    if (nav) { var nin = nav.querySelector('.sx-navin'); (nin || nav).innerHTML = navHtml(); }
+    navFades();
     if (view === 'today') paintToday();
     else if (view === 'students') paintStudents();
     else if (view === 'groups') paintGroups();

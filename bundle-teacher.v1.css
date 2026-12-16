@@ -2238,14 +2238,41 @@ html.theme-light .sx-skel i { background: rgba(17, 24, 39, .08); }
 .sx-nav { justify-content: flex-start; }
 .sx-nav > button { flex: 0 0 auto !important; white-space: nowrap; }
 
-/* phone: same strip as the admin app - pills in one row that you drag sideways, nothing squeezed */
+/* the tab row scrolls inside .sx-navin, so the bar itself can fade at the edge that still has tabs */
+.sx-nav { --navfade: rgba(10, 14, 30, .97); display: block; padding: 0; position: relative; }
+html.theme-light .sx-nav { --navfade: rgba(255, 255, 255, .97); }
+.sx-navin { display: flex; align-items: center; gap: 0; width: 100%; }
+.sx-nav::before, .sx-nav::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 26px; pointer-events: none;
+  opacity: 0; transition: opacity .15s; z-index: 2;
+}
+.sx-nav::before { inset-inline-start: 0; }
+.sx-nav::after { inset-inline-end: 0; }
+html[dir="rtl"] .sx-nav::before { background: linear-gradient(to left, var(--navfade), transparent); }
+html[dir="rtl"] .sx-nav::after { background: linear-gradient(to right, var(--navfade), transparent); }
+html[dir="ltr"] .sx-nav::before { background: linear-gradient(to right, var(--navfade), transparent); }
+html[dir="ltr"] .sx-nav::after { background: linear-gradient(to left, var(--navfade), transparent); }
+.sx-nav.can-s::before { opacity: 1; }
+.sx-nav.can-e::after { opacity: 1; }
+
+/* phone: the same strip as the admin app - inset rounded bar, pill tabs, sideways scroll, thin bar */
 @media (max-width: 719px) {
-  .sx-nav { gap: 4px; padding: 7px 8px; justify-content: flex-start; }
-  .sx-nav > button {
-    flex: 0 0 auto !important; flex-direction: row !important; gap: 6px !important;
-    padding: 7px 11px !important; font-size: 11.5px !important; border-radius: 12px !important;
+  .sx-nav { margin: 0 -6px 8px; border-radius: 14px; overflow: hidden; }
+  .sx-navin {
+    gap: 4px; padding: 7px 8px; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: thin; scrollbar-color: rgba(143, 162, 255, .5) transparent;
+    -webkit-overflow-scrolling: touch; touch-action: pan-x; overscroll-behavior-x: contain;
   }
-  .sx-nav > button svg { width: 16px !important; height: 16px !important; }
+  .sx-navin::-webkit-scrollbar { display: block; height: 4px; }
+  .sx-navin::-webkit-scrollbar-thumb { background: rgba(143, 162, 255, .5); border-radius: 999px; }
+  .sx-navin::-webkit-scrollbar-track { background: transparent; }
+  .sx-nav button {
+    flex: 0 0 auto !important; flex-direction: row !important; gap: 6px !important;
+    padding: 7px 10px !important; font-size: 11px !important; font-weight: 700 !important;
+    border-radius: 999px !important;
+  }
+  .sx-nav button svg { width: 17px !important; height: 17px !important; }
+  .sx-nav button.on { border-color: transparent !important; }
   body.th-ready .st-wrap { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 /* the group card in "my groups" carries a button, so it stacks instead of squeezing */
