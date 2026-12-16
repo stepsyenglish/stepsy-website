@@ -63,7 +63,9 @@
 
   var S = {
     ar: {
-      nav_today: 'النهاردة', nav_students: 'طلابي', nav_hw: 'الواجبات', nav_me: 'حسابي',
+      nav_today: 'النهاردة', nav_students: 'طلابي', nav_groups: 'مجموعاتي', nav_hw: 'الواجبات', nav_reqs: 'طلباتي', nav_me: 'حسابي',
+      groups_h2: 'الجروبات اللي بتدرّسها', groups_sub: 'كل جروب بمواعيده وعدد طلابه', group_open: 'افتح الطلاب',
+      reqs_h2: 'طلباتي', reqs_sub: 'طلب الإجازة وحالته في مكان واحد',
       role: 'مدرس', greet_m: 'صباح الخير', greet_e: 'مساء الخير',
       today_h: 'حصص النهاردة', upcoming_h: 'حصص جاية', none_today: 'مفيش حصص النهاردة',
       none_upcoming: 'مفيش حصص مجدولة جاية',
@@ -106,7 +108,9 @@
       na_hint: 'الطلاب هيشوفوه في واجباتهم على طول، وتقدر تصحح التسليمات من نفس الشاشة.'
     },
     en: {
-      nav_today: 'Today', nav_students: 'My students', nav_hw: 'Homework', nav_me: 'Account',
+      nav_today: 'Today', nav_students: 'My students', nav_groups: 'My groups', nav_hw: 'Homework', nav_reqs: 'My requests', nav_me: 'Account',
+      groups_h2: 'The groups you teach', groups_sub: 'Each group with its schedule and its students', group_open: 'Open students',
+      reqs_h2: 'My requests', reqs_sub: 'Your leave request and its state in one place',
       role: 'Teacher', greet_m: 'Good morning', greet_e: 'Good evening',
       today_h: "Today's sessions", upcoming_h: 'Upcoming', none_today: 'No sessions today',
       none_upcoming: 'No upcoming sessions',
@@ -421,6 +425,8 @@
     today: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     students: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19.5c0-3.1 2.5-5.2 5.5-5.2s5.5 2.1 5.5 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 6.2a3 3 0 0 1 0 5.6M17.5 19.5c0-2.2-.7-3.9-1.9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     hw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    groups: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="7.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4.5" width="7.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13" width="7.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    reqs: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10.5h6M9 14h6M9 17.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5H6v14h8M17 12H9M14 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8"/></svg>',
@@ -428,10 +434,11 @@
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   };
-  var VIEWS = ['today', 'students', 'hw', 'me'];
+  var VIEWS = ['today', 'students', 'groups', 'hw', 'reqs', 'me'];
 
   function navHtml() {
-    return [['today', 'nav_today', IC.today], ['students', 'nav_students', IC.students], ['hw', 'nav_hw', IC.hw], ['me', 'nav_me', IC.me]]
+    return [['today', 'nav_today', IC.today], ['students', 'nav_students', IC.students], ['groups', 'nav_groups', IC.groups],
+      ['hw', 'nav_hw', IC.hw], ['reqs', 'nav_reqs', IC.reqs], ['me', 'nav_me', IC.me]]
       .map(function (x) { return '<button type="button" data-go="' + x[0] + '"' + (x[0] === view ? ' class="on"' : '') + '>' + x[2] + '<span>' + esc(t(x[1])) + '</span></button>'; }).join('');
   }
 
@@ -445,7 +452,9 @@
       '<h1 class="sx-tabh" id="thTabH">' + esc(t('nav_today')) + '</h1>' +
       '<section class="sx-screen on" data-view="today"><div id="thToday"></div></section>' +
       '<section class="sx-screen" data-view="students"><div id="thStudents"></div></section>' +
+      '<section class="sx-screen" data-view="groups"><div id="thGroups"></div></section>' +
       '<section class="sx-screen" data-view="hw"><div id="thHw"></div></section>' +
+      '<section class="sx-screen" data-view="reqs"><div id="thReqs"></div></section>' +
       '<section class="sx-screen" data-view="me"><div id="thMe"></div></section>' +
       '</main></div>');
     var main = document.querySelector('.pt-main');
@@ -480,6 +489,8 @@
       if (g && !g.closest('#thNav')) { go(g.getAttribute('data-go')); return; }
       var grp = e.target.closest('[data-group]');
       if (grp) { groupOpen = grp.getAttribute('data-group'); view = 'students'; paint(); return; }
+      var gop = e.target.closest('[data-group-open]');
+      if (gop) { groupOpen = gop.getAttribute('data-group-open'); view = 'students'; paint(); return; }
       var back = e.target.closest('[data-back]');
       if (back) { groupOpen = null; hwOpen = null; paint(); return; }
       var att = e.target.closest('[data-att]');
@@ -523,7 +534,7 @@
     paint();
     clearNav();
     var th = root.querySelector('#thTabH');
-    if (th) th.textContent = t({ today: 'nav_today', students: 'nav_students', hw: 'nav_hw', me: 'nav_me' }[v] || 'nav_today');
+    if (th) th.textContent = t({ today: 'nav_today', students: 'nav_students', groups: 'nav_groups', hw: 'nav_hw', reqs: 'nav_reqs', me: 'nav_me' }[v] || 'nav_today');
     /* some screens print the tab name as their own big line; that would repeat the heading */
     var greet = root.querySelector('.sx-screen.on .sx-greet');
     if (greet && th) greet.style.display = greet.textContent.trim() === th.textContent.trim() ? 'none' : '';
@@ -1027,6 +1038,42 @@
       });
     });
   }
+  /* ---------- screen: my groups ---------- */
+  function paintGroups() {
+    var host = root.querySelector('#thGroups');
+    if (!D.ready) { host.innerHTML = skel(); return; }
+    var head = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('groups_h2')) + '</h2>' +
+      '<p>' + esc(t('groups_sub')) + '</p></div></div>';
+    if (!D.groups.length) { host.innerHTML = head + empty(t('no_groups')); return; }
+    host.innerHTML = head + '<div class="th-groups">' + D.groups.map(function (g) {
+      var n = (D.students[g.id] || []).length;
+      var DNW = lang() === 'en' ? DAYS_EN : DAYS_AR;
+      var days = (g.days || []).map(function (d) { return DNW[Number(d)] || d; }).filter(Boolean).join(' · ');
+      return '<div class="sx-card th-gcard th-gcard-full"><span class="sx-k">' + esc(g.level || '') + '</span>' +
+        '<b>' + esc(g.name) + '</b>' +
+        '<small>' + (lvlSpan(g.id) ? esc(lvlSpan(g.id)) + ' · ' : '') + esc(stuCount(n)) + '</small>' +
+        '<small>' + esc([g.start_time ? h12text(g.start_time) : '', days].filter(Boolean).join(' · ')) + '</small>' +
+        '<button class="sx-btn sec th-gopen" type="button" data-group-open="' + esc(g.id) + '">' + esc(t('group_open')) + '</button></div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- screen: my requests ---------- */
+  function paintReqs() {
+    var host = root.querySelector('#thReqs');
+    if (!D.ready) { host.innerHTML = skel(); return; }
+    var leave = D.leave || [];
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('reqs_h2')) + '</h2>' +
+      '<p>' + esc(t('reqs_sub')) + '</p></div></div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('leave_h')) + '</h2></div>' +
+      leaveForm() +
+      (leave.length ? leave.slice(0, 20).map(function (l) {
+        var st = l.status || 'open';
+        var cls = st === 'done' ? ' ok' : (st === 'rejected' ? ' warn' : '');
+        return '<div class="th-row"><div class="th-row-t"><b dir="ltr">' + esc(dmy(l.starts_on)) + (l.ends_on ? ' → ' + esc(dmy(l.ends_on)) : '') + '</b><small>' + esc(l.reason || '') + '</small></div>' +
+          '<span class="th-tag' + cls + '">' + esc(t('leave_' + st) || st) + '</span></div>';
+      }).join('') : empty(t('leave_none'))) + '</div>';
+  }
+
   function paintMe() {
     var host = root.querySelector('#thMe');
     if (!D.ready) { host.innerHTML = skel(); return; }
@@ -1051,14 +1098,8 @@
         return '<div class="th-row"><div class="th-row-t"><b>' + esc(dayLabel(s.starts_at)) + ' · ' + esc(gname(s.group_id)) + '</b><small>' + esc((hhmm(s.starts_at) ? hhmm(s.starts_at) + ' · ' : '') + num(mins) + ' ' + t('min_short') + ' · ' + (wasCancelled ? t('row_canc_counted') : t('row_taught'))) + '</small></div>' +
           (e.mode === 'salaried' ? '<span class="th-hours">' + esc(t('earn_h')) + '</span>' : '<span class="th-num">' + money(amt) + '</span>') + '</div>';
       }).join('') : empty(t('no_rows'))) + '</div>' +
-      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('leave_h')) + '</h2></div>' +
-      leaveForm() +
-      (leave.length ? leave.slice(0, 6).map(function (l) {
-        var st = l.status || 'open';
-        var cls = st === 'done' ? ' ok' : (st === 'rejected' ? ' warn' : '');
-        return '<div class="th-row"><div class="th-row-t"><b dir="ltr">' + esc(dmy(l.starts_on)) + (l.ends_on ? ' → ' + esc(dmy(l.ends_on)) : '') + '</b><small>' + esc(l.reason || '') + '</small></div>' +
-          '<span class="th-tag' + cls + '">' + esc(t('leave_' + st) || st) + '</span></div>';
-      }).join('') : empty(t('leave_none'))) + '</div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('leave_h')) + '</h2><button class="th-more" type="button" data-go="reqs">' + esc(t('reqs_h2')) + ' ›</button></div>' +
+      '<p class="th-note">' + esc(t('reqs_sub')) + '</p></div>' +
       '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="thOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>';
   }
 
@@ -1071,7 +1112,9 @@
     if (nav) nav.innerHTML = navHtml();
     if (view === 'today') paintToday();
     else if (view === 'students') paintStudents();
+    else if (view === 'groups') paintGroups();
     else if (view === 'hw') paintHw();
+    else if (view === 'reqs') paintReqs();
     else paintMe();
     setTitle();
     bindInputs();
