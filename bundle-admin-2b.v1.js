@@ -443,13 +443,19 @@ if (!window.STEPSY_LAT) {
     var d = dateOf(v); if (!d) return '';
     return fmtDate(d) + ' · ' + h12(d);
   }
+  /* "من ٣ ساعات" / "من ١٣ ساعة": the unit follows the count, the same rule as everywhere else */
+  function agoUnit(k, one, two, few, many) {
+    if (k === 1) return one;
+    if (k === 2) return two;
+    return arNum(k) + ' ' + (k >= 3 && k <= 10 ? few : many);
+  }
   function relTime(v) {
     var d = dateOf(v); if (!d) return '';
     var diff = (Date.now() - d.getTime()) / 1000;
     if (diff < 90) return lang() === 'ar' ? 'دلوقتي' : 'just now';
-    if (diff < 3600) { var m = Math.round(diff / 60); return lang() === 'ar' ? 'من ' + m + ' دقيقة' : m + 'm ago'; }
-    if (diff < 86400) { var h = Math.round(diff / 3600); return lang() === 'ar' ? 'من ' + h + ' ساعة' : h + 'h ago'; }
-    if (diff < 86400 * 7) { var dd = Math.round(diff / 86400); return lang() === 'ar' ? 'من ' + dd + ' يوم' : dd + 'd ago'; }
+    if (diff < 3600) { var m = Math.max(1, Math.round(diff / 60)); return lang() === 'ar' ? 'من ' + agoUnit(m, 'دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة') : m + 'm ago'; }
+    if (diff < 86400) { var h = Math.round(diff / 3600); return lang() === 'ar' ? 'من ' + agoUnit(h, 'ساعة واحدة', 'ساعتين', 'ساعات', 'ساعة') : h + 'h ago'; }
+    if (diff < 86400 * 7) { var dd = Math.round(diff / 86400); return lang() === 'ar' ? 'من ' + agoUnit(dd, 'يوم واحد', 'يومين', 'أيام', 'يوم') : dd + 'd ago'; }
     return fmtDate(d);
   }
   function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
