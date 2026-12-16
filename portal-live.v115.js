@@ -598,7 +598,21 @@
   }
 
   var stackTimer = null;
-  function stackSoon() { clearTimeout(stackTimer); stackTimer = setTimeout(function () { try { stackTables(document.body); } catch (e) { console.error(e); } try { arDigits(document.body); } catch (e) { console.error(e); } }, 120); }
+  /* arDigits rewrites text nodes and stackTables re-parents tables, so a pass changes the very DOM
+     this observer watches. stackBusy stays true until those changes have been delivered (the release
+     runs in a later task, after the observer's microtask), so a pass can never schedule the next one. */
+  var stackBusy = false, stackPasses = 0;
+  function stackSoon() {
+    if (stackBusy) return;
+    clearTimeout(stackTimer);
+    stackTimer = setTimeout(function () {
+      stackBusy = true;
+      try { stackTables(document.body); } catch (e) { console.error(e); }
+      try { arDigits(document.body); } catch (e) { console.error(e); }
+      stackPasses++; try { window.__stackPasses = stackPasses; } catch (e) {}
+      setTimeout(function () { stackBusy = false; }, 0);
+    }, 120);
+  }
   try {
     if (window.MutationObserver) new MutationObserver(stackSoon).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', stackSoon);

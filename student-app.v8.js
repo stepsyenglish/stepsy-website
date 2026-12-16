@@ -463,10 +463,16 @@
   var moBusy = false;
   function watchSections() {
     try {
+      /* distribute() moves elements, which is exactly what this observer watches, so a pass used to
+         schedule the next one. moBusy is released only after distribute() has run and its own
+         changes have been delivered, so a pass can only be started by a change somebody else made. */
       var mo = new MutationObserver(function () {
         if (moBusy) return;
         moBusy = true;
-        setTimeout(function () { moBusy = false; try { distribute(); } catch (e) { } }, 200);
+        setTimeout(function () {
+          try { distribute(); } catch (e) { }
+          setTimeout(function () { moBusy = false; }, 0);
+        }, 200);
       });
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) { }
@@ -488,6 +494,9 @@
       }
       var host = root.querySelector('[data-embed="' + target + '"]') || root.querySelector('[data-embed="me"]');
       if (!host) return;
+      /* idempotent: a block that already sits in its host is left exactly where it is, so a second
+         run of distribute() changes nothing */
+      if (b.parentNode === host) return;
       var fb = host.querySelector('.sx-fb');
       if (fb) fb.parentNode.removeChild(fb);
       /* an empty announcements box is noise on the home screen */
