@@ -195,8 +195,24 @@
     return { mean: mean, se: se, n: ans.length, info: info };
   }
 
+  /* The reported grammar level is earned, not inferred: every answer that is right adds the
+     difficulty of the item it was right on, and a wrong answer or a «مش متأكد» adds nothing.
+     Ten points of credit move the level one step.
+     Why not the posterior mean: it let a run of wrong answers late in the test erase a block of
+     right ones (8 right then 14 wrong came out level 1), and a student who skipped everything
+     still inherited the prior (level 3). The score cannot do either — it only counts answers
+     that were actually given and got right — and it is monotone: one more right answer can
+     never lower the level, one more wrong answer can never raise it.
+     The likelihood estimate above is still what picks the next question and decides when the
+     grammar part has measured enough; it just no longer prints the level. */
+  var GV_PER_LEVEL = 10;
+  function gvCredit() {
+    var s = 0, a = S.gvAns || [];
+    for (var i = 0; i < a.length; i++) if (!a[i].unsure && a[i].ok) s += (a[i].l || 0);
+    return s;
+  }
   function gvLevelEstimate() {
-    return clamp(Math.round(abilityEstimate().mean));
+    return clamp(1 + Math.floor(gvCredit() / GV_PER_LEVEL));
   }
 
   /* the next item is the unused one closest to the current estimate */
