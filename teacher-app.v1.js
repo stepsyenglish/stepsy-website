@@ -78,7 +78,16 @@
       status_scheduled: 'مجدولة', status_held: 'اتسجلت', status_cancelled: 'ملغية', status_done: 'خلصت', status_postponed: 'مؤجلة',
       act_sheet: 'كشف الحضور', act_grade: 'تصحيح', act_open: 'افتح',
       groups_h: 'الجروبات', group_students: 'طالب', no_groups: 'مفيش جروبات مربوطة بحسابك',
-      back: 'رجوع', students_h: 'الطلاب', score: 'سكوري', progress: 'التقدم', level: 'المستوى',
+      back: 'رجوع', students_h: 'الطلاب',
+      flt_group: 'الجروب', flt_hw: 'الواجب', flt_att: 'الحضور', flt_lvl: 'المستوى', flt_all: 'الكل',
+      flt_q: 'ابحث باسم الطالب', flt_clear: 'مسح الفلاتر', flt_none: 'مفيش طالب مطابق للفلاتر دي',
+      hw_done: 'سلّم', hw_none: 'لسه مسلّمش', hw_wait: 'مستني تصحيح',
+      att_lastp: 'حاضر آخر حصة', att_lasta: 'غايب آخر حصة', att_high: 'غياب ٢٥٪ أو أكتر', att_none: 'مفيش سجل حضور',
+      col_last: 'آخر تسليم', grp_open: 'افتح الجروب', grp_gstu: 'طلاب الجروب',
+      grp_ind: 'مؤشرات سريعة', grp_next: 'الحصص الجاية', grp_sched: 'المواعيد',
+      grp_none_next: 'مفيش حصص جاية متسجلة', grp_clean: 'مفيش حاجة مستنية',
+      grp_days: 'الأيام', grp_time: 'الساعة', grp_level: 'المستوى', grp_count: 'الطلاب',
+      grp_pend: 'تسليمات مستنية تصحيح', grp_abs: 'غياب', score: 'سكوري', progress: 'التقدم', level: 'المستوى',
       k_held_month: '{n} مسجّلة الشهر ده',
       hw_h: 'الواجبات', hw_all: 'الكل', hw_todo: 'للتصحيح', hw_none: 'مفيش واجبات', hw_none_todo: 'مفيش واجب مستني تصحيح',
       hw_sub_count: '{a} من {b} سلّموا', hw_ungraded: '{n} للتصحيح', hw_due: 'آخر ميعاد {d}', hw_nosubs: 'مستني تسليم', na_day: 'اليوم', na_month: 'الشهر', na_year: 'السنة', na_hour: 'الساعة', na_min: 'الدقيقة', na_ampm: 'ص/م', na_due_pick: 'اختار الميعاد', dp_prev: 'الشهر اللي فات', dp_next: 'الشهر اللي جاي', dp_today: 'النهاردة', dp_tomorrow: 'بكرة', dp_week: 'الأسبوع الجاي', dp_other: 'وقت تاني', dp_done: 'تمام',
@@ -124,7 +133,16 @@
       status_scheduled: 'Scheduled', status_held: 'Recorded', status_cancelled: 'Cancelled', status_done: 'Done', status_postponed: 'Postponed',
       act_sheet: 'Attendance', act_grade: 'Grade', act_open: 'Open',
       groups_h: 'Groups', group_students: 'students', no_groups: 'No groups are linked to your account',
-      back: 'Back', students_h: 'Students', score: 'Score', progress: 'Progress', level: 'Level',
+      back: 'Back', students_h: 'Students',
+      flt_group: 'Group', flt_hw: 'Homework', flt_att: 'Attendance', flt_lvl: 'Level', flt_all: 'All',
+      flt_q: 'Search by student name', flt_clear: 'Clear filters', flt_none: 'No student matches these filters',
+      hw_done: 'Submitted', hw_none: "Hasn't submitted", hw_wait: 'Awaiting grading',
+      att_lastp: 'Present last session', att_lasta: 'Absent last session', att_high: '25% absence or more', att_none: 'No attendance yet',
+      col_last: 'Last submission', grp_open: 'Open group', grp_gstu: 'Group students',
+      grp_ind: 'At a glance', grp_next: 'Upcoming sessions', grp_sched: 'Schedule',
+      grp_none_next: 'No upcoming sessions', grp_clean: 'Nothing waiting',
+      grp_days: 'Days', grp_time: 'Time', grp_level: 'Level', grp_count: 'Students',
+      grp_pend: 'Submissions to grade', grp_abs: 'Absences', score: 'Score', progress: 'Progress', level: 'Level',
       k_held_month: '{n} recorded this month',
       hw_h: 'Homework', hw_all: 'All', hw_todo: 'To grade', hw_none: 'No homework', hw_none_todo: 'Nothing waiting for a grade',
       hw_sub_count: '{a} of {b} submitted', hw_ungraded: '{n} to grade', hw_due: 'Due {d}', hw_nosubs: 'Awaiting submissions', na_day: 'Day', na_month: 'Month', na_year: 'Year', na_hour: 'Hour', na_min: 'Minute', na_ampm: 'am/pm', na_due_pick: 'Pick a time', dp_prev: 'Previous month', dp_next: 'Next month', dp_today: 'Today', dp_tomorrow: 'Tomorrow', dp_week: 'Next week', dp_other: 'Other time', dp_done: 'Done',
@@ -206,7 +224,9 @@
   function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
 
   var sb = null, root = null, uid = null, me = null, view = 'today', groupOpen = null, hwOpen = null, hwTab = 'todo';
-  var D = { groups: [], levels: [], students: {}, scores: {}, sessions: [], assignments: [], subs: [], leave: [], payroll: [], ready: false };
+  /* the «طلابي» index: one dimension open at a time, its value kept while you switch dimensions */
+  var F = { q: '', dim: 'group', group: '', hw: 'all', att: 'all', lvl: '' };
+  var D = { groups: [], levels: [], students: {}, scores: {}, sessions: [], assignments: [], subs: [], att: [], leave: [], payroll: [], ready: false };
 
   /* ---------- data ---------- */
   function q(p) {
@@ -267,7 +287,12 @@
         var namesP = st.length ? q(sb.rpc('people_directory')) : Promise.resolve([]);
         var scoreP = st.length ? q(sb.from('student_scores').select('student_id,score,ratings_count').in('student_id', st.map(function (s) { return s.id; }))).catch(function () { return []; }) : Promise.resolve([]);
         var subsP = aids.length ? q(sb.from('submissions').select('id,assignment_id,student_id,grade,feedback,graded_at,graded_by,submitted_at,text,file_path').in('assignment_id', aids)).catch(function () { return []; }) : Promise.resolve([]);
-        return Promise.all([namesP, scoreP, subsP]);
+        /* attendance: the roster filters need each student's record, and the session embed is what
+           dates a row, so a bare read is kept as the fallback when the embed is refused */
+        var stuIds = st.map(function (x) { return x.id; });
+        var attP = !stuIds.length ? Promise.resolve([]) : q(sb.from('attendance').select('student_id,session_id,status,sessions(starts_at,held_on)').in('student_id', stuIds).limit(2000))
+          .catch(function () { return q(sb.from('attendance').select('student_id,session_id,status').in('student_id', stuIds).limit(2000)).catch(function () { return []; }); });
+        return Promise.all([namesP, scoreP, subsP, attP]);
       }).then(function (r) {
         (r[0] || []).forEach(function (p) { D.names = D.names || {}; D.names[p.id] = p; });
         /* a suspended student is out of the roster, the group counts and the attendance sheet
@@ -280,6 +305,8 @@
         });
         (r[1] || []).forEach(function (s) { D.scores[s.student_id] = s; });
         D.subs = r[2] || [];
+        D.att = r[3] || [];
+        D._sg = null;
         D.ready = true;
       });
     });
@@ -361,6 +388,151 @@
     var cname = adv ? 'Advanced Conversation' : 'Basic Course';
     var arN = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
     return '<bdi dir="ltr" style="white-space:nowrap">' + cname + '</bdi> · ' + (lang() === 'en' ? 'Level ' + k + ' of 12' : 'المستوى ' + arN(k) + ' من ١٢');
+  }
+  /* ---------- roster facts the «طلابي» index reads ---------- */
+  function stuGroup(sid) {
+    if (!D._sg) {
+      D._sg = {};
+      Object.keys(D.students).forEach(function (k) { (D.students[k] || []).forEach(function (s) { D._sg[s.id] = k; }); });
+    }
+    return D._sg[sid] || null;
+  }
+  function subsOfStu(sid) { return (D.subs || []).filter(function (s) { return s.student_id === sid; }); }
+  function lastSubOf(sid) {
+    var at = 0;
+    subsOfStu(sid).forEach(function (s) { var t = s.submitted_at ? new Date(s.submitted_at).getTime() : 0; if (t > at) at = t; });
+    return at;
+  }
+  /* what the homework filter asks: waiting for a grade beats submitted, submitted beats nothing */
+  function hwStateOf(sid) {
+    var ss = subsOfStu(sid), i;
+    for (i = 0; i < ss.length; i++) if (ss[i].grade == null && ss[i].submitted_at) return 'wait';
+    return ss.length ? 'done' : 'none';
+  }
+  function attOfStu(sid) { return (D.att || []).filter(function (r) { return r.student_id === sid; }); }
+  function attWhen(r) {
+    var e = r && r.sessions && (r.sessions.starts_at || r.sessions.held_on);
+    var d = e ? new Date(e) : null;
+    return d && !isNaN(d.getTime()) ? d.getTime() : 0;
+  }
+  function attStat(sid) {
+    var rows = attOfStu(sid), abs = 0, last = null, lt = -1;
+    rows.forEach(function (r) {
+      if (r.status === 'absent') abs++;
+      var t = attWhen(r);
+      if (t >= lt) { lt = t; last = r.status; }
+    });
+    return { n: rows.length, abs: abs, rate: rows.length ? abs / rows.length : 0, last: last };
+  }
+  function absCount(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k === 1 ? '1 absence' : k + ' absences';
+    if (k === 0) return 'مفيش غياب';
+    if (k === 1) return 'غياب حصة';
+    if (k === 2) return 'غياب حصتين';
+    return 'غياب ' + arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'حصص' : 'حصة');
+  }
+  function pendCount(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k + (k === 1 ? ' submission to grade' : ' submissions to grade');
+    if (k === 1) return 'تسليم مستني تصحيح';
+    if (k === 2) return 'تسليمين مستنيين تصحيح';
+    return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'تسليمات مستنية تصحيح' : 'تسليم مستني تصحيح');
+  }
+  /* a group's own two numbers: work waiting for a grade, and absences across its roster */
+  function gPending(gid) {
+    var n = 0;
+    ungraded().forEach(function (s) { if (stuGroup(s.student_id) === gid) n++; });
+    return n;
+  }
+  function gAbsences(gid) {
+    var n = 0;
+    (D.students[gid] || []).forEach(function (s) { n += attStat(s.id).abs; });
+    return n;
+  }
+  function fVal(dim) { return dim === 'group' ? F.group : (dim === 'hw' ? F.hw : (dim === 'att' ? F.att : F.lvl)); }
+  function fSet(dim, v) { if (dim === 'group') F.group = v; else if (dim === 'hw') F.hw = v; else if (dim === 'att') F.att = v; else F.lvl = v; }
+  function fActive(dim) {
+    if (dim === 'group') return !!F.group;
+    if (dim === 'hw') return F.hw !== 'all';
+    if (dim === 'att') return F.att !== 'all';
+    return !!F.lvl;
+  }
+  function fAny() { return !!(String(F.q || '').trim() || fActive('group') || fActive('hw') || fActive('att') || fActive('lvl')); }
+  /* the options under the open dimension; levels list only what this teacher actually has */
+  function fOpts(dim) {
+    if (dim === 'group') return [{ v: '', k: 'flt_all' }].concat(D.groups.map(function (g) { return { v: g.id, label: g.name }; }));
+    if (dim === 'hw') return [{ v: 'all', k: 'flt_all' }, { v: 'done', k: 'hw_done' }, { v: 'none', k: 'hw_none' }, { v: 'wait', k: 'hw_wait' }];
+    if (dim === 'att') return [{ v: 'all', k: 'flt_all' }, { v: 'lastp', k: 'att_lastp' }, { v: 'lasta', k: 'att_lasta' }, { v: 'high', k: 'att_high' }];
+    var seen = {}, out = [{ v: '', k: 'flt_all' }];
+    D.groups.forEach(function (g) {
+      (D.students[g.id] || []).forEach(function (s) {
+        var no = Number(s.level_no || s.level) || 0;
+        if (no && !seen[no]) { seen[no] = 1; out.push({ v: String(no), label: lang() === 'en' ? 'Level ' + no : 'المستوى ' + arN(no) }); }
+      });
+    });
+    return out;
+  }
+  function filteredStudents() {
+    var out = [], qq = String(F.q || '').trim().toLowerCase();
+    D.groups.forEach(function (g) {
+      if (F.group && g.id !== F.group) return;
+      (D.students[g.id] || []).forEach(function (s) {
+        if (F.lvl && String(Number(s.level_no || s.level) || 0) !== String(F.lvl)) return;
+        if (qq) {
+          var p = (D.names || {})[s.id] || {};
+          var hay = (String(p.full_name || '') + ' ' + String(p.name_en || '')).toLowerCase();
+          if (hay.indexOf(qq) < 0) return;
+        }
+        if (F.hw !== 'all' && hwStateOf(s.id) !== F.hw) return;
+        if (F.att !== 'all') {
+          var a = attStat(s.id);
+          if (F.att === 'lastp' && a.last !== 'present') return;
+          if (F.att === 'lasta' && a.last !== 'absent') return;
+          if (F.att === 'high' && !(a.n >= 2 && a.rate >= 0.25)) return;
+        }
+        out.push({ s: s, g: g });
+      });
+    });
+    out.sort(function (x, y) { return String(nameOf(x.s.id)).localeCompare(String(nameOf(y.s.id)), 'ar'); });
+    return out;
+  }
+  function filterCard() {
+    var dims = [['group', 'flt_group'], ['hw', 'flt_hw'], ['att', 'flt_att'], ['lvl', 'flt_lvl']];
+    var cur = String(fVal(F.dim) || '');
+    return '<div class="th-flt">' +
+      '<input class="th-flt-q" id="thFq" type="search" autocomplete="off" dir="auto" value="' + esc(F.q) + '" placeholder="' + esc(t('flt_q')) + '" aria-label="' + esc(t('flt_q')) + '">' +
+      '<div class="th-flt-dims">' + dims.map(function (d) {
+        return '<button class="th-fchip dim' + (F.dim === d[0] ? ' on' : '') + '" type="button" data-flt-dim="' + d[0] + '">' + esc(t(d[1])) +
+          (fActive(d[0]) ? '<i class="th-fdot"></i>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="th-flt-opts">' + fOpts(F.dim).map(function (o) {
+        var lbl = o.k ? t(o.k) : o.label;
+        return '<button class="th-fchip' + (cur === String(o.v) ? ' on' : '') + '" type="button" data-flt-opt="' + esc(o.v) + '">' + esc(lbl) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="th-flt-bar"><span id="thFCount">' + esc(stuCount(filteredStudents().length)) + '</span>' +
+      (fAny() ? '<button class="th-flt-clear" type="button" data-flt-clear>' + esc(t('flt_clear')) + '</button>' : '') +
+      '</div></div>';
+  }
+  function studentRow(x) {
+    var s = x.s, g = x.g, st = hwStateOf(s.id), a = attStat(s.id), at = lastSubOf(s.id);
+    var hwTag = st === 'wait' ? '<span class="th-tag warn">' + esc(t('hw_wait')) + '</span>'
+      : (st === 'done' ? '<span class="th-tag ok">' + esc(t('hw_done')) + '</span>'
+        : '<span class="th-tag">' + esc(t('hw_none')) + '</span>');
+    return '<div class="th-row"><div class="th-row-t"><b>' + esc(nameOf(s.id)) + '</b>' +
+      '<small>' + esc(g.name) + (stuLevel(s) ? ' · ' + esc(stuLevel(s)) : '') + '</small>' +
+      '<div class="th-stags">' + hwTag +
+      (at ? '<span class="th-tag">' + esc(t('col_last')) + ' ' + esc(dmy(new Date(at).toISOString().slice(0, 10))) + '</span>' : '') +
+      (a.n ? '<span class="th-tag' + (a.abs ? ' warn' : ' ok') + '">' + esc(absCount(a.abs)) + '</span>' : '<span class="th-tag">' + esc(t('att_none')) + '</span>') +
+      '</div></div></div>';
+  }
+  function paintStudentList() {
+    var host = root.querySelector('#thFList');
+    if (!host) return;
+    var rows = filteredStudents();
+    host.innerHTML = rows.length ? '<div class="th-rows">' + rows.map(studentRow).join('') + '</div>' : empty(t('flt_none'));
+    var c = document.getElementById('thFCount');
+    if (c) c.textContent = stuCount(rows.length);
   }
   function durationOf(gid) { var g = groupOf(gid); return Number((g && g.duration_min) || 60); }
   /* a session keeps the length it was created with: editing a group's duration later must not
@@ -482,6 +654,9 @@
       var lh = document.querySelector('.pt-main h1.pt-h');
       if (lh) { var ld = document.createElement('div'); ld.className = lh.className; if (lh.getAttribute('data-p')) ld.setAttribute('data-p', lh.getAttribute('data-p')); ld.textContent = lh.textContent; lh.parentNode.replaceChild(ld, lh); }
     } catch (e) {}
+    root.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'thFq') { F.q = e.target.value || ''; paintStudentList(); }
+    });
     root.querySelector('#thNav').addEventListener('click', function (e) {
       var b = e.target.closest('[data-go]');
       if (b) go(b.getAttribute('data-go'));
@@ -489,10 +664,15 @@
     root.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]');
       if (g && !g.closest('#thNav')) { go(g.getAttribute('data-go')); return; }
-      var grp = e.target.closest('[data-group]');
-      if (grp) { groupOpen = grp.getAttribute('data-group'); view = 'students'; paint(); return; }
       var gop = e.target.closest('[data-group-open]');
-      if (gop) { groupOpen = gop.getAttribute('data-group-open'); view = 'students'; paint(); return; }
+      if (gop) { groupOpen = gop.getAttribute('data-group-open'); view = 'groups'; paint(); return; }
+      var fdim = e.target.closest('[data-flt-dim]');
+      if (fdim) { F.dim = fdim.getAttribute('data-flt-dim'); paint(); return; }
+      var fopt = e.target.closest('[data-flt-opt]');
+      if (fopt) { fSet(F.dim, fopt.getAttribute('data-flt-opt')); paint(); return; }
+      if (e.target.closest('[data-flt-clear]')) { F = { q: '', dim: F.dim, group: '', hw: 'all', att: 'all', lvl: '' }; paint(); return; }
+      var gstu = e.target.closest('[data-gstu]');
+      if (gstu) { F.group = gstu.getAttribute('data-gstu'); F.dim = 'group'; groupOpen = null; go('students'); return; }
       var back = e.target.closest('[data-back]');
       if (back) { groupOpen = null; hwOpen = null; paint(); return; }
       var att = e.target.closest('[data-att]');
@@ -529,7 +709,7 @@
 
   function go(v) {
     if (VIEWS.indexOf(v) < 0) v = 'today';
-    if (v !== 'students') groupOpen = null;
+    if (v !== 'groups') groupOpen = null;
     if (v !== 'hw') hwOpen = null;
     view = v;
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'today' ? '' : '#' + v)); } catch (e) {}
@@ -609,31 +789,14 @@
       (upcoming().length ? upcoming().map(sessionRow).join('') : empty(t('none_upcoming'))) + '</div>';
   }
 
-  /* ---------- screen: students ---------- */
+  /* ---------- screen: students (one row per student, filtered by the index) ---------- */
   function paintStudents() {
     var host = root.querySelector('#thStudents');
     if (!D.ready) { host.innerHTML = skel(); return; }
     if (!D.groups.length) { host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2></div></div>' + empty(t('no_groups')); return; }
-    if (groupOpen) {
-      var g = groupOf(groupOpen), list = (D.students[groupOpen] || []);
-      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(g ? g.name : '') + '</h2><p>' + esc((g && g.level) || '') + ' · ' + esc(stuCount(list.length)) + '</p></div>' +
-        '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
-        (list.length ? '<div class="th-rows">' + list.map(function (s) {
-          var sc = D.scores[s.id];
-          var pct = Math.max(0, Math.min(100, Number(s.progress) || 0));
-          return '<div class="th-row"><div class="th-row-t"><b>' + esc(nameOf(s.id)) + '</b>' +
-            '<small>' + esc(stuLevel(s)) + (sc && sc.score != null ? ' · ' + esc(t('score')) + ' ' + num(sc.score) + '/100' : '') + '</small>' +
-            '<span class="sx-bar"><i style="width:' + pct + '%"></i></span></div>' +
-            '<span class="th-hours">' + pct + '%</span></div>';
-        }).join('') + '</div>' : empty(t('none_today')));
-      return;
-    }
     host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2><p>' + esc(grpCount(D.groups.length)) + '</p></div></div>' +
-      '<div class="th-groups">' + D.groups.map(function (g) {
-        var n = (D.students[g.id] || []).length;
-        return '<button class="sx-card th-gcard" type="button" data-group="' + esc(g.id) + '"><span class="sx-k">' + esc(g.level || '') + '</span>' +
-          '<b>' + esc(g.name) + '</b><small>' + (lvlSpan(g.id) ? lvlSpan(g.id) + ' · ' : '') + esc(stuCount(n)) + (g.start_time ? ' · ' + esc(h12text(g.start_time)) : '') + '</small></button>';
-      }).join('') + '</div>';
+      filterCard() + '<div id="thFList"></div>';
+    paintStudentList();
   }
 
   /* ---------- screen: homework ---------- */
@@ -1043,23 +1206,55 @@
       });
     });
   }
-  /* ---------- screen: my groups ---------- */
+  /* ---------- screen: my groups (one card per group, read as a whole) ---------- */
+  function groupDays(g) {
+    var DNW = lang() === 'en' ? DAYS_EN : DAYS_AR;
+    return (g.days || []).map(function (d) { return DNW[Number(d)] || d; }).filter(Boolean).join(' · ');
+  }
   function paintGroups() {
     var host = root.querySelector('#thGroups');
     if (!D.ready) { host.innerHTML = skel(); return; }
+    if (groupOpen) { paintGroupOne(host, groupOf(groupOpen)); return; }
     var head = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('groups_h2')) + '</h2>' +
       '<p>' + esc(t('groups_sub')) + '</p></div></div>';
     if (!D.groups.length) { host.innerHTML = head + empty(t('no_groups')); return; }
     host.innerHTML = head + '<div class="th-groups">' + D.groups.map(function (g) {
-      var n = (D.students[g.id] || []).length;
-      var DNW = lang() === 'en' ? DAYS_EN : DAYS_AR;
-      var days = (g.days || []).map(function (d) { return DNW[Number(d)] || d; }).filter(Boolean).join(' · ');
+      var n = (D.students[g.id] || []).length, pend = gPending(g.id), abs = gAbsences(g.id);
       return '<div class="sx-card th-gcard th-gcard-full"><span class="sx-k">' + esc(g.level || '') + '</span>' +
         '<b>' + esc(g.name) + '</b>' +
         '<small>' + (lvlSpan(g.id) ? lvlSpan(g.id) + ' · ' : '') + esc(stuCount(n)) + '</small>' +
-        '<small>' + esc([g.start_time ? h12text(g.start_time) : '', days].filter(Boolean).join(' · ')) + '</small>' +
-        '<button class="sx-btn sec th-gopen" type="button" data-group-open="' + esc(g.id) + '">' + esc(t('group_open')) + '</button></div>';
+        '<small>' + esc([g.start_time ? h12text(g.start_time) : '', groupDays(g)].filter(Boolean).join(' · ')) + '</small>' +
+        '<div class="th-gind">' +
+        (pend ? '<span class="th-tag warn">' + esc(pendCount(pend)) + '</span>' : '<span class="th-tag ok">' + esc(t('grp_clean')) + '</span>') +
+        (abs ? '<span class="th-tag warn">' + esc(absCount(abs)) + '</span>' : '') +
+        '</div>' +
+        '<button class="sx-btn sec th-gopen" type="button" data-group-open="' + esc(g.id) + '">' + esc(t('grp_open')) + '</button></div>';
     }).join('') + '</div>';
+  }
+  /* one group, read as a unit: its schedule, its two numbers, its next sessions, and a way into
+     the students tab already filtered to it. The roster itself lives in «طلابي», not here. */
+  function paintGroupOne(host, g) {
+    if (!g) { groupOpen = null; paintGroups(); return; }
+    var list = D.students[g.id] || [], now = new Date();
+    var next = D.sessions.filter(function (s) { return s.group_id === g.id && new Date(s.starts_at) >= now && s.status === 'scheduled'; }).slice(0, 4);
+    var pend = gPending(g.id), abs = gAbsences(g.id);
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(g.name) + '</h2>' +
+      '<p>' + (lvlSpan(g.id) || esc(g.level || '')) + ' · ' + esc(stuCount(list.length)) + '</p></div>' +
+      '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('grp_sched')) + '</h2></div>' +
+      '<div class="th-line"><span>' + esc(t('grp_days')) + '</span><span>' + esc(groupDays(g) || '—') + '</span></div>' +
+      '<div class="th-line"><span>' + esc(t('grp_time')) + '</span><span>' + esc(g.start_time ? h12text(g.start_time) : '—') + '</span></div>' +
+      '<div class="th-line"><span>' + esc(t('grp_count')) + '</span><span>' + esc(stuCount(list.length)) + '</span></div></div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('grp_ind')) + '</h2></div>' +
+      '<div class="th-line"><span>' + esc(t('grp_pend')) + '</span><span>' + esc(pend ? pendCount(pend) : t('grp_clean')) + '</span></div>' +
+      '<div class="th-line"><span>' + esc(t('grp_abs')) + '</span><span>' + esc(absCount(abs)) + '</span></div></div>' +
+      '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('grp_next')) + '</h2></div>' +
+      (next.length ? next.map(function (s) {
+        return '<div class="th-row"><div class="th-row-t"><b>' + esc(dayLabel(s.starts_at)) + ' · ' + esc(hhmm(s.starts_at)) + '</b>' +
+          '<small>' + esc(s.topic || '') + '</small></div>' +
+          '<button class="sx-act" type="button" data-att="' + esc(s.id) + '">' + esc(t('act_sheet')) + '</button></div>';
+      }).join('') : empty(t('grp_none_next'))) + '</div>' +
+      '<button class="sx-btn pri th-gstu" type="button" data-gstu="' + esc(g.id) + '">' + esc(t('grp_gstu')) + '</button>';
   }
 
   /* ---------- screen: my requests ---------- */
