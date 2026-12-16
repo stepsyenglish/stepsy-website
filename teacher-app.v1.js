@@ -533,6 +533,9 @@
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'today' ? '' : '#' + v)); } catch (e) {}
     paint();
     clearNav();
+    /* a new tab always starts at its own top: the previous tab's scroll left the heading half cut */
+    var smTop = root.querySelector('.sx-main');
+    if (smTop) smTop.scrollTop = 0;
     var th = root.querySelector('#thTabH');
     if (th) th.textContent = t({ today: 'nav_today', students: 'nav_students', groups: 'nav_groups', hw: 'nav_hw', reqs: 'nav_reqs', me: 'nav_me' }[v] || 'nav_today');
     /* some screens print the tab name as their own big line; that would repeat the heading */
