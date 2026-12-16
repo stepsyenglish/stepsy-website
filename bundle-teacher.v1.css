@@ -2730,3 +2730,8 @@ html.theme-light .th-flt { background: rgba(17, 24, 39, .03); }
 html.theme-light .th-flt-q { background: rgba(17, 24, 39, .04); }
 html.theme-light .th-fchip.on { color: #fff; }
 html.theme-light .th-fchip.dim.on { background: rgba(47, 79, 216, .12); border-color: rgba(47, 79, 216, .4); color: #23306b; }
+
+/* on a wide screen the group cards share the row instead of stacking down one column */
+@media (min-width: 900px) {
+  .th-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
