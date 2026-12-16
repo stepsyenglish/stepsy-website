@@ -485,6 +485,9 @@
     clearNav();
     var th = root.querySelector('#thTabH');
     if (th) th.textContent = t({ today: 'nav_today', students: 'nav_students', hw: 'nav_hw', me: 'nav_me' }[v] || 'nav_today');
+    /* some screens print the tab name as their own big line; that would repeat the heading */
+    var greet = root.querySelector('.sx-screen.on .sx-greet');
+    if (greet && th) greet.style.display = greet.textContent.trim() === th.textContent.trim() ? 'none' : '';
     var m = root.querySelector('#thMain'); if (m) m.scrollTop = 0;
   }
 
