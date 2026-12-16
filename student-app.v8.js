@@ -220,7 +220,8 @@
     sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>'),
     out: ic('<path d="M15 12H4"/><path d="M8 8l-4 4 4 4"/><path d="M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>'),
     check: ic('<path d="M4 12.5l5 5 11-11"/>'),
-    close: ic('<path d="M6 6l12 12M18 6L6 18"/>')
+    close: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
+    folder: ic('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')
   };
 
   /* ---------- state ---------- */
@@ -243,6 +244,7 @@
     return [
       { v: 'home', k: 'nav_home', i: IC.home },
       { v: 'hw', k: 'nav_hw', i: IC.pen },
+      { v: 'mats', k: 'nav_mats', i: IC.folder },
       { v: 'sched', k: 'nav_sched', i: IC.cal },
       { v: 'prog', k: 'nav_prog', i: IC.chart },
       { v: 'me', k: 'nav_me', i: IC.user }
@@ -267,6 +269,7 @@
         '<section class="sx-screen on" data-view="home" id="sxHome">' +
           '<div id="sxHomeTop"></div><div class="sx-embed" data-embed="home"></div></section>' +
         '<section class="sx-screen" data-view="hw"><div class="sx-embed" data-embed="hw"></div></section>' +
+        '<section class="sx-screen" data-view="mats"><div id="sxMats"></div></section>' +
         '<section class="sx-screen" data-view="sched"><div class="sx-embed" data-embed="sched"></div></section>' +
         '<section class="sx-screen" data-view="prog"><div class="sx-embed" data-embed="prog"></div></section>' +
         '<section class="sx-screen" data-view="me"><div class="sx-embed" data-embed="me"></div>' +
@@ -339,7 +342,7 @@
     return root;
   }
 
-  var VIEWS = ['home', 'hw', 'sched', 'prog', 'me'];
+  var VIEWS = ['home', 'hw', 'mats', 'sched', 'prog', 'me'];
   var curView = 'home';
 
   /* ---------- the portal's side menu ----------
@@ -391,6 +394,7 @@
     });
     var th = root.querySelector('#sxTabH');
     if (th) { var hit = navItems().filter(function (x) { return x.v === v; })[0]; th.textContent = hit ? t(hit.k) : t('nav_home'); }
+    if (v === 'mats') paintMats();
     var content = root.querySelector('.sx-main');
     if (content) content.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -730,6 +734,15 @@
     });
     return h + '</section>';
   }
+  function paintMats() {
+    var host = root && root.querySelector('#sxMats');
+    if (!host) return;
+    if (host.getAttribute('data-done') === '1') return;
+    host.innerHTML = '<div class="sx-fb">' + matsHtml() + '</div>';
+    bindMats(host);
+    host.setAttribute('data-done', '1');
+  }
+
   function bindMats(el) {
     Array.prototype.forEach.call(el.querySelectorAll('[data-matfile]'), function (b) {
       b.addEventListener('click', function () {
@@ -756,8 +769,8 @@ function paintHwList() {
         '<button class="sx-act" type="button" data-hw="' + esc(x.id) + '">' + esc(t(x.status === 'done' ? 'btn_view' : 'btn_open')) + '</button>' +
         '</div>';
     });
-    el.innerHTML = h + '</section>' + matsHtml() + '</div>';
-    bindMats(el);
+    /* the materials used to sit under the homework list; they have their own tab now */
+    el.innerHTML = h + '</section></div>';
   }
 
   function paint() {

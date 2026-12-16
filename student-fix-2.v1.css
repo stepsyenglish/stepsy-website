@@ -22,3 +22,46 @@
      the heading is a direct child of .sx-main, not part of the screen sections. */
   body.sx-ready .sx-main > .sx-tabh { display: none !important; }
 }
+
+/* 3. the tab strip matches the admin and teacher bars: a row of pills that swipes sideways,
+      instead of five columns squeezed under the header */
+@media (max-width: 719px) {
+  body.sx-ready .sx-nav {
+    position: static !important;
+    top: auto !important; bottom: auto !important; left: auto !important; right: auto !important;
+    order: 0 !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 -14px 10px !important;
+    padding: 6px 14px 10px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  body.sx-ready .sx-nav::-webkit-scrollbar { display: none !important; }
+  body.sx-ready .sx-nav button {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    padding: 8px 12px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+  }
+  body.sx-ready .sx-nav button svg { width: 16px !important; height: 16px !important; }
+  body.sx-ready .sx-nav button.on {
+    background: var(--glow-s) !important;
+    border-color: rgba(143, 162, 255, .3) !important;
+  }
+}
