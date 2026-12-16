@@ -2235,7 +2235,8 @@ html.theme-light .sx-skel i { background: rgba(17, 24, 39, .08); }
 .sx-nav::-webkit-scrollbar { height: 4px; }
 .sx-nav::-webkit-scrollbar-thumb { background: rgba(143, 162, 255, .5); border-radius: 999px; }
 .sx-nav::-webkit-scrollbar-track { background: transparent; }
-.sx-nav button { flex: 0 0 auto; white-space: nowrap; }
+.sx-nav { justify-content: flex-start; }
+.sx-nav > button { flex: 0 0 auto !important; white-space: nowrap; }
 /* the group card in "my groups" carries a button, so it stacks instead of squeezing */
 .th-gcard-full { display: block; text-align: start; }
 .th-gcard-full .th-gopen { margin-top: 10px; }

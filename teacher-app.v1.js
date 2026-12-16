@@ -1051,7 +1051,7 @@
       var days = (g.days || []).map(function (d) { return DNW[Number(d)] || d; }).filter(Boolean).join(' · ');
       return '<div class="sx-card th-gcard th-gcard-full"><span class="sx-k">' + esc(g.level || '') + '</span>' +
         '<b>' + esc(g.name) + '</b>' +
-        '<small>' + (lvlSpan(g.id) ? esc(lvlSpan(g.id)) + ' · ' : '') + esc(stuCount(n)) + '</small>' +
+        '<small>' + (lvlSpan(g.id) ? lvlSpan(g.id) + ' · ' : '') + esc(stuCount(n)) + '</small>' +
         '<small>' + esc([g.start_time ? h12text(g.start_time) : '', days].filter(Boolean).join(' · ')) + '</small>' +
         '<button class="sx-btn sec th-gopen" type="button" data-group-open="' + esc(g.id) + '">' + esc(t('group_open')) + '</button></div>';
     }).join('') + '</div>';
