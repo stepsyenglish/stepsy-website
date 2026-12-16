@@ -396,6 +396,7 @@
       .map(function (x) { return '<button type="button" data-go="' + x[0] + '"' + (x[0] === view ? ' class="on"' : '') + '>' + x[2] + '<span>' + esc(t(x[1])) + '</span></button>'; }).join('');
   }
 
+  var clearNav = function () {};
   function buildShell() {
     if (root) return root;
     root = el('<div class="sx">' +
@@ -413,14 +414,17 @@
     document.body.classList.add('th-ready');
     /* wide screens pin the tab row below the header (position:fixed), so it can sit over the
        first lines of the screen; give the scrolling area the room the row takes. */
-    var clearNav = function () {
+    clearNav = function () {
       var nav = root.querySelector('#thNav'), m = root.querySelector('#thMain');
       if (!nav || !m) return;
-      var nb = nav.getBoundingClientRect(), mb = m.getBoundingClientRect(), pad = 0;
-      if (getComputedStyle(nav).position === 'fixed' && nb.top < mb.top && nb.bottom > mb.top) pad = Math.round(nb.bottom - mb.top) + 10;
+      var top = nav.getBoundingClientRect().top, pad = 0;
+      /* a fixed row in the upper half is the pinned tab row; the one at the bottom is the phone bar */
+      if (getComputedStyle(nav).position === 'fixed' && top < (window.innerHeight || 800) / 2) pad = nav.offsetHeight + 16;
       m.style.paddingTop = pad ? pad + 'px' : '';
     };
     clearNav();
+    if (window.requestAnimationFrame) requestAnimationFrame(clearNav);
+    setTimeout(clearNav, 350);
     window.addEventListener('resize', clearNav);
     window.addEventListener('orientationchange', clearNav);
     /* the old login card stays in the DOM behind the app; its h1 made a second page heading */
@@ -478,6 +482,7 @@
     view = v;
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'today' ? '' : '#' + v)); } catch (e) {}
     paint();
+    clearNav();
     var th = root.querySelector('#thTabH');
     if (th) th.textContent = t({ today: 'nav_today', students: 'nav_students', hw: 'nav_hw', me: 'nav_me' }[v] || 'nav_today');
     var m = root.querySelector('#thMain'); if (m) m.scrollTop = 0;
