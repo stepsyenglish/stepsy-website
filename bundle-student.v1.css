@@ -2599,3 +2599,28 @@ html.theme-light .sx-back{background:rgba(255,255,255,.85);border-color:rgba(47,
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- the student portal's side menu ----------
+   The site home sits in its own section above the tabs and reads as leaving the portal; the
+   portal's five tabs follow with the current one lit; sign-out sits on its own below a rule. */
+#mnDrawer .mn-links { display: flex !important; flex-direction: column !important; gap: 6px !important; padding: 10px 14px 26px !important; margin: 0 !important; list-style: none; }
+#mnDrawer .mn-links .th-mn-sec { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; }
+#mnDrawer .mn-links .th-mn-cap { padding: 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: rgba(233, 236, 245, .5); }
+#mnDrawer .mn-links .th-mn-a {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .09);
+  background: rgba(255, 255, 255, .03); color: #e9ecf5; font: inherit; font-size: 15px; font-weight: 700;
+  text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#mnDrawer .mn-links .th-mn-a svg { width: 18px; height: 18px; flex: 0 0 auto; }
+#mnDrawer .mn-links .th-mn-a.on { background: linear-gradient(135deg, #2f4fd8, #6b46f0); border-color: transparent; color: #fff; }
+#mnDrawer .mn-links .th-mn-sep { height: 1px; background: rgba(255, 255, 255, .16); margin: 8px 8px; }
+#mnDrawer .mn-links .th-mn-out { color: #ffb4ae; border-color: rgba(226, 86, 74, .35); }
+#mnDrawer .mn-links .th-mn-site { background: transparent; border-style: dashed; border-color: rgba(255, 255, 255, .22); color: #c9d2ea; }
+#mnDrawer .mn-links .th-mn-site .th-mn-exit { width: 16px; height: 16px; margin-inline-start: auto; opacity: .8; }
+html.theme-light #mnDrawer .mn-links .th-mn-a { color: #0b1020; border-color: rgba(17, 24, 39, .1); background: rgba(17, 24, 39, .03); }
+html.theme-light #mnDrawer .mn-links .th-mn-a.on { background: linear-gradient(135deg, #2f4fd8, #6b46f0); border-color: transparent; color: #fff; }
+html.theme-light #mnDrawer .mn-links .th-mn-sep { background: rgba(17, 24, 39, .14); }
+html.theme-light #mnDrawer .mn-links .th-mn-cap { color: rgba(17, 24, 39, .45); }
+html.theme-light #mnDrawer .mn-links .th-mn-out { color: #b3271c; }
+html.theme-light #mnDrawer .mn-links .th-mn-site { border-color: rgba(17, 24, 39, .22); color: #2b3552; }

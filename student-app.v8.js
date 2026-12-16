@@ -66,6 +66,7 @@
       st_late: 'متأخر', st_today: 'النهاردة', st_soon: 'قادم', st_done: 'اتسلّم',
       notif_h: 'التنبيهات', notif_none: 'مفيش تنبيهات', notif_mark: 'علّم الكل مقروء', close: 'إغلاق',
       out: 'خروج', acct_open: 'بيانات الحساب',
+      mn_outside: 'خارج البوابة', mn_logout: 'تسجيل الخروج',
       due: 'الموعد: {d}',
       lang_btn: 'EN', theme_t: 'الوضع الفاتح/الغامق',
       hwd_due: 'آخر ميعاد', hwd_open_att: 'افتح المرفق', hwd_grade: 'الدرجة', hwd_feedback: 'تعليق المدرس',
@@ -111,6 +112,7 @@
       st_late: 'Late', st_today: 'Today', st_soon: 'Upcoming', st_done: 'Submitted',
       notif_h: 'Notifications', notif_none: 'No notifications', notif_mark: 'Mark all as read', close: 'Close',
       out: 'Log out', acct_open: 'Account details',
+      mn_outside: 'Leaves the portal', mn_logout: 'Log out',
       due: 'Due: {d}',
       lang_btn: 'عربي', theme_t: 'Light / dark',
       hwd_due: 'Deadline', hwd_open_att: 'Open the attachment', hwd_grade: 'Grade', hwd_feedback: 'Teacher comment',
@@ -311,10 +313,52 @@
       if (lo) lo.click();
       else if (sb) sb.auth.signOut().then(function () { location.reload(); });
     });
+    /* the portal's own drawer is painted after the shell, and again once the account lands,
+       because the public menu builder rewrites the same list when it first sees the user */
+    paintDrawer();
+    setTimeout(paintDrawer, 700);
+    setTimeout(paintDrawer, 1600);
     return root;
   }
 
   var VIEWS = ['home', 'hw', 'sched', 'prog', 'me'];
+
+  /* ---------- the portal's side menu ----------
+     The public drawer lists the marketing site; inside the portal it lists this portal: the site
+     home in its own section above the tabs, the five tabs with the current one lit, then sign-out
+     on its own below a rule. */
+  var MNC = {
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    exit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 8l-4 4 4 4M6 12h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12H4M8 8l-4 4 4 4M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  function paintDrawer() {
+    var nav = document.querySelector('#mnDrawer .mn-links');
+    if (!nav) return;
+    nav.innerHTML =
+      '<div class="th-mn-sec"><span class="th-mn-cap">' + esc(t('mn_outside')) + '</span>' +
+      '<a class="th-mn-a th-mn-site" href="/">' + MNC.home + '<span>' + esc(t('nav_home')) + '</span><span class="th-mn-exit">' + MNC.exit + '</span></a></div>' +
+      '<div class="th-mn-sec">' + navItems().map(function (x) {
+        return '<button class="th-mn-a' + (x.v === view ? ' on' : '') + '" type="button" data-mngo="' + x.v + '">' + x.i + '<span>' + esc(t(x.k)) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="th-mn-sep" aria-hidden="true"></div>' +
+      '<div class="th-mn-sec"><button class="th-mn-a th-mn-out" type="button" id="sxMnOut">' + MNC.out + '<span>' + esc(t('mn_logout')) + '</span></button></div>';
+    nav.querySelectorAll('[data-mngo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-mngo');
+        var c = document.getElementById('mnClose');
+        go(v);
+        if (c) c.click(); else document.body.classList.remove('mn-open');
+      });
+    });
+    var out = nav.querySelector('#sxMnOut');
+    if (out) out.addEventListener('click', function () {
+      var lo = document.getElementById('liveOut');
+      var c = document.getElementById('mnClose');
+      if (c) c.click();
+      if (lo) lo.click(); else if (sb) sb.auth.signOut().then(function () { location.reload(); });
+    });
+  }
 
   function go(v) {
     if (VIEWS.indexOf(v) < 0) v = 'home';
@@ -331,6 +375,7 @@
     if (content) content.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'auto' });
     distribute();
+    paintDrawer();
   }
 
   /* ---------- move the existing portal blocks into their screen ---------- */
