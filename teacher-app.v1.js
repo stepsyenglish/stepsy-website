@@ -411,6 +411,18 @@
     var main = document.querySelector('.pt-main');
     (main || document.body).appendChild(root);
     document.body.classList.add('th-ready');
+    /* wide screens pin the tab row below the header (position:fixed), so it can sit over the
+       first lines of the screen; give the scrolling area the room the row takes. */
+    var clearNav = function () {
+      var nav = root.querySelector('#thNav'), m = root.querySelector('#thMain');
+      if (!nav || !m) return;
+      var nb = nav.getBoundingClientRect(), mb = m.getBoundingClientRect(), pad = 0;
+      if (getComputedStyle(nav).position === 'fixed' && nb.top < mb.top && nb.bottom > mb.top) pad = Math.round(nb.bottom - mb.top) + 10;
+      m.style.paddingTop = pad ? pad + 'px' : '';
+    };
+    clearNav();
+    window.addEventListener('resize', clearNav);
+    window.addEventListener('orientationchange', clearNav);
     /* the old login card stays in the DOM behind the app; its h1 made a second page heading */
     try {
       var lh = document.querySelector('.pt-main h1.pt-h');
