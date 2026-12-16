@@ -871,6 +871,11 @@
     var raw = parts.reduce(function(s, x){ return s + x.l * x.w; }, 0) / wsum;
     var lowest = Math.min.apply(null, parts.map(function(x){ return x.l; }));
     var finalBand = clamp(Math.round(raw));
+    /* floor for real evidence: eight right answers anywhere in the test means the floor is not
+       the answer, whatever order they came in (14 wrong then 8 right used to land on 1). It is
+       a max, so it can only lift a result, never lower one. */
+    var rightTotal = okCount(S.gvAns) + okCount(S.rAns) + okCount(S.lAns);
+    if (rightTotal >= 8) finalBand = clamp(Math.max(finalBand, 2));
     var unsureN = (S.gvAns || []).filter(function(a){ return a.unsure; }).length
                 + (S.rAns || []).filter(function(a){ return a.unsure; }).length
                 + (S.lAns || []).filter(function(a){ return a.unsure; }).length;
