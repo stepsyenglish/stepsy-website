@@ -3442,6 +3442,7 @@ if (!window.STEPSY_LAT) {
     var cfgCard = '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('الحصص', 'Sessions')) + '</b></div>' +
       '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('القيم دي بتتقرأ في البوابة نفسها: المجموعة الجديدة بتاخد المدة الافتراضية، والأزرار السريعة بتظهر في نموذج المجموعة، وزرار «انضم للحصة» بيفتح قبل الحصة بالمدة المكتوبة هنا.', 'The portal reads these values itself: a new group starts with the default length, the quick buttons appear in the group form, and the join button opens this many minutes before a session.')) + '</p>' +
+      '<p class="ad-hint" style="margin:0 0 12px"><b>' + esc(ht('الحفظ بيسري على طول من غير نشر', 'Saving takes effect without a deploy')) + '</b> — ' + esc(ht('الصفحات بتقرأ القيمة عند فتحها، فأول ما حد يفتح البوابة بعد الحفظ بيشوف الرقم الجديد.', 'Pages read the value when they open, so the next person to open the portal sees the new number.')) + '</p>' +
       '<div class="ad-grid2">' +
         field(ht('مدة الحصة الافتراضية', 'Default session length'),
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgDur" type="number" min="15" max="240" step="5" dir="ltr" style="width:6rem" value="' + gd.duration + '"><span class="ad-m">' + esc(ht('دقيقة', 'min')) + '</span></div>',
@@ -3456,7 +3457,7 @@ if (!window.STEPSY_LAT) {
       '<button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button>' +
       '</div>';
     return {
-      h: t('nav_settings'), sub: t('settings_sub'), acts: '',
+      h: t('nav_settings'), sub: ht('الحصص والفريق والصلاحيات', 'Sessions, team and permissions'), acts: '',
       html: cfgCard + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
         '<button class="ad-btn" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>'
     };
