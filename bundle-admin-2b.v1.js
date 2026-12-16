@@ -1648,6 +1648,24 @@ if (!window.STEPSY_LAT) {
   /* one course of 12 levels (1-9 basic, 10-12 Advanced Conversation): the number shown is the
      real level out of 12, never an inside-the-track number and never "of 9" */
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  /* counted nouns, the way Arabic counts them: 0 «مفيش …», 1 «… واحد», 2 «…ين», 3-10 «n …» plural,
+     11 and up back to the singular. English keeps its own 1/n form. */
+  var CNT = {
+    students: { none: 'مفيش طلبة', one: 'طالب واحد', two: 'طالبين', few: 'طلاب', many: 'طالب', en1: '1 student', enN: 'students', enNone: 'No students' },
+    teachers: { none: 'مفيش مدرسين', one: 'مدرس واحد', two: 'مدرسين', few: 'مدرسين', many: 'مدرس', en1: '1 teacher', enN: 'teachers', enNone: 'No teachers' },
+    groups: { none: 'مفيش مجموعات', one: 'مجموعة واحدة', two: 'مجموعتين', few: 'مجموعات', many: 'مجموعة', en1: '1 group', enN: 'groups', enNone: 'No groups' },
+    sessions: { none: 'مفيش حصص', one: 'حصة واحدة', two: 'حصتين', few: 'حصص', many: 'حصة', en1: '1 session', enN: 'sessions', enNone: 'No sessions' }
+  };
+  function cnt(n, kind) {
+    var k = Number(n) || 0;
+    var c = CNT[kind] || CNT.students;
+    if (lang() === 'en') return k === 0 ? c.enNone : (k === 1 ? c.en1 : k + ' ' + c.enN);
+    if (k === 0) return c.none;
+    if (k === 1) return c.one;
+    if (k === 2) return c.two;
+    var w = (k >= 3 && k <= 10) ? c.few : c.many;
+    return arNum(k) + ' ' + w;
+  }
   function lvlOf12(no) { var k = Number(no) || 0; return ht('المستوى ' + arNum(k) + ' من ١٢', 'Level ' + k + ' of 12'); }
   function levelText(no) { no = Number(no) || 0; if (!no) return '-'; var c = courseOf(no); return courseName(c) + ' · ' + lvlOf12(no); }
   function levelOpts(from, to, sel) { var h = ''; for (var i = from; i <= to; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + (lang() === 'en' ? 'Level ' + i + ' of 12' : 'المستوى ' + arNum(i) + ' من ١٢') + '</option>'; return h; }
@@ -1732,7 +1750,7 @@ if (!window.STEPSY_LAT) {
       : empty(ST.f.q || ST.f.group || ST.f.level || ST.f.pay ? t('empty_students') : t('no_students'), ST.f.q || ST.f.group || ST.f.level || ST.f.pay ? t('empty_students_sub') : t('no_students_sub'), 'users');
 
     return {
-      h: t('nav_students'), sub: t('students_sub', { n: n0(ST.students.filter(function (s) { return s.active !== false; }).length) }),
+      h: t('nav_students'), sub: cnt(ST.students.filter(function (s) { return s.active !== false; }).length, 'students') + ht(' على البوابة', ' enrolled'),
       acts: (readOnly() ? '' : '<button class="ad-btn" type="button" data-do="add-student">' + ic('plus') + esc(t('add_student')) + '</button>' +
         '<button class="ad-btn sec" type="button" data-do="students-csv">' + esc(t('export_csv')) + '</button>'),
       html: '<div class="ad-card">' + bulkBar + filters + bodyHtml + '</div>'
@@ -1930,7 +1948,7 @@ if (!window.STEPSY_LAT) {
     }).join('');
 
     return {
-      h: t('nav_teachers'), sub: t('teachers_sub', { n: n0(list.length) }),
+      h: t('nav_teachers'), sub: cnt(list.length, 'teachers') + ht(' على البوابة', ' on the portal'),
       acts: '<button class="ad-btn" type="button" data-do="add-teacher">' + ic('plus') + esc(t('add_teacher')) + '</button>',
       html: '<div class="ad-card">' + (list.length
         ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('th_teacher')) + '</th><th>' + esc(t('th_rate')) + '</th><th>' + esc(t('th_sessions')) + '</th><th>' + esc(t('th_rating')) + '</th><th>' + esc(t('status')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div>' +
@@ -2035,7 +2053,7 @@ if (!window.STEPSY_LAT) {
       var n = ST.students.filter(function (s) { return s.group_id === g.id && s.active !== false; }).length;
       return '<button class="ad-gcard" type="button" data-do="group-open" data-id="' + esc(g.id) + '">' +
         '<div class="ad-flex"><b>' + esc(g.name) + '</b><span class="ad-spacer"></span>' + kindTag(g) + tag(g.level || '—', 'info') + '</div>' +
-        '<span class="ad-m">' + (teacherName(g.teacher_id) ? esc(teacherName(g.teacher_id)) + ' · ' : '') + esc(n === 0 ? ht('مفيش طلاب', 'No students yet') : (n === 1 ? ht('طالب واحد', '1 student') : t('g_students', { n: n }))) + '</span>' +
+        '<span class="ad-m">' + (teacherName(g.teacher_id) ? esc(teacherName(g.teacher_id)) + ' · ' : '') + esc(cnt(n, 'students')) + '</span>' +
         '<span class="ad-m">' + esc(groupWhen(g) || schedText(g.schedule) || '—') + '</span>' +
         (g.join_url ? '<span class="ad-tag ok" style="align-self:flex-start">' + esc(t('g_link')) + '</span>' : '') +
         '</button>';
@@ -2053,7 +2071,7 @@ if (!window.STEPSY_LAT) {
       ? (deadGroups.length ? '<div class="ad-gcards">' + deadCards + '</div><p class="ad-hint" style="margin-top:10px">' + esc(t('g_restore_note')) + '</p>' : empty(t('g_none_deleted'), '', 'grid'))
       : (liveGroups.length ? '<div class="ad-gcards">' + cards + '</div>' : empty(t('no_groups'), t('no_groups_sub'), 'grid'));
     return {
-      h: t('nav_groups'), sub: t('groups_sub', { n: n0(liveGroups.length) }),
+      h: t('nav_groups'), sub: cnt(liveGroups.length, 'groups') + ht(' على البوابة', ' on the portal'),
       acts: '<button class="ad-btn" type="button" data-do="add-group">' + ic('plus') + esc(t('add_group')) + '</button>',
       html: '<div class="ad-card">' + kindRow + tabs + body + '</div>'
     };
@@ -3904,7 +3922,7 @@ if (!window.STEPSY_LAT) {
           if (MOCK) { toast(t('gen_mock')); return; }
           sb.rpc('admin_generate_sessions', { p_group_id: id, p_from: from }).then(function (r) {
             if (r && r.error) { toast(r.error.message || t('error'), true); return; }
-            toast(t('gen_done', { n: r.data == null ? 0 : r.data }));
+            toast(ht('اتولدت ', 'Generated ') + cnt(r.data == null ? 0 : r.data, 'sessions'));
           }, function (e) { console.error(e); toast(t('error'), true); });
         });
         break;
@@ -4713,7 +4731,7 @@ if (!window.STEPSY_LAT) {
     if (!g) return;
     var n = ST.students.filter(function (s) { return s.group_id === id && s.active !== false; }).length;
     openModal(t('g_delete'), '',
-      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_delete_warn', { n: n })) + '</p>' +
+      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_delete_warn', { n: n }).replace('{n} طالب', cnt(n, 'students')).replace('{n} students', cnt(n, 'students'))) + '</p>' +
       field(t('g_reason'), '<input id="gdReason" maxlength="200">'),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn danger" type="button" data-do="group-del-go" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>');
