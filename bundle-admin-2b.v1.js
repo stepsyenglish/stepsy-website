@@ -179,7 +179,7 @@ if (!window.STEPSY_LAT) {
       g_extra_date: 'تاريخ الحصة', g_extra_time: 'وقتها',
       gen_level: 'ولّد حصص المستوى (٨ حصص)', gen_level_q: 'هنولّد لحد ٨ حصص للمستوى ده، من أول حصة جاية. لو المستوى خلص ٨ حصص مش هيتولّد حاجة.', gen_mock: 'المعاينة مش بتولّد حصص حقيقية',
       g_live_tab: 'المجموعات ({n})', g_deleted_tab: 'المحذوفة ({n})', g_delete: 'حذف المجموعة',
-      g_delete_warn: 'المجموعة فيها {n} طالب. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
+      g_delete_warn: 'المجموعة فيها {c}. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
       g_reason: 'سبب الحذف', g_reason_short: 'اكتب سبب (٣ حروف على الأقل)', g_deleted_ok: 'المجموعة اتنقلت للمحذوفة',
       g_restore: 'رجّع', g_purge: 'حذف نهائي', g_deleted_by: 'اتشالت بواسطة {who} · {when}',
       g_restored: 'المجموعة رجعت', g_purge_q: 'حذف نهائي؟ مش هيرجع تاني.', g_none_deleted: 'مفيش مجموعات محذوفة',
@@ -325,7 +325,7 @@ if (!window.STEPSY_LAT) {
       g_extra_date: 'Session date', g_extra_time: 'Time',
       gen_level: 'Generate this level (8 sessions)', gen_level_q: 'This creates up to 8 sessions for this level, starting from the next scheduled session. A level that already has its 8 gets nothing.', gen_mock: 'Preview does not create real sessions',
       g_live_tab: 'Groups ({n})', g_deleted_tab: 'Deleted ({n})', g_delete: 'Delete group',
-      g_delete_warn: 'This group has {n} student(s). Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
+      g_delete_warn: 'This group has {c}. Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
       g_reason: 'Reason for deleting', g_reason_short: 'Write a reason (at least 3 characters)', g_deleted_ok: 'Group moved to Deleted',
       g_restore: 'Restore', g_purge: 'Delete for good', g_deleted_by: 'Deleted by {who} · {when}',
       g_restored: 'Group restored', g_purge_q: 'Delete for good? This cannot be undone.', g_none_deleted: 'No deleted groups',
@@ -1505,12 +1505,12 @@ if (!window.STEPSY_LAT) {
     var first = String((ST.me && dn(ST.me)) || '').split(' ')[0];
 
     var attn = [];
-    if (newSignups.length && ok('requests')) attn.push({ i: 'inbox', b: t('attn_signups', { n: newSignups.length }), s: t('attn_signups_sub'), a: t('go_requests'), do: 'go', id: 'requests' });
-    if (receipts.length && ok('money')) attn.push({ i: 'wallet', b: t('attn_receipts', { n: receipts.length }), s: t('attn_receipts_sub'), a: t('go_money'), do: 'go', id: 'money' });
-    if (late.length && ok('students') && !readOnly()) attn.push({ i: 'cash', b: t(late.length === 1 ? 'attn_late' : 'attn_late_many', { n: late.length }), s: t('attn_late_sub'), a: t('go_students'), do: 'go', id: 'students' });
-    if (openReqs.length && ok('requests')) attn.push({ i: 'bell', b: t('attn_reqs', { n: openReqs.length }), s: t('attn_reqs_sub'), a: t('go_requests'), do: 'go', id: 'requests' });
+    if (newSignups.length && ok('requests')) attn.push({ i: 'inbox', b: attnPhrase('signups', newSignups.length), s: t('attn_signups_sub'), a: t('go_requests'), do: 'go', id: 'requests' });
+    if (receipts.length && ok('money')) attn.push({ i: 'wallet', b: attnPhrase('receipts', receipts.length), s: t('attn_receipts_sub'), a: t('go_money'), do: 'go', id: 'money' });
+    if (late.length && ok('students') && !readOnly()) attn.push({ i: 'cash', b: attnPhrase('late', late.length), s: t('attn_late_sub'), a: t('go_students'), do: 'go', id: 'students' });
+    if (openReqs.length && ok('requests')) attn.push({ i: 'bell', b: attnPhrase('reqs', openReqs.length), s: t('attn_reqs_sub'), a: t('go_requests'), do: 'go', id: 'requests' });
     var toRate = teachersToRate();
-    if (toRate.length && ok('teachers')) attn.push({ i: 'star', b: t('attn_rate', { n: toRate.length }), s: t('attn_rate_sub'), a: t('go_rate'), do: 'go', id: 'teachers' });
+    if (toRate.length && ok('teachers')) attn.push({ i: 'star', b: attnPhrase('rate', toRate.length), s: t('attn_rate_sub'), a: t('go_rate'), do: 'go', id: 'teachers' });
 
     var r1 = !!ST.loaded, r2 = !!ST.dataReady;
     function num(ready, v) { return ready ? n0(v) : '—'; }
@@ -1665,6 +1665,53 @@ if (!window.STEPSY_LAT) {
     if (k === 2) return c.two;
     var w = (k >= 3 && k <= 10) ? c.few : c.many;
     return arNum(k) + ' ' + w;
+  }
+  /* the home alerts count a noun that also carries an adjective, so both follow the rule:
+     0 مفيش / 1 واحد / 2 dual / 3-10 plural / 11+ singular. Kind picks the noun and its word. */
+  /* "٢ من ٤ طلاب ليهم رسوم مسجلة"; with no students at all there is nothing to count */
+  function gFeeLine(priced, total) {
+    var k = Number(total) || 0, p = Number(priced) || 0;
+    if (lang() === 'en') return k === 0 ? 'No students in this group yet' : p + ' of ' + k + (k === 1 ? ' student has a fee on record' : ' students have a fee on record');
+    if (k === 0) return 'مفيش طلاب في المجموعة دي لسه';
+    return arNum(p) + ' من ' + cnt(k, 'students') + ' ليهم رسوم مسجلة';
+  }
+  function attnPhrase(kind, n) {
+    var k = Number(n) || 0, A = lang() === 'ar';
+    if (!k) {
+      var z = { signups: ['مفيش طلبات تسجيل جديدة', 'no new signups'], receipts: ['مفيش إيصالات مستنية تأكيد', 'no receipts awaiting confirmation'],
+        late: ['مفيش طلاب متأخرين في الدفع', 'no students overdue'], reqs: ['مفيش طلبات من الطلبة', 'no open student requests'],
+        rate: ['مفيش مدرسين محتاجين تقييم', 'no teachers to rate'] }[kind] || ['مفيش', 'none'];
+      return A ? z[0] : z[1];
+    }
+    if (kind === 'signups') {
+      if (!A) return k + (k === 1 ? ' new signup' : ' new signups');
+      if (k === 1) return 'طلب تسجيل جديد واحد';
+      if (k === 2) return 'طلبين تسجيل جداد';
+      return arNum(k) + (k <= 10 ? ' طلبات تسجيل جديدة' : ' طلب تسجيل جديد');
+    }
+    if (kind === 'receipts') {
+      if (!A) return k + (k === 1 ? ' receipt awaiting confirmation' : ' receipts awaiting confirmation');
+      if (k === 1) return 'إيصال واحد مستني تأكيد';
+      if (k === 2) return 'إيصالين مستنيين تأكيد';
+      return arNum(k) + (k <= 10 ? ' إيصالات مستنية تأكيد' : ' إيصال مستني تأكيد');
+    }
+    if (kind === 'late') {
+      if (!A) return k + (k === 1 ? ' student overdue on payment' : ' students overdue on payment');
+      if (k === 1) return 'طالب واحد متأخر في الدفع';
+      if (k === 2) return 'طالبين متأخرين في الدفع';
+      return arNum(k) + (k <= 10 ? ' طلاب متأخرين في الدفع' : ' طالب متأخر في الدفع');
+    }
+    if (kind === 'reqs') {
+      if (!A) return k + (k === 1 ? ' open student request' : ' open student requests');
+      if (k === 1) return 'طلب واحد من الطلبة مفتوح';
+      if (k === 2) return 'طلبين من الطلبة مفتوحين';
+      return arNum(k) + (k <= 10 ? ' طلبات من الطلبة مفتوحة' : ' طلب من الطلبة مفتوح');
+    }
+    /* rate */
+    if (!A) return k + (k === 1 ? ' teacher to rate' : ' teachers to rate');
+    if (k === 1) return 'مدرس واحد محتاج تقييم';
+    if (k === 2) return 'مدرسين محتاجين تقييم';
+    return arNum(k) + (k <= 10 ? ' مدرسين محتاجين تقييم' : ' مدرس محتاج تقييم');
   }
   function lvlOf12(no) { var k = Number(no) || 0; return ht('المستوى ' + arNum(k) + ' من ١٢', 'Level ' + k + ' of 12'); }
   function levelText(no) { no = Number(no) || 0; if (!no) return '-'; var c = courseOf(no); return courseName(c) + ' · ' + lvlOf12(no); }
@@ -2276,7 +2323,7 @@ if (!window.STEPSY_LAT) {
         var d = r.data || {};
         el.innerHTML = '<div class="ad-flex" style="align-items:baseline;gap:10px;flex-wrap:wrap">' +
           '<b class="ad-ltr" style="font-size:1.15em">' + esc(money(d.total || 0)) + '</b>' +
-          '<span class="ad-m">' + esc(ht((d.priced || 0) + ' من ' + (d.students || 0) + ' طالب ليهم رسوم مسجلة', (d.priced || 0) + ' of ' + (d.students || 0) + ' students have a fee')) + '</span></div>';
+          '<span class="ad-m">' + esc(gFeeLine(d.priced || 0, d.students || 0)) + '</span></div>';
       }, function () {
         var el = document.getElementById('gMoney'); if (el) el.innerHTML = '<span class="ad-m">' + esc(ht('تعذر قراءة الإجمالي', 'The total could not be read')) + '</span>';
       });
@@ -4731,7 +4778,7 @@ if (!window.STEPSY_LAT) {
     if (!g) return;
     var n = ST.students.filter(function (s) { return s.group_id === id && s.active !== false; }).length;
     openModal(t('g_delete'), '',
-      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_delete_warn', { n: n }).replace('{n} طالب', cnt(n, 'students')).replace('{n} students', cnt(n, 'students'))) + '</p>' +
+      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_delete_warn', { c: cnt(n, 'students') })) + '</p>' +
       field(t('g_reason'), '<input id="gdReason" maxlength="200">'),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn danger" type="button" data-do="group-del-go" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>');
