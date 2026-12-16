@@ -340,6 +340,13 @@
     if (k === 2) return 'حصتين اتسجلوا الشهر ده';
     return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'حصص اتسجلت الشهر ده' : 'حصة اتسجلت الشهر ده');
   }
+  /* one number, never two: the student row used to print level and level_no side by side,
+     which read «المستوى 1 1» for a level-1 student and looked like a broken 11 */
+  function stuLevel(s) {
+    var no = Number((s && (s.level_no || s.level)) || 0);
+    if (!no) return '';
+    return lang() === 'en' ? 'Level ' + no + ' of 12' : 'المستوى ' + arN(no) + ' من ١٢';
+  }
   function lvlSpan(id) {
     var k = lvlNo(id);
     if (!k) return '';
@@ -599,7 +606,7 @@
           var sc = D.scores[s.id];
           var pct = Math.max(0, Math.min(100, Number(s.progress) || 0));
           return '<div class="th-row"><div class="th-row-t"><b>' + esc(nameOf(s.id)) + '</b>' +
-            '<small>' + esc(t('level')) + ' ' + esc((s.level || '') + (s.level_no ? ' ' + s.level_no : '')) + (sc && sc.score != null ? ' · ' + esc(t('score')) + ' ' + num(sc.score) + '/100' : '') + '</small>' +
+            '<small>' + esc(stuLevel(s)) + (sc && sc.score != null ? ' · ' + esc(t('score')) + ' ' + num(sc.score) + '/100' : '') + '</small>' +
             '<span class="sx-bar"><i style="width:' + pct + '%"></i></span></div>' +
             '<span class="th-hours">' + pct + '%</span></div>';
         }).join('') + '</div>' : empty(t('none_today')));
