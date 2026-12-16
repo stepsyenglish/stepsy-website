@@ -136,7 +136,7 @@ if (!window.STEPSY_LAT) {
       attn_h: 'محتاج انتباهك', attn_none: 'مفيش حاجة محتاجة انتباهك دلوقتي. تمام.',
       activity_h: 'آخر النشاط', quick_h: 'إجراءات سريعة',
       st_students: 'طلاب نشطين', st_groups: 'مجموعات شغالة', st_requests: 'طلبات جديدة', st_due: 'مستحق الشهر',
-      st_students_note: 'من {n} مسجل', st_groups_note: 'على 12 مستوى', st_requests_note: 'مستنية ردك', st_due_note: 'لسه متحصّلش', all_months: 'كل الشهور',
+      st_students_note: 'من {c}', st_groups_note: 'على 12 مستوى', st_requests_note: 'مستنية ردك', st_due_note: 'لسه متحصّلش', all_months: 'كل الشهور',
       attn_signups: '{n} طلب تسجيل جديد', attn_signups_sub: 'محتاجين مراجعة وتحويل لحساب',
       attn_receipts: '{n} إيصال مستني تأكيد', attn_receipts_sub: 'الطلبة رفعوا إيصالات الدفع',
       attn_late: 'طالب واحد متأخر في الدفع', attn_late_many: '{n} طالب متأخر في الدفع', attn_late_sub: 'عليهم مستحقات الشهر ده',
@@ -179,7 +179,7 @@ if (!window.STEPSY_LAT) {
       g_extra_date: 'تاريخ الحصة', g_extra_time: 'وقتها',
       gen_level: 'ولّد حصص المستوى (٨ حصص)', gen_level_q: 'هنولّد لحد ٨ حصص للمستوى ده، من أول حصة جاية. لو المستوى خلص ٨ حصص مش هيتولّد حاجة.', gen_mock: 'المعاينة مش بتولّد حصص حقيقية',
       g_live_tab: 'المجموعات ({n})', g_deleted_tab: 'المحذوفة ({n})', g_delete: 'حذف المجموعة',
-      g_delete_warn: 'المجموعة فيها {c}. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
+      g_delete_warn: '{c}. لو حذفتها، الطلاب هيتشالوا منها ويفضلوا في سجل الطلاب من غير مجموعة. تقدر ترجّع المجموعة بعدين، بس الطلاب مش هيرجعوا لوحدهم.',
       g_reason: 'سبب الحذف', g_reason_short: 'اكتب سبب (٣ حروف على الأقل)', g_deleted_ok: 'المجموعة اتنقلت للمحذوفة',
       g_restore: 'رجّع', g_purge: 'حذف نهائي', g_deleted_by: 'اتشالت بواسطة {who} · {when}',
       g_restored: 'المجموعة رجعت', g_purge_q: 'حذف نهائي؟ مش هيرجع تاني.', g_none_deleted: 'مفيش مجموعات محذوفة',
@@ -286,7 +286,7 @@ if (!window.STEPSY_LAT) {
       attn_h: 'Needs your attention', attn_none: 'Nothing needs you right now. All clear.',
       activity_h: 'Recent activity', quick_h: 'Quick actions',
       st_students: 'Active students', st_groups: 'Running groups', st_requests: 'New requests', st_due: 'Due this month',
-      st_students_note: 'of {n} enrolled', st_groups_note: 'across 12 levels', st_requests_note: 'waiting on you', st_due_note: 'not collected yet', all_months: 'All months',
+      st_students_note: 'of {c} enrolled', st_groups_note: 'across 12 levels', st_requests_note: 'waiting on you', st_due_note: 'not collected yet', all_months: 'All months',
       attn_signups: '{n} new sign-up requests', attn_signups_sub: 'Review them and turn them into accounts',
       attn_receipts: '{n} receipts to confirm', attn_receipts_sub: 'Students uploaded payment receipts',
       attn_late: '{n} student overdue on payment', attn_late_many: '{n} students overdue on payment', attn_late_sub: 'They owe for this month',
@@ -325,7 +325,7 @@ if (!window.STEPSY_LAT) {
       g_extra_date: 'Session date', g_extra_time: 'Time',
       gen_level: 'Generate this level (8 sessions)', gen_level_q: 'This creates up to 8 sessions for this level, starting from the next scheduled session. A level that already has its 8 gets nothing.', gen_mock: 'Preview does not create real sessions',
       g_live_tab: 'Groups ({n})', g_deleted_tab: 'Deleted ({n})', g_delete: 'Delete group',
-      g_delete_warn: 'This group has {c}. Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
+      g_delete_warn: '{c}. Deleting it removes them from the group; they stay in the students register with no group. You can restore the group later, but the students will not be put back automatically.',
       g_reason: 'Reason for deleting', g_reason_short: 'Write a reason (at least 3 characters)', g_deleted_ok: 'Group moved to Deleted',
       g_restore: 'Restore', g_purge: 'Delete for good', g_deleted_by: 'Deleted by {who} · {when}',
       g_restored: 'Group restored', g_purge_q: 'Delete for good? This cannot be undone.', g_none_deleted: 'No deleted groups',
@@ -1515,7 +1515,7 @@ if (!window.STEPSY_LAT) {
     var r1 = !!ST.loaded, r2 = !!ST.dataReady;
     function num(ready, v) { return ready ? n0(v) : '—'; }
     var statDefs = [];
-    if (ok('students')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="students"><span class="ad-k">' + ic('users') + esc(t('st_students')) + '</span><span class="ad-v ad-num">' + num(r1, active.length) + '</span><span class="ad-note">' + (r1 ? esc(t('st_students_note', { n: n0(active.length) })) : '') + '</span></button>');
+    if (ok('students')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="students"><span class="ad-k">' + ic('users') + esc(t('st_students')) + '</span><span class="ad-v ad-num">' + num(r1, active.length) + '</span><span class="ad-note">' + (r1 ? esc(gEnrolledNote(active.length)) : '') + '</span></button>');
     if (ok('groups')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="groups"><span class="ad-k">' + ic('grid') + esc(t('st_groups')) + '</span><span class="ad-v ad-num">' + num(r1, ST.groups.length) + '</span><span class="ad-note">' + (r1 ? esc(t('st_groups_note')) : '') + '</span></button>');
     if (ok('requests')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="requests"><span class="ad-k">' + ic('inbox') + esc(t('st_requests')) + '</span><span class="ad-v ad-num">' + num(r2, newSignups.length + openReqs.length) + '</span><span class="ad-note">' + (r2 ? esc(t('st_requests_note')) : '') + '</span>' + ((r2 && (newSignups.length + openReqs.length)) ? '<i class="ad-pin">' + (newSignups.length + openReqs.length) + '</i>' : '') + '</button>');
     if (ok('money')) statDefs.push('<button class="ad-stat" type="button" data-do="go" data-id="money"><span class="ad-k">' + ic('cash') + esc(t('st_due')) + '</span><span class="ad-v ad-num">' + (r2 ? n0(dueSum) + '<small>' + esc(lang() === 'ar' ? 'ج.م' : 'EGP') + '</small>' : '—') + '</span><span class="ad-note">' + (r2 ? esc(t('st_due_note')) : '') + '</span></button>');
@@ -1654,7 +1654,8 @@ if (!window.STEPSY_LAT) {
     students: { none: 'مفيش طلبة', one: 'طالب واحد', two: 'طالبين', few: 'طلاب', many: 'طالب', en1: '1 student', enN: 'students', enNone: 'No students' },
     teachers: { none: 'مفيش مدرسين', one: 'مدرس واحد', two: 'مدرسين', few: 'مدرسين', many: 'مدرس', en1: '1 teacher', enN: 'teachers', enNone: 'No teachers' },
     groups: { none: 'مفيش مجموعات', one: 'مجموعة واحدة', two: 'مجموعتين', few: 'مجموعات', many: 'مجموعة', en1: '1 group', enN: 'groups', enNone: 'No groups' },
-    sessions: { none: 'مفيش حصص', one: 'حصة واحدة', two: 'حصتين', few: 'حصص', many: 'حصة', en1: '1 session', enN: 'sessions', enNone: 'No sessions' }
+    sessions: { none: 'مفيش حصص', one: 'حصة واحدة', two: 'حصتين', few: 'حصص', many: 'حصة', en1: '1 session', enN: 'sessions', enNone: 'No sessions' },
+    enrolled: { none: 'مفيش مسجلين', one: 'مسجل واحد', two: 'مسجلين', few: 'مسجلين', many: 'مسجل', en1: '1 enrolled', enN: 'enrolled', enNone: 'no one enrolled' }
   };
   function cnt(n, kind) {
     var k = Number(n) || 0;
@@ -1669,6 +1670,30 @@ if (!window.STEPSY_LAT) {
   /* the home alerts count a noun that also carries an adjective, so both follow the rule:
      0 مفيش / 1 واحد / 2 dual / 3-10 plural / 11+ singular. Kind picks the noun and its word. */
   /* "٢ من ٤ طلاب ليهم رسوم مسجلة"; with no students at all there is nothing to count */
+  /* the delete warning opens with a whole sentence: with no students it says so on its own
+     ("مفيش طلبة في المجموعة دي"), never a positive opener followed by a negation */
+  /* the "of N enrolled" line under the active-students stat: the noun follows the count,
+     and with nobody enrolled the line says that instead of "of none" */
+  function gEnrolledNote(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k === 0 ? 'no one enrolled yet' : 'of ' + k + ' enrolled';
+    if (k === 0) return 'مفيش مسجلين لسه';
+    if (k === 1) return 'من مسجل واحد';
+    if (k === 2) return 'من مسجلين';
+    return 'من ' + arNum(k) + (k <= 10 ? ' مسجلين' : ' مسجل');
+  }
+  function gDelWho(n) {
+    var k = Number(n) || 0, A = lang() === 'ar';
+    if (!A) {
+      if (!k) return 'This group has no students';
+      if (k === 1) return 'This group has 1 student';
+      return 'This group has ' + k + ' students';
+    }
+    if (!k) return 'مفيش طلبة في المجموعة دي';
+    if (k === 1) return 'المجموعة فيها طالب واحد';
+    if (k === 2) return 'المجموعة فيها طالبين';
+    return 'المجموعة فيها ' + arNum(k) + (k <= 10 ? ' طلاب' : ' طالب');
+  }
   function gFeeLine(priced, total) {
     var k = Number(total) || 0, p = Number(priced) || 0;
     if (lang() === 'en') return k === 0 ? 'No students in this group yet' : p + ' of ' + k + (k === 1 ? ' student has a fee on record' : ' students have a fee on record');
@@ -1710,7 +1735,7 @@ if (!window.STEPSY_LAT) {
     /* rate */
     if (!A) return k + (k === 1 ? ' teacher to rate' : ' teachers to rate');
     if (k === 1) return 'مدرس واحد محتاج تقييم';
-    if (k === 2) return 'مدرسين محتاجين تقييم';
+    if (k === 2) return 'مدرسين اتنين محتاجين تقييم';
     return arNum(k) + (k <= 10 ? ' مدرسين محتاجين تقييم' : ' مدرس محتاج تقييم');
   }
   function lvlOf12(no) { var k = Number(no) || 0; return ht('المستوى ' + arNum(k) + ' من ١٢', 'Level ' + k + ' of 12'); }
@@ -4778,7 +4803,7 @@ if (!window.STEPSY_LAT) {
     if (!g) return;
     var n = ST.students.filter(function (s) { return s.group_id === id && s.active !== false; }).length;
     openModal(t('g_delete'), '',
-      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_delete_warn', { c: cnt(n, 'students') })) + '</p>' +
+      '<p class="ad-hint" style="margin:0 0 10px">' + esc(t('g_delete_warn', { c: gDelWho(n) })) + '</p>' +
       field(t('g_reason'), '<input id="gdReason" maxlength="200">'),
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn danger" type="button" data-do="group-del-go" data-id="' + esc(id) + '">' + esc(t('g_delete')) + '</button>');
