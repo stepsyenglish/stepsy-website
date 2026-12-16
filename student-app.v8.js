@@ -260,6 +260,8 @@
     root = el('<div class="sx">' +
       '<nav class="sx-nav" id="sxNav" aria-label="' + esc(t('nav_home')) + '">' + nav + '</nav>' +
       '<main class="sx-main" id="sxMain">' +
+        /* the screen's only h1: it names the tab you are on, and it is rewritten when you move */
+        '<h1 class="sx-tabh" id="sxTabH">' + esc(t('nav_home')) + '</h1>' +
         '<section class="sx-screen on" data-view="home" id="sxHome">' +
           '<div id="sxHomeTop"></div><div class="sx-embed" data-embed="home"></div></section>' +
         '<section class="sx-screen" data-view="hw"><div class="sx-embed" data-embed="hw"></div></section>' +
@@ -323,6 +325,8 @@
     Array.prototype.forEach.call(root.querySelectorAll('#sxNav [data-go]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-go') === v);
     });
+    var th = root.querySelector('#sxTabH');
+    if (th) { var hit = navItems().filter(function (x) { return x.v === v; })[0]; th.textContent = hit ? t(hit.k) : t('nav_home'); }
     var content = root.querySelector('.sx-main');
     if (content) content.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -699,7 +703,7 @@ function paintHwList() {
     var first = name.split(/\s+/)[0] || name;
     var hour = D.now.getHours();
 
-    var h = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc((hour < 12 ? t('greet_m') : t('greet_e')) + ' ' + first) + '</h1>' +
+    var h = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc((hour < 12 ? t('greet_m') : t('greet_e')) + ' ' + first) + '</h2>' +
       '<p>' + esc(t('role') + ' · ') + '<span class="sx-lv-s">' + esc(progNoteShort(D.curLv)) + '</span><span class="sx-lv-f">' + esc(progNote(D.curLv)) + '</span></p>' +
       (D.prof && D.prof.person_code ? '<p class="sx-id"><span dir="ltr">' + esc(D.prof.person_code) + '</span> <button type="button" class="sx-ic" data-idcopy="' + esc(D.prof.person_code) + '" aria-label="copy ID">⧉</button></p>' : '') + '</div>' +
       '<button class="sx-ic" type="button" id="sxBell" aria-label="' + esc(t('notif_h')) + '">' + IC.bell + '<i class="sx-dot" id="sxDot" hidden></i></button></div>';
