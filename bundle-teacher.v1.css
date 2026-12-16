@@ -2773,5 +2773,9 @@ html.theme-light .th-chip { background: rgba(47, 79, 216, .1); border-color: rgb
 .th-sheet-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
 .th-sheet-go { padding: 12px 18px; border-radius: 14px; border: 0; background: linear-gradient(135deg, #2f4fd8, #6b46f0); color: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 html.theme-light .th-qchip { background: rgba(17, 24, 39, .04); }
+/* the selected chip keeps the brand gradient in the light theme too: the light-theme rule above
+   outranks .th-qchip.on on specificity, so without this line the white label sat on a near-white
+   pill and read as a disabled button. White on #2f4fd8 is 6.5:1 and on #6b46f0 is 5.6:1 (AA). */
+html.theme-light .th-qchip.on { background: linear-gradient(135deg, #2f4fd8, #6b46f0); border-color: transparent; color: #fff; }
 html.theme-light .th-fbtn { background: rgba(17, 24, 39, .04); }
 html.theme-light .th-fbtn.on { border-color: rgba(47, 79, 216, .5); }
