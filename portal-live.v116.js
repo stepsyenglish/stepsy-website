@@ -938,7 +938,7 @@
     while (n && n !== foot) { n.style.display = 'none'; n = n.nextElementSibling; }
     live.style.display = '';
     live.innerHTML = '<section class="glass pt-card pt-consent">' +
-      '<h1 class="pt-h">' + t('consent_title') + '</h1>' +
+      '<h2 class="pt-h">' + t('consent_title') + '</h2>' +
       '<p class="pt-sub">' + t('consent_sub') + '</p>' +
       '<label class="pt-check"><input type="checkbox" id="cbox"><span>' + t('consent_check') + '</span></label>' +
       '<div class="pt-btn-row">' +

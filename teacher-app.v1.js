@@ -297,12 +297,25 @@
     if (list.length) return Number(list[0].level_no || list[0].level) || 0;
     return 0;
   }
+  /* counted nouns the way Arabic counts them: 0 «مفيش طلبة», 1 «طالب واحد», 2 «طالبين»,
+     3-10 «n طلاب», 11+ «n طالب». English keeps 1 student / n students. */
+  function stuCount(n) {
+    var k = Number(n) || 0;
+    if (lang() === 'en') return k === 0 ? 'No students' : (k === 1 ? '1 student' : k + ' students');
+    if (k === 0) return 'مفيش طلبة';
+    if (k === 1) return 'طالب واحد';
+    if (k === 2) return 'طالبين';
+    var arN = function (x) { return String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+    return arN(k) + ' ' + ((k >= 3 && k <= 10) ? 'طلاب' : 'طالب');
+  }
   function lvlSpan(id) {
     var k = lvlNo(id);
     if (!k) return '';
-    var adv = k >= 10, inC = adv ? k - 9 : k, size = adv ? 3 : 9;
+    /* one course of 12 levels: the number is the real level, never an inside-the-track one */
+    var adv = k >= 10;
     var cname = adv ? 'Advanced Conversation' : 'Basic Course';
-    return '<bdi dir="ltr" style="white-space:nowrap">' + cname + '</bdi> · ' + (lang() === 'en' ? 'Level ' + inC + ' of ' + size : 'المستوى ' + inC + ' من ' + size);
+    var arN = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+    return '<bdi dir="ltr" style="white-space:nowrap">' + cname + '</bdi> · ' + (lang() === 'en' ? 'Level ' + k + ' of 12' : 'المستوى ' + arN(k) + ' من ١٢');
   }
   function durationOf(gid) { var g = groupOf(gid); return Number((g && g.duration_min) || 60); }
   /* a session keeps the length it was created with: editing a group's duration later must not
@@ -388,6 +401,8 @@
     root = el('<div class="sx">' +
       '<nav class="sx-nav" id="thNav" aria-label="' + esc(t('nav_today')) + '">' + navHtml() + '</nav>' +
       '<main class="sx-main" id="thMain">' +
+      /* the screen's only h1: it names the tab you are on and is rewritten when you move */
+      '<h1 class="sx-tabh" id="thTabH">' + esc(t('nav_today')) + '</h1>' +
       '<section class="sx-screen on" data-view="today"><div id="thToday"></div></section>' +
       '<section class="sx-screen" data-view="students"><div id="thStudents"></div></section>' +
       '<section class="sx-screen" data-view="hw"><div id="thHw"></div></section>' +
@@ -396,6 +411,11 @@
     var main = document.querySelector('.pt-main');
     (main || document.body).appendChild(root);
     document.body.classList.add('th-ready');
+    /* the old login card stays in the DOM behind the app; its h1 made a second page heading */
+    try {
+      var lh = document.querySelector('.pt-main h1.pt-h');
+      if (lh) { var ld = document.createElement('div'); ld.className = lh.className; if (lh.getAttribute('data-p')) ld.setAttribute('data-p', lh.getAttribute('data-p')); ld.textContent = lh.textContent; lh.parentNode.replaceChild(ld, lh); }
+    } catch (e) {}
     root.querySelector('#thNav').addEventListener('click', function (e) {
       var b = e.target.closest('[data-go]');
       if (b) go(b.getAttribute('data-go'));
@@ -446,6 +466,8 @@
     view = v;
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'today' ? '' : '#' + v)); } catch (e) {}
     paint();
+    var th = root.querySelector('#thTabH');
+    if (th) th.textContent = t(key);
     var m = root.querySelector('#thMain'); if (m) m.scrollTop = 0;
   }
 
@@ -497,7 +519,7 @@
     var studentsCount = Object.keys(D.students).reduce(function (a, k) { return a + D.students[k].length; }, 0);
     var hour = new Date().getHours();
     host.innerHTML =
-      '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc((hour < 12 ? t('greet_m') : t('greet_e')) + (lang() === 'en' ? ', ' : '، ') + ((me && me.full_name) || '')) + '</h1>' +
+      '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc((hour < 12 ? t('greet_m') : t('greet_e')) + (lang() === 'en' ? ', ' : '، ') + ((me && me.full_name) || '')) + '</h2>' +
       '<p>' + esc(t('role')) + ' · ' + esc(dayLabel(new Date().toISOString())) + '</p></div></div>' +
       bannerHtml() +
       '<div class="sx-cards">' +
@@ -516,10 +538,10 @@
   function paintStudents() {
     var host = root.querySelector('#thStudents');
     if (!D.ready) { host.innerHTML = skel(); return; }
-    if (!D.groups.length) { host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(t('nav_students')) + '</h1></div></div>' + empty(t('no_groups')); return; }
+    if (!D.groups.length) { host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2></div></div>' + empty(t('no_groups')); return; }
     if (groupOpen) {
       var g = groupOf(groupOpen), list = (D.students[groupOpen] || []);
-      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(g ? g.name : '') + '</h1><p>' + esc((g && g.level) || '') + ' · ' + num(list.length) + ' ' + esc(t(list.length === 1 ? 'student1' : 'group_students')) + '</p></div>' +
+      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(g ? g.name : '') + '</h2><p>' + esc((g && g.level) || '') + ' · ' + num(list.length) + ' ' + esc(t(list.length === 1 ? 'student1' : 'group_students')) + '</p></div>' +
         '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
         (list.length ? '<div class="th-rows">' + list.map(function (s) {
           var sc = D.scores[s.id];
@@ -531,11 +553,11 @@
         }).join('') + '</div>' : empty(t('none_today')));
       return;
     }
-    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(t('nav_students')) + '</h1><p>' + num(D.groups.length) + ' ' + esc(t(D.groups.length === 1 ? 'group1' : 'groups_h')) + '</p></div></div>' +
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2><p>' + num(D.groups.length) + ' ' + esc(t(D.groups.length === 1 ? 'group1' : 'groups_h')) + '</p></div></div>' +
       '<div class="th-groups">' + D.groups.map(function (g) {
         var n = (D.students[g.id] || []).length;
         return '<button class="sx-card th-gcard" type="button" data-group="' + esc(g.id) + '"><span class="sx-k">' + esc(g.level || '') + '</span>' +
-          '<b>' + esc(g.name) + '</b><small>' + (lvlSpan(g.id) ? lvlSpan(g.id) + ' · ' : '') + num(n) + ' ' + esc(t(n === 1 ? 'student1' : 'group_students')) + (g.start_time ? ' · ' + esc(h12text(g.start_time)) : '') + '</small></button>';
+          '<b>' + esc(g.name) + '</b><small>' + (lvlSpan(g.id) ? lvlSpan(g.id) + ' · ' : '') + esc(stuCount(n)) + (g.start_time ? ' · ' + esc(h12text(g.start_time)) : '') + '</small></button>';
       }).join('') + '</div>';
   }
 
@@ -568,7 +590,7 @@
     if (hwOpen) {
       var a = D.assignments.filter(function (x) { return x.id === hwOpen; })[0] || {};
       var subs = subsFor(hwOpen);
-      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(a.title || t('subs_h')) + '</h1><p>' + esc(gname(a.group_id)) + (a.due_at ? ' · ' + esc(t('hw_due', { d: dayLabel(a.due_at) })) : '') + '</p></div>' +
+      host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(a.title || t('subs_h')) + '</h2><p>' + esc(gname(a.group_id)) + (a.due_at ? ' · ' + esc(t('hw_due', { d: dayLabel(a.due_at) })) : '') + '</p></div>' +
         '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
         /* deleting an assignment is offered only while nobody has submitted: a delete would take
            the students' work with it, so once there are submissions the teacher is told why not */
@@ -609,7 +631,7 @@
     });
     var pendingAll = rows.reduce(function (n, x) { return n + x.ug; }, 0);
     rows = rows.filter(function (x) { return hwTab === 'all' || x.ug > 0; });
-    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc(t('hw_h')) + '</h1><p>' + num(pendingAll) + ' ' + esc(t('k_tograde')) + '</p></div>' +
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('hw_h')) + '</h2><p>' + num(pendingAll) + ' ' + esc(t('k_tograde')) + '</p></div>' +
       '<button class="sx-btn pri fl-new" type="button" data-newhw>' + IC.plus + esc(t('na_new')) + '</button></div>' +
       '<div class="th-tabs"><button class="th-tab' + (hwTab === 'todo' ? ' on' : '') + '" type="button" data-tab="todo">' + esc(t('hw_todo')) + '</button>' +
       '<button class="th-tab' + (hwTab === 'all' ? ' on' : '') + '" type="button" data-tab="all">' + esc(t('hw_all')) + '</button></div>' +
@@ -952,7 +974,7 @@
     var e = earnings(), held = e.held, canc = cancelledThisMonth();
     var modeLbl = { hourly: t('earn_hours'), per_session: t('me_rate'), salaried: t('earn_h') }[e.mode] || t('me_rate');
     var leave = D.leave || [];
-    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h1>' + esc((me && me.full_name) || t('me_h')) + '</h1>' +
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc((me && me.full_name) || t('me_h')) + '</h2>' +
       '<p>' + esc(t('role')) + ((me && me.person_code) ? ' · ' + esc(me.person_code) : '') + '</p></div></div>' +
       '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('earn_h')) + '</h2><span class="th-tag">' + esc(e.source === 'payroll' ? t('earn_payroll') : t('earn_est')) + '</span></div>' +
       '<div class="th-earn"><b>' + money(e.amount) + '</b><small>' + esc(t('egp')) + '</small></div>' +
