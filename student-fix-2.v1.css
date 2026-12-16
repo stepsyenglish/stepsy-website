@@ -15,11 +15,14 @@
     height: calc(100dvh - 84px - env(safe-area-inset-top, 0px)) !important;
     min-height: 0 !important;
   }
+  /* the scrolling column keeps a gap at its end as tall as the fixed bars, so the last card on a
+     long list (homework, materials) is never under the next-session bar or the phone's own toolbar */
+  body.sx-ready .pt-main .sx-main,
   body.sx-ready .sx-main {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     overflow-y: auto !important;
-    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
 }
