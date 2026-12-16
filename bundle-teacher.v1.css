@@ -2724,6 +2724,8 @@ html.theme-light #thMnLinks .th-mn-site { border-color: rgba(17, 24, 39, .22); c
 .th-stags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
 .th-gind { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .th-gstu { width: 100%; margin-top: 4px; }
+/* the students screen's count line sits where a greeting would be */
+.th-flt-sub { margin: 0 0 2px; font-size: 13px; color: var(--mute); }
 html.theme-light .th-flt { background: rgba(17, 24, 39, .03); }
 html.theme-light .th-flt-q { background: rgba(17, 24, 39, .04); }
 html.theme-light .th-fchip.on { color: #fff; }

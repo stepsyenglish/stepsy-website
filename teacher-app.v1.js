@@ -794,7 +794,8 @@
     var host = root.querySelector('#thStudents');
     if (!D.ready) { host.innerHTML = skel(); return; }
     if (!D.groups.length) { host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2></div></div>' + empty(t('no_groups')); return; }
-    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2><p>' + esc(grpCount(D.groups.length)) + '</p></div></div>' +
+    /* the tab heading already says «طلابي», so the screen opens on its count line */
+    host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><p class="th-flt-sub">' + esc(grpCount(D.groups.length)) + '</p></div></div>' +
       filterCard() + '<div id="thFList"></div>';
     paintStudentList();
   }
