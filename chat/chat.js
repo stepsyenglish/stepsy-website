@@ -309,7 +309,9 @@
     state.peerName = t.peer_name || peer.name;
     el('peer-name').textContent = state.peerName;
     el('peer-sub').textContent = peer.sub;
-    el('peer-avatar').textContent = String(state.peerName || '').trim().charAt(0) || peer.initial;
+    var av = el('peer-avatar');
+    av.textContent = String(state.peerName || '').trim().charAt(0) || peer.initial;
+    av.hidden = false;
     el('banner').hidden = true;
     el('thread-empty').hidden = true;
     el('messages').innerHTML = '';
@@ -332,6 +334,8 @@
     el('thread-empty').hidden = false;
     el('peer-name').textContent = 'المحادثة';
     el('peer-sub').textContent = '';
+    var av = el('peer-avatar');
+    av.hidden = true; av.textContent = '';
     renderList();
   }
 

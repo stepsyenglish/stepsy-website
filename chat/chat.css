@@ -126,6 +126,12 @@ button{font:inherit}
   gap:14px;color:var(--muted);font-size:.9rem;text-align:center;padding:24px}
 .thread-empty p{margin:0}
 .avatar.lg{width:76px;height:76px;font-size:1.6rem;opacity:.92}
+/* an avatar with nothing in it is not an avatar: the header shows one only once a peer is open */
+.avatar:empty{display:none}
+/* the empty state draws its bubble instead of standing a letter in for it */
+.te-ic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(47,79,216,.10);color:#2F4FD8;opacity:.92}
+html:not(.theme-light) .te-ic{background:rgba(107,132,255,.14);color:#8FA2FF}
 @media (min-width:761px){ .icon.back{display:none} }
 
 /* attachment */
