@@ -50,7 +50,7 @@
 
   var S = {
     ar: {
-      nav_home: 'الرئيسية', nav_hw: 'واجباتي', nav_mats: 'المواد', mats_none: 'مفيش مواد لسه', mk_file: 'ملف', mk_link: 'رابط', mk_live: 'تسجيل حصة', nav_sched: 'جدولي', nav_prog: 'تقدمي', nav_me: 'حسابي',
+      nav_home: 'الرئيسية', nav_hw: 'واجباتي', nav_mats: 'ملفاتي', mats_none: 'مفيش مواد لسه', mk_file: 'ملف', mk_link: 'رابط', mk_live: 'تسجيل حصة', nav_sched: 'جدولي', nav_prog: 'تقدمي', nav_me: 'حسابي',
       role: 'طالب', level: 'المستوى', greet_m: 'صباح الخير', greet_e: 'مساء الخير',
       bn_late_k: 'واجب متأخر', bn_today_k: 'واجب مستحق النهاردة', bn_session_k: 'حصتك النهاردة', bn_calm_k: 'كل حاجة تمام',
       bn_late_sub: 'فات معاده، سلّمه في أسرع وقت',
@@ -96,7 +96,7 @@
       acct_pass_saved: 'كلمة السر اتغيرت', err_save: 'مش قادرين نكمل دلوقتي، حاول تاني'
     },
     en: {
-      nav_home: 'Home', nav_hw: 'Homework', nav_sched: 'Schedule', nav_prog: 'Progress', nav_me: 'Account',
+      nav_home: 'Home', nav_hw: 'Homework', nav_mats: 'My files', nav_sched: 'Schedule', nav_prog: 'Progress', nav_me: 'Account',
       role: 'Student', level: 'Level', greet_m: 'Good morning', greet_e: 'Good evening',
       bn_late_k: 'Homework late', bn_today_k: 'Due today', bn_session_k: 'Your session today', bn_calm_k: 'All clear',
       bn_late_sub: 'The due date has passed, submit it as soon as you can',
