@@ -334,6 +334,7 @@
   }
 
   var VIEWS = ['home', 'hw', 'sched', 'prog', 'me'];
+  var curView = 'home';
 
   /* ---------- the portal's side menu ----------
      The public drawer lists the marketing site; inside the portal it lists this portal: the site
@@ -351,7 +352,7 @@
       '<div class="th-mn-sec"><span class="th-mn-cap">' + esc(t('mn_outside')) + '</span>' +
       '<a class="th-mn-a th-mn-site" href="/">' + MNC.home + '<span>' + esc(t('nav_home')) + '</span><span class="th-mn-exit">' + MNC.exit + '</span></a></div>' +
       '<div class="th-mn-sec">' + navItems().map(function (x) {
-        return '<button class="th-mn-a' + (x.v === view ? ' on' : '') + '" type="button" data-mngo="' + x.v + '">' + x.i + '<span>' + esc(t(x.k)) + '</span></button>';
+        return '<button class="th-mn-a' + (x.v === curView ? ' on' : '') + '" type="button" data-mngo="' + x.v + '">' + x.i + '<span>' + esc(t(x.k)) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="th-mn-sep" aria-hidden="true"></div>' +
       '<div class="th-mn-sec"><button class="th-mn-a th-mn-out" type="button" id="sxMnOut">' + MNC.out + '<span>' + esc(t('mn_logout')) + '</span></button></div>';
@@ -374,6 +375,7 @@
 
   function go(v) {
     if (VIEWS.indexOf(v) < 0) v = 'home';
+    curView = v;
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'home' ? '' : '#' + v)); } catch (e) { }
     Array.prototype.forEach.call(root.querySelectorAll('.sx-screen'), function (s) {
       s.classList.toggle('on', s.getAttribute('data-view') === v);
