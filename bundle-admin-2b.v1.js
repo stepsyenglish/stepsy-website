@@ -627,7 +627,8 @@ if (!window.STEPSY_LAT) {
     /* 10 role_permissions */ function () { return sb.from('role_permissions').select('role,permission'); },
     /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
     /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar,label_en,note_en'); },
-    /* 13 reminders */ function () { return sb.from('settings').select('key,value').eq('key', 'reminders'); },
+    /* 13 settings: reminders, the group defaults and the join window. One query, three keys */
+    /* 13 reminders */ function () { return sb.from('settings').select('key,value').in('key', ['reminders', 'group_defaults', 'session_join']); },
     /* 14 attendance */ function () { return sb.from('attendance_by_group').select('*'); },
     /* 15 absentees */ function () { return sb.from('attendance_absentees').select('*').limit(8); },
     /* 16 sales */ function () { return sb.from('sales_by_month').select('*').limit(12); },
@@ -665,7 +666,12 @@ if (!window.STEPSY_LAT) {
     });
     ST.groups = rows(slots[3]);
     ST.perms = rows(slots[19]);
-    if (slots[13]) ST.reminders = (rows(slots[13])[0] || {}).value || null;
+    if (slots[13]) {
+      var cfgRows = rows(slots[13]), byKey = {};
+      cfgRows.forEach(function (x) { if (x && x.key) byKey[x.key] = x.value; });
+      ST.reminders = byKey.reminders || null;
+      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null };
+    }
   }
 
   function applySecond(slots) {
@@ -2195,14 +2201,34 @@ if (!window.STEPSY_LAT) {
     var v = Math.round(Number(el ? el.value : NaN));
     return (v >= 15 && v <= 240) ? v : null;
   }
+  /* the two settings rows the portal reads. Each one falls back to the value that used to be
+     hardcoded here, so a missing or malformed row can never break the screen. */
+  var QUICK_DEF = [60, 90, 120, 150, 180, 210, 240];
+  function cfgGroupDefaults() {
+    var v = (ST.cfg && ST.cfg.groupDefaults) || {};
+    var d = Math.round(Number(v.duration_min));
+    if (!(d >= 15 && d <= 240)) d = 90;
+    var q = Array.isArray(v.quick_durations) ? v.quick_durations.map(function (n) { return Math.round(Number(n)); }).filter(function (n) { return n >= 15 && n <= 240; }) : [];
+    if (!q.length) q = QUICK_DEF.slice();
+    return { duration: d, quick: q };
+  }
+  function cfgJoin() {
+    var v = (ST.cfg && ST.cfg.sessionJoin) || {};
+    var b = Math.round(Number(v.opens_before_min));
+    if (!(b >= 1 && b <= 120)) b = 15;
+    var a = Math.round(Number(v.close_after_min));
+    if (!(a >= 15 && a <= 240)) a = 90;
+    return { before: b, after: a };
+  }
   function durField(prefix, cur) {
+    var gd = cfgGroupDefaults();
     var id = prefix + 'Duration';
-    var v = Math.round(Number(cur) || 90);
-    if (!(v >= 15 && v <= 240)) v = 90;
+    var v = Math.round(Number(cur) || gd.duration);
+    if (!(v >= 15 && v <= 240)) v = gd.duration;
     return field(t('g_duration'),
       '<div class="ad-flex" style="gap:6px;flex-wrap:wrap;align-items:center">' +
         '<input id="' + id + '" type="number" min="15" max="240" step="5" dir="ltr" style="width:6rem" value="' + v + '" oninput="__durText(\'' + id + '\')">' +
-        [60, 90, 120, 150, 180, 210, 240].map(function (q) {
+        gd.quick.map(function (q) {
           return '<button class="ad-btn sec sm" type="button" data-do="dur-quick" data-target="' + id + '" data-v="' + q + '">' + q + '</button>';
         }).join('') +
         '<span id="' + id + 'Txt" style="margin:0 0 0 6px;font-weight:600;white-space:nowrap">' + esc(durText(v)) + '</span>' +
@@ -3410,9 +3436,28 @@ if (!window.STEPSY_LAT) {
            'The team, the roles and the per-account switches live in the Admins tab now, on each account. There is no second copy here.')
       : ht('الصلاحيات بقت في تاب الإدارة، ومعاها إضافة الأدمن. مفيش نسخة تانية هنا.',
            'Permissions live in the Admins tab now, together with adding an admin. There is no second copy here.');
+    var gd = cfgGroupDefaults(), cj = cfgJoin();
+    /* the first real settings block: three numbers the portal itself reads. The copy under each
+       one says where it shows up, so nobody has to guess what changing it does. */
+    var cfgCard = '<div class="ad-card" style="margin-bottom:12px">' +
+      '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('الحصص', 'Sessions')) + '</b></div>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('القيم دي بتتقرأ في البوابة نفسها: المجموعة الجديدة بتاخد المدة الافتراضية، والأزرار السريعة بتظهر في نموذج المجموعة، وزرار «انضم للحصة» بيفتح قبل الحصة بالمدة المكتوبة هنا.', 'The portal reads these values itself: a new group starts with the default length, the quick buttons appear in the group form, and the join button opens this many minutes before a session.')) + '</p>' +
+      '<div class="ad-grid2">' +
+        field(ht('مدة الحصة الافتراضية', 'Default session length'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgDur" type="number" min="15" max="240" step="5" dir="ltr" style="width:6rem" value="' + gd.duration + '"><span class="ad-m">' + esc(ht('دقيقة', 'min')) + '</span></div>',
+          ht('بتتحط في نموذج المجموعة الجديدة، وتقدر تغيّرها لكل مجموعة على حدة من كارت المجموعة.', 'Used as the starting value for a new group; each group can still be changed on its own card.')) +
+        field(ht('الأزرار السريعة', 'Quick buttons'),
+          '<input id="cfgQuick" dir="ltr" value="' + esc(gd.quick.join(', ')) + '" placeholder="60, 90, 120">',
+          ht('أرقام بالدقايق مفصولة بفاصلة، من ١٥ لـ٢٤٠.', 'Minutes separated by commas, 15 to 240.')) +
+        field(ht('الانضمام يفتح قبل الحصة بـ', 'Join opens before the session'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgJoin" type="number" min="1" max="120" step="1" dir="ltr" style="width:5rem" value="' + cj.before + '"><span class="ad-m">' + esc(ht('دقيقة', 'min')) + '</span></div>',
+          ht('الطالب بيشوف العدّاد والنص بالرقم ده في «الحصة الجاية» و«جدولي».', 'The student sees the countdown and the note with this number on the next-session card and the schedule.')) +
+      '</div>' +
+      '<button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button>' +
+      '</div>';
     return {
       h: t('nav_settings'), sub: t('settings_sub'), acts: '',
-      html: '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
+      html: cfgCard + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
         '<button class="ad-btn" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>'
     };
   }
@@ -3974,6 +4019,24 @@ if (!window.STEPSY_LAT) {
       case 'group-restore': restoreGroup(id); break;
       case 'group-purge': purgeGroupAsk(id); break;
       case 'group-open': openGroup(id); break;
+      case 'cfg-save': {
+        /* writes only these two keys, and merges into the row it read so any other field already
+           stored in the same JSON survives the save */
+        var cDur = Math.round(Number((document.getElementById('cfgDur') || {}).value));
+        if (!(cDur >= 15 && cDur <= 240)) { toast(ht('المدة لازم تكون رقم من ١٥ لـ٢٤٠ دقيقة', 'The length must be a number from 15 to 240 minutes'), true); break; }
+        var cq = String((document.getElementById('cfgQuick') || {}).value || '').split(',').map(function (x) { return Math.round(Number(String(x).trim())); }).filter(function (n) { return n >= 15 && n <= 240; });
+        if (!cq.length) { toast(ht('اكتب أرقام دقايق صحيحة في الأزرار السريعة', 'Enter valid minutes for the quick buttons'), true); break; }
+        var cjv = Math.round(Number((document.getElementById('cfgJoin') || {}).value));
+        if (!(cjv >= 1 && cjv <= 120)) { toast(ht('نافذة الانضمام من دقيقة لـ١٢٠ دقيقة', 'The join window must be 1 to 120 minutes'), true); break; }
+        var gdOld = (ST.cfg && ST.cfg.groupDefaults) || {}, cjOld = (ST.cfg && ST.cfg.sessionJoin) || {};
+        var gdNew = {}, cjNew = {}, kk;
+        for (kk in gdOld) { if (Object.prototype.hasOwnProperty.call(gdOld, kk)) gdNew[kk] = gdOld[kk]; }
+        for (kk in cjOld) { if (Object.prototype.hasOwnProperty.call(cjOld, kk)) cjNew[kk] = cjOld[kk]; }
+        gdNew.duration_min = cDur; gdNew.quick_durations = cq;
+        cjNew.opens_before_min = cjv;
+        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }]), ht('اتحفظ', 'Saved'));
+        break;
+      }
       case 'group-save': {
         /* the student page renders this value as the join button on every upcoming session, so a
            typo here is a broken button for the whole group: take only an https address, or none. */

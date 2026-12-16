@@ -502,8 +502,29 @@
   Object.assign(T.ar, { zoom_link: 'لينك الحصة (Zoom)' });
   Object.assign(T.en, { zoom_link: 'Session link (Zoom)' });
   Object.assign(T.ar, { join_link_15: 'اللينك هيتاح قبل الحصة بـ١٥ دقيقة.' });
+  Object.assign(T.ar, { join_link_n: 'اللينك هيتاح قبل الحصة بـ{m} دقيقة.' });
+  Object.assign(T.en, { join_link_n: 'The link opens {m} minutes before the session.' });
   Object.assign(T.en, { join_link_15: 'The link opens 15 minutes before the session.' });
   function t(k) { var d = T[lang()]; return (d && d[k]) || T.ar[k] || k; }
+  /* the join window comes from the settings row, read once per page and cached. The values
+     below are exactly what this file used to hardcode, so a missing row changes nothing. */
+  var JOINCFG = { before: 15, after: 90 };
+  var JOINCFG_P = null;
+  function joinCfg(cb) {
+    if (!JOINCFG_P) {
+      JOINCFG_P = sb.from('settings').select('value').eq('key', 'session_join').maybeSingle().then(function (r) {
+        var v = (r && r.data && r.data.value) || {};
+        var b = Math.round(Number(v.opens_before_min)); if (b >= 1 && b <= 120) JOINCFG.before = b;
+        var a = Math.round(Number(v.close_after_min)); if (a >= 15 && a <= 240) JOINCFG.after = a;
+        return JOINCFG;
+      }, function () { return JOINCFG; });
+    }
+    if (cb) JOINCFG_P.then(cb);
+    return JOINCFG_P;
+  }
+  /* warm the cache once after the module loads so the schedule screen also has the value;
+     if the client is not ready yet the call throws and the next real use retries */
+  setTimeout(function () { try { joinCfg(); } catch (e) {} }, 0);
   Object.assign(T.ar, {tscore_h:'سكور المدرسين', trate_h:'تقييم المدرسين', myscore_h:'سكوري', trate_open:'تقييم', trate_save:'حفظ التقييم', trate_level:'المستوى', trate_note:'تعليق يظهر للمدرس', trate_reason:'سبب التعديل (لو التقييم مقفول)', trate_done:'التقييم اتحفظ', trate_capped:'السكور اتحدد بـ60 لأن حضور طلاب المدرس أقل من 70٪', tscore_none:'مفيش مدرسين', tscore_att:'حضور الطلاب', tscore_rated:'آخر تقييم', tscore_no_perm:'مش مسموح تشوف مقارنة المدرسين', tr_grade:'التقدير', myscore_none:'لسه مفيش تقييم ليك من الإدارة', myscore_admin_note:'تعليق الإدارة', rt_level_avg:'متوسط تقييماتك في المستوى'});
   Object.assign(T.en, {tscore_h:'Teacher scores', trate_h:'Rate teachers', myscore_h:'My score', trate_open:'Rate', trate_save:'Save rating', trate_level:'Level', trate_note:'Comment shown to the teacher', trate_reason:'Reason for editing (if locked)', trate_done:'Rating saved', trate_capped:'Capped at 60: student attendance below 70%', tscore_none:'No teachers', tscore_att:'Student attendance', tscore_rated:'Last rating', tscore_no_perm:'Not allowed to compare teachers', tr_grade:'Grade', myscore_none:'No rating from the admin yet', myscore_admin_note:'Admin comment', rt_level_avg:'Your average in the level'});
 
@@ -2345,13 +2366,13 @@
           var ts = rows[i].starts_at ? new Date(rows[i].starts_at).getTime() : 0;
           if (rows[i].status !== 'cancelled' && ts && ts > now - 30 * 60000) { next = rows[i]; break; }
         }
-        var load = function (teacher) {
+        var loadInner = function (teacher) {
           var h = '<div class="glass pt-mini"><span class="pt-k">' + t('next_session') + '</span>';
           if (!next) {
             h += '<p class="pt-m">' + t('no_upcoming') + '</p><p class="pt-m pt-note">' + t('cant_attend_hint') + '</p>';
           } else {
             var st = new Date(next.starts_at), dur = Number(g.duration_min || 60);
-            var open = st.getTime() - 15 * 60000, close = st.getTime() + dur * 60000;
+            var open = st.getTime() - JOINCFG.before * 60000, close = st.getTime() + dur * 60000;
             var canJoin = now >= open && now <= close;
             h += '<p class="pt-v"' + dirltr() + '>' + esc(fmtDT(next.starts_at)) + '</p>' +
               '<p class="pt-m">' + esc(g.name || '') + (teacher ? ' · ' + esc(teacher) : '') + (next.topic ? ' · ' + esc(next.topic) : '') + '</p>' +
@@ -2360,7 +2381,7 @@
               (g.join_url && canJoin ? '<a class="btn sm" href="' + esc(g.join_url) + '" target="_blank" rel="noopener">' + t('join_session') + '</a>' :
                 '<button class="btn sm" type="button" disabled>' + t('join_session') + '</button>') +
               '<button class="btn sm ghost" type="button" id="cantGo">' + t('cant_attend') + '</button></div>' +
-              (!g.join_url ? '<p class="pt-m pt-note">' + t('join_link_soon') + '</p>' : (!canJoin ? '<p class="pt-m pt-note">' + t('join_link_15') + '</p>' : ''));
+              (!g.join_url ? '<p class="pt-m pt-note">' + t('join_link_soon') + '</p>' : (!canJoin ? '<p class="pt-m pt-note">' + (JOINCFG.before === 15 ? t('join_link_15') : t('join_link_n').replace('{m}', lang() === 'en' ? String(JOINCFG.before) : String(JOINCFG.before).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }))) + '</p>' : ''));
           }
           h += '</div>';
           box.innerHTML = h;
@@ -2370,8 +2391,8 @@
               var cd = document.getElementById('cdown');
               if (!cd) return;
               var n = Date.now(), st2 = new Date(next.starts_at).getTime();
-              if (n < st2 - 15 * 60000) {
-                var mins = Math.ceil((st2 - 15 * 60000 - n) / 60000);
+              if (n < st2 - JOINCFG.before * 60000) {
+                var mins = Math.ceil((st2 - JOINCFG.before * 60000 - n) / 60000);
                 var span;
                 if (mins < 60) span = mins + ' ' + t('unit_m');
                 else {
@@ -2398,6 +2419,7 @@
             });
           }
         };
+        var load = function (teacher) { joinCfg(function () { loadInner(teacher); }); };
         if (g.teacher_id) {
           bsel('people_directory', function () { return sb.rpc('people_directory'); }).then(function (r) {
             var tr = ((r && r.data) || []).filter(function (x) { return x.id === g.teacher_id; })[0];
@@ -3328,7 +3350,7 @@
         today.forEach(function (s) {
           var g = gmap[s.group_id] || {};
           var st = new Date(s.starts_at).getTime();
-          var canStart = s.status === 'scheduled' && g.join_url && now.getTime() >= st - 900000 && now.getTime() <= st + 5400000;
+          var canStart = s.status === 'scheduled' && g.join_url && now.getTime() >= st - JOINCFG.before * 60000 && now.getTime() <= st + 5400000;
           var chip = s.status === 'held' ? 'scheduled' : (s.status || 'scheduled');
           var lbl = s.status === 'held' ? t('held_done') : (s.status === 'cancelled' ? t('holiday') : (s.status === 'postponed' ? t('postponed') : t('scheduled')));
           h += '<div class="glass pt-mini"><div class="ts-head"><span class="pt-k">' + esc(g.name || '') + '</span>' +
