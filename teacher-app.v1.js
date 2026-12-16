@@ -64,7 +64,7 @@
   var S = {
     ar: {
       nav_today: 'النهاردة', nav_students: 'طلابي', nav_groups: 'مجموعاتي', nav_hw: 'الواجبات', nav_reqs: 'طلباتي', nav_me: 'حسابي',
-      menu_home: 'الرئيسية',
+      menu_home: 'الرئيسية', menu_site: 'خارج البوابة',
       groups_h2: 'الجروبات اللي بتدرّسها', groups_sub: 'كل جروب بمواعيده وعدد طلابه', group_open: 'افتح الطلاب',
       reqs_h2: 'طلباتي', reqs_sub: 'طلب الإجازة وحالته في مكان واحد',
       role: 'مدرس', greet_m: 'صباح الخير', greet_e: 'مساء الخير',
@@ -110,7 +110,7 @@
     },
     en: {
       nav_today: 'Today', nav_students: 'My students', nav_groups: 'My groups', nav_hw: 'Homework', nav_reqs: 'My requests', nav_me: 'Account',
-      menu_home: 'Home',
+      menu_home: 'Home', menu_site: 'Leaves the portal',
       groups_h2: 'The groups you teach', groups_sub: 'Each group with its schedule and its students', group_open: 'Open students',
       reqs_h2: 'My requests', reqs_sub: 'Your leave request and its state in one place',
       role: 'Teacher', greet_m: 'Good morning', greet_e: 'Good evening',
@@ -1141,11 +1141,16 @@
     var nav = document.getElementById('thMnLinks');
     if (!nav) return;
     var home = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    var exit = '<svg class="th-mn-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v14h4M14 8l4 4-4 4M18 12H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     nav.innerHTML =
-      '<a class="th-mn-a" href="/">' + home + '<span>' + esc(t('menu_home')) + '</span></a>' +
-      VIEWS.map(function (v) {
+      /* the site's home is not one of the portal's tabs: it leaves the portal, so it sits in its
+         own section above them and reads as an exit (owner, 16 Dec) */
+      '<div class="th-mn-sec"><span class="th-mn-cap">' + esc(t('menu_site')) + '</span>' +
+      '<a class="th-mn-a th-mn-site" href="/">' + home + '<span>' + esc(t('menu_home')) + '</span>' + exit + '</a></div>' +
+      '<div class="th-mn-sep" aria-hidden="true"></div>' +
+      '<div class="th-mn-sec">' + VIEWS.map(function (v) {
         return '<button type="button" class="th-mn-a' + (v === view ? ' on' : '') + '" data-thgo="' + v + '">' + IC[v] + '<span>' + esc(t(NAVKEY[v])) + '</span></button>';
-      }).join('') +
+      }).join('') + '</div>' +
       '<div class="th-mn-sep" aria-hidden="true"></div>' +
       '<button type="button" class="th-mn-a th-mn-out" id="thMnOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button>';
     if (!nav.__b) {

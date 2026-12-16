@@ -2697,3 +2697,11 @@ html.theme-light #thMnLinks .th-mn-a { color: #0b1020; border-color: rgba(17, 24
 html.theme-light #thMnLinks .th-mn-a.on { background: linear-gradient(135deg, #2f4fd8, #6b46f0); border-color: transparent; color: #fff; }
 html.theme-light #thMnLinks .th-mn-sep { background: rgba(17, 24, 39, .14); }
 html.theme-light #thMnLinks .th-mn-out { color: #b3271c; }
+
+/* the site's home sits in its own section above the portal tabs and reads as leaving the portal */
+#thMnLinks .th-mn-sec { display: flex; flex-direction: column; gap: 6px; }
+#thMnLinks .th-mn-cap { padding: 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: rgba(233, 236, 245, .5); }
+html.theme-light #thMnLinks .th-mn-cap { color: rgba(17, 24, 39, .45); }
+#thMnLinks .th-mn-site { background: transparent; border-style: dashed; border-color: rgba(255, 255, 255, .22); color: #c9d2ea; }
+#thMnLinks .th-mn-site .th-mn-exit { width: 16px; height: 16px; margin-inline-start: auto; opacity: .8; }
+html.theme-light #thMnLinks .th-mn-site { border-color: rgba(17, 24, 39, .22); color: #2b3552; }
