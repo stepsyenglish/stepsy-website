@@ -68,3 +68,6 @@
     border-color: rgba(143, 162, 255, .3) !important;
   }
 }
+
+/* the chat tab's badge is display:grid, which beats [hidden]; an empty count must stay invisible */
+.sx-nav .pt-chat-badge[hidden] { display: none !important; }
