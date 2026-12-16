@@ -20,3 +20,9 @@
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: SAMEORIGIN
+
+# Content-Security-Policy: the site loads only its own files, the Supabase API, the chat widget and
+# the font/CDN hosts below. Inline scripts are still used, so script-src keeps 'unsafe-inline'
+# (deferred item: remove inline handlers, then tighten). Reports go to /api/csp-report (204).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://stepsy-agent-v2.stepsyenglish.workers.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://gragwxrldlovyncaawye.supabase.co; connect-src 'self' https://gragwxrldlovyncaawye.supabase.co wss://gragwxrldlovyncaawye.supabase.co https://stepsy-agent-v2.stepsyenglish.workers.dev https://cdn.jsdelivr.net; frame-src 'self' https://www.youtube.com https://youtube.com https://stepsy-agent-v2.stepsyenglish.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/csp-report
