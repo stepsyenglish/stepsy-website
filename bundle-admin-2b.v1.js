@@ -3524,8 +3524,12 @@ if (!window.STEPSY_LAT) {
     var permCards = order.map(function (g) {
       return '<div class="ad-card" style="margin-bottom:10px"><b>' + esc(GNAME[g] || g) + '</b>' +
         groups[g].map(function (c) {
-          return '<div class="ad-kv" style="margin-top:8px"><span><b>' + esc(permLabel(c)) + '</b>' +
-            (c.permission ? '<br><span class="ad-m ad-ltr">' + esc(c.permission) + '</span>' : '') + '</span>' +
+          /* the catalog row here carries only the key and its group, so the readable label comes
+             from the permission map, with the catalog as a fallback */
+          var M = ar ? PERM_AR : PERM_EN;
+          var lab = M[c.permission] || permLabel(c);
+          return '<div class="ad-kv" style="margin-top:8px"><span><b>' + esc(lab) + '</b>' +
+            '<br><span class="ad-m ad-ltr">' + esc(c.permission) + '</span></span>' +
             '<span class="ad-tag info">' + esc(ar ? 'ثابت للمالك' : 'Fixed for the owner') + '</span></div>';
         }).join('') + '</div>';
     }).join('');
