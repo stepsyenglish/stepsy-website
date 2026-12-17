@@ -1513,6 +1513,19 @@
 
   /* ---------- shared queries ---------- */
   function q(promise, then) { promise.then(function (r) { if (r.error) { bad(); console.error(r.error); return; } then(r.data || []); }); }
+  /* Two blocks can need the same rows on the same boot (the rating list and the scores table both
+     read teacher_leaderboard, the dashboard and the groups tab both read groups). One request
+     answers both while it is in flight; the entry is dropped as soon as it settles, so a later
+     render or a refresh still reads fresh data. */
+  var __inflight = {};
+  function once(key, make) {
+    if (__inflight[key]) return __inflight[key];
+    var p = make();
+    __inflight[key] = p;
+    var drop = function () { delete __inflight[key]; };
+    p.then(drop, drop);
+    return p;
+  }
 
   function groupOptions(groups, selected) {
     var h = '<option value="">' + t('none') + '</option>';
@@ -1636,7 +1649,7 @@
     return v >= 90 ? 'ممتاز' : v >= 80 ? 'جيد جدًا' : v >= 70 ? 'جيد' : v >= 60 ? 'مقبول' : 'يحتاج متابعة';
   }
   function trateList(cb) {
-    sb.rpc('teacher_leaderboard').then(function (r) {
+    once('tl', function () { return sb.rpc('teacher_leaderboard'); }).then(function (r) {
       if (!r.error && r.data && r.data.length) { cb(r.data); return; }
       q(sb.rpc('people_directory'), function (all) {
         var rows = (all || []).filter(function (x) { return x.role === 'teacher'; });
@@ -1666,7 +1679,7 @@
     var box = document.getElementById('tscoreBox');
     if (!box) return;
     if (!(can('ratings.compare') || (me && me.admin_role === 'owner'))) { box.innerHTML = '<p class="pt-m">' + t('tscore_no_perm') + '</p>'; return; }
-    sb.rpc('teacher_leaderboard').then(function (r) {
+    once('tl', function () { return sb.rpc('teacher_leaderboard'); }).then(function (r) {
       if (r.error) { box.innerHTML = '<p class="pt-m">' + esc(r.error.message || t('error')) + '</p>'; return; }
       var rows = r.data || [];
       if (!rows.length) { box.innerHTML = '<p class="pt-m">' + t('tscore_none') + '</p>'; return; }
@@ -1913,8 +1926,8 @@
     var _mPeople = function () { return pfPick(function (p) { return p.role === 'teacher' || p.role === 'student'; }); };
     var _mStuds = function () { return sb.from('students').select('id,level,progress,group_id').order('created_at'); };
     var _mPays = function () { return sb.from('payments').select('student_id,period,status,amount,created_at').order('created_at', { ascending: false }); };
-    _q1('groups', _mGroups); _q1('people', _mPeople); _q1('studs', _mStuds); _q1('pays', _mPays);
-    q(_q1('groups', _mGroups), function (groups) {
+    once('adm_groups', _mGroups); _q1('people', _mPeople); _q1('studs', _mStuds); _q1('pays', _mPays);
+    q(once('adm_groups', _mGroups), function (groups) {
       q(_q1('people', _mPeople), function (people) {
         q(_q1('studs', _mStuds), function (studs) {
           q(_q1('pays', _mPays), function (pays) {
@@ -2560,7 +2573,7 @@
   }
 
   function renderGroupsAdmin() {
-    q(sb.from('groups').select('id,name,level,schedule,teacher_id,join_url').order('name'), function (rows) {
+    q(once('adm_groups', function () { return sb.from('groups').select('id,name,level,schedule,teacher_id,join_url').order('name'); }), function (rows) {
       groupRows = rows;
       q(pfPick(function (p) { return p.role === 'teacher'; }), function (teachers) {
         var box = document.getElementById('groupBox');
