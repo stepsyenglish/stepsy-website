@@ -671,6 +671,11 @@ if (!window.STEPSY_LAT) {
       cfgRows.forEach(function (x) { if (x && x.key) byKey[x.key] = x.value; });
       ST.reminders = byKey.reminders || null;
       ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null, gradesPurge: byKey.grades_purge || null };
+      /* the settings rows land after the first paint. On the two screens that show them as
+         switches, paint again so a switch never sits on a value the database does not hold. */
+      try {
+        if (ST.view === 'owner' || ST.view === 'settings') render();
+      } catch (e) {}
     }
   }
 
