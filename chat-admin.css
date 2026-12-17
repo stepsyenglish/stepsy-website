@@ -107,3 +107,19 @@ html:not(.theme-light) .ca-cfg-warn{color:#ffd479}
 .ca-cfg-save{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--brand);
   color:#fff;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
 .ca-cfg-save[disabled]{opacity:.55;cursor:default}
+
+/* ---------- review pass 2: the sender name, the folded controls, the list's own empty state ---------- */
+.ca-row .who { flex: 0 0 auto; max-width: 46%; }
+.ca-row .who b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; overflow-wrap: anywhere; }
+.ca-row .who small { white-space: normal; }
+.ca-ctl { margin-top: 14px; }
+.ca-fold { border: 1px solid var(--line); border-radius: 14px; background: rgba(20,26,48,.45); overflow: hidden; }
+.ca-fold > summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; font-size: .9rem; list-style: none; }
+.ca-fold > summary::-webkit-details-marker { display: none; }
+.ca-fold > summary::after { content: '▾'; margin-inline-start: auto; opacity: .7; transition: transform .18s ease; }
+.ca-fold[open] > summary::after { transform: rotate(180deg); }
+.ca-fold-hint { font-size: .75rem; color: var(--muted); }
+.ca-fold-body { padding: 0 14px 14px; }
+.ca-fold-body .ca-switch { margin-top: 0; }
+.ca-list-empty { padding: 18px 14px; color: var(--muted); font-size: .85rem; line-height: 1.7; text-align: center; }
+html.theme-light .ca-fold { background: #fff; }

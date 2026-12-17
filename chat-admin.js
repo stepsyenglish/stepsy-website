@@ -106,15 +106,17 @@
   }
 
   /* ---------- render ---------- */
-  function fmt(iso) {
+  /* one time format for the whole page: full date and clock, Latin digits, so a row and the
+     review log read the same way and «د» never has to be guessed. */
+  var NUM = 'ar-EG-u-nu-latn';
+  function when(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
     try {
-      var d = new Date(iso), diff = (Date.now() - d.getTime()) / 60000;
-      if (isNaN(d.getTime())) return '';
-      if (diff < 1) return 'الآن';
-      if (diff < 60) return Math.round(diff) + ' د';
-      if (diff < 1440) return Math.round(diff / 60) + ' س';
-      return d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' });
-    } catch (e) { return ''; }
+      return d.toLocaleString(NUM, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return d.toISOString().slice(0, 16).replace('T', ' ');
+    }
   }
   var ROLE = { student: 'طالب', teacher: 'مدرس', admin: 'إدارة' };
   var KIND = { student_teacher: 'طالب ↔ مدرس', student_admin: 'طالب ↔ إدارة', teacher_admin: 'مدرس ↔ إدارة' };
@@ -124,14 +126,20 @@
     var rows = S.rows.filter(function (r) {
       return !q || (r.body + ' ' + r.who + ' ' + (r.peer || '')).toLowerCase().indexOf(q) > -1;
     });
-    el('caCount').textContent = rows.length + ' من ' + S.rows.length;
-    el('caEmpty').hidden = rows.length > 0;
+    el('caCount').textContent = 'بيعرض ' + rows.length + ' من ' + S.rows.length + ' رسالة';
+    var emp = el('caEmpty'); if (emp) emp.hidden = true;
+    if (!rows.length) {
+      list.innerHTML = '<li class="ca-list-empty">' + (q
+        ? 'مفيش نتائج لـ«' + esc(S.q.trim()) + '» في الرسايل. جرّب كلمة تانية أو امسح البحث.'
+        : 'مفيش رسايل على السيرفر لسه. أول ما حد يبعت رسالة هتظهر هنا.') + '</li>';
+      return;
+    }
     list.innerHTML = rows.map(function (r) {
       return '<li class="ca-row" data-id="' + esc(r.id) + '">' +
         '<span class="who"><b>' + esc(r.who || '—') + '</b><small>' + esc(ROLE[r.role] || r.role || '') + '</small></span>' +
         '<div class="ca-body"><p>' + esc(r.body) + '</p>' +
         '<div class="meta"><span class="ca-tag">' + esc(KIND[r.thread] || r.thread || '') + '</span>' +
-        '<span>' + esc(r.peer || '') + '</span><span>' + fmt(r.at) + '</span></div></div>' +
+        '<span>' + esc(r.peer || '') + '</span><span>اتبعتت ' + esc(when(r.at)) + '</span></div></div>' +
         (S.manager ? '<button class="ca-del" type="button" data-do="del" data-id="' + esc(r.id) + '">حذف</button>' : '') +
         '</li>';
     }).join('');
@@ -152,6 +160,7 @@
     S.enabled = !!on;
     var t = el('caToggle');
     t.setAttribute('aria-checked', on ? 'true' : 'false');
+    var fs = el('caFoldState'); if (fs) fs.textContent = on ? 'الشات شغال' : 'الشات مقفول';
     el('caSwitchNote').textContent = on
       ? 'الشات شغال للكل دلوقتي.'
       : 'الشات مقفول: أي قراءة أو إرسال هيرجع مرفوض.';
@@ -167,7 +176,7 @@
     ul.innerHTML = S.threads.map(function (th) {
       return '<li class="ca-thread-row">' +
         '<span class="ca-thread-kind">' + esc(KIND[th.kind] || th.kind || '') + '</span>' +
-        '<span class="ca-thread-meta">' + (th.participants || 0) + ' مشارك · ' + fmt(th.last_message_at) + '</span>' +
+        '<span class="ca-thread-meta">' + (th.participants || 0) + ' مشارك · آخر رسالة ' + esc(when(th.last_message_at)) + '</span>' +
         '<button class="ca-open" type="button" data-do="open" data-id="' + esc(th.id) + '">فتح للمراجعة</button>' +
         '</li>';
     }).join('');
@@ -419,8 +428,7 @@
     return String(s || '').split('·').map(function (x) { return x.trim(); }).filter(Boolean);
   }
   function logRow(r) {
-    var when = new Date(r.created_at);
-    var t = when.toLocaleString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    var t = when(r.created_at);
     var act = pair(LOG_ACT, r.action, ['إجراء تاني', 'Other action']);
     var cls = r.outcome === 'denied' ? 'ca-log-row denied' : 'ca-log-row';
     /* who did it, in their own name and role */
@@ -432,7 +440,7 @@
       note = '<span class="ca-log-excerpt" dir="auto">' + esc(String(d.body_prefix)) + '</span>';
     } else if (d.body_prefix_purged_at) {
       var p = new Date(d.body_prefix_purged_at);
-      var pt = isNaN(p.getTime()) ? '' : p.toLocaleString('ar-EG', {
+      var pt = isNaN(p.getTime()) ? '' : p.toLocaleString(NUM, {
         day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
       note = '<span class="ca-log-note-line">' +

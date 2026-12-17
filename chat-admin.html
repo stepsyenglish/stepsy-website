@@ -6,7 +6,7 @@
 <title>إدارة الشات — STEPSY</title>
 <link rel="stylesheet" href="/chat/chat.css?v=a4fde5b2">
 <link rel="stylesheet" href="/chat/skin.css?v=884f293d">
-<link rel="stylesheet" href="./chat-admin.css?v=46cb89ca">
+<link rel="stylesheet" href="./chat-admin.css?v=fa0ff270">
 <script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
 </head>
 <body>
@@ -32,6 +32,34 @@
     <span class="en" dir="ltr">Chat is open to everyone. Students can read messages from teachers and admin; students cannot message each other.</span>
   </div>
 
+
+
+  <section class="ca-threads" id="caThreadsSec">
+    <h2>المحادثات</h2>
+    <p class="ca-threads-note">افتح المحادثة للمراجعة، والفتح بيتسجل في سجل المراجعة باسم «مراجعة إدارية».</p>
+    <ul class="ca-thread-list" id="caThreads" aria-live="polite"></ul>
+  </section>
+
+  <div class="ca-tools">
+    <input id="caQ" type="search" placeholder="دوّر في الرسايل…" aria-label="بحث">
+    <span class="ca-count" id="caCount" aria-live="polite"></span>
+  </div>
+
+  <p class="ca-err" id="caErr" hidden role="alert"></p>
+  <ul class="ca-list" id="caList" aria-live="polite"></ul>
+
+  <section class="ca-log" id="caLogSec">
+    <h2>سجل المراجعة</h2>
+    <p class="ca-log-note">كل فتح لمحادثة من الإدارة بيتسجّل هنا: مين فتح، وأنهي محادثة، وبأي صلاحية، وإمتى. قراءة الطالب لرسايله بتتسجل باسم «مشارك · Participant»، وفتح الإدارة للمراجعة بيتسجل باسم «مراجعة إدارية · Admin review».</p>
+    <p class="ca-err" id="caLogErr" hidden role="alert"></p>
+    <ul class="ca-log-list" id="caLogList" aria-live="polite"></ul>
+  </section>
+
+  <section class="ca-ctl" id="caCtl">
+    <details class="ca-fold" id="caFold">
+      <summary><b>مفتاح التشغيل وإعدادات الاحتفاظ</b><span class="ca-fold-hint" id="caFoldState">الشات شغال</span></summary>
+      <div class="ca-fold-body">
+
   <section class="ca-switch">
     <div>
       <b>الشات شغال</b>
@@ -51,32 +79,14 @@
     <button class="ca-cfg-save" id="caCfgSave" type="button">حفظ الإعدادات</button>
     <p class="ca-err" id="caCfgErr" hidden role="alert"></p>
   </section>
-
-  <section class="ca-threads" id="caThreadsSec">
-    <h2>المحادثات</h2>
-    <p class="ca-threads-note">افتح المحادثة للمراجعة، والفتح بيتسجل في سجل المراجعة باسم «مراجعة إدارية».</p>
-    <ul class="ca-thread-list" id="caThreads" aria-live="polite"></ul>
+      </div>
+    </details>
   </section>
-
-  <div class="ca-tools">
-    <input id="caQ" type="search" placeholder="دوّر في الرسايل…" aria-label="بحث">
-    <span class="ca-count" id="caCount"></span>
-  </div>
-
-  <p class="ca-err" id="caErr" hidden role="alert"></p>
-  <ul class="ca-list" id="caList" aria-live="polite"></ul>
-
-  <section class="ca-log" id="caLogSec">
-    <h2>سجل المراجعة</h2>
-    <p class="ca-log-note">كل فتح لمحادثة من الإدارة بيتسجّل هنا: مين فتح، وأنهي محادثة، وبأي صلاحية، وإمتى. قراءة الطالب لرسايله بتتسجل باسم «مشارك · Participant»، وفتح الإدارة للمراجعة بيتسجل باسم «مراجعة إدارية · Admin review».</p>
-    <p class="ca-err" id="caLogErr" hidden role="alert"></p>
-    <ul class="ca-log-list" id="caLogList" aria-live="polite"></ul>
-  </section>
-  <p class="ca-empty" id="caEmpty" hidden>مفيش رسايل.</p>
+  <p class="ca-empty" id="caEmpty" hidden></p>
 
   <div class="ca-toast" id="caToast" hidden role="status"></div>
 </main>
 <script>window.STEPSY_CHAT_ANON_KEY='sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';</script>
-<script src="./chat-admin.js?v=144767b5"></script>
+<script src="./chat-admin.js?v=410413bd"></script>
 </body>
 </html>
