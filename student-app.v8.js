@@ -1749,11 +1749,12 @@ function paintHwList() {
     buildShell();
     watchDrawer();
     ensureNav();
+    try { bindNavFade(); } catch (e) { }
     var top = root && root.querySelector('#sxHomeTop');
     if (top) top.innerHTML = '<div class="sx-skel"><i></i><i></i><i></i></div>';
     distribute();
     var n = 0;
-    var iv = setInterval(function () { distribute(); fillEmpty(); buildDrawer(); ensureNav(); if (++n > 90) clearInterval(iv); }, 700);
+    var iv = setInterval(function () { distribute(); fillEmpty(); buildDrawer(); ensureNav(); navFade(); if (++n > 90) clearInterval(iv); }, 700);
     /* the portal renders its sections whenever its own fetch lands, which can be well after
        the interval above ends; re-route on every DOM change instead of guessing a deadline */
     watchSections();
