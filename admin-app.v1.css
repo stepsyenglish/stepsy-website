@@ -570,3 +570,11 @@ html.lf-login body.ad-ready .pt-main { display: none !important; }
 html.theme-light .ad-app input[type="checkbox"] { background: #fff; border-color: rgba(47, 79, 216, .45); }
 html.theme-light .ad-app input[type="checkbox"]:checked,
 html.theme-light .ad-app input[type="checkbox"]:indeterminate { background: var(--glow, #2F4FD8); border-color: var(--glow, #2F4FD8); }
+
+/* On a phone the portal header is fixed over the screen. A card that is jumped to, or that the
+   browser scrolls to, stops below the header instead of starting under it. */
+@media (max-width: 719px) {
+  html { scroll-padding-top: 84px; }
+  .ad-main .ad-card { scroll-margin-top: 84px; }
+  .ad-main .ad-kv { scroll-margin-top: 84px; }
+}
