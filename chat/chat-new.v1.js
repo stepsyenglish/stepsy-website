@@ -52,18 +52,14 @@
         '<p class="cn-sub">اختار مين تحب تكلّمه. الطلاب بيكلّموا مدرسيهم والإدارة بس.</p>' +
         '<p class="cn-rule">مفيش رسايل بين طالب وطالب.</p>' +
         '<p class="cn-rule cn-rule-en" dir="ltr">Students cannot message each other.</p>' +
-        '<ul class="cn-list">' + PEOPLE.map(function (p) {
-          return '<li><button type="button" class="cn-row" data-cn="pick" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '">' +
-            '<span class="cn-av">' + esc(p.name.replace(/^(أ\.|ال)/, '').trim().charAt(0)) + '</span>' +
-            '<span class="cn-nm"><b>' + esc(p.name) + '</b><small>' + esc(p.sub) + '</small></span>' +
-            '<span class="cn-tag">' + esc(ROLE[p.role]) + '</span></button></li>';
-        }).join('') + '</ul>' +
+        '<ul class="cn-list" id="cnList"></ul>' +
         '<p class="cn-err" id="cnErr" hidden></p>' +
       '</div>';
     document.body.appendChild(wrap);
   }
   function open() {
     build();
+    fillList();
     var w = document.getElementById('cnSheet');
     w.classList.add('on');
     document.documentElement.style.overflow = 'hidden';
@@ -78,7 +74,72 @@
     var e = document.getElementById('cnErr');
     if (e) { e.textContent = msg; e.hidden = false; }
   }
-  function start(id, name) {
+  /* who this account may talk to, straight from the server's directory: a student gets their
+     teachers, a teacher gets their students. The fixtures above are only for ?demo=1. */
+  var MY_ROLE = '';
+  function api(path, body) {
+    var s = session();
+    var tok = (s && s.access_token) || KEY;
+    return fetch(API + path, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'content-type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.text().then(function (t) { return { ok: r.ok, text: t }; }); });
+  }
+  function myId() {
+    var s = session();
+    return (s && s.user && s.user.id) || (s && s.user_id) || '';
+  }
+  function rowHtml(p) {
+    var nm = p.full_name || p.name_en || '';
+    var sub = p.group_name ? ('جروب ' + p.group_name) : (ROLE[p.role] || '');
+    return '<li><button type="button" class="cn-row" data-cn="pick" data-id="' + esc(p.id) + '" data-name="' + esc(nm) + '" data-role="' + esc(p.role) + '">' +
+      '<span class="cn-av">' + esc(nm.replace(/^(أ\.|ال)/, '').trim().charAt(0)) + '</span>' +
+      '<span class="cn-nm"><b>' + esc(nm) + '</b><small>' + esc(sub) + '</small></span>' +
+      '<span class="cn-tag">' + esc(ROLE[p.role] || '') + '</span></button></li>';
+  }
+  function fillList() {
+    var ul = document.getElementById('cnList');
+    if (!ul) return;
+    if (DEMO) {
+      ul.innerHTML = PEOPLE.map(function (p) { return rowHtml({ id: p.id, full_name: p.name, role: p.role, group_name: p.sub }); }).join('');
+      return;
+    }
+    api('/rest/v1/rpc/people_directory', {}).then(function (res) {
+      if (!res.ok) throw new Error(res.text);
+      var rows = JSON.parse(res.text || '[]') || [];
+      var mine = myId(), me = null;
+      rows.forEach(function (p) { if (p.id === mine) me = p; });
+      MY_ROLE = me ? String(me.role || '') : '';
+      var want = MY_ROLE === 'teacher' ? 'student' : (MY_ROLE === 'student' ? 'teacher' : '');
+      var list = rows.filter(function (p) { return p.id !== mine && (!want || p.role === want); });
+      ul.innerHTML = list.length ? list.map(rowHtml).join('') : '<li class="cn-empty">مفيش حد متاح تبدأ معاه محادثة دلوقتي.</li>';
+    }).catch(function (e) {
+      console.error('chat: people_directory failed', e);
+      ul.innerHTML = '<li class="cn-empty">مش قادر أجيب قائمة الأشخاص دلوقتي. جرّب تحديث الصفحة.</li>';
+    });
+  }
+  /* the pair the server accepts for this pair of roles; the server validates the relationship */
+  function kindFor(peerRole) {
+    if (MY_ROLE === 'admin' || MY_ROLE === 'supervisor' || MY_ROLE === 'manager' || MY_ROLE === 'operations') {
+      return peerRole === 'teacher' ? 'teacher_admin' : 'student_admin';
+    }
+    return 'student_teacher';
+  }
+  /* a raw PostgREST body is never shown to the student: the detail goes to the console, the
+     screen gets one plain sentence they can act on */
+  function say(res) {
+    var raw = (res && res.text) || '';
+    console.error('chat: chat_open_thread failed', raw);
+    var msg = /already exists/i.test(raw) ? 'فيه محادثة مفتوحة بينكم بالفعل — هتلاقيها في القائمة.'
+      : /not signed in/i.test(raw) ? 'لازم تسجّل دخول الأول.'
+      : /turned off|disabled|require_enabled/i.test(raw) ? 'الشات مقفول دلوقتي.'
+      : /no assignment|not an administrator|not a student|not a teacher|only a student|only a teacher|unknown thread kind|permission|42501/i.test(raw) ? 'مش مسموح تبدأ محادثة مع الشخص ده.'
+      : 'مش قادر أبدأ المحادثة دلوقتي. جرّب تاني.';
+    fail(msg);
+    if (/already exists/i.test(raw)) setTimeout(function () { close(); location.reload(); }, 1600);
+  }
+  function start(id, name, peerRole) {
     if (DEMO) {
       close();
       var list = document.getElementById('threads');
@@ -91,16 +152,12 @@
       }
       return;
     }
-    var s = session();
-    fetch(API + '/rest/v1/rpc/chat_start', {
-      method: 'POST',
-      headers: { apikey: KEY, Authorization: 'Bearer ' + ((s && s.access_token) || KEY), 'content-type': 'application/json' },
-      body: JSON.stringify({ p_peer: id })
-    }).then(function (r) {
-      if (!r.ok) return r.text().then(function (t) { throw new Error(t); });
-      return r.json();
-    }).then(function () { close(); location.reload(); }, function (e) {
-      fail('مش قادر أبدأ المحادثة: ' + e.message);
+    api('/rest/v1/rpc/chat_open_thread', { p_kind: kindFor(peerRole), p_counterparty: id, p_group: null }).then(function (res) {
+      if (res.ok) { close(); location.reload(); return; }
+      say(res);
+    }).catch(function (e) {
+      console.error('chat: chat_open_thread request failed', e);
+      fail('مش قادر أبدأ المحادثة دلوقتي. اتأكد من النت وجرّب تاني.');
     });
   }
 
@@ -123,7 +180,7 @@
     if (!c) return;
     var what = c.getAttribute('data-cn');
     if (what === 'close') { close(); return; }
-    if (what === 'pick') { start(c.getAttribute('data-id'), c.getAttribute('data-name')); }
+    if (what === 'pick') { start(c.getAttribute('data-id'), c.getAttribute('data-name'), c.getAttribute('data-role')); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
