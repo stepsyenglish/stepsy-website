@@ -156,3 +156,8 @@ html.theme-light .sx-acc { background: #fff; border-color: #E4E9F7; }
   /* a slightly narrower bar, same height */
   body.sx-ready .sx-nav { width: calc(100% - 32px); margin-inline: auto; }
 }
+
+/* home dashboard progress card: the course name and the level never share one line,
+   however wide the screen is (the card's <small> holds two spans with no class). */
+.sx-card > small { display: block; }
+.sx-card > small > span { display: block; line-height: 1.35; }
