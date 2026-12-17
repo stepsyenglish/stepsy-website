@@ -328,7 +328,9 @@
     chat_switch_denied: ['محاولة تغيير الشات مرفوضة', 'Chat switch refused'],
     purge_denied: ['محاولة مسح مرفوضة', 'Purge refused'],
     log_read_denied: ['محاولة قراءة السجل مرفوضة', 'Log read refused'],
-    read_oversight_denied: ['محاولة مراجعة مرفوضة', 'Review refused']
+    read_oversight_denied: ['محاولة مراجعة مرفوضة', 'Review refused'],
+    settings_change: ['تغيير إعدادات الشات', 'Chat settings changed'],
+    settings_change_denied: ['محاولة تغيير إعدادات مرفوضة', 'Chat settings change refused']
   };
   var LOG_AUTH = {
     participant: ['مشارك', 'Participant'],
