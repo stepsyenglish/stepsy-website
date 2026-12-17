@@ -643,6 +643,28 @@
         meHost.appendChild(payWrap);
       }
     } catch (e) { console.error(e); }
+    /* the legacy student render that used to create #paySec never runs inside this shell, so the
+       payments section (and the receipt upload that lives in it) was unreachable: create the
+       container here and let portal-live paint into it */
+    try {
+      var payHost = root.querySelector('[data-embed="me"]');
+      if (payHost && !document.getElementById('paySec')) {
+        var payBox = document.createElement('div');
+        payBox.className = 'sx-pay';
+        payBox.id = 'sxPayHost';
+        var payT = document.createElement('h2');
+        payT.className = 'pt-sec-h';
+        payT.textContent = (document.documentElement.lang === 'en') ? 'Payments' : 'الدفع';
+        var payIn = document.createElement('div');
+        payIn.className = 'glass pt-mini';
+        payIn.id = 'paySec';
+        payBox.appendChild(payT);
+        payBox.appendChild(payIn);
+        var payFb2 = payHost.querySelector('.sx-fb');
+        if (payFb2) payHost.insertBefore(payBox, payFb2); else payHost.appendChild(payBox);
+        if (typeof window.__studentPayments === 'function') window.__studentPayments();
+      }
+    } catch (e) { console.error(e); }
     /* the account panel lives beside #liveBody inside the hidden #live, and its only trigger
        (#liveAcct, in the hello bar) is hidden with it: adopt the panel into the Account screen
        and give that screen its own way in, so the details, phone, language and password forms

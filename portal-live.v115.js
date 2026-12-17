@@ -2862,6 +2862,8 @@
     }, function () { box.innerHTML = '<p class="pt-m">' + t('error') + '</p>'; });
   }
 
+  try { window.__studentPayments = studentPayments; } catch (e) {}
+
   function uploadReceipt(file, cur, inpEl) {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { flash(t('receipt_big')); return; }
@@ -2869,6 +2871,13 @@
     if (okTypes.indexOf(file.type) < 0) { flash(t('receipt_type')); return; }
     var ext = (String(file.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     var path = me.id + '/' + Date.now() + '.' + ext;
+    if (/[?&]dry=1/.test(location.search)) {
+      try {
+        window.__dryLast = { path: path, payload: { receipt_path: path, storage: 'r2', status: 'pending_review' }, payment: (cur && cur.id) || null };
+        console.log('[dry] receipt ' + path);
+      } catch (e) {}
+      return;
+    }
     var inp = inpEl || document.getElementById('rcFile');
     if (inp) inp.disabled = true;
     p6upload('receipts', path, file, function (rErr) {
