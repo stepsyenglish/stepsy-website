@@ -390,6 +390,34 @@
     });
   }
 
+  /* the tab strip scrolls sideways on a phone, and nothing said so: a tab cut off at the edge
+     looked like the end of the bar. A soft fade on the edge that still has tabs behind it, gone
+     the moment you reach the last tab. It is a mask, so it never covers a tab you could tap and it
+     costs nothing when the strip fits. */
+  function navFade() {
+    var n = root && root.querySelector('#sxNav');
+    if (!n) return;
+    var max = n.scrollWidth - n.clientWidth;
+    var rtl = window.getComputedStyle(n).direction === 'rtl';
+    var pos = rtl ? Math.abs(n.scrollLeft) : n.scrollLeft;
+    var more = max > 4 && pos < max - 4;
+    var edge = rtl ? 'left' : 'right';
+    var m = more ? 'linear-gradient(to ' + edge + ', #000 calc(100% - 46px), transparent 100%)' : '';
+    if (n.style.maskImage !== m) {
+      n.style.maskImage = m;
+      n.style.webkitMaskImage = m;
+      n.classList.toggle('nf-more', !!more);
+    }
+  }
+  function bindNavFade() {
+    var n = root && root.querySelector('#sxNav');
+    if (n && !n.__nfBound) {
+      n.__nfBound = 1;
+      n.addEventListener('scroll', navFade, { passive: true });
+    }
+    navFade();
+  }
+
   function go(v) {
     if (VIEWS.indexOf(v) < 0) v = 'home';
     curView = v;
@@ -397,6 +425,7 @@
     Array.prototype.forEach.call(root.querySelectorAll('.sx-screen'), function (s) {
       s.classList.toggle('on', s.getAttribute('data-view') === v);
     });
+    try { bindNavFade(); } catch (e) { }
     Array.prototype.forEach.call(root.querySelectorAll('#sxNav [data-go]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-go') === v);
     });
@@ -1685,6 +1714,8 @@ function paintHwList() {
     }
   });
 
+  try { window.addEventListener('resize', navFade); } catch (e) { }
+
   /* the tab bar must exist in every data state: put it back if anything removed it */
   function ensureNav() {
     if (!root) return;
@@ -1697,6 +1728,7 @@ function paintHwList() {
     nav.innerHTML = navHtml();
     var main = root.querySelector('.sx-main');
     if (main && main.parentNode === root) root.insertBefore(nav, main); else root.appendChild(nav);
+    try { bindNavFade(); } catch (e) { }
   }
 
   /* ---------- boot ---------- */
