@@ -2669,6 +2669,9 @@ if (!window.STEPSY_LAT) {
     });
   }
 
+  /* payment month picker: three shapes picked with ?pp=1|2|3 so they can be compared side by side */
+  var PPOPEN = false, PPYEAR = 0;
+
   function viewMoney() {
     var tab = ST.f.mtab || 'payments';
     var seg = '<div class="ad-seg" style="margin-bottom:12px">' +
@@ -2795,14 +2798,47 @@ if (!window.STEPSY_LAT) {
     var periods = {};
     all.forEach(function (p) { var k = String(p.period || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) periods[k] = 1; });
     var periodKeys = Object.keys(periods).sort().reverse();
-    var filters = '<div class="ad-filters">' +
-      '<select data-f="period"><option value="">' + esc(t('all_months')) + '</option>' +
-        periodKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.period === k ? ' selected' : '') + '>' + esc(monthLabel(k)) + '</option>'; }).join('') +
-      '</select>' +
-      '<select data-f="pstat"><option value="">' + esc(t('all')) + '</option>' +
-        ['paid', 'partial', 'due_now', 'due_next', 'pending_review'].map(function (k) { return '<option value="' + k + '"' + (ST.f.pstat === k ? ' selected' : '') + '>' + esc(k === 'pending_review' ? t('pay_wait') : (k === 'due_now' ? t('pay_due_now') : (k === 'due_next' ? t('pay_due_next') : t(k)))) + '</option>'; }).join('') +
-      '</select></div>';
-
+    var ppPick = '1';
+    try { var ppm = /[?&]pp=([123])(?:&|$)/.exec(location.search); if (ppm) ppPick = ppm[1]; } catch (e) {}
+    var pstatSel = '<select data-f="pstat"><option value="">' + esc(t('all')) + '</option>' +
+        ['paid', 'partial', 'due_now', 'due_next', 'pending_review'].map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.pstat === k ? ' selected' : '') + '>' + esc(k === 'pending_review' ? t('pay_wait') : (k === 'due_now' ? t('pay_due_now') : (k === 'due_next' ? t('pay_due_next') : t(k)))) + '</option>'; }).join('') +
+      '</select>';
+    var ppSel = String(ST.f.period || '');
+    var filters;
+    if (ppPick === '2') {
+      var ppNow = new Date(), ppList = [];
+      for (var pi = 0; pi < 8; pi++) { var pd = new Date(ppNow.getFullYear(), ppNow.getMonth() - pi, 1); ppList.push(pd.getFullYear() + '-' + pad(pd.getMonth() + 1)); }
+      periodKeys.forEach(function (k) { if (ppList.indexOf(k) < 0) ppList.push(k); });
+      filters = '<div class="ad-filters ad-pp2">' +
+        '<div class="ad-ppchips">' +
+          '<button class="ad-chip' + (ppSel ? '' : ' on') + '" type="button" data-do="pay-period" data-v="">' + esc(t('all_months')) + '</button>' +
+          ppList.map(function (k) { return '<button class="ad-chip' + (ppSel === k ? ' on' : '') + '" type="button" data-do="pay-period" data-v="' + esc(k) + '">' + esc(monthLabel(k)) + '</button>'; }).join('') +
+        '</div>' + pstatSel + '</div>';
+    } else if (ppPick === '3') {
+      var ppY = PPYEAR || Number(ppSel.slice(0, 4)) || new Date().getFullYear();
+      var ppGrid = '';
+      for (var pm = 1; pm <= 12; pm++) {
+        var pmk = ppY + '-' + pad(pm);
+        ppGrid += '<button class="ad-pm' + (ppSel === pmk ? ' on' : '') + '" type="button" data-do="pay-period" data-v="' + pmk + '">' + esc(monthLabel(pmk).replace(/\s+\d{4}$/, '')) + '</button>';
+      }
+      filters = '<div class="ad-filters ad-pp3">' +
+        '<div class="ad-ppwrap">' +
+          '<button class="ad-ppbtn" type="button" data-do="pay-period-open" aria-expanded="' + (PPOPEN ? 'true' : 'false') + '">' +
+            esc(ppSel ? monthLabel(ppSel) : t('all_months')) + '<span class="ad-ppcar">&#9662;</span></button>' +
+          (PPOPEN ? '<div class="ad-pppop"><div class="ad-pph">' +
+            '<button class="ad-ppy" type="button" data-do="pay-period-year" data-v="-1" aria-label="prev">&#8249;</button>' +
+            '<b class="ad-ltr">' + ppY + '</b>' +
+            '<button class="ad-ppy" type="button" data-do="pay-period-year" data-v="1" aria-label="next">&#8250;</button>' +
+            '</div><div class="ad-ppgrid">' + ppGrid + '</div>' +
+            '<button class="ad-chip" type="button" data-do="pay-period" data-v="">' + esc(t('all_months')) + '</button>' +
+            '</div>' : '') +
+        '</div>' + pstatSel + '</div>';
+    } else {
+      filters = '<div class="ad-filters">' +
+        '<select data-f="period"><option value="">' + esc(t('all_months')) + '</option>' +
+          periodKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.period === k ? ' selected' : '') + '>' + esc(monthLabel(k)) + '</option>'; }).join('') +
+        '</select>' + pstatSel + '</div>';
+    }
     return {
       h: t('nav_money'), sub: t('money_sub'),
       acts: readOnly() ? '' : '<button class="ad-btn" type="button" data-do="record-pay">' + ic('plus') + esc(t('record_pay')) + '</button>',
@@ -4201,6 +4237,23 @@ if (!window.STEPSY_LAT) {
         tt = ((nw.getMonth() + 1) < 10 ? '0' : '') + (nw.getMonth() + 1) + '/' + nw.getFullYear();
         rfSet('sales', 'from', f);
         rfSet('sales', 'to', tt);
+        render();
+        break;
+      }
+      case 'pay-period': {
+        PPOPEN = false;
+        ST.f.period = b.getAttribute('data-v') || '';
+        render();
+        break;
+      }
+      case 'pay-period-open': {
+        PPOPEN = !PPOPEN;
+        PPYEAR = Number(String(ST.f.period || '').slice(0, 4)) || new Date().getFullYear();
+        render();
+        break;
+      }
+      case 'pay-period-year': {
+        PPYEAR = (PPYEAR || new Date().getFullYear()) + Number(b.getAttribute('data-v') || 0);
         render();
         break;
       }
