@@ -3531,10 +3531,12 @@ if (!window.STEPSY_LAT) {
         }).join('') + '</select>',
         ar ? 'الشخص اللي بيظهر للطلاب والمدرسين في «محادثة جديدة».' : 'The person students and teachers see under New conversation.') +
       field(ar ? 'مسح درجات الطلبة' : 'Purging student grades',
-        '<select id="cfgPurge">' +
-        '<option value="1"' + (cfgPurge().allowed ? ' selected' : '') + '>' + esc(ar ? 'مفعّل' : 'On') + '</option>' +
-        '<option value="0"' + (cfgPurge().allowed ? '' : ' selected') + '>' + esc(ar ? 'مقفول' : 'Off') + '</option>' +
-        '</select>',
+        /* two buttons, not a native select: a select painted a stale value on this screen once,
+           and a safety switch must show what it is actually set to */
+        '<div class="ad-seg" id="cfgPurge" role="group" data-v="' + (cfgPurge().allowed ? '1' : '0') + '">' +
+        '<button type="button" class="' + (cfgPurge().allowed ? 'on' : '') + '" data-do="owner-purge" data-v="1" aria-pressed="' + (cfgPurge().allowed ? 'true' : 'false') + '">' + esc(ar ? 'مفعّل' : 'On') + '</button>' +
+        '<button type="button" class="' + (cfgPurge().allowed ? '' : 'on') + '" data-do="owner-purge" data-v="0" aria-pressed="' + (cfgPurge().allowed ? 'false' : 'true') + '">' + esc(ar ? 'مقفول' : 'Off') + '</button>' +
+        '</div>',
         ar ? 'لما يتقفل، مسح الدرجات بيتقفل من السيرفر كمان، وأي محاولة مسح بتتسجل في سجل التعديلات. وكل عملية مسح بتتسجل دائمًا.' : 'With it off, purging is refused by the server as well, and an attempt is written to the audit log. Every purge is recorded either way.') +
       '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
       '</div>';
@@ -4116,13 +4118,26 @@ if (!window.STEPSY_LAT) {
       case 'group-tab': GDEL_TAB = id || 'live'; render(); break;
       case 'group-kind': GKIND = id || 'all'; render(); break;
       case 'group-del': deleteGroupModal(id); break;
+      case 'owner-purge': {
+        var pgWrap = document.getElementById('cfgPurge');
+        if (pgWrap) {
+          var want = b.getAttribute('data-v') === '0' ? '0' : '1';
+          pgWrap.setAttribute('data-v', want);
+          Array.prototype.forEach.call(pgWrap.querySelectorAll('button'), function (x) {
+            var on = x.getAttribute('data-v') === want;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        }
+        break;
+      }
       case 'owner-save': {
         var chOld2 = (ST.cfg && ST.cfg.chat) || {}, chNew2 = {}, kk2;
         for (kk2 in chOld2) { if (Object.prototype.hasOwnProperty.call(chOld2, kk2)) chNew2[kk2] = chOld2[kk2]; }
         chNew2.contact_user_id = String((document.getElementById('cfgChatContact') || {}).value || '') || null;
         ST.cfg = ST.cfg || {};
         ST.cfg.chat = chNew2;
-        var pgNew = { allowed: String((document.getElementById('cfgPurge') || {}).value || '1') !== '0' };
+        var pgNew = { allowed: String((document.getElementById('cfgPurge') || {}).getAttribute('data-v') || '1') !== '0' };
         ST.cfg.gradesPurge = pgNew;
         W(sb.from('settings').upsert([{ key: 'chat', value: chNew2 }, { key: 'grades_purge', value: pgNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
