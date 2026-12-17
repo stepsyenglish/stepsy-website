@@ -79,8 +79,8 @@ button{font:inherit}
   display:flex;flex-direction:column;align-items:flex-start;
   word-break:break-word;animation:in .14s ease-out}
 .msg .text{white-space:pre-wrap}
-.msg.mine{align-self:flex-end;background:var(--bubble-mine);border-start-end-radius:4px}
-.msg.theirs{align-self:flex-start;border-start-start-radius:4px}
+.msg.mine{align-self:flex-end;margin-left:auto;margin-right:0;background:var(--bubble-mine);border-top-right-radius:4px}
+.msg.theirs{align-self:flex-start;margin-right:auto;margin-left:0;border-top-left-radius:4px}
 .msg .who{display:block;font-size:.74rem;font-weight:800;color:var(--brand);margin-bottom:2px}
 .msg .stamp{display:inline-flex;align-items:center;gap:5px;align-self:flex-end;
   margin:3px -2px 0 0;font-size:.68rem;color:#6b7280;line-height:1}

@@ -96,8 +96,8 @@ html.theme-light .messages{background-attachment:local}
 html.theme-light .day{background:#E4E9F7;color:#4B5563;box-shadow:none}
 html.theme-light .msg{border-radius:14px}
 html.theme-light .msg.theirs{background:#fff;border:1px solid #E4E9F7;color:#1B2340;
-  border-start-start-radius:4px}
-html.theme-light .msg.mine{background:#2F4FD8;color:#fff;border:0;border-start-end-radius:4px;
+  border-top-left-radius:4px}
+html.theme-light .msg.mine{background:#2F4FD8;color:#fff;border:0;border-top-right-radius:4px;
   box-shadow:0 2px 8px rgba(47,79,216,.22)}
 html.theme-light .msg .who{color:#2F4FD8}
 html.theme-light .msg.mine .stamp{color:rgba(255,255,255,.75)}
