@@ -1,27 +1,14 @@
-/* ielts-frames v1 - two other frames for the IELTS cards (?if=2, ?if=3).
-   Shape 1 is the live card and needs no rule here. */
-html[data-if="2"] .card{
+/* ielts-frames v1 - the IELTS cards carry a gradient ring (the chosen shape). */
+.card{
   position:relative!important;border-color:transparent!important;border-radius:22px!important;
   transition:transform .18s ease,box-shadow .18s ease!important;
 }
-html[data-if="2"] .card::before{
+.card::before{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
   background:linear-gradient(135deg,rgba(74,107,255,.9),rgba(160,107,255,.6) 55%,rgba(24,185,138,.75));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
 }
-html[data-if="2"] .card:hover{transform:translateY(-2px);box-shadow:0 24px 60px rgba(0,0,0,.34)!important;border-color:transparent!important}
-html.theme-light[data-if="2"] .card::before{background:linear-gradient(135deg,rgba(47,79,216,.75),rgba(150,90,240,.5) 55%,rgba(16,150,115,.65))}
-html.theme-light[data-if="2"] .card:hover{box-shadow:0 24px 60px rgba(20,27,51,.16)!important}
-
-html[data-if="3"] .card{
-  position:relative!important;border-radius:18px!important;overflow:hidden!important;
-  border-color:rgba(74,107,255,.26)!important;
-}
-html[data-if="3"] .card::before{
-  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;pointer-events:none;
-  background:linear-gradient(180deg,#4A6BFF,#A06BFF 60%,#18B98A);
-}
-html[data-if="3"] .card:hover{box-shadow:0 22px 55px rgba(0,0,0,.32),0 0 0 1px rgba(74,107,255,.4)!important;border-color:rgba(74,107,255,.45)!important}
-html.theme-light[data-if="3"] .card{border-color:rgba(47,79,216,.2)!important}
-html.theme-light[data-if="3"] .card:hover{box-shadow:0 22px 55px rgba(20,27,51,.16),0 0 0 1px rgba(47,79,216,.28)!important}
+.card:hover{transform:translateY(-2px);box-shadow:0 24px 60px rgba(0,0,0,.34)!important;border-color:transparent!important}
+html.theme-light .card::before{background:linear-gradient(135deg,rgba(47,79,216,.75),rgba(150,90,240,.5) 55%,rgba(16,150,115,.65))}
+html.theme-light .card:hover{box-shadow:0 24px 60px rgba(20,27,51,.16)!important}
