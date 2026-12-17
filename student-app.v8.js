@@ -631,21 +631,45 @@
      that already writes them through the portal's own calls. Preferences are kept on this device
      for now; making them follow the student across devices needs a column on profiles. */
   var NP_KEY = 'stepsy-notif-prefs';
-  function notifPrefs() {
-    var d = { rem: '30', hw: 1, msg: 1, ann: 1 };
-    try {
-      var raw = localStorage.getItem(NP_KEY);
-      if (raw) {
-        var o = JSON.parse(raw);
-        if (o && typeof o === 'object') {
-          if (o.rem !== undefined) d.rem = String(o.rem);
-          ['hw', 'msg', 'ann'].forEach(function (k) { if (o[k] !== undefined) d[k] = o[k] ? 1 : 0; });
-        }
-      }
-    } catch (e) { }
+  var npRemote = null;
+  function npApply(d, o) {
+    if (!o || typeof o !== 'object') return d;
+    if (o.rem !== undefined) d.rem = String(o.rem);
+    ['hw', 'msg', 'ann'].forEach(function (k) { if (o[k] !== undefined) d[k] = o[k] ? 1 : 0; });
     return d;
   }
-  function saveNotifPrefs(p) { try { localStorage.setItem(NP_KEY, JSON.stringify(p)); } catch (e) { } }
+  function notifPrefs() {
+    var d = { rem: '30', hw: 1, msg: 1, ann: 1 };
+    var o = npRemote;
+    if (!o) { try { var raw = localStorage.getItem(NP_KEY); if (raw) o = JSON.parse(raw); } catch (e) { } }
+    return npApply(d, o);
+  }
+  /* the preferences belong to the student's own profile row, so they follow the account to any
+     device; the device copy keeps the switch instant while the write is in flight */
+  function saveNotifPrefs(p) {
+    try { localStorage.setItem(NP_KEY, JSON.stringify(p)); } catch (e) { }
+    npRemote = p;
+    try {
+      if (sb && uid) {
+        sb.from('profiles').update({ notification_prefs: p }).eq('id', uid).then(function (r) {
+          setSay(r && r.error ? t('err_save') : t('set_saved'));
+        }, function () { setSay(t('err_save')); });
+        return true;
+      }
+    } catch (e) { }
+    return false;
+  }
+  function loadNotifPrefs() {
+    if (!sb || !uid) return;
+    sb.from('profiles').select('notification_prefs').eq('id', uid).maybeSingle().then(function (r) {
+      var o = r && r.data && r.data.notification_prefs;
+      if (!o || typeof o !== 'object' || !Object.keys(o).length) return;
+      npRemote = o;
+      try { localStorage.setItem(NP_KEY, JSON.stringify(o)); } catch (e) { }
+      var box = document.getElementById('sxSet');
+      if (box) box.innerHTML = settingsHtml();
+    }, function () { });
+  }
   function themeMode() {
     var v = 'dark';
     try { v = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { }
@@ -701,6 +725,7 @@
     box.id = 'sxSet';
     box.innerHTML = settingsHtml();
     meSec.insertBefore(box, meSec.firstChild);
+    loadNotifPrefs();
     box.addEventListener('click', function (e) {
       var th = e.target.closest('[data-set-theme]');
       if (th) {
@@ -722,8 +747,8 @@
     box.addEventListener('change', function (e) {
       var p = notifPrefs();
       var sw = e.target.closest('[data-set-notif]');
-      if (sw) { p[sw.getAttribute('data-set-notif')] = sw.checked ? 1 : 0; saveNotifPrefs(p); setSay(t('set_saved')); return; }
-      if (e.target.id === 'sxSetRem') { p.rem = e.target.value; saveNotifPrefs(p); setSay(t('set_saved')); }
+      if (sw) { p[sw.getAttribute('data-set-notif')] = sw.checked ? 1 : 0; if (!saveNotifPrefs(p)) setSay(t('set_saved')); return; }
+      if (e.target.id === 'sxSetRem') { p.rem = e.target.value; if (!saveNotifPrefs(p)) setSay(t('set_saved')); }
     });
   }
 
