@@ -121,9 +121,10 @@
   }
   /* the pair the server accepts for this pair of roles; the server validates the relationship */
   function kindFor(peerRole) {
-    if (MY_ROLE === 'admin' || MY_ROLE === 'supervisor' || MY_ROLE === 'manager' || MY_ROLE === 'operations') {
-      return peerRole === 'teacher' ? 'teacher_admin' : 'student_admin';
-    }
+    var iAmOffice = MY_ROLE && MY_ROLE !== 'student' && MY_ROLE !== 'teacher';
+    if (iAmOffice) return peerRole === 'teacher' ? 'teacher_admin' : 'student_admin';
+    /* a student or a teacher messaging the designated office contact */
+    if (peerRole === 'admin') return MY_ROLE === 'teacher' ? 'teacher_admin' : 'student_admin';
     return 'student_teacher';
   }
   /* a raw PostgREST body is never shown to the student: the detail goes to the console, the

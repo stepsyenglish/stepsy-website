@@ -670,7 +670,7 @@ if (!window.STEPSY_LAT) {
       var cfgRows = rows(slots[13]), byKey = {};
       cfgRows.forEach(function (x) { if (x && x.key) byKey[x.key] = x.value; });
       ST.reminders = byKey.reminders || null;
-      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null };
+      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null };
     }
   }
 
@@ -2212,6 +2212,12 @@ if (!window.STEPSY_LAT) {
     if (!q.length) q = QUICK_DEF.slice();
     return { duration: d, quick: q };
   }
+  /* who a student or a teacher may message: one designated person, kept in the settings row so
+     it can be changed here without touching the database */
+  function cfgChat() {
+    var v = (ST.cfg && ST.cfg.chat) || {};
+    return { contact: String(v.contact_user_id || '') };
+  }
   function cfgJoin() {
     var v = (ST.cfg && ST.cfg.sessionJoin) || {};
     var b = Math.round(Number(v.opens_before_min));
@@ -3458,6 +3464,13 @@ if (!window.STEPSY_LAT) {
         field(ht('الانضمام يفتح قبل الحصة بـ', 'Join opens before the session'),
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgJoin" type="number" min="1" max="120" step="1" dir="ltr" style="width:5rem" value="' + cj.before + '"><span class="ad-m">' + esc(ht('دقيقة', 'min')) + '</span></div>',
           ht('الطالب بيشوف العدّاد والنص بالرقم ده في «الحصة الجاية» و«جدولي».', 'The student sees the countdown and the note with this number on the next-session card and the schedule.')) +
+        field(ht('جهة اتصال الطلبة في الشات', 'The person students message in chat'),
+          '<select id="cfgChatContact"><option value="">' + esc(ht('مفيش حد', 'Nobody')) + '</option>' +
+          (ST.admins || []).filter(function (u) { return u.active; }).map(function (u) {
+            return '<option value="' + esc(u.id) + '"' + (cfgChat().contact === u.id ? ' selected' : '') + '>' +
+              esc(dn(u)) + (u.admin_role ? ' · ' + esc((t('roles') || {})[u.admin_role] || u.admin_role) : '') + '</option>';
+          }).join('') + '</select>',
+          ht('الشخص ده هو اللي بيظهر للطلاب والمدرسين في «محادثة جديدة». تقدر تغيّره من هنا في أي وقت، والتغيير بيسري على طول.', 'This is the person students and teachers see under New conversation. Change it here any time; it applies immediately.')) +
         field(ht('عدد الحصص لكل مستوى', 'Sessions per level'),
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgSess" type="number" min="1" max="40" step="1" dir="ltr" style="width:5rem" value="' + cfgSessionsPerLevel() + '"><span class="ad-m">' + esc(ht('حصة', 'sessions')) + '</span></div>',
           ht('ده الرقم اللي زرار «ولّد حصص المستوى» بيولّد على أساسه، وشرط إن المستوى خلص.', 'The generator uses this number, and it is the point where a level counts as finished.')) +
@@ -4049,11 +4062,15 @@ if (!window.STEPSY_LAT) {
         /* always write the close window too: a partial row would drop the value the portal reads */
         cjNew.close_after_min = cfgJoin().after;
         spNew.count = csv;
+        var chOld = (ST.cfg && ST.cfg.chat) || {}, chNew = {}, k2;
+        for (k2 in chOld) { if (Object.prototype.hasOwnProperty.call(chOld, k2)) chNew[k2] = chOld[k2]; }
+        chNew.contact_user_id = String((document.getElementById('cfgChatContact') || {}).value || '') || null;
         ST.cfg = ST.cfg || {};
         ST.cfg.groupDefaults = gdNew;
         ST.cfg.sessionJoin = cjNew;
         ST.cfg.sessionsPerLevel = spNew;
-        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
+        ST.cfg.chat = chNew;
+        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }, { key: 'chat', value: chNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
       }
       case 'group-save': {
