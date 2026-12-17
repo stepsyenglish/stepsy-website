@@ -11,7 +11,7 @@
   var API = 'https://' + REF + '.supabase.co';
   var KEY = window.STEPSY_CHAT_ANON_KEY || '';
   var DEMO = /[?&]demo=1\b/.test(location.search);
-  var POLL_MS = 20000;           /* chat_settings.poll_seconds default */
+  var POLL_MS = 20000;           /* fallback only: the real value comes from chat_settings.poll_seconds */
   var MAX_PREVIEW_FETCH = 8;     /* previews are read per thread, so cap the work */
 
   var el = function (id) { return document.getElementById(id); };
@@ -321,6 +321,7 @@
     document.getElementById('app').classList.add('open');
     renderList();
     refreshThread(true);
+    loadPoll();
     startPoll();
     if (!isTouch()) el('body').focus();
   }
@@ -530,6 +531,22 @@
   }
 
   /* ---------- polling ---------- */
+  /* the refresh interval is a setting, not a constant: read it once per session and restart the
+     timer if it changed, so turning the number in the settings screen actually moves the page */
+  var POLL_LOADED = false;
+  function loadPoll() {
+    if (POLL_LOADED) return;
+    POLL_LOADED = true;
+    var t = token(); if (!t) return;
+    fetch(API + '/rest/v1/chat_settings?select=poll_seconds&limit=1', {
+      headers: { apikey: KEY, Authorization: 'Bearer ' + t }
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      var v = rows && rows[0] && Number(rows[0].poll_seconds);
+      if (!v || v < 5 || v > 300) return;
+      var ms = v * 1000;
+      if (ms !== POLL_MS) { POLL_MS = ms; if (state.current) startPoll(); }
+    }).catch(function () {});
+  }
   function startPoll() {
     stopPoll();
     state.poll = setInterval(function () {

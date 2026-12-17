@@ -202,6 +202,76 @@
     }, function () {});
   }
 
+  /* ---------- settings: the numbers that used to live in the code ---------- */
+  /* chat_settings is the one row the chat itself reads: retention, grace, refresh, attachment
+     limits and the audit window. Saving goes through chat_set_settings, which checks
+     settings.manage and writes before/after into the review log, so a change is never silent. */
+  var CFG = [
+    ['retention_months', 'الاحتفاظ بالمحادثات (شهور)', 'Chat retention (months)', 1, 120],
+    ['purge_grace_days', 'مهلة قبل الحذف النهائي (أيام)', 'Grace before final delete (days)', 0, 365],
+    ['poll_seconds', 'مدة تحديث الشات (ثواني)', 'Chat refresh (seconds)', 5, 300],
+    ['attachment_retention_days', 'الاحتفاظ بالمرفقات (أيام)', 'Attachment retention (days)', 1, 365],
+    ['attachment_max_bytes', 'أقصى حجم للمرفق (ميجا)', 'Max attachment size (MB)', 1, 50],
+    ['attachment_max_width', 'أقصى عرض للصورة (بكسل)', 'Max image width (px)', 200, 4000],
+    ['audit_retention_months', 'الاحتفاظ بسجل المراجعة (شهور)', 'Audit log retention (months)', 1, 120]
+  ];
+  var MB = 1048576;
+  function cfgLoad() {
+    var s = session();
+    if (!s) return;
+    fetch(API + '/rest/v1/chat_settings?select=*&limit=1', {
+      headers: { apikey: KEY, Authorization: 'Bearer ' + (s.access_token || KEY) }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      var row = (rows && rows[0]) || null;
+      S.cfg = row;
+      var box = el('caCfg');
+      if (!box || !row) return;
+      el('caCfgGrid').innerHTML = CFG.map(function (f) {
+        var v = row[f[0]];
+        if (f[0] === 'attachment_max_bytes' && v) v = Math.round(Number(v) / MB);
+        return '<div class="ca-cfg-f"><label for="cfg-' + f[0] + '">' + f[1] + '</label>' +
+          '<input id="cfg-' + f[0] + '" data-k="' + f[0] + '" type="number" inputmode="numeric" ' +
+          'min="' + f[3] + '" max="' + f[4] + '" value="' + (v == null ? '' : v) + '">' +
+          '<small>' + f[2] + '</small></div>';
+      }).join('');
+      box.hidden = false;
+    }).catch(function () {});
+  }
+  function cfgSave() {
+    var err = el('caCfgErr'), btn = el('caCfgSave');
+    if (err) err.hidden = true;
+    var args = {}, bad = null;
+    CFG.forEach(function (f) {
+      var inp = document.getElementById('cfg-' + f[0]);
+      var n = Number(inp && inp.value);
+      if (!inp || inp.value === '' || !isFinite(n) || n < f[3] || n > f[4]) { bad = bad || f; return; }
+      args['p_' + f[0]] = f[0] === 'attachment_max_bytes' ? Math.round(n * MB) : Math.round(n);
+    });
+    if (bad) {
+      if (err) { err.textContent = 'راجع «' + bad[1] + '»: لازم رقم بين ' + bad[3] + ' و' + bad[4] + '.'; err.hidden = false; }
+      return;
+    }
+    if (btn) btn.disabled = true;
+    rpc('chat_set_settings', args).then(function (res) {
+      if (btn) btn.disabled = false;
+      var ok = res === 'ok' || res === true || (res && res.ok);
+      if (!ok) {
+        if (btn) btn.disabled = true;
+        if (err) { err.textContent = 'مش عندك صلاحية تغيير الإعدادات. التغيير محتاج settings.manage.'; err.hidden = false; }
+        return;
+      }
+      toast('الإعدادات اتحفظت واتسجلت في سجل المراجعة');
+      cfgLoad();
+      try { loadLog(); } catch (e) {}
+    }, function (e) {
+      if (btn) btn.disabled = false;
+      if (err) { err.textContent = 'مش قادرين نحفظ دلوقتي: ' + String((e && e.message) || e).slice(0, 120); err.hidden = false; }
+    });
+  }
+
   /* what a signed-in account without chat rights sees: a plain refusal, and the preview hint
      only on a preview host, never on the live domain */
   function refusalText(m) {
@@ -226,6 +296,7 @@
       var rows = (r && r.messages) || (r && r.rows) || (Array.isArray(r) ? r : []);
       S.rows = rows; S.threads = (r && r.threads) || []; S.manager = DEMO ? true : !!(r && r.manager); setSwitch(r && r.enabled !== false); view(); renderThreads();
       showWho();
+      cfgLoad();
     }, function (e) {
       var m = String((e && e.message) || '');
       if (/jwt|401/i.test(m)) { goLogin(); return; }
@@ -240,6 +311,7 @@
     var d = e.target.closest('[data-do="del"]');
     if (d) { delMsg(d.getAttribute('data-id')); return; }
     if (e.target.closest('#caToggle')) { toggle(); return; }
+    if (e.target.closest('#caCfgSave')) { cfgSave(); return; }
     if (e.target.closest('#caTheme')) {
       var light = document.documentElement.classList.toggle('theme-light');
       try { localStorage.setItem('stepsy-theme', light ? 'light' : 'dark'); } catch (err) {}

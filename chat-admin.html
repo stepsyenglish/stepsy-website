@@ -6,7 +6,7 @@
 <title>إدارة الشات — STEPSY</title>
 <link rel="stylesheet" href="/chat/chat.css?v=a4fde5b2">
 <link rel="stylesheet" href="/chat/skin.css?v=884f293d">
-<link rel="stylesheet" href="./chat-admin.css?v=2f715121">
+<link rel="stylesheet" href="./chat-admin.css?v=46cb89ca">
 <script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
 <script>
 /* no session, no shell: decide before the body paints, so a visitor who is not signed in never
@@ -61,6 +61,16 @@
     </button>
   </section>
 
+  <section class="ca-cfg" id="caCfg" hidden>
+    <h2>إعدادات الشات</h2>
+    <p class="ca-cfg-note">الأرقام دي هي اللي الشات بيمشي عليها فعلًا، مش ثوابت في الكود. أي حفظ بيتسجل في سجل المراجعة: مين غيّر، والقيمة قبل وبعد.
+      <span class="en" dir="ltr">These numbers drive the chat itself, not code constants. Every save is recorded in the review log: who changed it, before and after.</span></p>
+    <div class="ca-cfg-grid" id="caCfgGrid"></div>
+    <p class="ca-cfg-warn">مدد الاحتفاظ هي اللي المسح الدوري بيمشي عليها — قلّلها بحساب.</p>
+    <button class="ca-cfg-save" id="caCfgSave" type="button">حفظ الإعدادات</button>
+    <p class="ca-err" id="caCfgErr" hidden role="alert"></p>
+  </section>
+
   <section class="ca-threads" id="caThreadsSec">
     <h2>المحادثات</h2>
     <p class="ca-threads-note">افتح المحادثة للمراجعة، والفتح بيتسجل في سجل المراجعة باسم «مراجعة إدارية».</p>
@@ -86,6 +96,6 @@
   <div class="ca-toast" id="caToast" hidden role="status"></div>
 </main>
 <script>window.STEPSY_CHAT_ANON_KEY='sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';</script>
-<script src="./chat-admin.js?v=44922c76"></script>
+<script src="./chat-admin.js?v=d594078d"></script>
 </body>
 </html>

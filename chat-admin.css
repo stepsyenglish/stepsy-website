@@ -88,3 +88,22 @@ html.theme-light .ca-log-row{background:#F7F9FE}
 .ca-thread-empty{color:var(--muted);font-size:.8rem}
 html.theme-light .ca-thread-row{background:#F7F9FE}
 .ca-log-excerpt{display:block;margin-top:4px;font-size:.8rem;color:var(--ink);opacity:.85;line-height:1.55}
+
+/* ---------- chat settings: the numbers that used to be constants ---------- */
+.ca-cfg{padding:14px;border-bottom:1px solid var(--line)}
+.ca-cfg h2{margin:0 0 4px;font-size:.95rem;font-weight:800}
+.ca-cfg-note{margin:0 0 12px;font-size:.78rem;line-height:1.7;color:var(--muted)}
+.ca-cfg-note .en{display:block;margin-top:4px;font-size:.74rem}
+.ca-cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+@media (max-width:520px){.ca-cfg-grid{grid-template-columns:1fr}}
+.ca-cfg-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ca-cfg-f label{font-size:.78rem;font-weight:700}
+.ca-cfg-f small{font-size:.7rem;color:var(--muted);direction:ltr;text-align:start}
+.ca-cfg-f input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;
+  color:inherit;font:inherit;font-size:.85rem;padding:0 10px;direction:ltr;text-align:start}
+.ca-cfg-f input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.ca-cfg-warn{margin:12px 0 0;font-size:.74rem;color:#8a6b1f}
+html:not(.theme-light) .ca-cfg-warn{color:#ffd479}
+.ca-cfg-save{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--brand);
+  color:#fff;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
+.ca-cfg-save[disabled]{opacity:.55;cursor:default}
