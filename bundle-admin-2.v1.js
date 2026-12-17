@@ -2658,7 +2658,7 @@
           var h = '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('at_time') + '</th><th>' + t('who') + '</th><th>' + t('action') + '</th><th>' + t('entity') + '</th></tr></thead><tbody>';
           rows.forEach(function (r) {
             var who = r.actor ? (names[r.actor] || (r.actor || '').slice(0, 8)) : t('system_actor');
-            h += '<tr><td dir="ltr">' + esc((r.at || '').replace('T', ' ').slice(0, 16)) + '</td><td>' + esc(who) + '</td><td>' + esc(auAction(r.action)) + '</td><td>' + esc(auEntity(r.entity)) + '</td></tr>';
+            h += '<tr><td dir="ltr">' + esc((r.at || '').replace('T', ' ').slice(0, 16)) + '</td><td>' + esc(who) + '</td><td>' + esc(auAction(r.action)) + '</td><td>' + esc(entRef(r)) + '</td></tr>';
           });
           h += '</tbody></table></div>';
           rowsBox.innerHTML = h;
@@ -6982,8 +6982,30 @@ if (!window.STEPSY_LAT) {
     };
   }
 
-  var ENT_AR = { profiles: 'حساب', students: 'طالب', teachers: 'مدرس', groups: 'مجموعة', payments: 'دفعة', signup_requests: 'تسجيل جديد', requests: 'طلب', announcements: 'إعلان', role_permissions: 'صلاحيات', user_roles: 'أدوار', teacher_ratings: 'تقييم', settings: 'إعدادات', audit_log: 'سجل' };
-  var ENT_EN = { profiles: 'Account', students: 'Student', teachers: 'Teacher', groups: 'Group', payments: 'Payment', signup_requests: 'Signup', requests: 'Request', announcements: 'Announcement', role_permissions: 'Permissions', user_roles: 'Roles', teacher_ratings: 'Rating', settings: 'Settings', audit_log: 'Audit' };
+  var ENT_AR = { 'auth.users': 'حساب', 'auth_users': 'حساب', profiles: 'حساب', students: 'طالب', teachers: 'مدرس', groups: 'مجموعة', payments: 'دفعة', signup_requests: 'تسجيل جديد', requests: 'طلب', announcements: 'إعلان', role_permissions: 'صلاحيات', user_roles: 'أدوار', teacher_ratings: 'تقييم', settings: 'إعدادات', audit_log: 'سجل' };
+  var ENT_EN = { 'auth.users': 'Account', 'auth_users': 'Account', profiles: 'Account', students: 'Student', teachers: 'Teacher', groups: 'Group', payments: 'Payment', signup_requests: 'Signup', requests: 'Request', announcements: 'Announcement', role_permissions: 'Permissions', user_roles: 'Roles', teacher_ratings: 'Rating', settings: 'Settings', audit_log: 'Audit' };
+  /* A readable reference for one audit row: the account or group it touched, by name, instead of
+     the table name plus the first 8 characters of a uuid. Resolution uses the lists this screen
+     already loaded for the reader who is looking (profiles, groups); when the id is not among them
+     it falls back to the label and the short id, and nothing extra is fetched, so no reader sees a
+     row they could not see before. */
+  function entRef(a) {
+    var e = String((a && a.entity) || ''), id = a && a.entity_id, label = entLabel(a);
+    if (!id) return label;
+    var pools = [];
+    if (e === 'groups') pools = [ST.groups || []];
+    else if (e === 'teachers') pools = [ST.teachers || []];
+    else if (e === 'students') pools = [ST.students || []];
+    else if (e === 'profiles' || e === 'user_roles' || e === 'role_permissions' || e === 'auth.users' || e === 'auth_users') pools = [ST.students || [], ST.teachers || [], ST.admins || []];
+    var hit = null;
+    pools.forEach(function (list) {
+      if (hit) return;
+      hit = list.filter(function (x) { return x && x.id === id; })[0] || null;
+    });
+    var nm = hit ? (dn(hit) || hit.full_name || hit.name || '') : '';
+    return nm ? (label + ' \u00b7 ' + nm) : (label + ' \u00b7 ' + String(id).slice(0, 8));
+  }
+
   function entLabel(a) {
     var k = String((a && a.entity) || '');
     var m = lang() === 'ar' ? ENT_AR : ENT_EN;
@@ -7672,7 +7694,7 @@ if (!window.STEPSY_LAT) {
       return true;
     }).slice(0, 40).map(function (a) {
       var who = dn(ST.admins.filter(function (x) { return x.id === a.actor; })[0]) || (lang() === 'ar' ? 'النظام' : 'System');
-      return '<tr><td class="ad-m">' + esc(fmtDT(a.at)) + '</td><td>' + esc(who) + '</td><td>' + esc(humanAction(a)) + '</td><td class="ad-m">' + esc(entLabel(a)) + (a.entity_id ? ' <span class="ad-ltr">· ' + esc(String(a.entity_id).slice(0, 8)) + '</span>' : '') + '</td></tr>';
+      return '<tr><td class="ad-m">' + esc(fmtDT(a.at)) + '</td><td>' + esc(who) + '</td><td>' + esc(humanAction(a)) + '</td><td class="ad-m">' + esc(entRef(a)) + '</td></tr>';
     }).join('');
 
     var auditFilters = '<div class="ad-filters">' +
