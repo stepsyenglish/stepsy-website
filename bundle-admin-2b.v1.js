@@ -2969,12 +2969,17 @@ if (!window.STEPSY_LAT) {
         (a.why ? '<div class="ad-hint" style="margin:2px 0 0">' + esc(a.why) + '</div>' : '') + '</div>';
     }).join('');
 
-    var auditFilters = '<div class="ad-filters">' +
+    /* the two date fields carry the same labels the sales header uses, so the two filter rows read
+       the same way (owner, 17 Dec) */
+    var arA = lang() === 'ar';
+    var auditFilters = '<div class="ad-filters ad-sh2">' +
       '<select data-rf="audit:actor"><option value="">' + esc(t('audit_filter_actor')) + '</option>' + ST.admins.map(function (x) {
         return '<option value="' + esc(x.id) + '"' + (R.audit.actor === x.id ? ' selected' : '') + '>' + esc(dn(x)) + '</option>';
       }).join('') + '</select>' +
-      '<input type="date" data-rf="audit:from" value="' + esc(R.audit.from || '') + '" aria-label="' + esc(t('audit_from')) + '">' +
-      '<input type="date" data-rf="audit:to" value="' + esc(R.audit.to || '') + '" aria-label="' + esc(t('audit_to')) + '">' +
+      '<label class="ad-shf"><span>' + esc(arA ? 'من تاريخ' : 'From date') + '</span>' +
+        '<input type="date" data-rf="audit:from" value="' + esc(R.audit.from || '') + '" aria-label="' + esc(t('audit_from')) + '"></label>' +
+      '<label class="ad-shf"><span>' + esc(arA ? 'إلى تاريخ' : 'To date') + '</span>' +
+        '<input type="date" data-rf="audit:to" value="' + esc(R.audit.to || '') + '" aria-label="' + esc(t('audit_to')) + '"></label>' +
       '</div>';
     var attFilters = '<div class="ad-filters">' +
       '<select data-rf="attendance:group"><option value="">' + esc(t('f_group')) + '</option>' + ST.groups.map(function (g) {
