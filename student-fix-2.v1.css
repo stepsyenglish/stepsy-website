@@ -117,3 +117,19 @@ html.theme-light .sx-set-row{border-top-color:rgba(15,23,42,.08)}
 .sx-set input.sx-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s;margin:0}
 .sx-set input.sx-sw:checked::after{inset-inline-start:23px}
 .sx-set-out{width:100%;margin-top:14px}
+
+/* ---------- student tab bar matched to the admin nav, measured not guessed ----------
+   admin .ad-nav button at 390: height 47, padding 10, font 14, icon 18, radius 12, gap 10;
+   nav gap 2. Applied here with the same numbers so the two bars read the same size. */
+body.sx-ready .sx-nav { gap: 2px !important; }
+body.sx-ready .sx-nav button {
+  flex-direction: row !important;
+  padding: 10px !important;
+  font-size: 14px !important;
+  gap: 10px !important;
+  border-radius: 12px !important;
+  min-height: 47px;
+  min-width: 0;
+  justify-content: center;
+}
+body.sx-ready .sx-nav button svg { width: 18px !important; height: 18px !important; }
