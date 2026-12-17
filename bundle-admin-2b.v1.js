@@ -588,6 +588,16 @@ if (!window.STEPSY_LAT) {
     try { localStorage.setItem(RF_KEY, JSON.stringify(R)); } catch (e) {}
   }
   function rfAny(o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); }
+  /* ST.perms holds {permission} objects, so a plain indexOf would answer false for a role that
+     does hold the permission. This reads both shapes. */
+  function canP(p) {
+    if (ST.me && ST.me.admin_role === 'owner') return true;
+    if (MOCK) return true;
+    return (ST.perms || []).some(function (x) {
+      var k = String((x && x.permission) || x || '');
+      return k === p;
+    });
+  }
   function can(p) {
     if (ST.me && ST.me.admin_role === 'owner') return true;
     if (MOCK) return true;
@@ -1138,7 +1148,7 @@ if (!window.STEPSY_LAT) {
     { id: 'chat', k: 'nav_chat', i: 'chat', perm: 'chat.oversee', href: '/chat-admin' },
     { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' },
     /* the owner's own screen: the switches that only he decides, plus every permission he holds */
-    { id: 'owner', k: 'nav_owner', i: 'cog', perm: '', ownerOnly: true }
+    { id: 'owner', k: 'nav_owner', i: 'cog', perm: '', ownerOnly: true, anyPerm: ['settings.manage', 'grades.purge'] }
   ];
   /* the phone strip, in the owner's order: Home, Students, Groups, Teachers, Requests, Money,
      then More. Admins stays in the More sheet: eight items shrink every tap to 41px on a phone. */
@@ -1201,7 +1211,7 @@ if (!window.STEPSY_LAT) {
   }
   function visibleNav() {
     return NAV.filter(function (n) {
-      if (n.ownerOnly && !(ST.me && ST.me.admin_role === 'owner')) return false;
+      if (n.ownerOnly && !(ST.me && ST.me.admin_role === 'owner') && !(n.anyPerm || []).some(function (p) { return canP(p); })) return false;
       return allow(n.perm);
     });
   }
@@ -3528,6 +3538,12 @@ if (!window.STEPSY_LAT) {
      decides the others. */
   function viewOwner() {
     var ar = lang() === 'ar';
+    /* the same tab serves the manager and the supervisor, with only the switches their own
+       permissions cover: the owner sees everything, settings.manage sees the chat contact,
+       grades.purge sees the purge switch */
+    var isOwner = !!(ST.me && ST.me.admin_role === 'owner');
+    var showChat = isOwner || canP('settings.manage');
+    var showPurge = isOwner || canP('grades.purge');
     var cats = (ST.permsMatrix && ST.permsMatrix.cat) || [];
     var groups = {}, order = [];
     cats.forEach(function (c) {
@@ -3541,23 +3557,23 @@ if (!window.STEPSY_LAT) {
     var switches = '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ar ? 'المفاتيح' : 'Switches') + '</b></div>' +
       '<p class="ad-hint" style="margin:0 0 12px">' + esc(ar
-        ? 'القيم دي متخزنة في الإعدادات، والحفظ بيسري على طول من غير نشر. أي مفتاح جديد يتحط هنا، مش في الداتابيز.'
-        : 'These values live in the settings table; saving applies immediately with no deploy. A new switch belongs here, not in the database.') + '</p>' +
-      field(ar ? 'جهة اتصال الطلبة في الشات' : 'The person students message in chat',
+        ? (isOwner ? 'القيم دي متخزنة في الإعدادات، والحفظ بيسري على طول من غير نشر. أي مفتاح جديد يتحط هنا، مش في الداتابيز.' : 'المفاتيح اللي مسموح لك تغيّرها، والحفظ بيسري على طول من غير نشر.')
+        : (isOwner ? 'These values live in the settings table; saving applies immediately with no deploy. A new switch belongs here, not in the database.' : 'The switches you are allowed to change; saving applies immediately with no deploy.')) + '</p>' +
+      (showChat ? field(ar ? 'جهة اتصال الطلبة في الشات' : 'The person students message in chat',
         '<select id="cfgChatContact"><option value="">' + esc(ar ? 'مفيش حد' : 'Nobody') + '</option>' +
         (ST.admins || []).filter(function (u) { return u.active; }).map(function (u) {
           return '<option value="' + esc(u.id) + '"' + (cfgChat().contact === u.id ? ' selected' : '') + '>' +
             esc(dn(u)) + (u.admin_role ? ' · ' + esc((t('roles') || {})[u.admin_role] || u.admin_role) : '') + '</option>';
         }).join('') + '</select>',
-        ar ? 'الشخص اللي بيظهر للطلاب والمدرسين في «محادثة جديدة».' : 'The person students and teachers see under New conversation.') +
-      field(ar ? 'مسح درجات الطلبة' : 'Purging student grades',
+        ar ? 'الشخص اللي بيظهر للطلاب والمدرسين في «محادثة جديدة».' : 'The person students and teachers see under New conversation.') : '') +
+      (showPurge ? field(ar ? 'مسح درجات الطلبة' : 'Purging student grades',
         /* two buttons, not a native select: a select painted a stale value on this screen once,
            and a safety switch must show what it is actually set to */
         '<div class="ad-seg" id="cfgPurge" role="group" data-v="' + (cfgPurge().allowed ? '1' : '0') + '">' +
         '<button type="button" class="' + (cfgPurge().allowed ? 'on' : '') + '" data-do="owner-purge" data-v="1" aria-pressed="' + (cfgPurge().allowed ? 'true' : 'false') + '">' + esc(ar ? 'مفعّل' : 'On') + '</button>' +
         '<button type="button" class="' + (cfgPurge().allowed ? '' : 'on') + '" data-do="owner-purge" data-v="0" aria-pressed="' + (cfgPurge().allowed ? 'false' : 'true') + '">' + esc(ar ? 'مقفول' : 'Off') + '</button>' +
         '</div>',
-        ar ? 'لما يتقفل، مسح الدرجات بيتقفل من السيرفر كمان، وأي محاولة مسح بتتسجل في سجل التعديلات. وكل عملية مسح بتتسجل دائمًا.' : 'With it off, purging is refused by the server as well, and an attempt is written to the audit log. Every purge is recorded either way.') +
+        ar ? 'لما يتقفل، مسح الدرجات بيتقفل من السيرفر كمان، وأي محاولة مسح بتتسجل في سجل التعديلات. وكل عملية مسح بتتسجل دائمًا.' : 'With it off, purging is refused by the server as well, and an attempt is written to the audit log. Every purge is recorded either way.') : '') +
       '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
       '</div>';
 
@@ -3588,15 +3604,14 @@ if (!window.STEPSY_LAT) {
     }).join('');
 
     return {
-      h: t('nav_owner'),
-      sub: ar ? 'المفاتيح اللي بتحكم في البوابة، وكل صلاحيات المالك' : 'The switches that drive the portal, and every permission the owner holds',
+      h: isOwner ? t('nav_owner') : t('nav_settings'),
+      sub: isOwner ? (ar ? 'المفاتيح اللي بتحكم في البوابة، وكل صلاحيات المالك' : 'The switches that drive the portal, and every permission the owner holds') : (ar ? 'المفاتيح المسموحة لك' : 'The switches you can set'),
       acts: '',
-      html: switches +
-        '<div class="ad-card" style="margin-bottom:12px"><b>' + esc(ar ? 'صلاحيات المالك' : 'Owner permissions') + '</b>' +
+      html: switches + (isOwner ? '<div class="ad-card" style="margin-bottom:12px"><b>' + esc(ar ? 'صلاحيات المالك' : 'Owner permissions') + '</b>' +
         '<p class="ad-hint" style="margin:8px 0 0">' + esc(ar
           ? 'المالك عنده كل الصلاحيات دايمًا، ومفيش حد يقدر يشيلها منه. القائمة دي بتقول إيه اللي بيقدر يعمله، وباقي الأدوار بتتظبط من مصفوفة الصلاحيات في تاب الإدارة.'
           : 'The owner always holds every permission and nobody can take one away. This list says what he can do; the other roles are set in the permission matrix on the Admins tab.') + '</p></div>' +
-        permCards
+        permCards : '')
     };
   }
 
@@ -4165,14 +4180,27 @@ if (!window.STEPSY_LAT) {
         break;
       }
       case 'owner-save': {
-        var chOld2 = (ST.cfg && ST.cfg.chat) || {}, chNew2 = {}, kk2;
-        for (kk2 in chOld2) { if (Object.prototype.hasOwnProperty.call(chOld2, kk2)) chNew2[kk2] = chOld2[kk2]; }
-        chNew2.contact_user_id = String((document.getElementById('cfgChatContact') || {}).value || '') || null;
-        ST.cfg = ST.cfg || {};
-        ST.cfg.chat = chNew2;
-        var pgNew = { allowed: String((document.getElementById('cfgPurge') || {}).getAttribute('data-v') || '1') !== '0' };
-        ST.cfg.gradesPurge = pgNew;
-        W(sb.from('settings').upsert([{ key: 'chat', value: chNew2 }, { key: 'grades_purge', value: pgNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
+        var jobs2 = [];
+        var chatEl2 = document.getElementById('cfgChatContact');
+        if (chatEl2) {
+          var chOld2 = (ST.cfg && ST.cfg.chat) || {}, chNew2 = {}, kk2;
+          for (kk2 in chOld2) { if (Object.prototype.hasOwnProperty.call(chOld2, kk2)) chNew2[kk2] = chOld2[kk2]; }
+          chNew2.contact_user_id = String(chatEl2.value || '') || null;
+          ST.cfg = ST.cfg || {};
+          ST.cfg.chat = chNew2;
+          jobs2.push(sb.from('settings').upsert([{ key: 'chat', value: chNew2 }]));
+        }
+        var pgEl2 = document.getElementById('cfgPurge');
+        if (pgEl2) {
+          var pgNew = { allowed: String(pgEl2.getAttribute('data-v') || '1') !== '0' };
+          ST.cfg = ST.cfg || {};
+          ST.cfg.gradesPurge = pgNew;
+          /* the settings table only takes writes from settings.manage, so the purge switch has its
+             own call: the manager and the supervisor flip it with grades.purge alone */
+          jobs2.push(sb.rpc('grades_purge_set', { p_allowed: pgNew.allowed }));
+        }
+        if (!jobs2.length) break;
+        W(Promise.all(jobs2), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
       }
       case 'group-extra': extraSessionModal(id); break;
