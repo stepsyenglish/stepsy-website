@@ -15,6 +15,52 @@
   var el = function (id) { return document.getElementById(id); };
   function lang() { try { return document.documentElement.lang === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
   var S = { rows: [], threads: [], enabled: true, manager: false, q: '', t: null };
+  /* the feed and the oversight read send sender_id and created_at; the list renders who/at,
+     so every row is normalised once, here, instead of being painted from missing keys. */
+  var S_RAW = [];
+  var NAMES = {};
+  function labelFor(id) {
+    if (!id) return '';
+    if (NAMES[id]) return NAMES[id];
+    return 'حساب ' + String(id).slice(0, 8);
+  }
+  function kindOf(threadId) {
+    for (var i = 0; i < S.threads.length; i++) {
+      if (S.threads[i] && S.threads[i].id === threadId) return S.threads[i].kind || '';
+    }
+    return '';
+  }
+  function normRow(r) {
+    r = r || {};
+    return {
+      id: r.id,
+      sid: r.sender_id || '',
+      body: r.body || '',
+      who: labelFor(r.sender_id),
+      role: r.role || '',
+      thread: r.thread || kindOf(r.thread_id),
+      peer: r.peer || '',
+      at: r.at || r.created_at || r.sent_at || ''
+    };
+  }
+  function applyRaw() { S.rows = (S_RAW || []).map(normRow); view(); }
+  function loadNames(ids) {
+    var uniq = [];
+    (ids || []).forEach(function (id) { if (id && uniq.indexOf(id) < 0) uniq.push(id); });
+    if (!uniq.length) return Promise.resolve();
+    var s = session();
+    return fetch(API + '/rest/v1/profiles_safe?select=id,full_name,person_code&id=in.(' + uniq.join(',') + ')', {
+      headers: { apikey: KEY, Authorization: 'Bearer ' + ((s && s.access_token) || KEY) }
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      (list || []).forEach(function (p) {
+        if (!p || !p.id) return;
+        var nm = p.full_name || '';
+        var cd = p.person_code || '';
+        var lbl = nm && cd ? nm + ' · ' + cd : (nm || cd);
+        if (lbl) NAMES[p.id] = lbl;
+      });
+    }).catch(function () {});
+  }
 
   /* ---------- session ---------- */
   function session() {
@@ -63,6 +109,7 @@
   function fmt(iso) {
     try {
       var d = new Date(iso), diff = (Date.now() - d.getTime()) / 60000;
+      if (isNaN(d.getTime())) return '';
       if (diff < 1) return 'الآن';
       if (diff < 60) return Math.round(diff) + ' د';
       if (diff < 1440) return Math.round(diff / 60) + ' س';
@@ -126,13 +173,14 @@
     }).join('');
   }
   function delMsg(id) {
-    if (DEMO) { S.rows = S.rows.filter(function (r) { return r.id !== id; }); view(); toast('الرسالة اتشالت (تجريبي)'); return; }
+    if (DEMO) { S.rows = S.rows.filter(function (r) { return r.id !== id; }); S_RAW = S_RAW.filter(function (r) { return r.id !== id; }); view(); toast('الرسالة اتشالت (تجريبي)'); return; }
     if (!S.manager) { fail('حذف الرسالة للمدير بس.'); return; }
     if (!confirm('تحذف الرسالة دي؟ بتتشال من العرض وبتتسجل في سجل المراجعة.')) return;
     rpc('chat_admin_delete_message', { p_id: id }).then(function (res) {
       var st = res && res.status;
       if (st === 'ok' || st === 'already_deleted') {
         S.rows = S.rows.filter(function (r) { return r.id !== id; });
+        S_RAW = S_RAW.filter(function (r) { return r.id !== id; });
         view(); toast(st === 'ok' ? 'الرسالة اتشالت واتسجلت' : 'الرسالة كانت محذوفة');
       } else {
         fail('الحذف مرفوض: ' + (res && res.code ? res.code : 'غير مصرّح'));
@@ -144,10 +192,9 @@
     rpc('chat_oversight_open', { p_thread: id }).then(function (ok) {
       if (ok !== true) { fail('فتح المراجعة مرفوض: مش عندك صلاحية المراجعة.'); return; }
       return rpc('chat_thread_read', { p_thread: id, p_mode: 'oversight', p_reason: 'admin review' }).then(function (rows) {
-        var msgs = (rows || []).filter(function (m) { return m && m.id; }).map(function (m) {
-          return { id: m.id, body: m.body, who: '', role: '', thread: '', peer: '', at: m.created_at };
-        });
-        S.rows = msgs; view();
+        var msgs = (rows || []).filter(function (m) { return m && m.id; });
+        S_RAW = msgs; applyRaw();
+        loadNames(msgs.map(function (m) { return m.sender_id; })).then(applyRaw);
         toast('اتسجل فتح المراجعة واتعرضت الرسايل');
       });
     }).catch(function (e) { fail('فتح المراجعة فشل: ' + (e && e.message ? e.message : e)); });
@@ -294,7 +341,9 @@
     if (!session()) { goLogin(); return; }
     rpc('chat_admin_feed', {}).then(function (r) {
       var rows = (r && r.messages) || (r && r.rows) || (Array.isArray(r) ? r : []);
-      S.rows = rows; S.threads = (r && r.threads) || []; S.manager = DEMO ? true : !!(r && r.manager); setSwitch(r && r.enabled !== false); view(); renderThreads();
+      S.threads = (r && r.threads) || []; S.manager = DEMO ? true : !!(r && r.manager); setSwitch(r && r.enabled !== false);
+      S_RAW = rows; applyRaw(); renderThreads();
+      loadNames(rows.map(function (x) { return x && x.sender_id; })).then(applyRaw);
       showWho();
       cfgLoad();
     }, function (e) {
