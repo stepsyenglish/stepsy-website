@@ -340,6 +340,15 @@
       if (b && !b.closest('#sxNav')) go(b.getAttribute('data-go'));
       var hw = e.target.closest('[data-hw]');
       if (hw) openHomework(hw.getAttribute('data-hw'));
+      var acc = e.target.closest('[data-reqacc]');
+      if (acc) {
+        reqOpen = !reqOpen;
+        acc.setAttribute('aria-expanded', reqOpen ? 'true' : 'false');
+        var accB = document.getElementById('sxReqB');
+        if (accB) accB.hidden = !reqOpen;
+        acc.classList.toggle('on', reqOpen);
+        return;
+      }
       if (e.target.closest('[data-newreq]')) openReq();
       var rdl = e.target.closest('[data-reqdel]');
       if (rdl) { var rc = document.getElementById('sxRdC-' + rdl.getAttribute('data-reqdel')); if (rc) { rc.hidden = false; rdl.hidden = true; } return; }
@@ -1403,13 +1412,23 @@ function paintHwList() {
   /* a confirmation for the list itself (the create sheet closes on success, so its own message
      would close with it); paintReqs shows it once and then forgets it */
   var reqNote = '';
+  var reqOpen = false;
   function paintReqs() {
     if (!root) return;
     var host = root.querySelector('#sxReqs');
     if (!host) return;
     hideOldReqs();
     var rows = (D && D.reqs) || [];
-    var h = '<div class="fl-block-h"><h2>' + esc(t('req_h')) + '</h2>' +
+    /* the requests section is closed by default: the heading carries the count and nothing else
+       is in the way until the student opens it */
+    var h = '<div class="sx-acc" id="sxReqAcc">' +
+      '<button class="sx-acc-h" type="button" data-reqacc aria-expanded="' + (reqOpen ? 'true' : 'false') + '" aria-controls="sxReqB">' +
+        '<span class="sx-acc-t">' + esc(t('req_h')) + '</span>' +
+        (rows.length ? '<span class="sx-acc-n">' + rows.length + '</span>' : '') +
+        '<svg class="sx-acc-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="sx-acc-b" id="sxReqB"' + (reqOpen ? '' : ' hidden') + '>' +
+      '<div class="fl-block-h">' +
       '<button class="sx-btn pri fl-new" type="button" data-newreq>' + esc(t('req_new')) + '</button></div>' +
       '<p class="fl-msg' + (reqNote ? ' on ok' : '') + '" id="sxReqMsg2" role="status" aria-live="polite">' + esc(reqNote) + '</p>';
     reqNote = '';
@@ -1433,6 +1452,7 @@ function paintHwList() {
           '</div>';
       }).join('') + '</div>';
     }
+    h += '</div></div>';
     host.innerHTML = h;
   }
   /* the portal's own account panel can file the same request; it calls this hook */

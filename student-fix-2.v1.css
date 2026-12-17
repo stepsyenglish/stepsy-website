@@ -133,3 +133,14 @@ body.sx-ready .sx-nav button {
   justify-content: center;
 }
 body.sx-ready .sx-nav button svg { width: 18px !important; height: 18px !important; }
+
+/* ---------- «طلباتي» as a closed accordion: heading + count, body on demand ---------- */
+.sx-acc { border: 1px solid rgba(143,162,255,.22); border-radius: 14px; background: rgba(20,26,48,.55); overflow: hidden; }
+.sx-acc-h { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; background: none; border: 0; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; text-align: start; }
+.sx-acc-t { flex: 1 1 auto; min-width: 0; }
+.sx-acc-n { flex: 0 0 auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: rgba(143,162,255,.18); color: var(--ink); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.sx-acc-i { flex: 0 0 auto; transition: transform .18s ease; opacity: .75; }
+.sx-acc.on .sx-acc-i { transform: rotate(180deg); }
+.sx-acc-b { padding: 0 14px 14px; }
+.sx-acc-b[hidden] { display: none; }
+html.theme-light .sx-acc { background: #fff; border-color: #E4E9F7; }
