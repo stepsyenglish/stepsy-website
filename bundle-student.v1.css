@@ -2624,3 +2624,21 @@ html.theme-light #mnDrawer .mn-links .th-mn-sep { background: rgba(17, 24, 39, .
 html.theme-light #mnDrawer .mn-links .th-mn-cap { color: rgba(17, 24, 39, .45); }
 html.theme-light #mnDrawer .mn-links .th-mn-out { color: #b3271c; }
 html.theme-light #mnDrawer .mn-links .th-mn-site { border-color: rgba(17, 24, 39, .22); color: #2b3552; }
+
+/* ---------- preview: compact tab bar, anchored bell, small copy chip, header logout, toast ---------- */
+body.sx-ready .sx-nav { gap: 2px; }
+body.sx-ready .sx-nav button { padding: 5px 3px; font-size: 11.5px; gap: 3px; border-radius: 10px; }
+body.sx-ready .sx-nav button svg { width: 17px; height: 17px; }
+@media (max-width: 719px) {
+  body.sx-ready .sx-nav { padding-top: 4px !important; padding-bottom: 4px !important; gap: 1px; }
+  body.sx-ready .sx-nav button { padding: 3px 1px; font-size: 9.5px; gap: 1px; border-radius: 9px; }
+  body.sx-ready .sx-nav button svg { width: 17px; height: 17px; }
+}
+.sx-hello { align-items: flex-start; }
+.sx-hello #sxBell { width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0; border-radius: 12px; }
+.sx-hello #sxBell svg { width: 18px; height: 18px; }
+.sx-id .sx-ic { width: 26px; height: 26px; min-width: 26px; min-height: 26px; padding: 0; border-radius: 8px; font-size: 13px; line-height: 1; vertical-align: middle; }
+.sx-toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; z-index: 120; padding: 10px 16px; border-radius: 12px; background: rgba(18, 22, 44, .97); color: #fff; font-size: 13px; box-shadow: 0 10px 30px rgba(0, 0, 0, .38); transition: opacity .18s ease, transform .18s ease; }
+.sx-toast.on { opacity: 1; transform: translate(-50%, 0); }
+body:not(.sx-ready) #sxHdrOut { display: none; }
+.hb-out { display: inline-flex; align-items: center; justify-content: center; padding: 8px; }

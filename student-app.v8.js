@@ -248,6 +248,38 @@
     return p.then(function (b) { if (b && b[key] !== undefined) { window.__bselHit = (window.__bselHit || 0) + 1; return b[key] || []; } window.__bselMiss = (window.__bselMiss || 0) + 1; return q(fb()); }, function () { return q(fb()); });
   }
 
+  /* a toast the copy chip can talk back with, and a fallback for browsers that refuse the
+     async clipboard (an insecure context or a missing permission) */
+  function legacyCopy(txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, txt.length); } catch (e) {}
+      var good = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return good;
+    } catch (e) { return false; }
+  }
+  function sxToast(msg) {
+    var el = document.getElementById('sxToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'sxToast';
+      el.className = 'sx-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(sxToast._t);
+    sxToast._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
   /* ---------- shell ---------- */
   function navItems() {
     return [
@@ -325,6 +357,27 @@
     root.querySelector('#sxOut').addEventListener('click', function () {
       var lo = document.getElementById('liveOut');
       if (lo) lo.click();
+      else if (sb) sb.auth.signOut().then(function () { location.reload(); });
+    });
+    /* the copy chip next to the ID looked pressable and had no handler at all */
+    document.addEventListener('click', function (e) {
+      var chip = e.target.closest && e.target.closest('[data-idcopy]');
+      if (!chip) return;
+      var code = chip.getAttribute('data-idcopy') || '';
+      var en = document.documentElement.lang === 'en';
+      var done = function () { sxToast(en ? 'Copied: ' + code : 'اتنسخ: ' + code); };
+      var fail = function () { sxToast(en ? 'Could not copy, try again' : 'مش قادر أنسخ، جرّب تاني'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, function () { if (legacyCopy(code)) done(); else fail(); });
+        } else if (legacyCopy(code)) done(); else fail();
+      } catch (err) { if (legacyCopy(code)) done(); else fail(); }
+    });
+    /* sign out from the header, next to the menu button, using the same path as the tab's button */
+    var hdrOut = document.getElementById('sxHdrOut');
+    if (hdrOut) hdrOut.addEventListener('click', function () {
+      var o = document.getElementById('sxOut');
+      if (o) o.click();
       else if (sb) sb.auth.signOut().then(function () { location.reload(); });
     });
     /* the portal's own drawer is painted after the shell, and again once the account lands,
