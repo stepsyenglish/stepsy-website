@@ -204,6 +204,17 @@
     if (k >= 10) return lang() === 'en' ? ('Advanced Conversation · Level ' + (k - 9) + ' of 3') : ('Advanced Conversation · المستوى ' + (k - 9) + ' من 3');
     return 'Basic Course · ' + t('c_prog_note', { o: lvOrd(k) });
   }
+  /* the card used to print "Basic Course · المستوى الأول من ١٢" as one bidi run, and on a wide
+     screen the Latin and the Arabic collided. Two explicit lines, each with its own direction. */
+  function progNoteHtml(n) {
+    var full = String(progNote(n));
+    var parts = full.split(' \u00b7 ');
+    var course = parts.length > 1 ? parts[0] : '';
+    var note = parts.length > 1 ? parts.slice(1).join(' \u00b7 ') : full;
+    return '<small class="sx-tn">' +
+      (course ? '<span dir="ltr">' + esc(course) + '</span>' : '') +
+      '<span>' + esc(note) + '</span></small>';
+  }
   function progNoteShort(n) {
     var k = Number(n) || 1;
     if (k >= 10) return 'Advanced Conversation · ' + t('level') + ' ' + (k - 9) + ' / 3';
@@ -701,7 +712,7 @@
     var pg = host('prog');
     if (blank(pg)) {
       pg.innerHTML = '<div class="sx-fb"><section class="sx-block"><div class="sx-block-h"><h2>' + esc(t('c_prog')) + '</h2></div>' +
-        '<div class="sx-task"><div class="sx-task-t"><b>' + D.pct + '%</b><small>' + esc(progNote(D.curLv)) + '</small></div></div>' +
+        '<div class="sx-task"><div class="sx-task-t"><b>' + D.pct + '%</b>' + progNoteHtml(D.curLv) + '</div></div>' +
         '<span class="sx-bar"><i style="width:' + D.pct + '%"></i></span></section></div>';
     }
     /* the English portal keeps its sections inside one wrapper block: keep them reachable */

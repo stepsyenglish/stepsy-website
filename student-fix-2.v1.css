@@ -144,3 +144,7 @@ body.sx-ready .sx-nav button svg { width: 18px !important; height: 18px !importa
 .sx-acc-b { padding: 0 14px 14px; }
 .sx-acc-b[hidden] { display: none; }
 html.theme-light .sx-acc { background: #fff; border-color: #E4E9F7; }
+
+/* the progress card's two lines never share a line box again */
+.sx-tn { display: flex; flex-direction: column; gap: 2px; }
+.sx-tn > span { display: block; line-height: 1.35; }
