@@ -198,7 +198,8 @@
     return dateStr(x) + (lang() === 'en' ? ' · ' : '، ') + hhmm(x);
   }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
-  function lvOrd(n) { return lang() === 'en' ? String(n) : (ORD[n - 1] || String(n)); }
+  /* levels are numbers everywhere now: «المستوى ١ من ١٢», never «المستوى الأول» */
+  function lvOrd(n) { return String(Number(n) || 1); }
   function progNote(n) {
     var k = Number(n) || 1;
     if (k >= 10) return lang() === 'en' ? ('Advanced Conversation · Level ' + (k - 9) + ' of 3') : ('Advanced Conversation · المستوى ' + (k - 9) + ' من 3');

@@ -148,3 +148,11 @@ html.theme-light .sx-acc { background: #fff; border-color: #E4E9F7; }
 /* the progress card's two lines never share a line box again */
 .sx-tn { display: flex; flex-direction: column; gap: 2px; }
 .sx-tn > span { display: block; line-height: 1.35; }
+
+/* the bell goes to the far left of the screen, level with the greeting's first line */
+.sx-hello { position: relative; }
+.sx-hello #sxBell { position: absolute; top: 0; inset-inline-start: 0; margin: 0; }
+@media (max-width: 719px) {
+  /* a slightly narrower bar, same height */
+  body.sx-ready .sx-nav { width: calc(100% - 32px); margin-inline: auto; }
+}
