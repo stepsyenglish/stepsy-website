@@ -2980,10 +2980,30 @@ if (!window.STEPSY_LAT) {
       '<select data-rf="attendance:group"><option value="">' + esc(t('f_group')) + '</option>' + ST.groups.map(function (g) {
         return '<option value="' + esc(g.id) + '"' + (R.attendance.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
       }).join('') + '</select></div>';
-    var salesFilters = '<div class="ad-filters">' +
-      '<input type="text" data-dp-month data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">' +
-      '<input type="text" data-dp-month data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">' +
-      '</div>';
+    /* the sales header has three shapes, picked with ?sh=1|2|3 on the page so they can be
+       compared side by side. 1 is the live row: two bare mm/yyyy boxes. */
+    var arS = lang() === 'ar';
+    var shPick = '1';
+    try { var shm = /[?&]sh=([123])(?:&|$)/.exec(location.search); if (shm) shPick = shm[1]; } catch (e) {}
+    var fFrom = '<input type="text" data-dp-month data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">';
+    var fTo = '<input type="text" data-dp-month data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">';
+    var salesFilters;
+    if (shPick === '2') {
+      salesFilters = '<div class="ad-filters ad-sh2">' +
+        '<label class="ad-shf"><span>' + esc(arS ? 'من شهر' : 'From month') + '</span>' + fFrom + '</label>' +
+        '<label class="ad-shf"><span>' + esc(arS ? 'إلى شهر' : 'To month') + '</span>' + fTo + '</label>' +
+        '</div>';
+    } else if (shPick === '3') {
+      salesFilters = '<div class="ad-filters ad-sh3">' +
+        '<div class="ad-shq">' +
+          '<button class="ad-chip" type="button" data-do="sales-quick" data-v="0">' + esc(arS ? 'الشهر الحالي' : 'This month') + '</button>' +
+          '<button class="ad-chip" type="button" data-do="sales-quick" data-v="3">' + esc(arS ? 'آخر ٣ شهور' : 'Last 3 months') + '</button>' +
+          '<button class="ad-chip" type="button" data-do="sales-quick" data-v="6">' + esc(arS ? 'آخر ٦ شهور' : 'Last 6 months') + '</button>' +
+        '</div>' + fFrom + fTo +
+        '</div>';
+    } else {
+      salesFilters = '<div class="ad-filters">' + fFrom + fTo + '</div>';
+    }
 
     return {
       h: t('nav_reports'), sub: t('reports_sub'), acts: '',
@@ -4166,6 +4186,20 @@ if (!window.STEPSY_LAT) {
       case 'group-tab': GDEL_TAB = id || 'live'; render(); break;
       case 'group-kind': GKIND = id || 'all'; render(); break;
       case 'group-del': deleteGroupModal(id); break;
+      case 'sales-quick': {
+        var monthsBack = Number(b.getAttribute('data-v')) || 0;
+        var nw = new Date(), f = '', tt = '';
+        if (monthsBack > 0) {
+          var st = new Date(nw.getFullYear(), nw.getMonth() - (monthsBack - 1), 1);
+          f = ((st.getMonth() + 1) < 10 ? '0' : '') + (st.getMonth() + 1) + '/' + st.getFullYear();
+        }
+        tt = ((nw.getMonth() + 1) < 10 ? '0' : '') + (nw.getMonth() + 1) + '/' + nw.getFullYear();
+        var iF = document.querySelector('[data-rf="sales:from"]');
+        var iT = document.querySelector('[data-rf="sales:to"]');
+        if (iF) { iF.value = f; iF.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (iT) { iT.value = tt; iT.dispatchEvent(new Event('input', { bubbles: true })); }
+        break;
+      }
       case 'owner-purge': {
         var pgWrap = document.getElementById('cfgPurge');
         if (pgWrap) {
