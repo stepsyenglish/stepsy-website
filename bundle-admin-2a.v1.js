@@ -1518,12 +1518,11 @@
      answers both while it is in flight; the entry is dropped as soon as it settles, so a later
      render or a refresh still reads fresh data. */
   var __inflight = {};
-  var __freshFor = 0;
   function once(key, make) {
     var e = __inflight[key];
     /* reuse while it is still in flight, and for a moment after it settles: the dashboard and the
        groups tab do not ask at the same instant, they ask about half a second apart */
-    if (e && !(Date.now() - __freshFor < 2000) && (e.pending || (Date.now() - e.at) < 1500)) return e.p;
+    if (e && (e.pending || (Date.now() - e.at) < 1500)) return e.p;
     var p = make();
     var rec = { p: p, at: Date.now(), pending: true };
     __inflight[key] = rec;
