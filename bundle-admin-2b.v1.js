@@ -2997,6 +2997,16 @@ if (!window.STEPSY_LAT) {
 
   /* plain-language names for every permission key in permission_catalog (44) */
   var PERM_EN = {
+  "accounts.manage_owner": "Manage the owner account",
+  "chat.oversee": "Oversee every chat thread",
+  "groups.purge": "Purge groups",
+  "grades.purge": "Purge grades",
+  "finance.view_totals": "See money totals",
+  "leave.approve": "Approve leave",
+  "admin.all": "Every admin permission",
+  "roles.change_owner": "Change the owner's role",
+  "teachers.edit": "Edit teacher records",
+  "teachers.view": "See teachers",
   "accounts.reset_password": "Reset anyone's password",
   "accounts.reset_password.student": "Reset a student's password",
   "accounts.suspend": "Suspend any account",
@@ -3045,6 +3055,16 @@ if (!window.STEPSY_LAT) {
   "teachers.manage": "Manage teachers"
 };
   var PERM_AR = {
+  "accounts.manage_owner": "يتحكم في حساب المالك",
+  "chat.oversee": "يشوف كل محادثات الشات",
+  "groups.purge": "يمسح مجموعات",
+  "grades.purge": "يمسح درجات",
+  "finance.view_totals": "يشوف إجماليات الفلوس",
+  "leave.approve": "يوافق على الإجازات",
+  "admin.all": "كل صلاحيات الإدارة",
+  "roles.change_owner": "يغيّر دور المالك",
+  "teachers.edit": "يعدّل بيانات المدرسين",
+  "teachers.view": "يشوف المدرسين",
   "accounts.reset_password": "يصفّر باسورد أي حد",
   "accounts.reset_password.student": "يصفّر باسورد طالب",
   "accounts.suspend": "يوقف أي حساب",
