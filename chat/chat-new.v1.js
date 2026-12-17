@@ -173,7 +173,10 @@
     b.className = 'icon cn-btn';
     b.setAttribute('aria-label', 'محادثة جديدة');
     b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-    bar.insertBefore(b, bar.firstChild);
+    /* the row reads, left to right: back, new, refresh - so the + sits between them */
+    var backEl = document.getElementById('chatBack');
+    if (backEl && backEl.parentNode === bar) bar.insertBefore(b, backEl);
+    else bar.insertBefore(b, bar.firstChild);
   }
 
   document.addEventListener('click', function (e) {

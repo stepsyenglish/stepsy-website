@@ -158,3 +158,17 @@ html:not(.theme-light) .rule-note b{color:var(--brand-2)}
 .rule-note--oversight .en{font-size:.76rem;line-height:1.45}
 html:not(.theme-light) .rule-note--oversight{background:rgba(255,255,255,.04)}
 html:not(.theme-light) .rule-note--oversight b{color:#EAF0FF}
+
+/* ---------- chat-back-v2: a real back arrow in the row, in the portal's own glass style ---------- */
+#chatBack.icon.back{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;padding:0;border-radius:13px;
+  border:1px solid rgba(143,162,255,.28);background:rgba(20,26,48,.72);
+  color:var(--ink,#EAF0FF);text-decoration:none;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#chatBack.icon.back svg{width:20px;height:20px;display:block}
+#chatBack.icon.back:active{transform:scale(.96)}
+html.theme-light #chatBack.icon.back{background:#fff;border-color:#E4E9F7;color:#1B2340}
+.cn-btn{width:40px;height:40px;border-radius:13px;font-size:1.35rem;line-height:1}
