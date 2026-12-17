@@ -14,13 +14,17 @@
      passes under the bubble. So the scroll box itself stops above the bubble band - the bubble
      sits 74px off the bottom and is 58px tall, so 148px of the screen is never content. Nothing
      inside the scroller can then be under the bubble at any scroll position, short page or long. */
-  html body.sx-ready .sx-main {
-    margin-bottom: calc(148px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
-    padding-bottom: 24px !important;
-  }
   /* the teacher shell fills the screen and scrolls inside .sx-main: a margin there shortened the
      scroll box itself, so the page ended mid-card with dead screen under it. The band moves
      inside the scroller, where it still keeps the last control clear of the bubble. */
+  /* the student shell fills the screen the same way and scrolls inside .sx-main: the margin was
+     shortening the scroll box, so the home cards were cut in the middle with a dead band under
+     them before the fixed bar. Same fix as the teacher shell: the band moves inside the scroller. */
+  html body.sx-ready { padding-bottom: 0 !important; }
+  html body.sx-ready .sx-main {
+    margin-bottom: 0 !important;
+    padding-bottom: calc(148px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+  }
   html body.th-ready { padding-bottom: 0 !important; }
   html body.th-ready .sx-main {
     margin-bottom: 0 !important;
