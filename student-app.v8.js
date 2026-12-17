@@ -50,7 +50,7 @@
 
   var S = {
     ar: {
-      nav_home: 'الرئيسية', nav_hw: 'واجباتي', nav_mats: 'ملفاتي', mats_none: 'مفيش مواد لسه', mk_file: 'ملف', mk_link: 'رابط', mk_live: 'تسجيل حصة', nav_sched: 'جدولي', nav_prog: 'تقدمي', nav_me: 'حسابي',
+      nav_home: 'الرئيسية', nav_set: 'الإعدادات', nav_hw: 'واجباتي', nav_mats: 'ملفاتي', mats_none: 'مفيش مواد لسه', mk_file: 'ملف', mk_link: 'رابط', mk_live: 'تسجيل حصة', nav_sched: 'جدولي', nav_prog: 'تقدمي', nav_me: 'حسابي',
       role: 'طالب', level: 'المستوى', greet_m: 'صباح الخير', greet_e: 'مساء الخير',
       bn_late_k: 'واجب متأخر', bn_today_k: 'واجب مستحق النهاردة', bn_session_k: 'حصتك النهاردة', bn_calm_k: 'كل حاجة تمام',
       bn_late_sub: 'فات معاده، سلّمه في أسرع وقت',
@@ -100,7 +100,7 @@
       acct_pass_saved: 'كلمة السر اتغيرت', err_save: 'مش قادرين نكمل دلوقتي، حاول تاني'
     },
     en: {
-      nav_home: 'Home', nav_hw: 'Homework', nav_mats: 'My files', nav_sched: 'Schedule', nav_prog: 'Progress', nav_me: 'Account',
+      nav_home: 'Home', nav_set: 'Settings', nav_hw: 'Homework', nav_mats: 'My files', nav_sched: 'Schedule', nav_prog: 'Progress', nav_me: 'Account',
       role: 'Student', level: 'Level', greet_m: 'Good morning', greet_e: 'Good evening',
       bn_late_k: 'Homework late', bn_today_k: 'Due today', bn_session_k: 'Your session today', bn_calm_k: 'All clear',
       bn_late_sub: 'The due date has passed, submit it as soon as you can',
@@ -226,6 +226,7 @@
     user: ic('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>'),
     bell: ic('<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'),
     sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>'),
+    gear: ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     out: ic('<path d="M15 12H4"/><path d="M8 8l-4 4 4 4"/><path d="M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>'),
     check: ic('<path d="M4 12.5l5 5 11-11"/>'),
     close: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
@@ -255,6 +256,7 @@
       { v: 'mats', k: 'nav_mats', i: IC.folder },
       { v: 'sched', k: 'nav_sched', i: IC.cal },
       { v: 'prog', k: 'nav_prog', i: IC.chart },
+      { v: 'set', k: 'nav_set', i: IC.gear },
       { v: 'me', k: 'nav_me', i: IC.user }
     ];
   }
@@ -280,6 +282,7 @@
         '<section class="sx-screen" data-view="mats"><div id="sxMats"></div></section>' +
         '<section class="sx-screen" data-view="sched"><div class="sx-embed" data-embed="sched"></div></section>' +
         '<section class="sx-screen" data-view="prog"><div class="sx-embed" data-embed="prog"></div></section>' +
+        '<section class="sx-screen" data-view="set"><div id="sxSetHost"></div></section>' +
         '<section class="sx-screen" data-view="me"><div class="sx-embed" data-embed="me"></div>' +
           '<div id="sxReqs"></div>' +
           '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="sxOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>' +
@@ -350,7 +353,7 @@
     return root;
   }
 
-  var VIEWS = ['home', 'hw', 'mats', 'sched', 'prog', 'me'];
+  var VIEWS = ['home', 'hw', 'mats', 'sched', 'prog', 'set', 'me'];
   var curView = 'home';
 
   /* ---------- the portal's side menu ----------
@@ -743,11 +746,10 @@
       '</select></label>' +
       row('hw', 'set_hw', p.hw) + row('msg', 'set_msg', p.msg) + row('ann', 'set_ann', p.ann) +
       '<p class="fl-msg" id="sxSetMsg" role="status" aria-live="polite"></p>' +
-      '<button class="sx-btn sec sx-set-out" type="button" id="sxSetOut">' + esc(t('mn_logout')) + '</button>' +
       '</div>';
   }
   function paintSettings() {
-    var meSec = root.querySelector('.sx-screen[data-view="me"]');
+    var meSec = root.querySelector('#sxSetHost');
     if (!meSec || document.getElementById('sxSet')) return;
     var box = document.createElement('div');
     box.className = 'sx-setwrap';
