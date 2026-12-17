@@ -1588,16 +1588,23 @@ function paintHwList() {
 
   /* ---------- notifications ---------- */
   var notifRows = null;
+  var notifDotReq = null;
+  function paintDotFromRows() {
+    var rows = notifRows || [];
+    var n = rows.filter(function (x) { return !x.read_at; }).length;
+    var d = root && root.querySelector('#sxDot');
+    if (!d) return;
+    if (n) { d.hidden = false; d.textContent = n > 9 ? '9+' : String(n); } else { d.hidden = true; }
+  }
   function paintNotifDot() {
     if (!sb || !uid) return;
-    sb.from('notifications').select('id,read_at').then(function (r) {
-      var rows = (r && r.data) || [];
-      notifRows = rows;
-      var n = rows.filter(function (x) { return !x.read_at; }).length;
-      var d = root && root.querySelector('#sxDot');
-      if (!d) return;
-      if (n) { d.hidden = false; d.textContent = n > 9 ? '9+' : String(n); } else { d.hidden = true; }
-    }, function () { });
+    /* the home paint and the homework paint both land on boot; one request covers both */
+    if (notifDotReq) return;
+    notifDotReq = sb.from('notifications').select('id,read_at').then(function (r) {
+      notifDotReq = null;
+      notifRows = (r && r.data) || [];
+      paintDotFromRows();
+    }, function () { notifDotReq = null; });
   }
 
   function notifSheet() {
@@ -1657,7 +1664,7 @@ function paintHwList() {
       notifRows.forEach(function (n) { if (ids.indexOf(n.id) >= 0) n.read_at = now; });
       var box = document.getElementById('sxNotifB');
       if (box) box.innerHTML = notifHtml(notifRows);
-      paintNotifDot();
+      paintDotFromRows();
     }, function () { btn.disabled = false; });
   }
 

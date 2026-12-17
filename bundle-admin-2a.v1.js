@@ -1896,21 +1896,28 @@
 
   function adminView() {
     var body = document.getElementById('liveBody');
-    /* v111: the four admin tables do not depend on each other, but the q() chain below asked for
-       them one after another (groups -> profiles -> students -> payments), four round trips deep.
-       Firing the same four queries here first puts them all in flight at once; the fetch wrapper
-       answers the chain below from those in-flight promises, so the wait is one round trip. */
-    try {
-      var _w = function (b) { try { b.then(function () {}, function () {}); } catch (e) {} };
-      _w(sb.from('groups').select('id,name,level,schedule,teacher_id,join_url').order('name'));
-      _w(pfPick(function (p) { return p.role === 'teacher' || p.role === 'student'; }));
-      _w(sb.from('students').select('id,level,progress,group_id').order('created_at'));
-      _w(sb.from('payments').select('student_id,period,status,amount,created_at').order('created_at', { ascending: false }));
-    } catch (e) {}
-    q(sb.from('groups').select('id,name,level,schedule,teacher_id,join_url').order('name'), function (groups) {
-      q(pfPick(function (p) { return p.role === 'teacher' || p.role === 'student'; }), function (people) {
-        q(sb.from('students').select('id,level,progress,group_id').order('created_at'), function (studs) {
-          q(sb.from('payments').select('student_id,period,status,amount,created_at').order('created_at', { ascending: false }), function (pays) {
+    /* v111: the three tables below do not depend on each other, but the q() chain asked for them
+       one after another (groups -> students -> payments), three round trips deep. One promise per
+       table is built here, all in flight at once, and the chain below reuses those same promises,
+       so it is three requests in one round trip. The warm-up used to fire its own copies and the
+       chain fire them again, six requests for the same three rows; _q1 keeps one promise each. */
+    var _q1c = {};
+    var _q1 = function (key, make) {
+      if (!_q1c[key]) {
+        try { _q1c[key] = Promise.resolve(make()); }
+        catch (e) { _q1c[key] = Promise.resolve({ data: [], error: e }); }
+      }
+      return _q1c[key];
+    };
+    var _mGroups = function () { return sb.from('groups').select('id,name,level,schedule,teacher_id,join_url').order('name'); };
+    var _mPeople = function () { return pfPick(function (p) { return p.role === 'teacher' || p.role === 'student'; }); };
+    var _mStuds = function () { return sb.from('students').select('id,level,progress,group_id').order('created_at'); };
+    var _mPays = function () { return sb.from('payments').select('student_id,period,status,amount,created_at').order('created_at', { ascending: false }); };
+    _q1('groups', _mGroups); _q1('people', _mPeople); _q1('studs', _mStuds); _q1('pays', _mPays);
+    q(_q1('groups', _mGroups), function (groups) {
+      q(_q1('people', _mPeople), function (people) {
+        q(_q1('studs', _mStuds), function (studs) {
+          q(_q1('pays', _mPays), function (pays) {
             var teachers = people.filter(function (p) { return p.role === 'teacher'; });
             var names = {};
             var pcodes = {};
