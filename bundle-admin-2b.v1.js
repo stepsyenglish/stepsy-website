@@ -118,7 +118,7 @@ if (!window.STEPSY_LAT) {
       nav_home: 'الرئيسية', nav_students: 'الطلاب', nav_teachers: 'المدرسين', nav_admins: 'الإدارة', nav_groups: 'المجموعات',
       nav_chat: 'إدارة الشات',
       mark_paid_zero: 'الصف ده مبلغه صفر — مفيش حاجة تتسدد.',
-      nav_requests: 'الطلبات', nav_money: 'الفلوس', nav_content: 'المحتوى', nav_reports: 'التقارير', nav_settings: 'الإعدادات', nav_hw: 'الواجبات',
+      nav_requests: 'الطلبات', nav_money: 'الفلوس', nav_content: 'المحتوى', nav_reports: 'التقارير', nav_settings: 'الإعدادات', nav_owner: 'إعدادات المالك', nav_hw: 'الواجبات',
       more: 'المزيد', all_sections: 'كل الأقسام', logout: 'خروج', owner: 'مالك', admin: 'إدارة',
 
       add: 'إضافة', save: 'حفظ', cancel: 'إلغاء', close: 'إغلاق', open: 'فتح', edit: 'تعديل', remove: 'إزالة',
@@ -271,7 +271,7 @@ if (!window.STEPSY_LAT) {
       nav_home: 'Home', nav_students: 'Students', nav_teachers: 'Teachers', nav_admins: 'Admins', nav_groups: 'Groups',
       nav_chat: 'Chat admin',
       mark_paid_zero: 'This row is zero — there is nothing to settle.',
-      nav_requests: 'Requests', nav_money: 'Money', nav_content: 'Content', nav_reports: 'Reports', nav_settings: 'Settings', nav_hw: 'Homework',
+      nav_requests: 'Requests', nav_money: 'Money', nav_content: 'Content', nav_reports: 'Reports', nav_settings: 'Settings', nav_owner: 'Owner settings', nav_hw: 'Homework',
       more: 'More', all_sections: 'All sections', logout: 'Log out', owner: 'Owner', admin: 'Admin',
 
       add: 'Add', save: 'Save', cancel: 'Cancel', close: 'Close', open: 'Open', edit: 'Edit', remove: 'Remove',
@@ -1131,7 +1131,9 @@ if (!window.STEPSY_LAT) {
     { id: 'admins', k: 'nav_admins', i: 'users', perm: '' },
     /* the chat review screen is its own page, so this entry navigates instead of switching view */
     { id: 'chat', k: 'nav_chat', i: 'chat', perm: 'chat.oversee', href: '/chat-admin' },
-    { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' }
+    { id: 'settings', k: 'nav_settings', i: 'cog', perm: 'roles' },
+    /* the owner's own screen: the switches that only he decides, plus every permission he holds */
+    { id: 'owner', k: 'nav_owner', i: 'cog', perm: '', ownerOnly: true }
   ];
   /* the phone strip, in the owner's order: Home, Students, Groups, Teachers, Requests, Money,
      then More. Admins stays in the More sheet: eight items shrink every tap to 41px on a phone. */
@@ -1193,7 +1195,10 @@ if (!window.STEPSY_LAT) {
     });
   }
   function visibleNav() {
-    return NAV.filter(function (n) { return allow(n.perm); });
+    return NAV.filter(function (n) {
+      if (n.ownerOnly && !(ST.me && ST.me.admin_role === 'owner')) return false;
+      return allow(n.perm);
+    });
   }
   function permOf(id) {
     var n = NAV.filter(function (x) { return x.id === id; })[0];
@@ -1473,6 +1478,7 @@ if (!window.STEPSY_LAT) {
       else if (v === 'reports') out = viewReports();
       else if (v === 'hw') out = viewHw();
       else if (v === 'settings') out = viewSettings();
+      else if (v === 'owner') out = viewOwner();
       H.textContent = out.h; SUB.textContent = out.sub || ''; ACT.innerHTML = out.acts || '';
       VW.innerHTML = out.html;
     } catch (e) {
@@ -3484,6 +3490,59 @@ if (!window.STEPSY_LAT) {
     };
   }
 
+  /* The owner's own screen. Two blocks: the switches only he decides (they are settings rows,
+     so changing one never needs a database edit), and the full list of what he can do - read
+     only, because the owner always holds every permission and the matrix is the one place that
+     decides the others. */
+  function viewOwner() {
+    var ar = lang() === 'ar';
+    var cats = (ST.permsMatrix && ST.permsMatrix.cat) || [];
+    var groups = {}, order = [];
+    cats.forEach(function (c) {
+      var g = c.group_key || 'other';
+      if (!groups[g]) { groups[g] = []; order.push(g); }
+      groups[g].push(c);
+    });
+    var GNAME = ar
+      ? { accounts: 'الحسابات', roles: 'الأدوار', students: 'الطلبة', groups: 'المجموعات', teachers: 'المدرسين', payments: 'الفلوس', content: 'المحتوى', reports: 'التقارير', requests: 'الطلبات', chat: 'الشات' }
+      : { accounts: 'Accounts', roles: 'Roles', students: 'Students', groups: 'Groups', teachers: 'Teachers', payments: 'Money', content: 'Content', reports: 'Reports', requests: 'Requests', chat: 'Chat' };
+    var switches = '<div class="ad-card" style="margin-bottom:12px">' +
+      '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ar ? 'المفاتيح' : 'Switches') + '</b></div>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ar
+        ? 'القيم دي متخزنة في الإعدادات، والحفظ بيسري على طول من غير نشر. أي مفتاح جديد يتحط هنا، مش في الداتابيز.'
+        : 'These values live in the settings table; saving applies immediately with no deploy. A new switch belongs here, not in the database.') + '</p>' +
+      field(ar ? 'جهة اتصال الطلبة في الشات' : 'The person students message in chat',
+        '<select id="cfgChatContact"><option value="">' + esc(ar ? 'مفيش حد' : 'Nobody') + '</option>' +
+        (ST.admins || []).filter(function (u) { return u.active; }).map(function (u) {
+          return '<option value="' + esc(u.id) + '"' + (cfgChat().contact === u.id ? ' selected' : '') + '>' +
+            esc(dn(u)) + (u.admin_role ? ' · ' + esc((t('roles') || {})[u.admin_role] || u.admin_role) : '') + '</option>';
+        }).join('') + '</select>',
+        ar ? 'الشخص اللي بيظهر للطلاب والمدرسين في «محادثة جديدة».' : 'The person students and teachers see under New conversation.') +
+      '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
+      '</div>';
+
+    var permCards = order.map(function (g) {
+      return '<div class="ad-card" style="margin-bottom:10px"><b>' + esc(GNAME[g] || g) + '</b>' +
+        groups[g].map(function (c) {
+          return '<div class="ad-kv" style="margin-top:8px"><span><b>' + esc(permLabel(c)) + '</b>' +
+            (c.permission ? '<br><span class="ad-m ad-ltr">' + esc(c.permission) + '</span>' : '') + '</span>' +
+            '<span class="ad-tag info">' + esc(ar ? 'ثابت للمالك' : 'Fixed for the owner') + '</span></div>';
+        }).join('') + '</div>';
+    }).join('');
+
+    return {
+      h: t('nav_owner'),
+      sub: ar ? 'المفاتيح اللي بتحكم في البوابة، وكل صلاحيات المالك' : 'The switches that drive the portal, and every permission the owner holds',
+      acts: '',
+      html: switches +
+        '<div class="ad-card" style="margin-bottom:12px"><b>' + esc(ar ? 'صلاحيات المالك' : 'Owner permissions') + '</b>' +
+        '<p class="ad-hint" style="margin:8px 0 0">' + esc(ar
+          ? 'المالك عنده كل الصلاحيات دايمًا، ومفيش حد يقدر يشيلها منه. القائمة دي بتقول إيه اللي بيقدر يعمله، وباقي الأدوار بتتظبط من مصفوفة الصلاحيات في تاب الإدارة.'
+          : 'The owner always holds every permission and nobody can take one away. This list says what he can do; the other roles are set in the permission matrix on the Admins tab.') + '</p></div>' +
+        permCards
+    };
+  }
+
   /* ---------------- writes ---------------- */
   function W(p, okMsg, after) {
     if (MOCK) { toast(okMsg || t('saved')); if (after) after(); return Promise.resolve(); }
@@ -4035,6 +4094,15 @@ if (!window.STEPSY_LAT) {
       case 'group-tab': GDEL_TAB = id || 'live'; render(); break;
       case 'group-kind': GKIND = id || 'all'; render(); break;
       case 'group-del': deleteGroupModal(id); break;
+      case 'owner-save': {
+        var chOld2 = (ST.cfg && ST.cfg.chat) || {}, chNew2 = {}, kk2;
+        for (kk2 in chOld2) { if (Object.prototype.hasOwnProperty.call(chOld2, kk2)) chNew2[kk2] = chOld2[kk2]; }
+        chNew2.contact_user_id = String((document.getElementById('cfgChatContact') || {}).value || '') || null;
+        ST.cfg = ST.cfg || {};
+        ST.cfg.chat = chNew2;
+        W(sb.from('settings').upsert([{ key: 'chat', value: chNew2 }]), ht('اتحفظ', 'Saved'), function () { render(); });
+        break;
+      }
       case 'group-extra': extraSessionModal(id); break;
       case 'group-extra-go': addExtraGo(id); break;
       case 'group-del-go': deleteGroupGo(id); break;
