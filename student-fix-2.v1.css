@@ -40,17 +40,24 @@
     flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 8px !important;
-    margin: 0 -14px 10px !important;
-    padding: 6px 14px 10px !important;
+    margin: 0 0 10px !important;
+    padding: 8px 10px !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
-    background: transparent !important;
+    /* the same bar the admin app wears on a phone, so the two portals read as one product:
+       near-opaque card colour, the same 18px blur, a 14px radius and a hairline under it */
+    background: rgba(10, 14, 30, .97) !important;
     border: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+    border-radius: 14px !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
     box-shadow: none !important;
     scrollbar-width: none !important;
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
   }
+  html.theme-light body.sx-ready .sx-nav { background: rgba(255, 255, 255, .97) !important; }
   body.sx-ready .sx-nav::-webkit-scrollbar { display: none !important; }
   body.sx-ready .sx-nav button {
     flex: 0 0 auto !important;
