@@ -18,13 +18,18 @@
   /* the scrolling column keeps a gap at its end as tall as the fixed bars, so the last card on a
      long list (homework, materials) is never under the next-session bar or the phone's own toolbar */
   body.sx-ready .pt-main .sx-main,
-  body.sx-ready .pt-main .sx-main,
   body.sx-ready .sx-main {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     overflow-y: auto !important;
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    /* the fixed tab bar (~66px) plus the next-session bar above it plus the assistant bubble
+       band: 148px is the band the teacher shell already keeps, so the last card can always be
+       scrolled clear of both bars and the bubble. */
+    padding-bottom: calc(148px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
   }
+  /* the progress card's note is a course name and a level phrase: each on its own line, so the
+     phrase never breaks after «من» and leaves the number alone on the next line */
+  .sx-card small > span { display: block; }
 
 }
 

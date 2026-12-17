@@ -853,7 +853,7 @@ function paintHwList() {
       '<span class="sx-k">' + esc(t('c_prog')) + '</span>' +
       '<b>' + D.pct + '%</b>' +
       '<span class="sx-bar"><i style="width:' + D.pct + '%"></i></span>' +
-      '<small>' + esc(progNote(D.curLv)) + '</small>' +
+      '<small><span>' + esc(String(progNote(D.curLv)).split(' \u00b7 ')[0]) + '</span><span>' + esc(String(progNote(D.curLv)).split(' \u00b7 ')[1] || '') + '</span></small>' +
       '</button>' +
       '</div>' + upHtml + '</div>';
 
