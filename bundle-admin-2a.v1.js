@@ -1519,11 +1519,15 @@
      render or a refresh still reads fresh data. */
   var __inflight = {};
   function once(key, make) {
-    if (__inflight[key]) return __inflight[key];
+    var e = __inflight[key];
+    /* reuse while it is still in flight, and for a moment after it settles: the dashboard and the
+       groups tab do not ask at the same instant, they ask about half a second apart */
+    if (e && (e.pending || (Date.now() - e.at) < 1500)) return e.p;
     var p = make();
-    __inflight[key] = p;
-    var drop = function () { delete __inflight[key]; };
-    p.then(drop, drop);
+    var rec = { p: p, at: Date.now(), pending: true };
+    __inflight[key] = rec;
+    var done = function () { rec.pending = false; rec.at = Date.now(); };
+    p.then(done, done);
     return p;
   }
 
