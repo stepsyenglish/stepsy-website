@@ -4194,10 +4194,9 @@ if (!window.STEPSY_LAT) {
           f = ((st.getMonth() + 1) < 10 ? '0' : '') + (st.getMonth() + 1) + '/' + st.getFullYear();
         }
         tt = ((nw.getMonth() + 1) < 10 ? '0' : '') + (nw.getMonth() + 1) + '/' + nw.getFullYear();
-        var iF = document.querySelector('[data-rf="sales:from"]');
-        var iT = document.querySelector('[data-rf="sales:to"]');
-        if (iF) { iF.value = f; iF.dispatchEvent(new Event('input', { bubbles: true })); }
-        if (iT) { iT.value = tt; iT.dispatchEvent(new Event('input', { bubbles: true })); }
+        rfSet('sales', 'from', f);
+        rfSet('sales', 'to', tt);
+        render();
         break;
       }
       case 'owner-purge': {
