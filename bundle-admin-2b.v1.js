@@ -2983,7 +2983,7 @@ if (!window.STEPSY_LAT) {
     /* the sales header has three shapes, picked with ?sh=1|2|3 on the page so they can be
        compared side by side. 1 is the live row: two bare mm/yyyy boxes. */
     var arS = lang() === 'ar';
-    var shPick = '1';
+    var shPick = '2';
     try { var shm = /[?&]sh=([123])(?:&|$)/.exec(location.search); if (shm) shPick = shm[1]; } catch (e) {}
     var fFrom = '<input type="text" data-dp-month data-rf="sales:from" value="' + esc(R.sales.from || '') + '" aria-label="' + esc(t('audit_from')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">';
     var fTo = '<input type="text" data-dp-month data-rf="sales:to" value="' + esc(R.sales.to || '') + '" aria-label="' + esc(t('audit_to')) + '" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="mm/yyyy">';
