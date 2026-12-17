@@ -3541,17 +3541,30 @@ if (!window.STEPSY_LAT) {
       '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
       '</div>';
 
+    /* one row per permission: the catalog lists the same permission again for every scope it
+       applies to (accounts.reset_password, ...reset_password.admin, ...student ...), which painted
+       duplicate rows with no readable name. Fold each scope back onto its base key once. */
+    var PERM_SCOPE = { admin: 1, student: 1, teacher: 1, manager: 1, supervisor: 1, owner: 1, support: 1, operations: 1, finance: 1, marketing: 1 };
+    function basePerm(key) {
+      var p = String(key || '').split('.');
+      return (p.length > 2 && PERM_SCOPE[p[p.length - 1]]) ? p.slice(0, -1).join('.') : p.join('.');
+    }
+    var permSeen = {};
     var permCards = order.map(function (g) {
-      return '<div class="ad-card" style="margin-bottom:10px"><b>' + esc(GNAME[g] || g) + '</b>' +
-        groups[g].map(function (c) {
-          /* the catalog row here carries only the key and its group, so the readable label comes
-             from the permission map, with the catalog as a fallback */
-          var M = ar ? PERM_AR : PERM_EN;
-          var lab = M[c.permission] || permLabel(c);
-          return '<div class="ad-kv" style="margin-top:8px"><span><b>' + esc(lab) + '</b>' +
-            '<br><span class="ad-m ad-ltr">' + esc(c.permission) + '</span></span>' +
-            '<span class="ad-tag info">' + esc(ar ? 'ثابت للمالك' : 'Fixed for the owner') + '</span></div>';
-        }).join('') + '</div>';
+      var M = ar ? PERM_AR : PERM_EN;
+      var rows = (groups[g] || []).filter(function (c) {
+        var b = basePerm(c.permission);
+        if (!b || permSeen[b]) return false;
+        permSeen[b] = 1;
+        return true;
+      }).map(function (c) {
+        var base = basePerm(c.permission);
+        var lab = M[base] || M[c.permission] || permLabel({ permission: base }) || base;
+        return '<div class="ad-kv" style="margin-top:8px"><span><b>' + esc(lab) + '</b>' +
+          '<br><span class="ad-m ad-ltr">' + esc(base) + '</span></span>' +
+          '<span class="ad-tag info">' + esc(ar ? 'ثابت للمالك' : 'Fixed for the owner') + '</span></div>';
+      }).join('');
+      return rows ? '<div class="ad-card" style="margin-bottom:10px"><b>' + esc(GNAME[g] || g) + '</b>' + rows + '</div>' : '';
     }).join('');
 
     return {
