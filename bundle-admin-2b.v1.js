@@ -670,7 +670,7 @@ if (!window.STEPSY_LAT) {
       var cfgRows = rows(slots[13]), byKey = {};
       cfgRows.forEach(function (x) { if (x && x.key) byKey[x.key] = x.value; });
       ST.reminders = byKey.reminders || null;
-      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null };
+      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null, gradesPurge: byKey.grades_purge || null };
     }
   }
 
@@ -2224,6 +2224,13 @@ if (!window.STEPSY_LAT) {
     var v = (ST.cfg && ST.cfg.chat) || {};
     return { contact: String(v.contact_user_id || '') };
   }
+  /* whether the owner lets grades be purged at all. The database reads the same row: with the
+     switch off, grades_purge_can answers false and grades_purge_apply refuses and records the
+     refusal in the audit log. A missing row means on, which is how the portal behaved before. */
+  function cfgPurge() {
+    var v = (ST.cfg && ST.cfg.gradesPurge) || {};
+    return { allowed: v.allowed === undefined || v.allowed === null ? true : !!v.allowed };
+  }
   function cfgJoin() {
     var v = (ST.cfg && ST.cfg.sessionJoin) || {};
     var b = Math.round(Number(v.opens_before_min));
@@ -3518,6 +3525,12 @@ if (!window.STEPSY_LAT) {
             esc(dn(u)) + (u.admin_role ? ' · ' + esc((t('roles') || {})[u.admin_role] || u.admin_role) : '') + '</option>';
         }).join('') + '</select>',
         ar ? 'الشخص اللي بيظهر للطلاب والمدرسين في «محادثة جديدة».' : 'The person students and teachers see under New conversation.') +
+      field(ar ? 'مسح درجات الطلبة' : 'Purging student grades',
+        '<select id="cfgPurge">' +
+        '<option value="1"' + (cfgPurge().allowed ? ' selected' : '') + '>' + esc(ar ? 'مفعّل' : 'On') + '</option>' +
+        '<option value="0"' + (cfgPurge().allowed ? '' : ' selected') + '>' + esc(ar ? 'مقفول' : 'Off') + '</option>' +
+        '</select>',
+        ar ? 'لما يتقفل، مسح الدرجات بيتقفل من السيرفر كمان، وأي محاولة مسح بتتسجل في سجل التعديلات. وكل عملية مسح بتتسجل دائمًا.' : 'With it off, purging is refused by the server as well, and an attempt is written to the audit log. Every purge is recorded either way.') +
       '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
       '</div>';
 
@@ -4104,7 +4117,9 @@ if (!window.STEPSY_LAT) {
         chNew2.contact_user_id = String((document.getElementById('cfgChatContact') || {}).value || '') || null;
         ST.cfg = ST.cfg || {};
         ST.cfg.chat = chNew2;
-        W(sb.from('settings').upsert([{ key: 'chat', value: chNew2 }]), ht('اتحفظ', 'Saved'), function () { render(); });
+        var pgNew = { allowed: String((document.getElementById('cfgPurge') || {}).value || '1') !== '0' };
+        ST.cfg.gradesPurge = pgNew;
+        W(sb.from('settings').upsert([{ key: 'chat', value: chNew2 }, { key: 'grades_purge', value: pgNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
       }
       case 'group-extra': extraSessionModal(id); break;
