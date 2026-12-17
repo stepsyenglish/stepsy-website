@@ -1,3 +1,17 @@
+# Publishing rules
+
+## Source of truth for a deploy (17 Dec 2026)
+
+The live site is built from the `live` branch of /downloads/repo, and nowhere else. Previews come
+from a `preview-*` branch. `deploy-branch.sh` refuses to run from any other branch.
+
+`master` is **retired**: it holds 33 commits that never reached the site, it is 217 commits behind
+the live tree, and it does not even contain `chat-admin.html`. Deploying from it would delete the
+chat admin screen and anything else added since.
+
+To publish: `git checkout live` (or cherry-pick an approved preview onto it), then
+`./deploy-branch.sh main`. The `main` argument is the Cloudflare Pages branch name, not a git branch.
+
 # Publishing rules for stepsyenglish.com
 
 Nothing reaches the site except through `deploy-branch.sh`, run from `/downloads/repo`, on a clean

@@ -6,6 +6,16 @@
 set -euo pipefail
 BRANCH="${1:?usage: deploy-branch.sh <branch>}"
 REPO=/downloads/repo
+# One canonical tree: the live site is deployed from the `live` branch only, and previews from a
+# `preview-*` branch. Any other branch (master included) is not a deploy source: its tree can be
+# missing pages that are live, and deploying it would silently delete them.
+GBRANCH="$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"
+case "$GBRANCH" in
+  live|preview-*) : ;;
+  *) echo "REFUSED: deploy source must be the 'live' branch or a 'preview-*' branch (checked out: $GBRANCH)." >&2
+     echo "         git -C $REPO checkout live    # then deploy" >&2
+     exit 2 ;;
+esac
 OUT=/downloads/deploy-tree
 rm -rf "$OUT"; mkdir -p "$OUT"
 cd "$REPO"
