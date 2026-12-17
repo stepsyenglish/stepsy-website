@@ -8,25 +8,6 @@
 <link rel="stylesheet" href="/chat/skin.css?v=884f293d">
 <link rel="stylesheet" href="./chat-admin.css?v=46cb89ca">
 <script>(function(){try{if(localStorage.getItem("stepsy-theme")==="light")document.documentElement.classList.add("theme-light");}catch(e){}})();</script>
-<script>
-/* no session, no shell: decide before the body paints, so a visitor who is not signed in never
-   sees this screen at all. The saved Supabase session lives in localStorage, which the server
-   cannot read, so this is as early as the check can run. ?demo=1 on a preview host skips it. */
-(function () {
-  try {
-    if (/[?&]demo=1\b/.test(location.search) && /(^|\.)pages\.dev$/.test(location.hostname)) return;
-    var ok = false;
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i) || '';
-      if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') > -1) {
-        var v = JSON.parse(localStorage.getItem(k) || 'null');
-        if (v && (v.access_token || (v.currentSession && v.currentSession.access_token))) { ok = true; break; }
-      }
-    }
-    if (!ok) location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
-  } catch (e) {}
-})();
-</script>
 </head>
 <body>
 <main class="ca" id="ca">
