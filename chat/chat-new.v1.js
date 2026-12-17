@@ -112,7 +112,8 @@
       rows.forEach(function (p) { if (p.id === mine) me = p; });
       MY_ROLE = me ? String(me.role || '') : '';
       var want = MY_ROLE === 'teacher' ? 'student' : (MY_ROLE === 'student' ? 'teacher' : '');
-      var list = rows.filter(function (p) { return p.id !== mine && (!want || p.role === want); });
+      /* the designated office contact is a separate row the server returns; keep it alongside */
+      var list = rows.filter(function (p) { return p.id !== mine && (!want || p.role === want || p.role === 'admin'); });
       ul.innerHTML = list.length ? list.map(rowHtml).join('') : '<li class="cn-empty">مفيش حد متاح تبدأ معاه محادثة دلوقتي.</li>';
     }).catch(function (e) {
       console.error('chat: people_directory failed', e);
