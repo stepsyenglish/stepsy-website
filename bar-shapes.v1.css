@@ -1,0 +1,64 @@
+/* bar-shapes v1 - three looks for the student tab bar, picked with ?bar=2 | ?bar=3 on the page.
+   Shape 1 is the bar exactly as it is live (no override at all). Labels stay full in every shape.
+
+   2 - the tab you are on is a filled pill: solid accent, white icon and label, the others plain
+   3 - no boxes at all: the tab you are on is marked by an accent underline under its label
+*/
+html body[data-bar="2"] .sx-nav{gap:6px!important}
+html body[data-bar="2"] .sx-nav button{
+  background:transparent!important;border-color:transparent!important;
+  color:rgba(233,236,245,.62)!important;border-radius:999px!important;
+}
+html body[data-bar="2"] .sx-nav button svg{opacity:.72}
+html body[data-bar="2"] .sx-nav button.on{
+  background:#3f6bff!important;border-color:#3f6bff!important;color:#fff!important;
+  box-shadow:0 6px 18px rgba(63,107,255,.35)!important;
+}
+html body[data-bar="2"] .sx-nav button.on svg{opacity:1}
+html.theme-light body[data-bar="2"] .sx-nav button{color:rgba(17,24,39,.6)!important}
+html.theme-light body[data-bar="2"] .sx-nav button.on{background:#2f4fd8!important;border-color:#2f4fd8!important;color:#fff!important}
+
+html body[data-bar="3"] .sx-nav{gap:2px!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
+html body[data-bar="3"] .sx-nav button{
+  background:transparent!important;border-color:transparent!important;
+  color:rgba(233,236,245,.6)!important;position:relative!important;
+}
+html body[data-bar="3"] .sx-nav button.on{
+  background:transparent!important;border-color:transparent!important;color:#8fa2ff!important;
+}
+html body[data-bar="3"] .sx-nav button.on::after{
+  content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);
+  width:60%;max-width:44px;height:3px;border-radius:999px;background:#3f6bff;
+}
+html.theme-light body[data-bar="3"] .sx-nav button{color:rgba(17,24,39,.6)!important}
+html.theme-light body[data-bar="3"] .sx-nav button.on{color:#2f4fd8!important}
+html.theme-light body[data-bar="3"] .sx-nav{box-shadow:inset 0 -1px 0 rgba(17,24,39,.1)}
+
+@media (max-width:719px){
+/* compact: the bar was too tall. Same width, shorter height: ~44px instead of the live height,
+   16px icons, one step smaller text and a tighter icon-to-label gap. Applies to every shape
+   picked with ?bar=1|2|3, so all three can be compared at the smaller size. */
+html body[data-bar] .sx-nav{
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  padding-top:2px!important;padding-bottom:2px!important;box-sizing:border-box!important;
+  align-items:center!important;
+}
+html body[data-bar] .sx-nav button{
+  height:40px!important;min-height:40px!important;max-height:40px!important;
+  padding:2px 3px!important;gap:1px!important;font-size:10px!important;line-height:1!important;
+  box-sizing:border-box!important;justify-content:center!important;
+}
+html body[data-bar] .sx-nav button svg{width:16px!important;height:16px!important}
+html body[data-bar] .sx-nav button span{font-size:10px!important;line-height:1.1!important}
+/* at 44px with seven tabs the labels were squeezed and clipped, so the row scrolls sideways
+   like the teacher's bar does: every tab keeps its full label and its own width. */
+html body[data-bar] .sx-nav{
+  overflow-x:auto!important;overflow-y:hidden!important;
+  justify-content:flex-start!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+}
+html body[data-bar] .sx-nav::-webkit-scrollbar{display:none!important;height:0!important}
+html body[data-bar] .sx-nav button{
+  flex:0 0 auto!important;min-width:62px!important;white-space:nowrap!important;
+}
+}

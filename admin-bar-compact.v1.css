@@ -1,0 +1,16 @@
+/* admin-bar-compact v1 - the admin phone strip at the size Tofi picked from the teacher portal:
+   a 44px bar with 40px pills, 16px icons and 10px labels. Width and the pill shape are unchanged;
+   only the height, the icon and the type step down. The strip keeps scrolling sideways so no
+   section name is cut. */
+#adBot{
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  padding-top:2px!important;padding-bottom:2px!important;box-sizing:border-box!important;
+  align-items:center!important;
+}
+#adBot button{
+  height:40px!important;min-height:40px!important;max-height:40px!important;
+  padding:2px 8px!important;font-size:10px!important;box-sizing:border-box!important;
+  white-space:nowrap!important;flex:0 0 auto!important;
+}
+#adBot button svg{width:16px!important;height:16px!important}
+#adBot button span{font-size:10px!important;line-height:1.1!important}
