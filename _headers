@@ -1,17 +1,14 @@
 # Cloudflare Pages headers.
-# Every JS and CSS URL carries ?v=<md5> of its own bytes (tools/version-assets.mjs rewrites them
-# on every deploy), so a changed file is a different URL: the browser can keep it for a year
-# without ever holding an old copy. The HTML stays revalidating, because the page is the thing
-# that points at the new URLs.
-# The one exception is /logo.v3.js: header-bar.v1.js loads it by a fixed name with no hash, so it
-# must revalidate. Pages applies the first matching rule for a path, so the exceptions come first
-# and the broad rules after them.
+# Every JS and CSS URL carries ?v=<sha256 of its own bytes> (tools/version-assets.mjs rewrites them
+# on every deploy, including the logo that header-bar.v1.js loads from a string), so a changed file
+# is a different URL: the browser can keep it for a year and never hold an old copy. HTML stays
+# revalidating, because the page is what points at the new URLs.
+# Pages merges every matching rule into one Cache-Control, so a path cannot be excluded from /*.js:
+# the two files that must stay fresh are handled at the source instead - /logo.v3.js by its
+# versioned URL, and /sw.js by registering it with updateViaCache:'none' (its no-store wins anyway).
 
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
-
-/logo.v3.js
-  Cache-Control: public, max-age=0, must-revalidate
 
 /*.css
   Cache-Control: public, max-age=31536000, immutable

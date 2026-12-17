@@ -25,6 +25,24 @@ function walk(dir) {
 }
 walk(root);
 
+/* A script that another script loads by name cannot be reached by the HTML rewrite. Give it the
+   same ?v= so the long cache cannot hold an old copy: header-bar.v1.js loads the logo that way. */
+for (const [key, url] of [['logo.v3.js', '/logo.v3.js']]) {
+  const h = hash.get(key);
+  if (!h) continue;
+  for (const [rel] of hash) {
+    if (extname(rel) !== '.js') continue;
+    const p = join(root, rel);
+    const before = readFileSync(p, 'utf8');
+    const re = new RegExp(`(['"])${url.replace(/[.]/g, '\\.')}(\\?v=[\\w.-]+)?\\1`, 'g');
+    const after = before.replace(re, (m, q) => `${q}${url}?v=${h}${q}`);
+    if (after !== before) {
+      writeFileSync(p, after);
+      hash.set(rel, createHash('sha256').update(after).digest('hex').slice(0, 8));
+    }
+  }
+}
+
 let changed = 0;
 for (const rel of pages) {
   const p = join(root, rel);

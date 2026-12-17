@@ -316,7 +316,7 @@
     if (window.STEPSY_LOGO) { fillBrand(); return; }
     if (!needsLogo()) return;
     var sc = document.createElement('script');
-    sc.src = '/logo.v3.js';
+    sc.src = '/logo.v3.js?v=2b979482';
     sc.onload = function () { fillBrand(); barHeight(); };
     document.head.appendChild(sc);
   }
