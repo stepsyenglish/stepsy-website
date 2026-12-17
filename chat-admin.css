@@ -123,3 +123,12 @@ html:not(.theme-light) .ca-cfg-warn{color:#ffd479}
 .ca-fold-body .ca-switch { margin-top: 0; }
 .ca-list-empty { padding: 18px 14px; color: var(--muted); font-size: .85rem; line-height: 1.7; text-align: center; }
 html.theme-light .ca-fold { background: #fff; }
+
+/* at phone width the title, the who chip and the buttons used to sit on one row and collide */
+@media (max-width: 560px) {
+  .ca-bar { flex-wrap: wrap; row-gap: 8px; }
+  .ca-title { flex: 1 1 100%; flex-wrap: wrap; row-gap: 4px; }
+  .ca-title h1 { flex: 0 0 auto; }
+  .ca-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .ca-actions { flex: 1 1 100%; justify-content: space-between; }
+}
