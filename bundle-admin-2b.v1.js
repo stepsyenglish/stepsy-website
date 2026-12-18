@@ -2798,8 +2798,8 @@ if (!window.STEPSY_LAT) {
     var periods = {};
     all.forEach(function (p) { var k = String(p.period || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) periods[k] = 1; });
     var periodKeys = Object.keys(periods).sort().reverse();
-    var ppPick = '1';
-    try { var ppm = /[?&]pp=([123])(?:&|$)/.exec(location.search); if (ppm) ppPick = ppm[1]; } catch (e) {}
+    /* the month picker ships as shape 2 (the scrolling chip row) — the owner's pick, 18 Dec */
+    var ppPick = '2';
     var pstatSel = '<select data-f="pstat"><option value="">' + esc(t('all')) + '</option>' +
         ['paid', 'partial', 'due_now', 'due_next', 'pending_review'].map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.pstat === k ? ' selected' : '') + '>' + esc(k === 'pending_review' ? t('pay_wait') : (k === 'due_now' ? t('pay_due_now') : (k === 'due_next' ? t('pay_due_next') : t(k)))) + '</option>'; }).join('') +
       '</select>';
