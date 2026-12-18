@@ -708,6 +708,13 @@
     } catch (e) {}
     root.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'thFq') { F.q = e.target.value || ''; paintStudentList(); }
+      if (e.target && e.target.id === 'thHwQ') {
+        HWQ = e.target.value || '';
+        var caret = e.target.selectionStart;
+        paintHw();
+        var again = root.querySelector('#thHwQ');
+        if (again) { again.focus(); try { again.setSelectionRange(caret, caret); } catch (e2) {} }
+      }
     });
     root.addEventListener('change', function (e) {
       var f = e.target && e.target.closest ? e.target.closest('[data-fld]') : null;
@@ -736,6 +743,8 @@
       if (att) { openSheet(att.getAttribute('data-att')); return; }
       var hw = e.target.closest('[data-hw]');
       if (hw) { hwOpen = hw.getAttribute('data-hw'); view = 'hw'; paint(); return; }
+      var hwst = e.target.closest('[data-hwst]');
+      if (hwst) { HWST = hwst.getAttribute('data-hwst'); paintHw(); return; }
       var tab = e.target.closest('[data-tab]');
       if (tab) { hwTab = tab.getAttribute('data-tab'); paint(); return; }
       if (e.target.closest('[data-newhw]')) { openNewHw(); return; }
@@ -876,12 +885,37 @@
     }, function () { btn.disabled = false; asSay(t('as_del_fail')); });
   }
 
+  /* the homework filter: the approved row — a name search and the quick states — inside an
+     assignment's submission list. Nothing here changes what is graded, only what is shown. */
+  var HWQ = '', HWST = 'all';
+  function hwState(s) {
+    var graded = s.grade != null;
+    var returned = !graded && !!s.graded_by;
+    var pend = !graded && !returned && !!s.submitted_at;
+    return graded ? 'graded' : (returned ? 'returned' : (pend ? 'wait' : 'draft'));
+  }
   function paintHw() {
     var host = root.querySelector('#thHw');
     if (!D.ready) { host.innerHTML = skel(); return; }
     if (hwOpen) {
       var a = D.assignments.filter(function (x) { return x.id === hwOpen; })[0] || {};
-      var subs = subsFor(hwOpen);
+      var subsAll = subsFor(hwOpen);
+      var hq = String(HWQ || '').trim().toLowerCase();
+      var subs = subsAll.filter(function (s) {
+        if (hq && String(nameOf(s.student_id) || '').toLowerCase().indexOf(hq) < 0) return false;
+        var stt = hwState(s);
+        if (HWST === 'wait' && stt !== 'wait') return false;
+        if (HWST === 'graded' && stt !== 'graded') return false;
+        if (HWST === 'returned' && stt !== 'returned') return false;
+        if (HWST === 'late' && !(s.submitted_at && a.due_at && String(s.submitted_at) > String(a.due_at))) return false;
+        return true;
+      });
+      var hwChips = [['all', ht('الكل', 'All')], ['wait', t('fhw_wait')], ['graded', ht('اتصحح', 'Graded')], ['late', ht('متأخر', 'Late')]].map(function (o) {
+        return '<button class="th-tab' + (HWST === o[0] ? ' on' : '') + '" type="button" data-hwst="' + o[0] + '">' + esc(o[1]) + '</button>';
+      }).join('');
+      var hwFilters = '<div class="th-tabs" style="margin:0 0 10px;flex-wrap:wrap">' + hwChips + '</div>' +
+        '<input class="th-in" id="thHwQ" type="search" autocomplete="off" placeholder="' + esc(ht('بحث باسم الطالب', 'Search by student')) + '" value="' + esc(HWQ) + '" style="width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit">' +
+        ((hq || HWST !== 'all') ? '<p class="fl-hint" style="margin:-4px 0 10px">' + esc(ht('بيعرض ' + subs.length + ' من ' + subsAll.length + ' تسليم', 'Showing ' + subs.length + ' of ' + subsAll.length)) + '</p>' : '');
       host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(a.title || t('subs_h')) + '</h2><p>' + esc(gname(a.group_id)) + (a.due_at ? ' · ' + esc(t('hw_due', { d: dayLabel(a.due_at) })) : '') + '</p></div>' +
         '<button class="sx-ic sx-back" type="button" data-back aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
         /* deleting an assignment is offered only while nobody has submitted: a delete would take
@@ -892,7 +926,7 @@
             '<div class="fl-wd-c" id="thAsDel" hidden style="text-align:start"><p class="fl-wd-q">' + esc(t('as_del_q')) + '</p>' +
             '<div class="fl-wd-row"><button class="fl-wd-yes" type="button" data-asdelyes="' + esc(a.id) + '">' + esc(t('as_del_yes')) + '</button>' +
             '<button class="fl-wd-no" type="button" data-asdelno="1">' + esc(t('as_del_no')) + '</button></div></div>') + '</div>' : '') +
-        '<p class="fl-msg" id="thAsMsg" role="status" aria-live="polite"></p>' +
+        '<p class="fl-msg" id="thAsMsg" role="status" aria-live="polite"></p>' + hwFilters +
         (subs.length ? subs.map(function (s) {
           var graded = s.grade != null;
           /* grade removed but graded_by kept = the teacher sent it back; that is how the student's

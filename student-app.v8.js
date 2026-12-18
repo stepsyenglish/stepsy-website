@@ -346,10 +346,21 @@
       var b = e.target.closest('[data-go]');
       if (b) go(b.getAttribute('data-go'));
     });
+    root.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'hwFq') {
+        HWF.q = e.target.value || '';
+        var caret = e.target.selectionStart;
+        paintHwList();
+        var again = root.querySelector('#hwFq');
+        if (again) { again.focus(); try { again.setSelectionRange(caret, caret); } catch (e3) {} }
+      }
+    });
     root.addEventListener('click', function (e) {
       if (e.target.closest('#sxBell')) { openNotifs(); return; }
       var b = e.target.closest('[data-go]');
       if (b && !b.closest('#sxNav')) go(b.getAttribute('data-go'));
+      var hwf = e.target.closest('[data-hwf]');
+      if (hwf) { HWF.st = hwf.getAttribute('data-hwf'); paintHwList(); return; }
       var hw = e.target.closest('[data-hw]');
       if (hw) openHomework(hw.getAttribute('data-hw'));
       var acc = e.target.closest('[data-reqacc]');
@@ -1019,13 +1030,34 @@
     });
   }
 
+/* the approved filter row on «واجباتي»: a title search and the quick states, nothing else */
+var HWF = { q: '', st: 'all' };
+function hwTxt(ar, en) {
+  var enUI = false;
+  try { enUI = localStorage.getItem('stepsy-lang') === 'en'; } catch (e) {}
+  return enUI ? en : ar;
+}
 function paintHwList() {
     if (!root || !D) return;
     var el = root.querySelector('[data-embed="hw"]');
     if (!el) return;
-    var list = D.tasks || [];
+    var all = D.tasks || [];
+    var hq = String(HWF.q || '').trim().toLowerCase();
+    var list = all.filter(function (x) {
+      if (HWF.st !== 'all' && x.status !== HWF.st) return false;
+      if (hq && String(x.title || '').toLowerCase().indexOf(hq) < 0) return false;
+      return true;
+    });
+    var cnt2 = { all: all.length };
+    all.forEach(function (x) { cnt2[x.status] = (cnt2[x.status] || 0) + 1; });
+    var hwRow = all.length ? '<div class="sx-hwf">' +
+      [['all', 'الكل'], ['late', 'متأخر'], ['today', 'النهاردة'], ['soon', 'قادم'], ['done', 'اتسلّم']].map(function (o) {
+        return '<button class="sx-chip' + (HWF.st === o[0] ? ' on' : '') + '" style="cursor:pointer' + (HWF.st === o[0] ? ';outline:2px solid rgba(120,150,255,.65);outline-offset:1px' : '') + '" type="button" data-hwf="' + o[0] + '">' + esc(hwTxt(o[1], o[0] === 'all' ? 'All' : (o[0] === 'late' ? 'Late' : (o[0] === 'today' ? 'Today' : (o[0] === 'soon' ? 'Upcoming' : 'Submitted'))))) + ' · ' + (cnt2[o[0]] || 0) + '</button>';
+      }).join('') + '</div>' +
+      '<input class="sx-in" id="hwFq" type="search" autocomplete="off" style="width:100%;box-sizing:border-box;margin:10px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit" placeholder="' + esc(hwTxt('بحث باسم الواجب', 'Search homework')) + '" value="' + esc(HWF.q || '') + '">' : '';
     var h = '<div class="sx-fb"><section class="sx-block"><div class="sx-block-h"><h2>' + esc(t('nav_hw')) + '</h2></div>';
-    if (!list.length) h += '<p class="sx-empty">' + esc(t('tasks_none')) + '</p>';
+    h += hwRow;
+    if (!list.length) h += '<p class="sx-empty">' + esc(all.length ? hwTxt('مفيش واجبات بالفلتر ده', 'No homework matches this filter') : t('tasks_none')) + '</p>';
     list.forEach(function (x) {
       h += '<div class="sx-task"><div class="sx-task-t"><b>' + esc(x.title) + '</b>' +
         (x.due ? '<small>' + esc(t('due', { d: fullDT(x.due) })) + '</small>' : '') + '</div>' +

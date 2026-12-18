@@ -4302,7 +4302,7 @@
     host.innerHTML =
       '<h2 class="pt-sec-h">' + t('hw_h') + '</h2><div class="glass pt-mini">' +
         '<div class="pt-tabs" id="hwTabs">' +
-          ['todo', 'sent', 'graded'].map(function (k) {
+          ['todo', 'sent', 'graded', 'late'].map(function (k) {
             return '<button class="pt-tab' + (S.tab === k ? ' on' : '') + '" type="button" data-hwtab="' + k + '">' + t('hw_tab_' + k) + '</button>';
           }).join('') +
         '</div><div id="hwList"><p class="pt-m">' + t('loading') + '</p></div>' +
@@ -4319,6 +4319,14 @@
       if (!it.s) return 'todo';
       return it.s.graded_at ? 'graded' : 'sent';
     }
+    /* «متأخر»: either the due date passed with nothing sent, or it was sent after the due date */
+    function isLate(it) {
+      var a = it.a || {}, sm = it.s;
+      if (!a.due_at) return false;
+      var due = new Date(a.due_at).getTime();
+      if (!sm) return due < Date.now();
+      return !!sm.submitted_at && new Date(sm.submitted_at).getTime() > due;
+    }
 
     function drawTabs() {
       Array.prototype.forEach.call(host.querySelectorAll('[data-hwtab]'), function (b) {
@@ -4329,7 +4337,7 @@
     function drawList() {
       var el = document.getElementById('hwList');
       if (!el) return;
-      var list = S.items.filter(function (x) { return tabOf(x) === S.tab; });
+      var list = S.items.filter(function (x) { return S.tab === 'late' ? isLate(x) : tabOf(x) === S.tab; });
       if (!list.length) { el.innerHTML = '<p class="pt-m">' + t('hw_empty_' + S.tab) + '</p>'; return; }
       el.innerHTML = list.map(function (it) {
         var a = it.a, s = it.s, tab = tabOf(it);
@@ -4802,7 +4810,7 @@
   }
 
   Object.assign(T.ar, {
-    hw_h: 'واجباتي', hw_tab_todo: 'مطلوب', hw_tab_sent: 'اتسلم', hw_tab_graded: 'اتصحح',
+    hw_h: 'واجباتي', hw_tab_todo: 'مطلوب', hw_tab_sent: 'اتسلم', hw_tab_graded: 'اتصحح', hw_tab_late: 'متأخر',
     hw_st_todo: 'مطلوب', hw_st_sent: 'اتسلم', hw_st_graded: 'اتصحح', hw_st_late: 'متأخر',
     hw_due: 'الموعد', hw_no_due: 'من غير موعد محدد', hw_upload: 'ارفع الحل', hw_edit: 'عدّل التسليم',
     hw_send_title: 'تسليم الواجب', hw_answer: 'حلّك (نص)', hw_file: 'أو ارفع صورة أو PDF',
@@ -4811,7 +4819,7 @@
     hw_too_big: 'الملف أكبر من ٥ ميجا.', hw_bad_type: 'الملف لازم يكون jpg أو png أو pdf.',
     hw_saved: 'اتسلم. المدرس هيصححه.', hw_view: 'شوف الملف', hw_sent_at: 'اتسلم في',
     hw_grade: 'الدرجة', hw_feedback: 'تعليق المدرس',
-    hw_empty_todo: 'مفيش واجبات مطلوبة دلوقتي.', hw_empty_sent: 'مفيش تسليمات مستنية التصحيح.',
+    hw_empty_late: 'مفيش واجبات متأخرة.', hw_empty_todo: 'مفيش واجبات مطلوبة دلوقتي.', hw_empty_sent: 'مفيش تسليمات مستنية التصحيح.',
     hw_empty_graded: 'مفيش واجبات اتصححت لسه.',
     mat_h: 'المواد', mat_search: 'ابحث في المواد', mat_k_all: 'كل الأنواع', mat_k_file: 'ملف',
     mat_k_link: 'رابط', mat_k_rec: 'تسجيل حصة', mat_open: 'افتح', mat_dl: 'نزّل',
@@ -4837,7 +4845,7 @@
     hw_del_denied: 'مش متاح تحذف التسليم ده.'
   });
   Object.assign(T.en, {
-    hw_h: 'My homework', hw_tab_todo: 'To do', hw_tab_sent: 'Submitted', hw_tab_graded: 'Graded',
+    hw_h: 'My homework', hw_tab_todo: 'To do', hw_tab_sent: 'Submitted', hw_tab_graded: 'Graded', hw_tab_late: 'Late',
     hw_st_todo: 'To do', hw_st_sent: 'Submitted', hw_st_graded: 'Graded', hw_st_late: 'Late',
     hw_due: 'Due', hw_no_due: 'No due date', hw_upload: 'Upload answer', hw_edit: 'Edit submission',
     hw_send_title: 'Submit homework', hw_answer: 'Your answer (text)', hw_file: 'Or upload an image or PDF',
@@ -4846,7 +4854,7 @@
     hw_too_big: 'File is larger than 5 MB.', hw_bad_type: 'File must be jpg, png or pdf.',
     hw_saved: 'Submitted. Your teacher will grade it.', hw_view: 'View file', hw_sent_at: 'Submitted',
     hw_grade: 'Grade', hw_feedback: 'Teacher comment',
-    hw_empty_todo: 'No homework due right now.', hw_empty_sent: 'Nothing waiting to be graded.',
+    hw_empty_late: 'Nothing is late.', hw_empty_todo: 'No homework due right now.', hw_empty_sent: 'Nothing waiting to be graded.',
     hw_empty_graded: 'No graded homework yet.',
     mat_h: 'Materials', mat_search: 'Search materials', mat_k_all: 'All types', mat_k_file: 'File',
     mat_k_link: 'Link', mat_k_rec: 'Session recording', mat_open: 'Open', mat_dl: 'Download',
