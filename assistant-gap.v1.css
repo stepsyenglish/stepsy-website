@@ -30,6 +30,12 @@
     margin-bottom: 0 !important;
     padding-bottom: calc(148px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
   }
+  /* he asked for the bubble to sit above «طلب جديد» rather than level with it: the requests
+     action row is the one control that shares that band, so on the student shell the bubble
+     moves up out of the row instead of relying on the scroll band alone. */
+  html body.sx-ready .st-wrap {
+    bottom: calc(150px + var(--vv-inset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+  }
   /* sheet / drawer bodies scroll on their own, so the band goes at the end of their content */
   .sx-panel-b,
   .pt-modal-in,

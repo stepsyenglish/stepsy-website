@@ -1,0 +1,16 @@
+/* a red, unmissable strip at the top of a screen when something behind the scenes failed.
+   The signup sheet copy is the first user of it: the request is safe in the site, the sheet
+   copy is not, and until now nobody could see that. */
+.ad-alert{
+  display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:11px 13px;border-radius:12px;
+  border:1px solid rgba(226,86,74,.55);background:rgba(226,86,74,.12);color:var(--ink);
+  font-size:13px;line-height:1.6;
+}
+.ad-alert .ad-alert-ic{flex:0 0 auto;font-weight:700;color:#FF9A8E}
+.ad-alert b{font-weight:700}
+.ad-alert ul{margin:6px 0 0;padding-inline-start:18px}
+.ad-alert li{margin:2px 0}
+.ad-alert .ad-alert-sub{display:block;margin-top:4px;color:var(--mute);font-size:12px}
+html.theme-light .ad-alert{border-color:rgba(179,38,30,.45);background:#FDECEA;color:#7A1C15}
+html.theme-light .ad-alert .ad-alert-ic{color:#B3261E}
+html.theme-light .ad-alert .ad-alert-sub{color:#7A1C15;opacity:.8}

@@ -178,6 +178,20 @@ function reportSheetMiss(id, email, sheet) {
   } catch (e) { /* logging must never break the signup */ }
 }
 
+/* the same failure, kept on the row so the admin screen can show it: sheet_synced_at when the
+   copy landed, sheet_error when it did not. A write that fails here must never break the signup. */
+async function markSheet(env, id, ok, why) {
+  if (!id) return;
+  try {
+    await rpc(env, 'srv_signup_sheet', {
+      p_secret: env.LOGIN_SECRET,
+      p_id: id,
+      p_ok: !!ok,
+      p_error: ok ? null : String(why || 'sync failed').slice(0, 300),
+    });
+  } catch (e) { /* the log line above is the fallback */ }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   if (!originOk(request)) return reply({ ok: false, error: 'origin' }, 403);
@@ -267,7 +281,12 @@ export async function onRequestPost(context) {
 
   // an unknown promo code used to mean "nothing is stored"; keep that: the sheet is the only
   // place that knows the codes, so it answers, and the row we just wrote goes away again.
-  if (!sheet || sheet.ok !== true) reportSheetMiss(saved.id, email, sheet);
+  if (!sheet || sheet.ok !== true) {
+    reportSheetMiss(saved.id, email, sheet);
+    await markSheet(env, saved.id, false, (sheet && (sheet.error || sheet.why || ('status ' + (sheet.status || 0)))) || 'no answer from the sheet');
+  } else {
+    await markSheet(env, saved.id, true, null);
+  }
 
   if (sheet && sheet.error === 'promo') {
     await dropRow(env, saved.id);

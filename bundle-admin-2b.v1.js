@@ -635,7 +635,7 @@ if (!window.STEPSY_LAT) {
     /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session,hourly_rate,pay_mode,monthly_salary,payroll_start_on,payroll_end_on'); },
     /* 3 groups */ function () { return sb.from('groups').select('id,name,kind,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
     /* 4 payments */ function () { return sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,paid_on,receipt_path,created_at').order('created_at', { ascending: false }).limit(600); },
-    /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code,deleted_at,deleted_by,deleted_reason').order('created_at', { ascending: false }).limit(120); },
+    /* 5 signups */ function () { return sb.from('signup_requests').select('id,created_at,name,whatsapp,email,test_level,city,status,note,converted_user_id,converted_person_code,deleted_at,deleted_by,deleted_reason,sheet_synced_at,sheet_error').order('created_at', { ascending: false }).limit(120); },
     /* 6 requests */ function () { return sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at,new_name_ar,new_name_en').order('created_at', { ascending: false }).limit(200); },
     /* 7 announcements */ function () { return sb.from('announcements').select('id,title,body,audience,group_id,level_no,pinned,archived,publish_at,created_at').order('created_at', { ascending: false }).limit(80); },
     /* 8 audit */ function () { return sb.from('audit_log').select('at,actor,action,entity,entity_id,after').order('at', { ascending: false }).limit(120); },
@@ -2525,6 +2525,17 @@ if (!window.STEPSY_LAT) {
         (list.length !== ST.signups.length
           ? '<div class="ad-hint" style="margin:0 0 10px">' + esc(ht('بيعرض ' + list.length + ' من ' + ST.signups.length + ' طلب', 'Showing ' + list.length + ' of ' + ST.signups.length)) + '</div>'
           : '');
+      /* a signup whose sheet copy failed stays in the site but is missing from the sheet: say so
+         at the top of the tab, in red, with the people it happened to, not only in a log */
+      var sheetFails = ST.signups.filter(function (x) { return !x.deleted_at && x.sheet_error; });
+      var sheetAlert = sheetFails.length
+        ? '<div class="ad-alert" role="alert"><span class="ad-alert-ic">!</span><span><b>' +
+            esc(ht(sheetFails.length + ' طلب متسجلش في الشيت', sheetFails.length + ' sign-ups never reached the sheet')) + '</b>' +
+            '<ul>' + sheetFails.slice(0, 8).map(function (x) {
+              return '<li>' + esc(x.name || '') + ' · <span dir="ltr">' + esc(x.whatsapp || '') + '</span> · ' + esc(fmtDate(x.created_at)) + '</li>';
+            }).join('') + '</ul>' +
+            '<span class="ad-alert-sub">' + esc(ht('الطلب محفوظ في الموقع — الشيت بس اللي ناقصه. راجع المزامنة أو أضِفه يدوي.', 'The request is saved on the site; only the sheet copy is missing. Check the sync or add it by hand.')) + '</span></span></div>'
+        : '';
       var fltBody = document.getElementById('adFltBody');
       if (fltBody) {
         fltBody.innerHTML = '<div class="ad-filters ad-sh2">' +
@@ -2546,7 +2557,8 @@ if (!window.STEPSY_LAT) {
             : '<span style="opacity:.45" title="' + esc(t('email_none')) + '">—</span>') + '</td>' +
           '<td class="ad-ltr">' + esc(s.whatsapp || '') + '</td>' +
           '<td>' + esc(s.test_level || '—') + '</td>' +
-          '<td>' + tag(t('st_' + st) || st, st === 'new' ? 'info' : (st === 'converted' ? 'ok' : (st === 'rejected' ? 'bad' : 'mute'))) + '</td>' +
+          '<td>' + tag(t('st_' + st) || st, st === 'new' ? 'info' : (st === 'converted' ? 'ok' : (st === 'rejected' ? 'bad' : 'mute'))) +
+            (s.sheet_error ? ' ' + tag(ht('الشيت ناقص', 'Sheet missing'), 'bad') : '') + '</td>' +
           '<td class="ad-m">' + esc(fmtDate(s.created_at)) + '</td>' +
           '<td class="ad-act">' +
             (wa ? '<a class="ad-btn sec sm" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a>' : '') +
@@ -2566,7 +2578,7 @@ if (!window.STEPSY_LAT) {
       }).join('');
       return {
         h: t('nav_requests'), sub: t('requests_sub'), acts: '',
-        html: '<div class="ad-card">' + seg + reqFilters + (list.length
+        html: '<div class="ad-card">' + seg + sheetAlert + reqFilters + (list.length
           ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('email')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
           : (!ST.loaded ? empty(t('loading'), '', 'inbox') : (rfAny(RQ) || qq || ST.f.sst
             ? empty(ht('مفيش طلبات بالفلتر ده', 'No requests match this filter'), ht('جرّب شرط تاني أو امسح الفلتر.', 'Try another condition or clear the filter.'), 'inbox')
@@ -3349,8 +3361,11 @@ if (!window.STEPSY_LAT) {
             '<span class="ad-m" style="text-align:end">' + esc(holds.length ? holds.map(roleName).join(' · ') : ht('محدش', 'nobody')) +
             (personal[x.p] ? '<div>' + esc(ht(personal[x.p] + ' حساب بصلاحية شخصية', personal[x.p] + ' personal grant')) + '</div>' : '') + '</span></div>';
         }
-        var on = role === 'owner' ? true : !!onSet[role + '|' + x.p];
-        var disabled = (role === 'owner');
+        /* the owner row is fixed on for every permission except a feature switch like the student
+           chat, which has to be off by default for the owner too */
+        var ownerSwitch = (x.p === 'chat.student');
+        var on = role === 'owner' ? (ownerSwitch ? !!onSet['owner|' + x.p] : true) : !!onSet[role + '|' + x.p];
+        var disabled = (role === 'owner' && !ownerSwitch);
         return '<div class="ad-row"><span class="ad-grow"><b>' + esc(x.label) + '</b><div class="ad-hint" style="margin:2px 0 0">' + esc(x.note) + '</div></span>' +
           '<label class="ad-kv" style="gap:6px;align-items:center"><input type="checkbox" data-do="perm-toggle" data-role="' + esc(role) + '" data-perm="' + esc(x.p) + '"' + (on ? ' checked' : '') + (disabled ? ' disabled' : '') + '></label></div>';
       }).join('') + '</div>';

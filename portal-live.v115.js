@@ -259,6 +259,7 @@
     p8_feedback: "تعليق المدرس",
     p8_issued: "صادرة",
     p8_code: "كود التحقق",
+    p8_id: "كود الطالب",
     p8_verify: "تحقق من الشهادة",
     p8_print: "نزّل PDF",
     p8_no_cert: "لسه مفيش شهادات. الشهادة بتطلع بعد ما تخلص مشروع المستوى وتتعتمد.",
@@ -313,6 +314,7 @@
     p8_feedback: "Teacher feedback",
     p8_issued: "Issued",
     p8_code: "Verification code",
+    p8_id: "Student ID",
     p8_verify: "Verify certificate",
     p8_print: "Download PDF",
     p8_no_cert: "No certificates yet. One is issued after your level project is graded and approved.",
@@ -5188,6 +5190,7 @@
       el.innerHTML = rows.map(function (c) {
         return '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + esc(lvlLabel(c.level_no)) + '</span>' +
           '<span class="pt-tag ok">' + t('p8_issued') + '</span></div>' +
+          '<div class="pt-m">' + t('p8_id') + ': <b dir="ltr">' + esc(c.person_code || me.person_code || '') + '</b></div>' +
           '<div class="pt-m">' + t('p8_code') + ': <b dir="ltr">' + esc(c.code) + '</b></div>' +
           '<div class="pt-m">' + esc(fmtDT(c.issued_at)) + '</div>' +
           '<div class="pt-btn-row"><a class="btn sm ghost" href="/verify?code=' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener">' + t('p8_verify') + '</a>' +
