@@ -2760,6 +2760,12 @@ if (!window.STEPSY_LAT) {
         else if (p.status !== pst) return false;
       }
       if (ST.f.period && String(p.period || '').indexOf(ST.f.period) !== 0) return false;
+      if (ST.f.pq) {
+        var ps2 = studentById(p.student_id) || {};
+        var phay = (String(dn(ps2) || '') + ' ' + String(ps2.person_code || '') + ' ' + String(ps2.email || '')).toLowerCase();
+        if (phay.indexOf(String(ST.f.pq).toLowerCase()) < 0) return false;
+      }
+      if (ST.f.pmethod && String(p.method || '') !== ST.f.pmethod) return false;
       return true;
     });
   }
@@ -2904,11 +2910,39 @@ if (!window.STEPSY_LAT) {
       var ppNow = new Date(), ppList = [];
       for (var pi = 0; pi < 8; pi++) { var pd = new Date(ppNow.getFullYear(), ppNow.getMonth() - pi, 1); ppList.push(pd.getFullYear() + '-' + pad(pd.getMonth() + 1)); }
       periodKeys.forEach(function (k) { if (ppList.indexOf(k) < 0) ppList.push(k); });
-      filters = '<div class="ad-filters ad-pp2">' +
-        '<div class="ad-ppchips">' +
+      /* the month row stays the owner's pick (shape 2); the state chips, the name search and the
+         «فلترة» sheet (payment method) sit around it, the same way the other tabs read. */
+      var pstV = String(ST.f.pstat || '');
+      function payChip(v, lbl) {
+        return '<button class="ad-chip' + (pstV === v ? ' on' : '') + '" type="button" data-do="pay-chip" data-v="' + v + '">' + esc(lbl) + '</button>';
+      }
+      var payChips = '<div class="ad-chiprow">' + payChip('', t('all')) +
+        payChip('paid', t('paid')) + payChip('partial', t('partial')) +
+        payChip('due_now', t('pay_due_now')) + payChip('due_next', t('pay_due_next')) +
+        payChip('pending_review', t('pay_wait')) + '</div>';
+      var payMethods = [];
+      ST.payments.forEach(function (p) { if (p.method && payMethods.indexOf(p.method) < 0) payMethods.push(p.method); });
+      var payFltBody = document.getElementById('adFltBody');
+      var payFltH = document.querySelector('#adFltSheet h3');
+      if (payFltH) payFltH.textContent = ht('فلترة الفلوس', 'Filter payments');
+      if (payFltBody) {
+        payFltBody.innerHTML = '<div class="ad-filters ad-sh2">' +
+          '<label class="ad-shf"><span>' + esc(ht('طريقة الدفع', 'Payment method')) + '</span><select data-f="pmethod"><option value="">' + esc(ht('كل الطرق', 'All methods')) + '</option>' +
+            payMethods.map(function (m) { return '<option value="' + esc(m) + '"' + (ST.f.pmethod === m ? ' selected' : '') + '>' + esc(methodLabel(m)) + '</option>'; }).join('') +
+          '</select></label>' +
+          '<label class="ad-shf"><span>' + esc(t('status')) + '</span>' + pstatSel + '</label>' +
+          '</div>' +
+          '<div class="ad-flt-act"><button class="ad-btn" type="button" data-do="flt-close">' + esc(ht('تم', 'Done')) + '</button>' +
+          '<button class="ad-btn sec" type="button" data-do="pay-flt-clear">' + esc(ht('امسح الفلتر', 'Clear filter')) + '</button></div>';
+      }
+      filters = '<div class="ad-filters">' +
+          '<input id="adPayQ" type="search" data-f="pq" autocomplete="off" placeholder="' + esc(ht('بحث باسم الطالب', 'Search by student')) + '" value="' + esc(ST.f.pq || '') + '" style="flex:1 1 220px">' +
+          '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + '</button>' +
+        '</div>' +
+        '<div class="ad-filters ad-pp2"><div class="ad-ppchips">' +
           '<button class="ad-chip' + (ppSel ? '' : ' on') + '" type="button" data-do="pay-period" data-v="">' + esc(t('all_months')) + '</button>' +
           ppList.map(function (k) { return '<button class="ad-chip' + (ppSel === k ? ' on' : '') + '" type="button" data-do="pay-period" data-v="' + esc(k) + '">' + esc(monthLabel(k)) + '</button>'; }).join('') +
-        '</div>' + pstatSel + '</div>';
+        '</div></div>' + payChips;
     } else if (ppPick === '3') {
       var ppY = PPYEAR || Number(ppSel.slice(0, 4)) || new Date().getFullYear();
       var ppGrid = '';
@@ -4182,6 +4216,8 @@ if (!window.STEPSY_LAT) {
       case 'sheet-close': closeSheet(); break;
       case 'req-chip': ST.f.sst = b.getAttribute('data-v') || ''; render(); break;
       case 'stu-chip': ST.f.squick = b.getAttribute('data-v') || ''; render(); break;
+      case 'pay-chip': ST.f.pstat = b.getAttribute('data-v') || ''; render(); break;
+      case 'pay-flt-clear': ST.f.pmethod = ''; ST.f.pstat = ''; ST.f.pq = ''; ST.f.period = ''; render(); break;
       case 'flt-open': { var fsS = document.getElementById('adFltSheet'); if (fsS) fsS.classList.add('on'); break; }
       case 'flt-close': { var fsT = document.getElementById('adFltSheet'); if (fsT) fsT.classList.remove('on'); break; }
       case 'stu-flt-clear': ST.f.course = ''; ST.f.level = ''; ST.f.group = ''; ST.f.pay = ''; ST.f.showInactive = false; saveStudentFilters(); render(); break;
