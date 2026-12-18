@@ -484,19 +484,25 @@ if (!window.STEPSY_LAT) {
       var names = ds.slice().sort(function (a, b) { return a - b; }).map(function (i) { return ht(DAY_AR[i], DAY_EN[i]); });
       parts.push(names.join(lang() === 'en' ? ', ' : ' و'));
     }
-    var tm = g && g.start_time ? String(g.start_time).slice(0, 5) : '';
-    if (tm) {
-      var hh = Number(tm.slice(0, 2)), mi = tm.slice(3, 5);
-      var ap = hh >= 12 ? ht('م', 'PM') : ht('ص', 'AM');
-      var h12 = hh % 12; if (!h12) h12 = 12;
-      parts.push(h12 + ':' + mi + ' ' + ap);
-    }
+    /* the group's schedule is the days and the length only: no clock time (owner, 18 Dec).
+       Session times still show on the sessions themselves. */
     if (g && g.duration_min) parts.push(durText(g.duration_min));
     return parts.join(lang() === 'en' ? ' · ' : '، ');
   }
+  /* a group's schedule is days only (owner, 18 Dec): «السبت والتلات», never a clock time. The
+     stored text may still carry one from before, so the hour is dropped here at render time. */
+  function schedNoTime(s) {
+    var out = String(s == null ? '' : s);
+    out = out.replace(/[(\[\{]?\s*\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?|مساءً?|صباحاً?|م|ص)\s*[)\]\}]?/gi, ' ');
+    out = out.replace(/\s*\b\d{1,2}:\d{2}\b\s*$/g, '');
+    out = out.replace(/\s*[-–—·،,]+\s*$/g, '');
+    out = out.replace(/\s{2,}/g, ' ');
+    out = out.replace(/^[\s،,·-]+|[\s،,·-]+$/g, '');
+    return out;
+  }
   function schedText(s) {
     if (!s) return '';
-    var out = String(s);
+    var out = schedNoTime(s);
     out = out.replace(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\b\.?/gi, function (m) {
       var ar = { sunday: 'الأحد', monday: 'الاتنين', tuesday: 'التلات', wednesday: 'الأربع', thursday: 'الخميس', friday: 'الجمعة', saturday: 'السبت', sun: 'الأحد', mon: 'الاتنين', tues: 'التلات', tue: 'التلات', wed: 'الأربع', thurs: 'الخميس', thur: 'الخميس', thu: 'الخميس', fri: 'الجمعة', sat: 'السبت' };
       return lang() === 'ar' ? (ar[m.toLowerCase().replace(/\./g, '')] || m) : m;
@@ -1302,7 +1308,8 @@ if (!window.STEPSY_LAT) {
     '<div class="ad-panel" id="adPanel" role="dialog" aria-modal="true"></div>' +
     '<div class="ad-modal" id="adModal" role="dialog" aria-modal="true"><div class="ad-modal-in" id="adModalIn"></div></div>' +
     '<div class="ad-toast" id="adToast" role="status" aria-live="polite"></div>' +
-    '<div class="ad-sheet" id="adSheet"><div class="ad-sheet-in"><div class="ad-sheet-h"><h3>' + esc(t('all_sections')) + '</h3><button class="ad-sheet-x" type="button" data-do="sheet-close" aria-label="' + esc(t('close') || 'إغلاق') + '">\u00d7</button></div><nav class="ad-nav" id="adSheetNav">' + navHtml + '</nav></div></div>';
+    '<div class="ad-sheet" id="adSheet"><div class="ad-sheet-in"><div class="ad-sheet-h"><h3>' + esc(t('all_sections')) + '</h3><button class="ad-sheet-x" type="button" data-do="sheet-close" aria-label="' + esc(t('close') || 'إغلاق') + '">\u00d7</button></div><nav class="ad-nav" id="adSheetNav">' + navHtml + '</nav></div></div>' +
+    '<div class="ad-sheet" id="adFltSheet"><div class="ad-sheet-in"><div class="ad-sheet-h"><h3>' + esc(ht('فلترة الطلبات', 'Filter requests')) + '</h3><button class="ad-sheet-x" type="button" data-do="req-flt-close" aria-label="' + esc(t('close') || 'إغلاق') + '">\u00d7</button></div><div id="adFltBody"></div></div></div>';
 
     var holder = document.createElement('div');
     holder.innerHTML = shellHtml;
@@ -1311,7 +1318,7 @@ if (!window.STEPSY_LAT) {
     while (holder.firstChild) main.appendChild(holder.firstChild);
     root = document.getElementById('adApp');
     /* overlays live on <body>: inside .pt-main they would sit under the fixed site header */
-    ['adBot', 'adScrim', 'adPanel', 'adModal', 'adToast', 'adSheet'].forEach(function (id) {
+    ['adBot', 'adScrim', 'adPanel', 'adModal', 'adToast', 'adSheet', 'adFltSheet'].forEach(function (id) {
       var n = document.getElementById(id);
       if (n) document.body.appendChild(n);
     });
@@ -2452,7 +2459,51 @@ if (!window.STEPSY_LAT) {
       '</div>';
 
     if (tab === 'signups') {
-      var list = ST.signups;
+      /* the approved filter pattern: a search box, chips for the quick states, and «فلترة» for
+         the rest (a date range) in a sheet. Nothing here touches the data, only what is shown. */
+      var RQ = rf().signups || {};
+      var qq = String(ST.f.sq || '').trim().toLowerCase();
+      var list = ST.signups.filter(function (s) {
+        if (ST.f.sst && (s.status || 'new') !== ST.f.sst) return false;
+        if (qq) {
+          var hay = [s.name, s.whatsapp, s.email, s.city].join(' ').toLowerCase();
+          if (hay.indexOf(qq) < 0) return false;
+        }
+        var day = String(s.created_at || '').slice(0, 10);
+        if (day) {
+          if (RQ.from && day < RQ.from) return false;
+          if (RQ.to && day > RQ.to) return false;
+        }
+        return true;
+      });
+      var stCount = {};
+      ST.signups.forEach(function (s) { var k2 = s.status || 'new'; stCount[k2] = (stCount[k2] || 0) + 1; });
+      function reqChip(v, lbl) {
+        return '<button class="ad-chip' + (String(ST.f.sst || '') === v ? ' on' : '') + '" type="button" data-do="req-chip" data-v="' + v + '">' + esc(lbl) + '</button>';
+      }
+      var reqFilters = '<div class="ad-filters">' +
+        '<input id="adReqQ" type="search" data-f="sq" autocomplete="off" placeholder="' + esc(ht('بحث بالاسم أو الموبايل', 'Search by name or phone')) + '" aria-label="' + esc(ht('بحث بالاسم أو الموبايل', 'Search by name or phone')) + '" value="' + esc(ST.f.sq || '') + '" style="flex:1 1 220px">' +
+        '<button class="ad-btn sec sm" type="button" data-do="req-flt-open">' + esc(t('filter')) + (rfAny(RQ) ? ' · ١' : '') + '</button>' +
+        '</div>' +
+        '<div class="ad-chiprow">' +
+          reqChip('', t('all') + ' · ' + ST.signups.length) +
+          reqChip('new', t('st_new') + ' · ' + (stCount.new || 0)) +
+          reqChip('contacted', t('st_contacted') + ' · ' + (stCount.contacted || 0)) +
+          reqChip('converted', t('st_converted') + ' · ' + (stCount.converted || 0)) +
+          reqChip('rejected', t('st_rejected') + ' · ' + (stCount.rejected || 0)) +
+        '</div>' +
+        (list.length !== ST.signups.length
+          ? '<div class="ad-hint" style="margin:0 0 10px">' + esc(ht('بيعرض ' + list.length + ' من ' + ST.signups.length + ' طلب', 'Showing ' + list.length + ' of ' + ST.signups.length)) + '</div>'
+          : '');
+      var fltBody = document.getElementById('adFltBody');
+      if (fltBody) {
+        fltBody.innerHTML = '<div class="ad-filters ad-sh2">' +
+          '<label class="ad-shf"><span>' + esc(ht('من تاريخ', 'From date')) + '</span><input type="date" data-rf="signups:from" value="' + esc(RQ.from || '') + '" aria-label="' + esc(ht('من تاريخ', 'From date')) + '"></label>' +
+          '<label class="ad-shf"><span>' + esc(ht('إلى تاريخ', 'To date')) + '</span><input type="date" data-rf="signups:to" value="' + esc(RQ.to || '') + '" aria-label="' + esc(ht('إلى تاريخ', 'To date')) + '"></label>' +
+          '</div>' +
+          '<div class="ad-flt-act"><button class="ad-btn" type="button" data-do="req-flt-close">' + esc(ht('تم', 'Done')) + '</button>' +
+          '<button class="ad-btn sec" type="button" data-do="req-flt-clear">' + esc(ht('امسح الفلتر', 'Clear filter')) + '</button></div>';
+      }
       var rows2 = list.map(function (s) {
         var wa = String(s.whatsapp || '').replace(/[^0-9]/g, '');
         var st = s.status || 'new';
@@ -2485,9 +2536,11 @@ if (!window.STEPSY_LAT) {
       }).join('');
       return {
         h: t('nav_requests'), sub: t('requests_sub'), acts: '',
-        html: '<div class="ad-card">' + seg + (list.length
+        html: '<div class="ad-card">' + seg + reqFilters + (list.length
           ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('email')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
-          : (!ST.loaded ? empty(t('loading'), '', 'inbox') : empty(t('signup_none'), t('signup_none_sub'), 'inbox'))) + '</div>'
+          : (!ST.loaded ? empty(t('loading'), '', 'inbox') : (rfAny(RQ) || qq || ST.f.sst
+            ? empty(ht('مفيش طلبات بالفلتر ده', 'No requests match this filter'), ht('جرّب شرط تاني أو امسح الفلتر.', 'Try another condition or clear the filter.'), 'inbox')
+            : empty(t('signup_none'), t('signup_none_sub'), 'inbox')))) + '</div>'
       };
     }
 
@@ -4032,6 +4085,7 @@ if (!window.STEPSY_LAT) {
       if (e.target.id === 'adScrim') closePanel();
       if (e.target.id === 'adModal') closeModal();
       if (e.target.id === 'adSheet') closeSheet();
+      if (e.target.id === 'adFltSheet') e.target.classList.remove('on');
       return;
     }
     var d = b.getAttribute('data-do'), id = b.getAttribute('data-id') || '';
@@ -4045,6 +4099,10 @@ if (!window.STEPSY_LAT) {
       case 'go': go(id); break;
       case 'more': document.getElementById('adSheet').classList.add('on'); break;
       case 'sheet-close': closeSheet(); break;
+      case 'req-chip': ST.f.sst = b.getAttribute('data-v') || ''; render(); break;
+      case 'req-flt-open': { var fsO = document.getElementById('adFltSheet'); if (fsO) fsO.classList.add('on'); break; }
+      case 'req-flt-close': { var fsC = document.getElementById('adFltSheet'); if (fsC) fsC.classList.remove('on'); break; }
+      case 'req-flt-clear': rfSet('signups', 'from', ''); rfSet('signups', 'to', ''); render(); break;
       case 'panel-close': closePanel(); break;
       case 'modal-close': closeModal(); break;
       case 'student-open': openStudent(id); break;

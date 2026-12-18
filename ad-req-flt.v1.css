@@ -1,0 +1,12 @@
+/* the requests tab carries the approved filter row: a search box, chips for the quick states,
+   and «فلترة» for the rest (a date range) in a sheet. */
+.ad-chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ad-chiprow .ad-chip{
+  font:inherit;font-size:12.5px;line-height:1;padding:9px 12px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(10,14,30,.35);color:var(--ink);white-space:nowrap;
+}
+.ad-chiprow .ad-chip.on{background:var(--glow-s);border-color:rgba(143,162,255,.32)}
+html.theme-light .ad-chiprow .ad-chip{background:#F2F5FD;border-color:rgba(17,24,39,.12)}
+html.theme-light .ad-chiprow .ad-chip.on{background:#E4EAFF;border-color:rgba(47,79,216,.3)}
+.ad-flt-act{display:flex;gap:8px;margin-top:14px}
+.ad-flt-act .ad-btn{flex:1}
