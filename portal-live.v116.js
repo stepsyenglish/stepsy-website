@@ -589,6 +589,11 @@
   function locSched(s) {
     if (s == null) return '';
     var out = String(s);
+    /* a group's schedule is days only (owner, 18 Dec): any clock time is dropped before it shows */
+    out = out.replace(/[(\[\{]?\s*\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?|مساءً?|صباحاً?|م|ص)\s*[)\]\}]?/gi, ' ');
+    out = out.replace(/\s*\b\d{1,2}:\d{2}\b\s*$/g, '');
+    out = out.replace(/\s*[-–—·،,]+\s*$/g, '').replace(/\s{2,}/g, ' ')
+             .replace(/^[\s،,·-]+|[\s،,·-]+$/g, '');
     if (lang() === 'en') return out;
     out = out.replace(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\b\.?/gi, function (m) {
       return AR_WD[m.toLowerCase().replace(/\.$/, '')] || m;
