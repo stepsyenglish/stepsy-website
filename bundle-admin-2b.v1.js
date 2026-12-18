@@ -1680,6 +1680,11 @@ if (!window.STEPSY_LAT) {
       if (ST.f.course && courseOf(s.level) !== ST.f.course) return false;
       if (ST.f.level && String(s.level) !== String(ST.f.level)) return false;
       if (!readOnly() && ST.f.pay && payState(s.id) !== ST.f.pay) return false;
+      var sq = ST.f.squick || '';
+      if (sq === 'late' && payState(s.id) !== 'overdue') return false;
+      if (sq === 'partial' && payState(s.id) !== 'partial') return false;
+      if (sq === 'renew' && !(Number(s.progress) >= 100)) return false;
+      if (sq === 'nogroup' && s.group_id) return false;
       return true;
     });
   }
@@ -1822,22 +1827,47 @@ if (!window.STEPSY_LAT) {
       '<button class="ad-btn sm" type="button" data-do="bulk-apply">' + esc(t('bulk_apply')) + '</button>' +
       '<button class="ad-btn sec sm" type="button" data-do="bulk-clear">' + esc(t('bulk_clear')) + '</button>' +
       '</div>' : '';
+    /* the approved pattern again: a search box, chips for the quick states, and «فلترة» for the
+       rest (course, level, group, payment state) in the sheet. */
+    var sqk = ST.f.squick || '';
+    function stuChip(v, lbl) {
+      return '<button class="ad-chip' + (sqk === v ? ' on' : '') + '" type="button" data-do="stu-chip" data-v="' + v + '">' + esc(lbl) + '</button>';
+    }
     var filters = '<div class="ad-filters">' +
-      '<input id="adStuQ" type="search" placeholder="' + esc(t('search_students')) + '" value="' + esc(ST.f.q || '') + '" style="flex:1 1 220px">' +
-      '<select data-f="course"><option value="">' + esc(t('f_course')) + '</option>' + ['basic', 'advanced'].map(function (c) {
-        return '<option value="' + c + '"' + (ST.f.course === c ? ' selected' : '') + '>' + courseName(c) + '</option>';
-      }).join('') + '</select>' +
-      '<select data-f="level" dir="ltr" style="text-align:right"><option value="">' + esc(t('f_level')) + '</option>' + levels.filter(function (l) { return !ST.f.course || courseOf(l) === ST.f.course; }).map(function (l) {
-        return '<option value="' + l + '"' + (String(ST.f.level) === String(l) ? ' selected' : '') + '>' + levelText(l) + '</option>';
-      }).join('') + '</select>' +
-      '<select data-f="group"><option value="">' + esc(t('f_group')) + '</option>' + ST.groups.map(function (g) {
-        return '<option value="' + esc(g.id) + '"' + (ST.f.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
-      }).join('') + '</select>' +
-      (mayPay ? '<select data-f="pay"><option value="">' + esc(t('f_pay')) + '</option>' +
-        ['paid', 'partial', 'due'].map(function (p) { return '<option value="' + p + '"' + (ST.f.pay === p ? ' selected' : '') + '>' + esc(t(p)) + '</option>'; }).join('') +
-      '</select>' : '') +
-      '<label class="ad-flex" style="gap:6px;font-size:12.5px;color:var(--mute)"><input type="checkbox" data-f="showInactive"' + (ST.f.showInactive ? ' checked' : '') + '> ' + esc(t('show_inactive')) + '</label>' +
-      '</div>';
+      '<input id="adStuQ" type="search" data-f="q" autocomplete="off" placeholder="' + esc(t('search_students')) + '" value="' + esc(ST.f.q || '') + '" style="flex:1 1 220px">' +
+      '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + '</button>' +
+      '</div>' +
+      '<div class="ad-chiprow">' +
+        stuChip('', t('all')) +
+        (mayPay ? stuChip('late', ht('متأخر في الدفع', 'Overdue')) + stuChip('partial', ht('دفع جزئي', 'Part-paid')) : '') +
+        stuChip('renew', ht('مستني تجديد', 'Awaiting renewal')) +
+        stuChip('nogroup', ht('من غير مجموعة', 'No group')) +
+      '</div>' +
+      ((ST.f.q || sqk || ST.f.course || ST.f.level || ST.f.group || ST.f.pay)
+        ? '<div class="ad-hint" style="margin:0 0 10px">' + esc(ht('بيعرض ' + list.length + ' من ' + ST.students.filter(function (x) { return ST.f.showInactive || x.active !== false; }).length + ' طالب', 'Showing ' + list.length + ' of ' + ST.students.filter(function (x) { return ST.f.showInactive || x.active !== false; }).length)) + '</div>'
+        : '');
+    var stuFltBody = document.getElementById('adFltBody');
+    var stuFltH = document.querySelector('#adFltSheet h3');
+    if (stuFltH) stuFltH.textContent = ht('فلترة الطلاب', 'Filter students');
+    if (stuFltBody) {
+      stuFltBody.innerHTML = '<div class="ad-filters ad-sh2">' +
+        '<label class="ad-shf"><span>' + esc(t('course')) + '</span><select data-f="course"><option value="">' + esc(t('f_course')) + '</option>' + ['basic', 'advanced'].map(function (c) {
+          return '<option value="' + c + '"' + (ST.f.course === c ? ' selected' : '') + '>' + courseName(c) + '</option>';
+        }).join('') + '</select></label>' +
+        '<label class="ad-shf"><span>' + esc(t('th_level')) + '</span><select data-f="level" dir="ltr" style="text-align:right"><option value="">' + esc(t('f_level')) + '</option>' + levels.filter(function (l) { return !ST.f.course || courseOf(l) === ST.f.course; }).map(function (l) {
+          return '<option value="' + l + '"' + (String(ST.f.level) === String(l) ? ' selected' : '') + '>' + levelText(l) + '</option>';
+        }).join('') + '</select></label>' +
+        '<label class="ad-shf"><span>' + esc(t('th_group')) + '</span><select data-f="group"><option value="">' + esc(t('f_group')) + '</option>' + ST.groups.map(function (g) {
+          return '<option value="' + esc(g.id) + '"' + (ST.f.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+        }).join('') + '</select></label>' +
+        (mayPay ? '<label class="ad-shf"><span>' + esc(t('th_pay')) + '</span><select data-f="pay"><option value="">' + esc(t('f_pay')) + '</option>' +
+          ['paid', 'partial', 'due'].map(function (p) { return '<option value="' + p + '"' + (ST.f.pay === p ? ' selected' : '') + '>' + esc(t(p)) + '</option>'; }).join('') +
+        '</select></label>' : '') +
+        '<label class="ad-flex" style="gap:8px;font-size:13px;color:var(--mute);flex-basis:100%"><input type="checkbox" data-f="showInactive"' + (ST.f.showInactive ? ' checked' : '') + '> ' + esc(t('show_inactive')) + '</label>' +
+        '</div>' +
+        '<div class="ad-flt-act"><button class="ad-btn" type="button" data-do="flt-close">' + esc(ht('تم', 'Done')) + '</button>' +
+        '<button class="ad-btn sec" type="button" data-do="stu-flt-clear">' + esc(ht('امسح الفلتر', 'Clear filter')) + '</button></div>';
+    }
 
     var head = '<tr>' + (maySel ? '<th class="ad-selcol"><input type="checkbox" data-do="stu-sel-all" aria-label="' + esc(t('bulk_sel', { n: '' })) + '"></th>' : '') + '<th>' + esc(t('th_student')) + '</th><th>' + esc(t('th_group')) + '</th><th>' + esc(t('th_level')) + '</th><th>' + esc(t('th_progress')) + '</th>' + (mayPay ? '<th>' + esc(t('th_pay')) + '</th>' : '') + '<th class="ad-act"></th></tr>';
     var body = list.map(function (s) {
@@ -4136,6 +4166,10 @@ if (!window.STEPSY_LAT) {
       case 'more': document.getElementById('adSheet').classList.add('on'); break;
       case 'sheet-close': closeSheet(); break;
       case 'req-chip': ST.f.sst = b.getAttribute('data-v') || ''; render(); break;
+      case 'stu-chip': ST.f.squick = b.getAttribute('data-v') || ''; render(); break;
+      case 'flt-open': { var fsS = document.getElementById('adFltSheet'); if (fsS) fsS.classList.add('on'); break; }
+      case 'flt-close': { var fsT = document.getElementById('adFltSheet'); if (fsT) fsT.classList.remove('on'); break; }
+      case 'stu-flt-clear': ST.f.course = ''; ST.f.level = ''; ST.f.group = ''; ST.f.pay = ''; ST.f.showInactive = false; saveStudentFilters(); render(); break;
       case 'req-flt-open': { var fsO = document.getElementById('adFltSheet'); if (fsO) fsO.classList.add('on'); break; }
       case 'req-flt-close': { var fsC = document.getElementById('adFltSheet'); if (fsC) fsC.classList.remove('on'); break; }
       case 'req-flt-clear': rfSet('signups', 'from', ''); rfSet('signups', 'to', ''); render(); break;
