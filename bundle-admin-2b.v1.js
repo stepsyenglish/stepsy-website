@@ -2182,6 +2182,22 @@ if (!window.STEPSY_LAT) {
       if (GKIND === 'private') return g.kind === 'private';
       return true;
     });
+    /* the approved pattern: search + quick chips on the screen, teacher and level in the sheet */
+    var gq = String(ST.f.gq || '').trim().toLowerCase();
+    var gsk = ST.f.gquick || '';
+    function gcount(g) { return ST.students.filter(function (x) { return x.group_id === g.id && x.active !== false; }).length; }
+    liveGroups = liveGroups.filter(function (g) {
+      if (ST.f.gteacher && g.teacher_id !== ST.f.gteacher) return false;
+      if (ST.f.glevel && String(g.level || '') !== String(ST.f.glevel)) return false;
+      if (gq) {
+        var hay = (String(g.name || '') + ' ' + String(teacherName(g.teacher_id) || '')).toLowerCase();
+        if (hay.indexOf(gq) < 0) return false;
+      }
+      if (gsk === 'full' && !gcount(g)) return false;
+      if (gsk === 'empty' && gcount(g)) return false;
+      if (gsk === 'noteacher' && g.teacher_id) return false;
+      return true;
+    });
     var kindTag = function (g) {
       var lbl = g.kind === 'group' ? t('g_kind_group') : (g.kind === 'private' ? t('g_kind_private') : t('g_kind_unset'));
       return '<span class="ad-tag ' + (g.kind ? 'info' : 'mute') + '">' + esc(lbl) + '</span>';
@@ -2216,13 +2232,41 @@ if (!window.STEPSY_LAT) {
     var tabs = '<div class="ad-flex" style="gap:8px;margin:0 0 12px">' +
       '<button class="ad-btn ' + (GDEL_TAB === 'live' ? '' : 'sec') + ' sm" type="button" data-do="group-tab" data-id="live">' + esc(t('g_live_tab', { n: n0(liveGroups.length) })) + '</button>' +
       '<button class="ad-btn ' + (GDEL_TAB === 'deleted' ? '' : 'sec') + ' sm" type="button" data-do="group-tab" data-id="deleted">' + esc(t('g_deleted_tab', { n: n0(deadGroups.length) })) + '</button></div>';
+    function grpChip(v, lbl) {
+      return '<button class="ad-chip' + (gsk === v ? ' on' : '') + '" type="button" data-do="grp-chip" data-v="' + v + '">' + esc(lbl) + '</button>';
+    }
+    var grpFilters = '<div class="ad-filters">' +
+        '<input id="adGrpQ" type="search" data-f="gq" autocomplete="off" placeholder="' + esc(ht('بحث باسم المجموعة أو المدرس', 'Search by group or teacher')) + '" value="' + esc(ST.f.gq || '') + '" style="flex:1 1 220px">' +
+        '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + '</button>' +
+      '</div>' +
+      '<div class="ad-chiprow">' + grpChip('', t('all')) + grpChip('full', ht('فيها طلبة', 'Has students')) +
+        grpChip('empty', ht('فاضية', 'Empty')) + grpChip('noteacher', ht('من غير مدرس', 'No teacher')) + '</div>';
+    var grpFltBody = document.getElementById('adFltBody');
+    var grpFltH = document.querySelector('#adFltSheet h3');
+    if (grpFltH) grpFltH.textContent = ht('فلترة المجموعات', 'Filter groups');
+    if (grpFltBody) {
+      var gteachers = (ST.teachers || []).slice().sort(function (a, b) { return String(dn(a)).localeCompare(String(dn(b))); });
+      var glevels = [];
+      allLive.forEach(function (g) { if (g.level && glevels.indexOf(g.level) < 0) glevels.push(g.level); });
+      glevels.sort();
+      grpFltBody.innerHTML = '<div class="ad-filters ad-sh2">' +
+        '<label class="ad-shf"><span>' + esc(t('th_teacher')) + '</span><select data-f="gteacher"><option value="">' + esc(ht('كل المدرسين', 'All teachers')) + '</option>' +
+          gteachers.map(function (x) { return '<option value="' + esc(x.id) + '"' + (ST.f.gteacher === x.id ? ' selected' : '') + '>' + esc(dn(x)) + '</option>'; }).join('') +
+        '</select></label>' +
+        '<label class="ad-shf"><span>' + esc(t('th_level')) + '</span><select data-f="glevel"><option value="">' + esc(t('f_level')) + '</option>' +
+          glevels.map(function (l) { return '<option value="' + esc(l) + '"' + (ST.f.glevel === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') +
+        '</select></label>' +
+        '</div>' +
+        '<div class="ad-flt-act"><button class="ad-btn" type="button" data-do="flt-close">' + esc(ht('تم', 'Done')) + '</button>' +
+        '<button class="ad-btn sec" type="button" data-do="grp-flt-clear">' + esc(ht('امسح الفلتر', 'Clear filter')) + '</button></div>';
+    }
     var body = GDEL_TAB === 'deleted'
       ? (deadGroups.length ? '<div class="ad-gcards">' + deadCards + '</div><p class="ad-hint" style="margin-top:10px">' + esc(t('g_restore_note')) + '</p>' : empty(t('g_none_deleted'), '', 'grid'))
       : (liveGroups.length ? '<div class="ad-gcards">' + cards + '</div>' : empty(t('no_groups'), t('no_groups_sub'), 'grid'));
     return {
       h: t('nav_groups'), sub: cnt(liveGroups.length, 'groups') + ht(' على البوابة', ' on the portal'),
       acts: '<button class="ad-btn" type="button" data-do="add-group">' + ic('plus') + esc(t('add_group')) + '</button>',
-      html: '<div class="ad-card">' + kindRow + tabs + body + '</div>'
+      html: '<div class="ad-card">' + kindRow + tabs + grpFilters + body + '</div>'
     };
   }
 
@@ -4167,6 +4211,8 @@ if (!window.STEPSY_LAT) {
       case 'sheet-close': closeSheet(); break;
       case 'req-chip': ST.f.sst = b.getAttribute('data-v') || ''; render(); break;
       case 'stu-chip': ST.f.squick = b.getAttribute('data-v') || ''; render(); break;
+      case 'grp-chip': ST.f.gquick = b.getAttribute('data-v') || ''; render(); break;
+      case 'grp-flt-clear': ST.f.gteacher = ''; ST.f.glevel = ''; ST.f.gq = ''; ST.f.gquick = ''; render(); break;
       case 'flt-open': { var fsS = document.getElementById('adFltSheet'); if (fsS) fsS.classList.add('on'); break; }
       case 'flt-close': { var fsT = document.getElementById('adFltSheet'); if (fsT) fsT.classList.remove('on'); break; }
       case 'stu-flt-clear': ST.f.course = ''; ST.f.level = ''; ST.f.group = ''; ST.f.pay = ''; ST.f.showInactive = false; saveStudentFilters(); render(); break;
