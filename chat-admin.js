@@ -126,7 +126,10 @@
     var rows = S.rows.filter(function (r) {
       return !q || (r.body + ' ' + r.who + ' ' + (r.peer || '')).toLowerCase().indexOf(q) > -1;
     });
-    el('caCount').textContent = 'بيعرض ' + rows.length + ' من ' + S.rows.length + ' رسالة';
+    var total = S.rows.length;
+    el('caCount').textContent = !total ? '' : total === 1
+      ? 'بيعرض رسالة واحدة'
+      : 'بيعرض ' + rows.length + ' من ' + total + ' ' + (total === 2 ? 'رسالتين' : (total <= 10 ? 'رسائل' : 'رسالة'));
     var emp = el('caEmpty'); if (emp) emp.hidden = true;
     if (!rows.length) {
       list.innerHTML = '<li class="ca-list-empty">' + (q
