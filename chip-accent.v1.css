@@ -1,0 +1,26 @@
+/* Filter-chip accent as a setting, not a colour baked into each page.
+
+   The chips already paint themselves in each page's own CSS; this file only re-points the "on"
+   state at four variables, so one switch changes every filter row in the student, teacher and
+   admin portals at once. Blue is the default (what ships today). The purple set is ready and is
+   selected with html[data-chip="purple"] — see chip-accent.v1.js. */
+:root{
+  --chip-on:#2F4FD8;
+  --chip-on-bd:#5C78FF;
+  --chip-on-sh:rgba(47,79,216,.35);
+  --chip-on-soft:#E4EAFF;
+}
+html[data-chip="purple"]{
+  --chip-on:#8B5CF6;
+  --chip-on-bd:#A78BFA;
+  --chip-on-sh:rgba(139,92,246,.35);
+  --chip-on-soft:#EDE7FF;
+}
+
+/* student + teacher filter rows */
+.sx-hwf .sx-chip.on{background:var(--chip-on)!important;border-color:var(--chip-on-bd)!important;box-shadow:0 6px 16px var(--chip-on-sh)!important}
+html.theme-light .sx-hwf .sx-chip.on{background:var(--chip-on)!important;border-color:var(--chip-on-bd)!important}
+/* admin filter rows */
+.ad-chiprow .ad-chip.on{background:var(--chip-on-soft)!important;border-color:var(--chip-on-bd)!important}
+.ad-chiprow .ad-chip.on .ad-chip-n{color:var(--chip-on)!important}
+html.theme-light .ad-chiprow .ad-chip.on{background:var(--chip-on-soft)!important;border-color:var(--chip-on-bd)!important}
