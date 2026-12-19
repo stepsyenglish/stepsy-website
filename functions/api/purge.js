@@ -19,6 +19,24 @@ export async function onRequestPost(context) {
   const base = env.SUPABASE_URL || SB_URL;
   const key = env.SUPABASE_KEY || SB_KEY;
 
+  // Heartbeat first: one real database call a day is what keeps a free Supabase project from
+  // idling into a pause, and it must still happen while the retention RPC is not installed yet.
+  let beat = { ok: false, status: 0 };
+  try {
+    const bc = new AbortController();
+    const bt = setTimeout(() => bc.abort(), 8000);
+    const br = await fetch(base + '/rest/v1/rpc/student_chat_on', {
+      method: 'POST',
+      headers: { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+      body: '{}',
+      signal: bc.signal,
+    });
+    clearTimeout(bt);
+    beat = { ok: br.ok, status: br.status };
+  } catch (e) {
+    beat = { ok: false, status: 0 };
+  }
+
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), 20000);
   try {
@@ -34,13 +52,13 @@ export async function onRequestPost(context) {
     try { body = JSON.parse(text); } catch (e) { body = { raw: text.slice(0, 200) }; }
     if (!r.ok) {
       const missing = r.status === 404 || /PGRST202|does not exist|schema cache/i.test(text);
-      return json({ ok: false, error: missing ? 'rpc_missing' : 'rpc_failed', status: r.status, detail: body }, missing ? 503 : 502);
+      return json({ ok: false, error: missing ? 'rpc_missing' : 'rpc_failed', status: r.status, heartbeat: beat, detail: body }, missing ? 503 : 502);
     }
     const count = typeof body === 'number' ? body : (body && (body.count != null ? body.count : body)) || 0;
-    return json({ ok: true, dry: !apply, would_clear: count, rpc: 'chat_purge_snippets' });
+    return json({ ok: true, dry: !apply, would_clear: count, heartbeat: beat, rpc: 'chat_purge_snippets' });
   } catch (e) {
     clearTimeout(t);
-    return json({ ok: false, error: 'network', detail: String((e && e.message) || e).slice(0, 160) }, 502);
+    return json({ ok: false, error: 'network', heartbeat: beat, detail: String((e && e.message) || e).slice(0, 160) }, 502);
   }
 }
 
