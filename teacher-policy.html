@@ -482,6 +482,10 @@
     section.policy.collapsed > h2 { margin-bottom: 0; }
     section.policy.collapsed > h2 .chev { transform: rotate(-90deg); }
     section.policy.collapsed > *:not(h2) { display: none; }
+    /* on a narrow screen the theme button would sit on top of the logo: put it in the flow above it */
+    @media (max-width: 520px) {
+      header.brand > #tpTheme { position: static; display: inline-block; margin: 0 0 0.55rem; }
+    }
     section.policy > h2:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
   </style>
 </head><body class="hb-auto">
