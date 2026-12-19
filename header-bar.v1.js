@@ -27,8 +27,8 @@
       /* the bar is three parts: a left group, the logo, a right group. The two side columns are
          equal, so the logo sits on the bar's centre line on every page. */
       'header.nav .nav-in{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;direction:ltr!important;column-gap:8px!important}',
-      'header.nav .nav-in>.hb-left{grid-column:1!important;grid-row:1!important;justify-self:start!important;display:flex!important;align-items:center!important;gap:8px!important;direction:ltr!important;min-width:0}',
-      'header.nav .nav-in>.hb-right{grid-column:3!important;grid-row:1!important;justify-self:end!important;display:flex!important;align-items:center!important;gap:8px!important;direction:ltr!important;min-width:0}',
+      'header.nav .nav-in>.hb-left{position:relative!important;z-index:2!important;grid-column:1!important;grid-row:1!important;justify-self:start!important;display:flex!important;align-items:center!important;gap:8px!important;direction:ltr!important;min-width:0}',
+      'header.nav .nav-in>.hb-right{position:relative!important;z-index:2!important;grid-column:3!important;grid-row:1!important;justify-self:end!important;display:flex!important;align-items:center!important;gap:8px!important;direction:ltr!important;min-width:0}',
       'header.nav .nav-in>.hb-left>*,header.nav .nav-in>.hb-right>*{margin:0!important;flex:0 0 auto}',
       /* some pages pull the menu button to the start on LTR; the bar's order is the same in both
          directions: the action first, the menu button outermost */
@@ -38,7 +38,7 @@
       'header.nav .nav-in>.hb-left>*:not(#lang){order:2!important}',
       'header.nav .nav-in>.nav-end:empty{display:none!important}',
       /* the logo keeps the theme colour and stays visible; its entrance animation is not wanted here */
-      'header.nav .nav-in>.brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;position:static!important;left:auto!important;right:auto!important;top:auto!important;margin:0!important;translate:none!important;transform:none!important;width:auto!important;max-width:44vw!important;color:#0b1020!important}',
+      'header.nav .nav-in>.brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;position:relative!important;left:auto!important;right:auto!important;top:auto!important;margin:0!important;translate:none!important;transform:none!important;width:auto!important;max-width:44vw!important;color:#0b1020!important}',
       'html:not(.theme-light) header.nav .nav-in>.brand{color:#ffffff!important}',
       'header.nav .nav-in>.brand,header.nav .nav-in>.brand *{opacity:1!important}',
       'header.nav .nav-in>.brand *{animation:none!important}',
@@ -290,10 +290,29 @@
     if (!btn || btn.getAttribute('data-hb-wired')) return;
     btn.setAttribute('data-hb-wired', '1');
     btn.addEventListener('click', function () {
-      var ar = hbLang() !== 'en';
-      try { localStorage.setItem('stepsy-lang', ar ? 'en' : 'ar'); } catch (e) {}
+      var next = hbLang() !== 'en' ? 'en' : 'ar';
+      try { localStorage.setItem('stepsy-lang', next); } catch (e) {}
+      /* a page that can switch in place does it here: one tap, same scroll position, no reload */
+      if (typeof window.__sySetLang === 'function') { try { window.__sySetLang(next); } catch (e) {} return; }
+      /* otherwise reload, but come back to where the reader was */
+      try { sessionStorage.setItem('sy-keep-scroll', String(Math.round(window.scrollY || 0))); } catch (e) {}
       location.reload();
     });
+  }
+
+  /* put the page back where it was after a language reload, once */
+  function keepScroll() {
+    var v = null;
+    try { v = sessionStorage.getItem('sy-keep-scroll'); } catch (e) {}
+    if (v === null) return;
+    try { sessionStorage.removeItem('sy-keep-scroll'); } catch (e) {}
+    var y = parseInt(v, 10) || 0;
+    if (y < 10) return;
+    var tries = 0;
+    (function go() {
+      window.scrollTo(0, y);
+      if (Math.abs(window.scrollY - y) > 4 && tries++ < 12) setTimeout(go, 100);
+    })();
   }
 
   /* the bar is in the markup, so its words are written here rather than at creation time */
@@ -334,6 +353,7 @@
     wireTheme(navIn.querySelector('#themeBtn') || navIn.querySelector('#themeToggle') || navIn.querySelector('.theme-btn'));
     wireLang(navIn.querySelector('#hbLang'));
     relabel();
+    keepScroll();
     /* the icons live on top of each other and cross-fade, so the button never jumps size */
     if (!btn.querySelector('.hb-ico')) {
       btn.innerHTML = '<span class="hb-ico">' + MENU.replace('<svg ', '<svg class="hb-menu" ') + X.replace('<svg ', '<svg class="hb-x" ') + '</span>';

@@ -554,7 +554,9 @@ function tilt(){document.querySelectorAll('.glass').forEach(el=>{if(el.dataset.t
     el.style.transform=`perspective(900px) rotateX(${(.5-y)*6}deg) rotateY(${(x-.5)*8}deg)`;
     g.style.opacity=1;g.style.background=`radial-gradient(circle at ${x*100}% ${y*100}%,rgba(255,255,255,.16),transparent 55%)`});
   el.addEventListener('mouseleave',()=>{el.style.transform='';g.style.opacity=0})})}
-document.getElementById('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('stepsy-lang',lang)}catch(e){};renderStatic(true)};
+function setLang(l){if(l!=='ar'&&l!=='en')return;if(l===lang)return;lang=l;try{localStorage.setItem('stepsy-lang',lang)}catch(e){}var y=window.scrollY||0;renderStatic(true);var keep=function(){window.scrollTo(0,y)};keep();requestAnimationFrame(function(){keep();requestAnimationFrame(keep)})}
+window.__sySetLang=setLang;
+document.getElementById('lang').onclick=function(){setLang(lang==='ar'?'en':'ar')};
 renderStatic();
 function countUp(el){const to=+el.dataset.to,t0=performance.now(),d=+(el.dataset.dur||1800);(function f(n){const p=Math.min(1,Math.max(0,(n-t0)/d)),e=1-Math.pow(1-p,4);el.textContent=Math.round(to*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(f)})(t0)}
 if(STATIC)document.querySelectorAll('.count').forEach(e=>e.textContent=(+e.dataset.to).toLocaleString('en-US'));
