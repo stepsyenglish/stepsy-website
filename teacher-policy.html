@@ -419,6 +419,7 @@
     body > nav:last-of-type { margin: 6px auto 0 !important; }
   </style>
   <script>(function(){try{if(localStorage.getItem('stepsy-theme')==='light')document.documentElement.classList.add('theme-light')}catch(e){}})();</script>
+<script>(function(){try{var i=parseInt(localStorage.getItem("stepsy-fs"),10);var s=[1.0,1.125,1.25,1.4];if(i>=0&&i<s.length)document.documentElement.style.setProperty("--fs",s[i]+"rem");}catch(e){}})();</script>
 <link rel="stylesheet" href="theme-page.v1.css?v=7e6f466f">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/tap.v1.css?v=23b51808">
@@ -1623,7 +1624,11 @@ For STEPSY — name and signature:</div>
 
         var sizes = [1.0, 1.125, 1.25, 1.4];
         var idx = 1;
-        function applyFont() { document.body.style.fontSize = sizes[idx] + "rem"; }
+        try { var st = parseInt(localStorage.getItem("stepsy-fs"), 10); if (st >= 0 && st < sizes.length) idx = st; } catch (e) {}
+        function applyFont() {
+          document.documentElement.style.setProperty("--fs", sizes[idx] + "rem");
+          try { localStorage.setItem("stepsy-fs", String(idx)); } catch (e) {}
+        }
 
         function paintThemeLabel() {
           var b = document.getElementById("tpTheme");
