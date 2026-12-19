@@ -1,0 +1,149 @@
+/* ad-buttons v1 — the sign-up request row/card and the password field.
+   Owner's ask (20 Dec 2026): one tidy line for the e-mail and a small icon copy button on it,
+   equal delete / convert buttons with convert as the primary, and the password show + copy
+   controls sitting inside the field instead of on top of the dots.
+   .ad-mailtxt and .ad-mailcopy had no styles at all, so the copy chip dropped onto its own
+   line on every screen and the row read as three different alignments. */
+
+/* ---------- sign-up row: e-mail + copy ---------- */
+.ad-mailrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.ad-mailtxt {
+  direction: ltr;
+  text-align: left;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+/* the copy chip is an icon button on the e-mail line, never a box of its own */
+.ad-mailcopy {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ad-mailcopy svg { width: 15px; height: 15px; }
+.ad-mailcopy:hover { color: var(--ink); border-color: rgba(143, 162, 255, .45); }
+.ad-mailcopy:active { transform: scale(.97); }
+.ad-mailcopy.copied { color: #35C48A; border-color: rgba(53, 196, 138, .5); }
+html.theme-light .ad-mailcopy { color: #4B5563; }
+html.theme-light .ad-mailcopy:hover { color: #111827; }
+
+/* the table keeps the same shape: e-mail and its copy chip on one line, actions never clipped.
+   The row used to be 72px wider than its box, so the delete button fell outside the card. */
+.ad-table td.ad-mail { max-width: 190px; }
+.ad-table td.ad-mail .ad-mailrow { max-width: 190px; }
+.ad-table td.ad-act { white-space: nowrap; }
+.ad-table td.ad-act .ad-btn { padding: 6px 8px; font-size: 12px; }
+.ad-table td.ad-act .ad-btn svg { width: 15px; height: 15px; }
+
+/* ---------- request card (phone) ---------- */
+.ad-mcard-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-mcard .ad-kv { align-items: center; }
+.ad-mcard .ad-kv > span { white-space: nowrap; }
+/* the action pair: same height, same type, convert carries the weight */
+.ad-mcard-acts { display: flex; gap: 8px; flex-wrap: nowrap; margin-top: 10px; }
+.ad-mcard-acts .ad-btn {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 11px;
+  margin: 0;
+}
+.ad-mcard-acts .ad-btn:first-child { flex: 1 1 auto; }
+.ad-mcard-acts .ad-btn.danger { flex: 0 0 auto; }
+
+/* ---------- password field ---------- */
+.pw-field {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.pw-field input[type=password],
+.pw-field input[type=text] {
+  width: 100%;
+  box-sizing: border-box;
+}
+.pw-tools {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  direction: ltr;
+}
+.pw-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pw-tools button:hover { background: rgba(143, 162, 255, .14); color: var(--ink); }
+.pw-tools button:active { transform: scale(.97); }
+.pw-tools .pw-eye { padding: 0 8px; min-width: 30px; }
+/* the form's own button is .ad-btn.sec.sm; inside the field it is a quiet control, not a box */
+.pw-tools .ad-btn {
+  border-color: transparent !important;
+  background: transparent !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  border-radius: 9px !important;
+}
+.pw-tools .ad-btn:hover { background: rgba(143, 162, 255, .14) !important; }
+.pw-tools .pw-copy { width: 30px; }
+.pw-tools svg { width: 16px; height: 16px; }
+.pw-tools .pw-copy.copied { color: #35C48A; }
+html.theme-light .pw-tools button { color: #4B5563; }
+html.theme-light .pw-tools button:hover { color: #111827; background: rgba(17, 24, 39, .06); }
+
+/* the little confirmation that the password went to the clipboard */
+.pw-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 99999;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(10, 14, 30, .92);
+  border: 1px solid rgba(53, 196, 138, .45);
+  color: #EAF6F1;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  opacity: 0;
+  transition: opacity .16s ease, transform .16s ease;
+  pointer-events: none;
+}
+.pw-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }

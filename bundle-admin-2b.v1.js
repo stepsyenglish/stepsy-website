@@ -2597,8 +2597,8 @@ if (!window.STEPSY_LAT) {
         return '<tr data-do="signup-open" data-id="' + esc(s.id) + '">' +
           '<td><span class="ad-name">' + esc(s.name || '') + '</span><span class="ad-sub">' + esc(s.city || '') + '</span></td>' +
           '<td class="ad-mail">' + (mail
-            ? '<span class="ad-mailtxt" dir="ltr" title="' + esc(mail) + '">' + esc(mail) + '</span>' +
-              '<button class="ad-btn sec sm ad-mailcopy" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '" title="' + esc(t('email_copy')) + '" aria-label="' + esc(t('email_copy')) + '">' + ic('copy') + '</button>'
+            ? '<div class="ad-mailrow"><span class="ad-mailtxt" dir="ltr" title="' + esc(mail) + '">' + esc(mail) + '</span>' +
+              '<button class="ad-mailcopy" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '" title="' + esc(t('email_copy')) + '" aria-label="' + esc(t('email_copy')) + '">' + ic('copy') + '</button></div>'
             : '<span style="opacity:.45" title="' + esc(t('email_none')) + '">—</span>') + '</td>' +
           '<td class="ad-ltr">' + esc(s.whatsapp || '') + '</td>' +
           '<td>' + esc(s.test_level || '—') + '</td>' +
@@ -2618,8 +2618,8 @@ if (!window.STEPSY_LAT) {
           '<div class="ad-mcard-top"><b>' + esc(s.name || '') + '</b><span class="ad-spacer"></span>' + tag(t('st_' + (s.status || 'new')), 'info') + '</div>' +
           '<div class="ad-kv"><span class="ad-ltr">' + esc(s.whatsapp || '') + '</span><span>' + esc(s.city || '') + '</span><span>' + esc(s.test_level || '') + '</span></div>' +
           (s.note ? '<div class="ad-kv"><span style="opacity:.8">' + esc(String(s.note).slice(0, 90)) + '</span></div>' : '') +
-          (mmail ? '<div class="ad-kv"><span class="ad-mailtxt" dir="ltr">' + esc(mmail) + '</span>' +
-            '<button class="ad-btn sec sm" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '">' + ic('copy') + esc(t('email_copy')) + '</button></div>' : '') +
+          (mmail ? '<div class="ad-kv ad-mailrow"><span class="ad-mailtxt" dir="ltr" title="' + esc(mmail) + '">' + esc(mmail) + '</span>' +
+            '<button class="ad-mailcopy" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '" title="' + esc(t('email_copy')) + '" aria-label="' + esc(t('email_copy')) + '">' + ic('copy') + '</button></div>' : '') +
           '<div class="ad-mcard-acts">' +
             (s.converted_user_id ? tag(t('st_converted'), 'ok') : '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(ht('حوّله لحساب', 'Convert')) + '</button>') +
             (can('signups.delete') ? '<button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button>' : '') +
@@ -4137,6 +4137,7 @@ if (!window.STEPSY_LAT) {
         field(t('level'), '<select id="nsLevel" dir="ltr" style="text-align:right">' + levelOpts(1, 9, 1) + '</select>') +
       '</div>' +
       field(ht('رسوم المستوى', 'Level fee'), '<input id="nsPrice" dir="ltr" inputmode="decimal" placeholder="0"><div class="ad-hint" style="margin:6px 0 0">' + esc(ht('مبلغ الطالب نفسه في المستوى المختار فوق. مطلوب — الفورم مش هيحفظ من غيره.', "This student's own amount at the level chosen above. Required - the form will not save without it.")) + '</div>') +
+      '',
       '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
       '<button class="ad-btn" type="button" data-do="create-student">' + esc(t('add')) + '</button>');
     gateAddBtn('nsPhone', 'create-student');
