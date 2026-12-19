@@ -210,7 +210,10 @@ export async function onRequestPost({ request, env }) {
           p_promo: row.promo, p_placement: row.placement, p_region: row.region, p_lang: row.lang,
           p_note: row.note,
         });
-        if (alt && alt.ok) saved = { ok: true, viaRpc: true, id: alt.data || '' };
+        /* the writer returns the new row's uuid (a bare JSON string) or null when the same
+           person already sent a request today. Anything that came back without throwing means
+           the row is stored; reading .ok here was wrong and made every Google signup fail. */
+        saved = { ok: true, viaRpc: true, id: alt ? String(alt).replace(/"/g, '') : '' };
       } catch (e) {}
     }
   }
