@@ -1692,11 +1692,10 @@ For STEPSY — name and signature:</div>
           }
           var lb = t.closest("[data-lang]");
           if (lb) {
-            var target = lb.getAttribute("data-lang");
-            /* let the site bar switch too, so its own labels match the document */
-            var hbBtn = document.getElementById("hbLang");
-            if (hbBtn && getLang() !== target) hbBtn.click();
-            setLang(target);
+            /* the site bar switches language by storing the choice and reloading, so the page does the same:
+               bar and document always come up in the same language */
+            try { localStorage.setItem(KEY, lb.getAttribute("data-lang")); } catch (e) {}
+            location.reload();
             return;
           }
           var toc = t.closest(".toc a");
@@ -1709,9 +1708,6 @@ For STEPSY — name and signature:</div>
               if (hh) hh.setAttribute("aria-expanded", "true");
             }
             return;
-          }
-          if (t.closest("#hbLang")) {
-            setTimeout(function () { setLang(getLang()); }, 0);
           }
         }, true);
 
