@@ -309,6 +309,10 @@
        .num-card .big { color: #ffd97a; } 
       .num-card .lbl { font-size: 0.98rem; color: var(--muted); line-height: 1.7; display: block; margin-top: 0.2rem; }
 
+      /* on a narrow screen the theme button would sit on top of the logo: put it in the flow above it */
+      @media (max-width: 520px) {
+        header.brand > #tpTheme { position: static; display: inline-block; margin: 0 0 0.55rem; }
+      }
       .toc {
         display: flex; flex-wrap: wrap; gap: 0.5rem;
         margin-top: 0.4rem;

@@ -502,7 +502,7 @@
     </div>
   </div>
 </header>
-<nav style="max-width:1100px;margin:16px auto;padding:0 20px;direction:rtl"><a href="/" style="display:inline-block;padding:10px 18px;border:1px solid #8fa2ff;border-radius:12px;color:#eef1f8;text-decoration:none;font:inherit">رجوع للموقع</a></nav>
+<nav style="max-width:1100px;margin:16px auto;padding:0 20px;direction:rtl"><a href="/" class="tp-back" style="display:inline-block;padding:10px 18px;border:1px solid #8fa2ff;border-radius:12px;color:#eef1f8;text-decoration:none;font:inherit">رجوع للموقع</a></nav>
     <header class="brand"><button id="tpTheme" type="button" aria-pressed="false">فاتح</button>
       <img src="/img/pol-e797d9913d.png" alt="STEPSY — Take the Next Step">
       <p class="doc-label" id="docLabel">سياسة المدرس — الإصدار 1.0، ديسمبر 2026</p>
@@ -1676,6 +1676,11 @@ For STEPSY — name and signature:</div>
             : "STEPSY Teacher Policy \u2014 version 1.0, December 2026";
           var hb = document.getElementById("hbLang");
           if (hb) hb.textContent = ar ? "EN" : "\u0639\u0631\u0628\u064a";
+          var backs = document.querySelectorAll("a.tp-back");
+          for (var i = 0; i < backs.length; i++) {
+            backs[i].textContent = ar ? "\u0631\u062c\u0648\u0639 \u0644\u0644\u0645\u0648\u0642\u0639" : "Back to site";
+            if (backs[i].parentNode) backs[i].parentNode.dir = ar ? "rtl" : "ltr";
+          }
           paintThemeLabel();
           initSections();
         }
@@ -1722,7 +1727,7 @@ For STEPSY — name and signature:</div>
 
   
 
-<nav style="max-width:1100px;margin:16px auto 40px;padding:0 20px;direction:rtl"><a href="/" style="display:inline-block;padding:10px 18px;border:1px solid #8fa2ff;border-radius:12px;color:#eef1f8;text-decoration:none;font:inherit">رجوع للموقع</a></nav>
+<nav style="max-width:1100px;margin:16px auto 40px;padding:0 20px;direction:rtl"><a href="/" class="tp-back" style="display:inline-block;padding:10px 18px;border:1px solid #8fa2ff;border-radius:12px;color:#eef1f8;text-decoration:none;font:inherit">رجوع للموقع</a></nav>
 <script>(function(){var b=document.getElementById('tpTheme');if(!b)return;var r=document.documentElement;
 function en(){return (r.lang||'ar').toLowerCase().indexOf('en')===0}
 function p(){var l=r.classList.contains('theme-light'),e=en();
