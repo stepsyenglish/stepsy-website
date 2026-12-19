@@ -1,0 +1,34 @@
+/* the filter chips on «واجباتي» were painted by the browser's default button: .sx-chip has no
+   background of its own and there is no .sx-chip.on rule, so an unselected chip was a grey
+   button with muted text (about 2:1) and the selected one looked the same as the rest.
+   This scopes the fix to the filter row only: the status chips inside the homework cards
+   (.sx-chip.late/.today/.soon) keep their own colours and are untouched. */
+.sx-hwf .sx-chip{
+  background:rgba(10,14,30,.55);
+  border:1px solid rgba(223,231,255,.22);
+  color:var(--ink);
+  font-weight:700;
+  padding:8px 12px;
+  border-radius:999px;
+  cursor:pointer;
+}
+.sx-hwf .sx-chip:hover{border-color:rgba(223,231,255,.4)}
+.sx-hwf .sx-chip.on{
+  background:#2F4FD8;
+  border-color:#5C78FF;
+  color:#fff;
+  box-shadow:0 6px 16px rgba(47,79,216,.35);
+}
+.sx-hwf .sx-chip.on:hover{border-color:#7C92FF}
+html.theme-light .sx-hwf .sx-chip{
+  background:#F2F5FD;
+  border-color:rgba(17,24,39,.16);
+  color:#111827;
+}
+html.theme-light .sx-hwf .sx-chip:hover{border-color:rgba(17,24,39,.32)}
+html.theme-light .sx-hwf .sx-chip.on{
+  background:#2F4FD8;
+  border-color:#2F4FD8;
+  color:#fff;
+  box-shadow:0 6px 16px rgba(47,79,216,.22);
+}
