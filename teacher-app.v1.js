@@ -1429,7 +1429,7 @@
       '<p class="th-note">' + esc(lang() === 'en'
         ? 'The rules for contracting, teaching, pay, cancellation and ending the agreement. Read it before you commit to anything.'
         : 'شروط التعاقد والتدريس والدفع والإلغاء والإنهاء. اقرأها قبل أي التزام.') + '</p>' +
-      '<a class="sx-btn sec" href="/teacher-policy" target="_blank" rel="noopener">' + esc(lang() === 'en' ? 'Open the policy' : 'افتح السياسة') + '</a></div>' +
+      '<a class="sx-btn sec" href="/teacher-policy">' + esc(lang() === 'en' ? 'Open the policy' : 'افتح السياسة') + '</a></div>' +
       '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="thOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>';
   }
 

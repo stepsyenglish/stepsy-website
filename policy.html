@@ -175,6 +175,7 @@
         --warn-line: #e8d48a;
         --warn-ink: #6b5510;
         --fs: 1.125rem;
+        --fscale: 1;
         color-scheme: dark;
       }
       
@@ -423,7 +424,7 @@
     body > nav:last-of-type { margin: 6px auto 0 !important; }
   </style>
   <script>(function(){try{if(localStorage.getItem('stepsy-theme')==='light')document.documentElement.classList.add('theme-light')}catch(e){}})();</script>
-<script>(function(){try{var i=parseInt(localStorage.getItem("stepsy-fs"),10);var s=[1.0,1.125,1.25,1.4];if(i>=0&&i<s.length)document.documentElement.style.setProperty("--fs",s[i]+"rem");}catch(e){}})();</script>
+<script>(function(){try{var i=parseInt(localStorage.getItem("stepsy-fs"),10);var s=[1.0,1.125,1.25,1.4];if(i>=0&&i<s.length){document.documentElement.style.setProperty("--fs",s[i]+"rem");document.documentElement.style.setProperty("--fscale",String(s[i]/1.125));}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme-page.v1.css?v=7e6f466f">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/tap.v1.css?v=23b51808">
@@ -431,6 +432,21 @@
 <link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
 <link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
 <link rel="stylesheet" href="/bar.v1.css?v=202d9f81">
+<style id="policy-a11y-fixes">
+  /* Ziad's review (19 Dec): the text-size buttons have to move the headings with the text so a
+     heading is never smaller than the paragraph under it, and the fixed install bar must not sit
+     on the last lines of the page. */
+  h1 { font-size: calc(1.9rem * var(--fscale)); }
+  .section-title { font-size: calc(1.45rem * var(--fscale)); }
+  .summary h2 { font-size: calc(1.3rem * var(--fscale)); }
+  .principle strong { font-size: calc(1.1rem * var(--fscale)); }
+  .num-card .big { font-size: calc(1.65rem * var(--fscale)); }
+  section.policy > h2 { font-size: calc(1.35rem * var(--fscale)); }
+  section.policy h3 { font-size: calc(1.15rem * var(--fscale)); }
+  .sec-num { font-size: calc(1.15rem * var(--fscale)); }
+  .blank { white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  @media (max-width: 900px) { body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }
+</style>
 </head>
   <body class="hb-auto">
 <header class="nav">
@@ -732,6 +748,7 @@
         try { var st = parseInt(localStorage.getItem("stepsy-fs"), 10); if (st >= 0 && st < sizes.length) idx = st; } catch (e) {}
         function apply() {
           document.documentElement.style.setProperty("--fs", sizes[idx] + "rem");
+          document.documentElement.style.setProperty("--fscale", String(sizes[idx] / 1.125));
           try { localStorage.setItem("stepsy-fs", String(idx)); } catch (e) {}
         }
         document.getElementById("fontPlus").addEventListener("click", function () {
