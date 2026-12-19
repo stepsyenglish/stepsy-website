@@ -708,6 +708,13 @@
     } catch (e) {}
     root.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'thFq') { F.q = e.target.value || ''; paintStudentList(); }
+      if (e.target && e.target.id === 'thReqQ') {
+        REQF.q = e.target.value || '';
+        var rcaret = e.target.selectionStart;
+        paintReqs();
+        var rq2 = root.querySelector('#thReqQ');
+        if (rq2) { rq2.focus(); try { rq2.setSelectionRange(rcaret, rcaret); } catch (e3) {} }
+      }
       if (e.target && e.target.id === 'thHwQ') {
         HWQ = e.target.value || '';
         var caret = e.target.selectionStart;
@@ -743,6 +750,8 @@
       if (att) { openSheet(att.getAttribute('data-att')); return; }
       var hw = e.target.closest('[data-hw]');
       if (hw) { hwOpen = hw.getAttribute('data-hw'); view = 'hw'; paint(); return; }
+      var rq = e.target.closest('[data-reqst]');
+      if (rq) { REQF.st = rq.getAttribute('data-reqst'); paintReqs(); return; }
       var hwst = e.target.closest('[data-hwst]');
       if (hwst) { HWST = hwst.getAttribute('data-hwst'); paintHw(); return; }
       var tab = e.target.closest('[data-tab]');
@@ -888,6 +897,8 @@
   /* the homework filter: the approved row — a name search and the quick states — inside an
      assignment's submission list. Nothing here changes what is graded, only what is shown. */
   var HWQ = '', HWST = 'all';
+  /* «طلباتي»: the approved filter row — a search and the two states — nothing else */
+  var REQF = { q: '', st: 'all' };
   function hwState(s) {
     var graded = s.grade != null;
     var returned = !graded && !!s.graded_by;
@@ -1346,6 +1357,31 @@
   }
 
   /* ---------- screen: my requests ---------- */
+  function reqTxt(ar, en) { return lang() === 'en' ? en : ar; }
+  function reqState(l) { return (l && l.status) || 'open'; }
+  function reqFiltered(leave) {
+    var qq = String(REQF.q || '').trim().toLowerCase();
+    return leave.filter(function (l) {
+      var st = reqState(l);
+      if (REQF.st === 'open' && st !== 'open') return false;
+      if (REQF.st === 'done' && st === 'open') return false;
+      if (qq) {
+        var hay = [l.reason || '', dmy(l.starts_on) || '', l.ends_on ? dmy(l.ends_on) : ''].join(' ').toLowerCase();
+        if (hay.indexOf(qq) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function leaveRow(leave) {
+    if (!leave.length) return '';
+    var cnt = { all: leave.length, open: 0, done: 0 };
+    leave.forEach(function (l) { if (reqState(l) === 'open') cnt.open++; else cnt.done++; });
+    var chips = [['all', reqTxt('الكل', 'All'), cnt.all], ['open', reqTxt('مفتوح', 'Open'), cnt.open], ['done', reqTxt('تم', 'Done'), cnt.done]];
+    return '<div class="sx-hwf">' + chips.map(function (o) {
+      return '<button class="sx-chip' + (REQF.st === o[0] ? ' on' : '') + '" type="button" data-reqst="' + o[0] + '">' + esc(o[1]) + ' · ' + o[2] + '</button>';
+    }).join('') + '</div>' +
+      '<input class="sx-in" id="thReqQ" type="search" autocomplete="off" placeholder="' + esc(reqTxt('بحث في السبب أو التاريخ', 'Search the reason or the date')) + '" value="' + esc(REQF.q || '') + '">';
+  }
   function paintReqs() {
     var host = root.querySelector('#thReqs');
     if (!D.ready) { host.innerHTML = skel(); return; }
@@ -1354,12 +1390,13 @@
       '<p>' + esc(t('reqs_sub')) + '</p></div></div>' +
       '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('leave_h')) + '</h2></div>' +
       leaveForm() +
-      (leave.length ? leave.slice(0, 20).map(function (l) {
+      leaveRow(leave) +
+      (leave.length ? reqFiltered(leave).slice(0, 20).map(function (l) {
         var st = l.status || 'open';
         var cls = st === 'done' ? ' ok' : (st === 'rejected' ? ' warn' : '');
         return '<div class="th-row"><div class="th-row-t"><b dir="ltr">' + esc(dmy(l.starts_on)) + (l.ends_on ? ' → ' + esc(dmy(l.ends_on)) : '') + '</b><small>' + esc(l.reason || '') + '</small></div>' +
           '<span class="th-tag' + cls + '">' + esc(t('leave_' + st) || st) + '</span></div>';
-      }).join('') : empty(t('leave_none'))) + '</div>';
+      }).join('') : empty(leave.length ? reqTxt('مفيش طلبات بالفلتر ده', 'No requests match this filter') : t('leave_none'))) + '</div>';
   }
 
   function paintMe() {
