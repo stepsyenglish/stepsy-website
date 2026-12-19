@@ -63,7 +63,9 @@ function parsePhone(raw, cc) {
   } else if (dg.length > cc.max && dg.indexOf(cc.d) === 0 && dg.length - cc.d.length >= cc.min && dg.length - cc.d.length <= cc.max + 1) {
     dg = dg.slice(cc.d.length);
   }
-  if (dg[0] === '0') dg = dg.slice(1);
+  /* same rule as the browser: any number of leading zeros is a local way of writing the
+     number, so they are dropped here rather than rejected */
+  if (dg[0] === '0') dg = dg.replace(/^0+/, '');
   if (dg.length < cc.min || dg.length > cc.max) return null;
   if (cc.p && !new RegExp('^(?:' + cc.p + ')').test(dg)) return null;
   return { cc: cc, national: dg, full: '+' + cc.d + dg };

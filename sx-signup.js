@@ -52,7 +52,9 @@ function parsePhone(raw,cc){
     var m=null;[3,2,1].forEach(function(n){if(m)return;var p=dg.slice(0,n);var cands=CCS.filter(function(c){return c.d===p});if(cands.length)m=cands.filter(function(c){return c.i===cc.i})[0]||cands[0]});
     if(!m)return null;cc=m;dg=dg.slice(m.d.length);
   }else if(dg.length>cc.max&&dg.indexOf(cc.d)===0&&dg.length-cc.d.length>=cc.min&&dg.length-cc.d.length<=cc.max+1){dg=dg.slice(cc.d.length)}
-  if(dg[0]==='0')dg=dg.slice(1);
+  /* a leading zero is how a local number is written: dropped here so the saved value is
+     always +<dial><national> */
+  if(dg[0]==='0')dg=dg.replace(/^0+/,'');
   if(dg.length<cc.min||dg.length>cc.max)return null;
   if(cc.p&&!new RegExp('^(?:'+cc.p+')').test(dg))return null;
   return {cc:cc,national:dg,full:'+'+cc.d+dg};
