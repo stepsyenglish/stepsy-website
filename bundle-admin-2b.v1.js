@@ -2604,6 +2604,7 @@ if (!window.STEPSY_LAT) {
           '<td>' + esc(s.test_level || '—') + '</td>' +
           '<td>' + tag(t('st_' + st) || st, st === 'new' ? 'info' : (st === 'converted' ? 'ok' : (st === 'rejected' ? 'bad' : 'mute'))) +
             (s.sheet_error ? ' ' + tag(ht('الشيت ناقص', 'Sheet missing'), 'bad') : '') + '</td>' +
+          '<td class="ad-note" title="' + esc(s.note || '') + '">' + (s.note ? esc(String(s.note).slice(0, 70)) + (String(s.note).length > 70 ? '…' : '') : '<span style="opacity:.45">—</span>') + '</td>' +
           '<td class="ad-m">' + esc(fmtDate(s.created_at)) + '</td>' +
           '<td class="ad-act">' +
             (wa ? '<a class="ad-btn sec sm" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a>' : '') +
@@ -2616,6 +2617,7 @@ if (!window.STEPSY_LAT) {
         return '<div class="ad-mcard" data-do="signup-open" data-id="' + esc(s.id) + '">' +
           '<div class="ad-mcard-top"><b>' + esc(s.name || '') + '</b><span class="ad-spacer"></span>' + tag(t('st_' + (s.status || 'new')), 'info') + '</div>' +
           '<div class="ad-kv"><span class="ad-ltr">' + esc(s.whatsapp || '') + '</span><span>' + esc(s.city || '') + '</span><span>' + esc(s.test_level || '') + '</span></div>' +
+          (s.note ? '<div class="ad-kv"><span style="opacity:.8">' + esc(String(s.note).slice(0, 90)) + '</span></div>' : '') +
           (mmail ? '<div class="ad-kv"><span class="ad-mailtxt" dir="ltr">' + esc(mmail) + '</span>' +
             '<button class="ad-btn sec sm" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '">' + ic('copy') + esc(t('email_copy')) + '</button></div>' : '') +
           (can('signups.delete') ? '<div class="ad-mcard-acts"><button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button></div>' : '') +
@@ -2624,7 +2626,7 @@ if (!window.STEPSY_LAT) {
       return {
         h: t('nav_requests'), sub: t('requests_sub'), acts: '',
         html: '<div class="ad-card">' + seg + sheetAlert + reqFilters + (list.length
-          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('email')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
+          ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('email')) + '</th><th>' + esc(t('phone')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(ht('ملاحظات', 'Notes')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
           : (!ST.loaded ? empty(t('loading'), '', 'inbox') : (rfAny(RQ) || qq || ST.f.sst
             ? empty(ht('مفيش طلبات بالفلتر ده', 'No requests match this filter'), ht('جرّب شرط تاني أو امسح الفلتر.', 'Try another condition or clear the filter.'), 'inbox')
             : empty(t('signup_none'), t('signup_none_sub'), 'inbox')))) + '</div>'
@@ -3113,7 +3115,7 @@ if (!window.STEPSY_LAT) {
       h: t('nav_content'), sub: t('content_sub'),
       acts: '<button class="ad-btn" type="button" data-do="add-ann">' + ic('plus') + esc(t('new_ann')) + '</button>',
       html: '<div class="ad-card">' + seg + (list.length
-        ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('ann_title')) + '</th><th>' + esc(t('ann_aud')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
+        ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('ann_title')) + '</th><th>' + esc(t('ann_aud')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(ht('ملاحظات', 'Notes')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
         : empty(t('no_anns'), t('no_anns_sub'), 'megaphone')) + '</div>'
     };
   }
