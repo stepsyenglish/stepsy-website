@@ -3115,7 +3115,7 @@ if (!window.STEPSY_LAT) {
       h: t('nav_content'), sub: t('content_sub'),
       acts: '<button class="ad-btn" type="button" data-do="add-ann">' + ic('plus') + esc(t('new_ann')) + '</button>',
       html: '<div class="ad-card">' + seg + (list.length
-        ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('ann_title')) + '</th><th>' + esc(t('ann_aud')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(ht('ملاحظات', 'Notes')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
+        ? '<div class="ad-tablewrap deskmode"><table class="ad-table"><thead><tr><th>' + esc(t('ann_title')) + '</th><th>' + esc(t('ann_aud')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('date')) + '</th><th class="ad-act"></th></tr></thead><tbody>' + rows2 + '</tbody></table></div><div class="ad-cards-mobile">' + cards + '</div>'
         : empty(t('no_anns'), t('no_anns_sub'), 'megaphone')) + '</div>'
     };
   }
