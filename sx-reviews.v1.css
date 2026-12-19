@@ -27,7 +27,8 @@
   box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09);
   transition:opacity .18s var(--ease),transform .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
 .sx-arrow svg{width:20px;height:20px;opacity:.95;transform:none}
-[dir=rtl] .sx-arrow svg{transform:scaleX(-1)}
+/* The chevron always points the way its button moves, in both languages */
+[dir=rtl] .sx-arrow svg{transform:none}
 @media(hover:hover){.sx-arrow:hover{opacity:1;transform:scale(1.07);border-color:rgba(143,162,255,.5)}}
 .sx-arrow:active{transform:scale(.94)}
 .sx-arrow:focus-visible{outline:2px solid var(--glow);outline-offset:3px;opacity:1}
@@ -43,6 +44,9 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   .sx-arrow{position:absolute;top:var(--sx-nav-top,120px);z-index:4}
   .sx-prev{inset-inline-start:16px}
   .sx-next{inset-inline-end:16px}
+  /* Arabic: next points right, so it takes the right edge; prev points left, so it takes the left */
+  [dir=rtl] .sx-prev{inset-inline-start:auto;inset-inline-end:16px}
+  [dir=rtl] .sx-next{inset-inline-end:auto;inset-inline-start:16px}
 }
 
 @media(max-width:800px){

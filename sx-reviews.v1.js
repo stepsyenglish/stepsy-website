@@ -139,10 +139,10 @@
     if (reduced) { x = to; wrap(); render(); return; }
     anim = { from: x, to: to, t0: performance.now(), dur: 460 };
   }
-  // Arabic mirrors the chevrons, so the button drawn pointing right is prevBtn there:
-  // the arrow that points right moves the strip right, the one that points left moves it left.
-  prevBtn.addEventListener('click', function () { step(isRTL() ? 1 : -1); });
-  nextBtn.addEventListener('click', function () { step(isRTL() ? -1 : 1); });
+  // Each button moves the strip the way its own chevron points: prev (‹) slides it left,
+  // next (›) slides it right, in Arabic and English alike.
+  prevBtn.addEventListener('click', function () { step(-1); });
+  nextBtn.addEventListener('click', function () { step(1); });
   [prevBtn, nextBtn].forEach(function (b) {
     b.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
