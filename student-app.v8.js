@@ -300,8 +300,7 @@
       { v: 'mats', k: 'nav_mats', i: IC.folder },
       { v: 'sched', k: 'nav_sched', i: IC.cal },
       { v: 'prog', k: 'nav_prog', i: IC.chart },
-      { v: 'set', k: 'nav_set', i: IC.gear },
-      { v: 'me', k: 'nav_me', i: IC.user }
+      { v: 'set', k: 'nav_set', i: IC.gear }
     ];
   }
 
@@ -326,10 +325,11 @@
         '<section class="sx-screen" data-view="mats"><div id="sxMats"></div></section>' +
         '<section class="sx-screen" data-view="sched"><div class="sx-embed" data-embed="sched"></div></section>' +
         '<section class="sx-screen" data-view="prog"><div class="sx-embed" data-embed="prog"></div></section>' +
-        '<section class="sx-screen" data-view="set"><div id="sxSetHost"></div></section>' +
-        '<section class="sx-screen" data-view="me"><div class="sx-embed" data-embed="me"></div>' +
+        '<section class="sx-screen" data-view="set">' +
+          '<div id="sxSetHost"></div>' +
+          '<div class="sx-acctwrap"><div class="sx-embed" data-embed="me"></div>' +
           '<div id="sxReqs"></div>' +
-          '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="sxOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>' +
+          '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="sxOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div></div>' +
         '</section>' +
       '</main>' +
       '</div>');
@@ -438,7 +438,7 @@
     return root;
   }
 
-  var VIEWS = ['home', 'hw', 'mats', 'sched', 'prog', 'set', 'me'];
+  var VIEWS = ['home', 'hw', 'mats', 'sched', 'prog', 'set'];
   var curView = 'home';
 
   /* ---------- the portal's side menu ----------
@@ -507,6 +507,9 @@
   }
 
   function go(v) {
+    /* the account tab was merged into «الإعدادات»: every old link, hash or block target that
+       still says 'me' opens the merged tab instead of a screen that no longer exists */
+    if (v === 'me') v = 'set';
     if (VIEWS.indexOf(v) < 0) v = 'home';
     curView = v;
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'home' ? '' : '#' + v)); } catch (e) { }
@@ -699,7 +702,8 @@
         meHost.appendChild(acctWrap);
       }
       try { paintSettings(); } catch (e) { console.error(e); }
-      var meSec = root.querySelector('.sx-screen[data-view="me"]');
+      /* the account block lives in the merged «الإعدادات» tab now, so its open button goes there */
+      var meSec = root.querySelector('.sx-screen[data-view="set"]');
       if (meSec && !meSec.querySelector('#sxAcctOpen')) {
         var ab = document.createElement('button');
         ab.id = 'sxAcctOpen';
