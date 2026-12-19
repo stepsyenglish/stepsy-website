@@ -1,0 +1,42 @@
+/* student-ui v1 — two small corrections from the phone screenshot (19 Dec 2026).
+
+   1) the copy chip beside the ID. bundle-student.v1.css gives it 26x26 to sit on the ID's own
+      line, but bar.v1.css loads later with `.sx-ic{min-width:44px!important}` (a rule written for
+      header buttons) and stretches it to 44x44 next to small text. The scoped selector below
+      out-ranks it, so the chip goes back to the size it was designed at.
+   2) the tab strip on a phone. Seven tabs did not fit, so the strip scrolled sideways and the
+      mask fade on the edge dimmed the last tab («تقدمي») instead of showing it. The tabs now share
+      the strip equally at one size and one gap, and all seven labels fit without the fade.
+      Desktop keeps the pinned row from bundle-student.v1.css untouched. */
+
+.sx-id .sx-ic {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+
+@media (max-width: 719px) {
+  body.sx-ready .sx-nav {
+    margin: 0 -14px !important;
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+  body.sx-ready .sx-nav button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 4px 2px !important;
+    gap: 3px !important;
+    font-size: 10px !important;
+    flex-direction: column !important;
+  }
+  body.sx-ready .sx-nav button svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
