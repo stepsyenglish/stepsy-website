@@ -21,6 +21,21 @@ badname:'Enter your name (at least two letters).',badwa:'That WhatsApp number do
 agree1:'I agree to the ',agreeT:'terms and privacy policy',badagree:'Please accept the terms and the privacy policy first.',
 err:'We could not save your details. Try again, or message us on WhatsApp.',prev:'We could not send your sign-up. Please try again, or message us on WhatsApp.',res:'Placement result'}};
 
+
+/* the terms page opens in this tab and comes back with the browser's Back: keep what was typed
+   so the form is exactly as it was left (the home form does the same under the same key) */
+var DK='stepsy-signup-draft';
+function draftSave(fm){
+  var d={};
+  ['name','wa','email','promo'].forEach(function(n){var i=fm.querySelector('[name='+n+']');if(i)d[n]=i.value});
+  try{sessionStorage.setItem(DK,JSON.stringify(d))}catch(e){}
+}
+function draftRestore(fm){
+  var d={};try{d=JSON.parse(sessionStorage.getItem(DK)||'{}')}catch(e){}
+  var any=false;
+  Object.keys(d).forEach(function(n){var i=fm.querySelector('[name='+n+']');if(i&&d[n]){i.value=d[n];any=true}});
+  return any;
+}
 var lang='ar';try{lang=localStorage.getItem('stepsy-lang')==='en'?'en':'ar'}catch(e){}
 var placement=null;
 
@@ -77,7 +92,7 @@ function formHTML(id){var f=F[lang];return '<form class="signup" data-f="'+id+'"
 '<div class="fld"><label class="pcw"><svg class="pci" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><input name="promo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="'+f.pc+'" aria-label="'+f.pc+'"></label><small class="fe" data-e="promo"></small></div>'+
 '<div class="fld"><input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="'+f.e+'" aria-label="'+f.e+'"><small class="fe" data-e="email"></small></div>'+
 '<input name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">'+
-plcHTML()+'<label class="agree"><input type="checkbox" name="agree" required aria-required="true"><span>'+f.agree1+'<a href="/policy" target="_blank" rel="noopener">'+f.agreeT+'</a></span></label><small class="fe" data-e="agree"></small><button class="btn" type="submit">'+f.go+'</button><p class="priv"><svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> '+f.priv+'</p><p class="msg" role="status" aria-live="polite"></p></form>'}
+plcHTML()+'<label class="agree"><input type="checkbox" name="agree" required aria-required="true"><span>'+f.agree1+'<a href="/legal">'+f.agreeT+'</a></span></label><small class="fe" data-e="agree"></small><button class="btn" type="submit">'+f.go+'</button><p class="priv"><svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> '+f.priv+'</p><p class="msg" role="status" aria-live="polite"></p></form>'}
 function jsonp(ep,data){return new Promise(function(res){var cb='stepsyCb'+Math.random().toString(36).slice(2,10);var sc=document.createElement('script');var done=false;
   var clean=function(v){if(done)return;done=true;try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc);res(v)};
   window[cb]=function(j){clean(j&&typeof j==='object'?j:{ok:false})};
@@ -105,6 +120,8 @@ root.querySelectorAll('form.signup').forEach(function(fm){
 
  var setErr=function(n,v){var el=fm.querySelector('.fe[data-e="'+n+'"]'),inp=fm.querySelector('[name="'+n+'"]');if(el)el.textContent=v||'';if(inp){inp.classList.toggle('bad',!!v);if(v)inp.setAttribute('aria-invalid','true');else inp.removeAttribute('aria-invalid')}};
  fm.querySelectorAll('input').forEach(function(inp){inp.addEventListener('input',function(){if(inp.classList.contains('bad'))setErr(inp.name,'')})});
+ fm.addEventListener('input',function(){draftSave(fm)});
+ fm.addEventListener('change',function(){draftSave(fm)});
  fm.onsubmit=async function(ev){ev.preventDefault();var f=F[lang];
   if(fm.dataset.busy)return;
   var d=Object.fromEntries(new FormData(fm));if(d.company)return;
@@ -148,7 +165,12 @@ function mount(root,id,plc,forceLang){
   placement=plc||null;
   root.innerHTML=formHTML(id);
   bindForm(root);
-  return root.querySelector('form.signup');
+  var fm=root.querySelector('form.signup');
+  /* coming back from the terms page: same values, and the form back in view */
+  if(fm&&draftRestore(fm)){
+    setTimeout(function(){try{fm.scrollIntoView({block:'center'})}catch(e){}},80);
+  }
+  return fm;
 }
 window.SXSignup={mount:mount,formHTML:formHTML,bindForm:bindForm,version:'1'};
 })();

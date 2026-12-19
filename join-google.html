@@ -57,8 +57,10 @@
   .jg-pcw input{border:0!important;background:transparent!important;padding:12px 0!important;flex:1 1 auto;min-width:0;width:auto}
   #jgMail[readonly]{opacity:.85;cursor:default}
   .jg-agree a{color:var(--glow,#8b8bff);text-decoration:underline;text-underline-offset:2px}
-  .jg-agree{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.7;margin:4px 0 14px}
-  .jg-agree input{margin-top:3px}
+  .jg-agree{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.7;margin:4px 0 14px;text-align:start}
+  .jg-agree>span{flex:1 1 auto;min-width:0}
+  .jg-agree input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:#8fa2ff}
+  html[dir="rtl"] .jg-agree{direction:rtl}
 </style>
 <link rel="stylesheet" href="light-fix.pages.css?v=8d93b0c5">
 <link rel="stylesheet" href="/tap.v1.css?v=23b51808">
@@ -81,7 +83,7 @@
       <div class="jg-fld"><label class="jg-pcw" for="jgPromo"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><input id="jgPromo" name="promo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="كود الخصم (اختياري)" data-j-ph="pc"></label><small class="jg-e" data-e="promo"></small></div>
       <div class="jg-fld"><label for="jgMail" data-j="le">الإيميل</label><input id="jgMail" name="email" type="email" dir="ltr" readonly><small class="jg-e" data-e="email"></small></div>
       <div class="jg-fld"><label for="jgGoal" data-j="lgoal">هدفك من الكورس</label><textarea id="jgGoal" name="goal" required data-j-ph="pgoal" placeholder="مثال: أتكلم في الشغل بثقة، أو أجهز لامتحان/سفر"></textarea><small class="jg-e" data-e="goal"></small></div>
-      <label class="jg-agree"><input type="checkbox" id="jgAgree" required><span id="jgAgreeTxt">موافق على <a href="/policy" target="_blank" rel="noopener">الشروط والأحكام</a> و<a href="/policy" target="_blank" rel="noopener">سياسة الخصوصية</a>.</span></label>
+      <label class="jg-agree"><input type="checkbox" id="jgAgree" required><span id="jgAgreeTxt">موافق على <a href="/legal">الشروط والأحكام</a> و<a href="/legal">سياسة الخصوصية</a>.</span></label>
       <small class="jg-e" data-e="agree"></small>
       <button class="jg-btn" type="submit" data-j="go">أرسل الطلب</button>
       <p class="jg-msg" role="status" aria-live="polite" id="jgMsg"></p>
@@ -89,6 +91,6 @@
   </div>
 </div>
 <script src="cc.v3.js?v=26cebc0e"></script>
-<script src="join-google.v1.js?v=f4f488b3"></script>
+<script src="join-google.v1.js?v=490f18e2"></script>
 </body>
 </html>

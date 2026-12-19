@@ -22,7 +22,7 @@
       le: 'الإيميل', pc: 'كود الخصم (اختياري)', badpromo: 'الكود ده مش صحيح أو انتهت صلاحيته. راجعه واكتبه تاني، أو سيب الخانة فاضية.',
       congrats: function (c, p) { return 'مبروك! الكود <b dir="ltr">' + c + '</b> اتفعّل، ومعاك خصم ' + p + '%.'; },
       lgoal: 'هدفك من الكورس', pgoal: 'مثال: أتكلم في الشغل بثقة، أو أجهز لامتحان/سفر',
-      agreeHtml: 'موافق على <a href="/policy" target="_blank" rel="noopener">الشروط والأحكام</a> و<a href="/policy" target="_blank" rel="noopener">سياسة الخصوصية</a>.', go: 'أرسل الطلب', sending: 'جاري الإرسال...',
+      agreeHtml: 'موافق على <a href="/legal">الشروط والأحكام</a> و<a href="/legal">سياسة الخصوصية</a>.', go: 'أرسل الطلب', sending: 'جاري الإرسال...',
       verified: 'الإيميل متأكد من جوجل:', noId: 'افتح الصفحة من زرار «التسجيل بجوجل» في صفحة التسجيل الأول.',
       back: 'ارجع لصفحة التسجيل', eName: 'اكتب اسمك (حرفين على الأقل).', eWa: 'رقم الواتساب مش مظبوط.',
       eGoal: 'اكتب هدفك من الكورس (٣ حروف على الأقل).', eAgree: 'لازم توافق على الشروط وسياسة الخصوصية الأول.',
@@ -36,7 +36,7 @@
       le: 'Email', pc: 'Promo code (optional)', badpromo: 'That code is not valid or has expired. Check it and try again, or leave the field empty.',
       congrats: function (c, p) { return 'Congratulations! Code <b dir="ltr">' + c + '</b> is active, ' + p + '% off.'; },
       lgoal: 'Your goal for the course', pgoal: 'e.g. speak at work with confidence, or prepare for an exam or travel',
-      agreeHtml: 'I agree to the <a href="/policy" target="_blank" rel="noopener">terms</a> and the <a href="/policy" target="_blank" rel="noopener">privacy policy</a>.', go: 'Send request', sending: 'Sending...',
+      agreeHtml: 'I agree to the <a href="/legal">terms</a> and the <a href="/legal">privacy policy</a>.', go: 'Send request', sending: 'Sending...',
       verified: 'Email verified by Google:', noId: 'Open this page from the “Sign up with Google” button on the signup page first.',
       back: 'Back to sign-up', eName: 'Enter your name (at least two letters).', eWa: 'That WhatsApp number does not look right.',
       eGoal: 'Write your goal (at least 3 characters).', eAgree: 'Please accept the terms and the privacy policy first.',
@@ -91,6 +91,21 @@
     if (i) i.classList.toggle('bad', !!v);
   }
 
+
+  /* leaving for the terms page happens in this tab; keep the half-filled form so Back returns
+     to it exactly as it was (the home and /join forms keep theirs under the same idea) */
+  var DK = 'stepsy-jg-draft';
+  function draftSave(form) {
+    var d = {};
+    ['name', 'wa', 'goal', 'promo'].forEach(function (n) { var i = form.querySelector('[name=' + n + ']'); if (i) d[n] = i.value; });
+    try { sessionStorage.setItem(DK, JSON.stringify(d)); } catch (e) {}
+  }
+  function draftRestore(form) {
+    var d = {}; try { d = JSON.parse(sessionStorage.getItem(DK) || '{}'); } catch (e) {}
+    var any = false;
+    Object.keys(d).forEach(function (n) { var i = form.querySelector('[name=' + n + ']'); if (i && d[n]) { i.value = d[n]; any = true; } });
+    return any;
+  }
   function done(kind, extra) {
     var card = document.getElementById('jgCard');
     var tick = '<div class="jg-tick"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="#2e9e63" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';
@@ -116,6 +131,9 @@
       card.innerHTML = '<div class="jg-done"><h2>' + t.noId + '</h2><p><a class="jg-link" href="/join">' + t.back + '</a></p></div>';
       return;
     }
+    form.addEventListener('input', function () { draftSave(form); });
+    form.addEventListener('change', function () { draftSave(form); });
+    if (draftRestore(form)) { setTimeout(function () { try { form.scrollIntoView({ block: 'center' }); } catch (e) {} }, 80); }
     var chip = document.getElementById('jgId');
     chip.hidden = false;
     chip.innerHTML = '<svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg><span>' + t.verified + ' <b>' + id.email + '</b></span>';
