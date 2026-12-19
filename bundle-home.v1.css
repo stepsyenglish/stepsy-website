@@ -2123,7 +2123,9 @@ html.theme-light header.nav .nav-in a.nav-login{
   transition:opacity .18s var(--ease),transform .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
 .sx-arrow svg{width:20px;height:20px;opacity:.95;transform:none}
 /* Arabic: the chevron keeps its own direction, so the arrow points the way the strip moves */
-[dir=rtl] .sx-arrow svg{transform:none}
+/* Arabic: the buttons already swap sides (inset-inline-*), so the chevrons mirror with them:
+   prev sits on the right and points right, next sits on the left and points left. */
+[dir=rtl] .sx-arrow svg{transform:scaleX(-1)}
 @media(hover:hover){.sx-arrow:hover{opacity:1;transform:scale(1.07);border-color:rgba(143,162,255,.5)}}
 .sx-arrow:active{transform:scale(.94)}
 .sx-arrow:focus-visible{outline:2px solid var(--glow);outline-offset:3px;opacity:1}
