@@ -1,0 +1,33 @@
+/* student-ui v1 — two small corrections from the phone screenshot (19 Dec 2026).
+
+   1) the copy chip beside the ID. bundle-student.v1.css gives it 26x26 to sit on the ID's own
+      line, but bar.v1.css loads later with `.sx-ic{min-width:44px!important}` (a rule written for
+      header buttons) and stretches it to 44x44 next to small text. The scoped selector below
+      out-ranks it, so the chip goes back to the size it was designed at. Tofi approved this size.
+   2) the tab strip. It keeps its own size and its sideways scroll exactly as before; the only
+      change is that it starts further to the left, so it has more room before it runs out and the
+      last tab is not cut early. The edge fade stays where it is. */
+
+.sx-id .sx-ic {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+
+@media (max-width: 719px) {
+  /* the strip used to sit 46px in from one edge and 14px from the other. It keeps its own tab
+     size and its sideways scroll; it just spans the screen now, so it has 46px more room before
+     it runs out and the last tab is not cut early. The edge fade stays on the edge. */
+  body.sx-ready .sx-nav {
+    width: calc(100vw - 14px) !important;
+    padding: 4px 4px !important;
+  }
+  html[dir="rtl"] body.sx-ready .sx-nav { margin-left: 14px !important; margin-right: 0 !important; }
+  html[dir="ltr"] body.sx-ready .sx-nav { margin-right: 14px !important; margin-left: 0 !important; }
+}
