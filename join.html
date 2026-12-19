@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="/motion-fix.v1.css?v=4b647df1">
 <link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
 <link rel="stylesheet" href="/bar.v1.css?v=202d9f81">
+<link rel="stylesheet" href="signup-google.v1.css?v=3181fec4">
 </head>
 <body class="hb-auto">
 <header class="nav">
@@ -72,13 +73,17 @@
 </div>
 <script src="data.v3.js?v=b451889d"></script>
 <script src="cc.v3.js?v=26cebc0e"></script>
-<script src="sx-signup.js?v=67d5930e"></script>
+<script src="sx-signup.js?v=d5a6cfff"></script>
+<script src="google-config.v1.js?v=5ce66ae6"></script>
+<script src="signup-google.v1.js?v=a1c233f0"></script>
 <script>
 (function(){
   /* the page follows the site's language like every other public page: html lang + dir, the
      heading and the back link, and the form itself (sx-signup reads the same key when it
      mounts, so the form is re-mounted after the switch rather than left in the old language) */
   var J={ar:{h1:'سجّل معانا',home:'الرئيسية',b:'EN'},en:{h1:'Sign up with us',home:'Home',b:'عربي'}};
+  /* ?lang=en|ar lets a shared link (and a preview check) open the page in that language */
+  try{var ql=(new URLSearchParams(location.search)).get('lang');if(ql==='en'||ql==='ar')localStorage.setItem('stepsy-lang',ql)}catch(e){}
   function jlang(){try{return localStorage.getItem('stepsy-lang')==='en'?'en':'ar'}catch(e){return 'ar'}}
   /* sx-signup reads the language once, when its script loads, so the mount passes it in
      explicitly - otherwise the form keeps the language the page was first opened in */
@@ -98,6 +103,7 @@
     try{localStorage.setItem('stepsy-lang',n)}catch(e){}
     apply(n);
     mount(n);
+    try{if(window.SXGoogle)SXGoogle.refresh()}catch(e){}
   });
   apply(jlang());
   mount(jlang());

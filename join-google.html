@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كمّل تسجيلك | STEPSY English</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070B18">
+<script>try{if(localStorage.getItem("stepsy-theme")==="light"){document.documentElement.classList.add("theme-light")}}catch(e){}</script>
+<script>try{var JL=localStorage.getItem("stepsy-lang")==="en"?"en":"ar";document.documentElement.lang=JL;document.documentElement.dir=(JL==="en"?"ltr":"rtl");}catch(e){}</script>
+<link rel="stylesheet" href="style.v12.css?v=8aa326e2">
+<link rel="stylesheet" href="portal.v16.css?v=4593999f">
+<link rel="stylesheet" href="signup-google.v1.css?v=3181fec4">
+<style>
+  .jg-wrap{max-width:560px;margin:0 auto;padding:22px 16px 64px}
+  .jg-card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:20px;padding:20px 18px}
+  html.theme-light .jg-card{background:#fff}
+  .jg-h1{font-size:21px;margin:0 0 6px;line-height:1.45;color:#fff}
+  html.theme-light .jg-h1{color:#101828}
+  .jg-sub{margin:0 0 16px;font-size:14px;opacity:.75;line-height:1.7}
+  .jg-g{display:flex;align-items:center;gap:9px;background:rgba(46,158,99,.12);border:1px solid rgba(46,158,99,.45);border-radius:12px;padding:10px 12px;margin:0 0 16px;font-size:13px;font-weight:700}
+  .jg-g b{direction:ltr;font-weight:800}
+  .jg-fld{margin:0 0 13px}
+  .jg-fld label{display:block;font-size:13px;font-weight:700;margin:0 0 6px;opacity:.9}
+  .jg-fld input,.jg-fld textarea,.jg-fld select{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit}
+  html.theme-light .jg-fld input,html.theme-light .jg-fld textarea,html.theme-light .jg-fld select{background:#fff;color:#101828}
+  .jg-fld textarea{min-height:92px;resize:vertical}
+  .jg-row{display:flex;gap:8px}
+  .jg-row select{flex:0 0 44%;max-width:44%;text-overflow:ellipsis}
+  .jg-fld input.bad,html.theme-light .jg-fld input.bad{border-color:#e5484d}
+  .jg-e{display:block;color:#ff8a8a;font-size:12px;margin:5px 0 0;min-height:14px}
+  .jg-plan{display:flex;gap:8px}
+  .jg-plan button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+  .jg-plan button[aria-checked=true]{background:var(--glow,#5b5bf5);border-color:transparent;color:#fff}
+  .jg-btn{width:100%;margin:6px 0 0;padding:14px;border:0;border-radius:14px;background:#fff;color:#1B2340;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+  html.theme-light .jg-btn{background:#1B2340;color:#fff}
+  .jg-btn[disabled]{opacity:.6}
+  .jg-msg{margin:12px 0 0;font-size:13px;line-height:1.7;min-height:18px}
+  .jg-msg.bad{color:#ff8a8a}
+  .jg-done{text-align:center;padding:8px 4px}
+  .jg-done h2{font-size:19px;margin:10px 0 8px}
+  .jg-done p{font-size:14px;line-height:1.8;opacity:.85;margin:0 0 8px}
+  .jg-tick{width:54px;height:54px;border-radius:50%;background:rgba(46,158,99,.18);display:inline-flex;align-items:center;justify-content:center;margin:0 auto}
+  .jg-link{color:var(--glow,#7c7cff);font-weight:800;text-decoration:none}
+  .jg-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}
+  .jg-brand{font-weight:800;color:#fff;text-decoration:none;font-size:19px}
+  html.theme-light .jg-brand{color:#101828}
+  .jg-fld label.jg-pcw{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:rgba(255,255,255,.05)}
+  html.theme-light .jg-pcw{background:#fff}
+  .jg-pcw svg{opacity:.75;flex:0 0 auto}
+  #jgPromo{width:auto!important;flex:1 1 auto!important;min-width:0!important;border:0!important;background:transparent!important;padding:12px 0!important}
+  .jg-pcw input{border:0!important;background:transparent!important;padding:12px 0!important;flex:1 1 auto;min-width:0;width:auto}
+  #jgMail[readonly]{opacity:.85;cursor:default}
+  .jg-agree a{color:var(--glow,#8b8bff);text-decoration:underline;text-underline-offset:2px}
+  .jg-agree{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.7;margin:4px 0 14px}
+  .jg-agree input{margin-top:3px}
+</style>
+<link rel="stylesheet" href="light-fix.pages.css?v=8d93b0c5">
+<link rel="stylesheet" href="/tap.v1.css?v=23b51808">
+<link rel="stylesheet" href="/ph-fix.v1.css?v=b1d8b829">
+</head>
+<body class="hb-auto">
+<div class="jg-wrap">
+  <div class="jg-top">
+    <a class="jg-brand" href="/" dir="ltr">STEPSY</a>
+    <button class="join-back" id="langb" type="button">EN</button>
+  </div>
+  <div class="jg-card" id="jgCard">
+    <h1 class="jg-h1" data-j="h1">كمّل تسجيلك</h1>
+    <p class="jg-sub" data-j="sub">جوجل أثبت إيميلك وملأ اسمك. باقي البيانات بس، وبعدها طلبك يدخل قائمة الانتظار.</p>
+    <div class="jg-g" id="jgId" hidden></div>
+    <form id="jgForm" novalidate>
+      <div class="jg-fld"><label data-j="lp">الخطة</label><div class="jg-plan" role="radiogroup"><button type="button" data-p="group" aria-checked="true" data-j="lg">جروب</button><button type="button" data-p="private" aria-checked="false" data-j="lpr">برايفت</button></div></div>
+      <div class="jg-fld"><label for="jgName" data-j="ln">الاسم</label><input id="jgName" name="name" autocomplete="name" required><small class="jg-e" data-e="name"></small></div>
+      <div class="jg-fld"><label for="jgWa" data-j="lw">رقم الواتساب</label><div class="jg-row" dir="ltr"><select id="jgCC" aria-label="مفتاح الدولة"></select><input id="jgWa" name="wa" inputmode="tel" dir="ltr" autocomplete="tel" required></div><small class="jg-e" data-e="wa"></small></div>
+      <div class="jg-fld"><label class="jg-pcw" for="jgPromo"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><input id="jgPromo" name="promo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="كود الخصم (اختياري)" data-j-ph="pc"></label><small class="jg-e" data-e="promo"></small></div>
+      <div class="jg-fld"><label for="jgMail" data-j="le">الإيميل</label><input id="jgMail" name="email" type="email" dir="ltr" readonly><small class="jg-e" data-e="email"></small></div>
+      <div class="jg-fld"><label for="jgGoal" data-j="lgoal">هدفك من الكورس</label><textarea id="jgGoal" name="goal" required data-j-ph="pgoal" placeholder="مثال: أتكلم في الشغل بثقة، أو أجهز لامتحان/سفر"></textarea><small class="jg-e" data-e="goal"></small></div>
+      <label class="jg-agree"><input type="checkbox" id="jgAgree" required><span id="jgAgreeTxt">موافق على <a href="/policy" target="_blank" rel="noopener">الشروط والأحكام</a> و<a href="/policy" target="_blank" rel="noopener">سياسة الخصوصية</a>.</span></label>
+      <small class="jg-e" data-e="agree"></small>
+      <button class="jg-btn" type="submit" data-j="go">أرسل الطلب</button>
+      <p class="jg-msg" role="status" aria-live="polite" id="jgMsg"></p>
+    </form>
+  </div>
+</div>
+<script src="cc.v3.js?v=26cebc0e"></script>
+<script src="join-google.v1.js?v=c719b184"></script>
+</body>
+</html>

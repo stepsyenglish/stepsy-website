@@ -9,13 +9,13 @@
 var SB_URL='https://gragwxrldlovyncaawye.supabase.co',SB_KEY='sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 var WA='https://wa.me/message/Z7FOYX2NVGAII1?text='+encodeURIComponent(window.STEPSY_WA_TEXT||'');
 var F={ar:{h:'سجّل واتعلم معانا',sub:'سيب بياناتك وهنكلمك على واتساب.',n:'الاسم',w:'رقم الواتساب',e:'الإيميل',pl:'الخطة',plg:'جروب',plp:'برايفت',pc:'كود الخصم (اختياري)',go:'سجّلني',sending:'جاري الإرسال...',badpromo:'الكود ده مش صحيح أو انتهت صلاحيته. راجعه واكتبه تاني، أو سيب الخانة فاضية.',congrats:function(c,p){return 'مبروك! الكود <b dir="ltr">'+c+'</b> اتفعّل، ودلوقتي معاك خصم '+p+'%. هنأكد معاك الخصم على واتساب.'},
-okh:'تم تسجيلك بنجاح',ok:'هنتواصل معاك قريبًا على واتساب لتحديد موعد بداية مستواك.',okwa:'كمل على واتساب',promo:'كود الخصم اللي كتبته:',
+okh:'تم تسجيلك ✓',ok:'وفريق ستيبسي هيتواصل معاك على الواتساب لتحديد موعد البدء والمستوى.',okwa:'كمل على واتساب',promo:'كود الخصم اللي كتبته:',
 priv:'بياناتك بتتبعت لتيم STEPSY بس عشان نتواصل معاك بخصوص الكورس، ومبنشاركهاش مع حد. بنسجل كمان بلدك ومدينتك التقريبية من الشبكة، مش عنوانك.',
 badname:'اكتب اسمك (حرفين على الأقل).',badwa:'رقم الواتساب مش مظبوط. اكتبه من غير المفتاح، أو غيّر الدولة من القايمة.',ccs:'ابحث بالدولة أو المفتاح',ccn:'مفيش نتيجة',ccl:'مفتاح الدولة',bademail:'الإيميل مش مظبوط. اكتبه زي كده: name@example.com',
 agree1:'موافق على ',agreeT:'الشروط والأحكام وسياسة الخصوصية',badagree:'لازم توافق على الشروط وسياسة الخصوصية الأول.',
 err:'مقدرناش نسجل بياناتك. جرب تاني، أو كلمنا على واتساب.',prev:'تعذر إرسال التسجيل، جرب تاني أو كلمنا على واتساب.',res:'نتيجة تحديد المستوى'},
 en:{h:'Sign up and learn with us',sub:'Leave your details and we will message you on WhatsApp.',n:'Name',w:'WhatsApp number',e:'Email',pl:'Plan',plg:'Group',plp:'Private',pc:'Promo code (optional)',go:'Sign me up',sending:'Sending...',badpromo:'This code is not valid or has expired. Check it and try again, or leave the field empty.',congrats:function(c,p){return 'Congratulations! Code <b dir="ltr">'+c+'</b> is active, and you now get '+p+'% off. We will confirm the discount with you on WhatsApp.'},
-okh:"You're registered!",ok:"We'll contact you soon on WhatsApp to set the start date of your level.",okwa:'Continue on WhatsApp',promo:'Promo code recorded:',
+okh:"You're registered ✓",ok:"A member of the STEPSY team will contact you on WhatsApp to set your start date and level.",okwa:'Continue on WhatsApp',promo:'Promo code recorded:',
 priv:'Your details go to the STEPSY team only, to contact you about the course. We do not share them with anyone. We also record your approximate country and city from the network, not your address.',
 badname:'Enter your name (at least two letters).',badwa:'That WhatsApp number does not look right. Write it without the country code, or change the country from the list.',ccs:'Search country or code',ccn:'No results',ccl:'Country code',bademail:'That email does not look right. Write it like name@example.com',
 agree1:'I agree to the ',agreeT:'terms and privacy policy',badagree:'Please accept the terms and the privacy policy first.',
@@ -52,8 +52,8 @@ function parsePhone(raw,cc){
     var m=null;[3,2,1].forEach(function(n){if(m)return;var p=dg.slice(0,n);var cands=CCS.filter(function(c){return c.d===p});if(cands.length)m=cands.filter(function(c){return c.i===cc.i})[0]||cands[0]});
     if(!m)return null;cc=m;dg=dg.slice(m.d.length);
   }else if(dg.length>cc.max&&dg.indexOf(cc.d)===0&&dg.length-cc.d.length>=cc.min&&dg.length-cc.d.length<=cc.max+1){dg=dg.slice(cc.d.length)}
-  /* a leading zero is how a local number is written: dropped here so the saved value is
-     always +<dial><national> */
+  /* people write a local number with a leading zero: drop it here, however many they typed,
+     so the stored value is always +<dial><national> and nobody is asked to edit their own number */
   if(dg[0]==='0')dg=dg.replace(/^0+/,'');
   if(dg.length<cc.min||dg.length>cc.max)return null;
   if(cc.p&&!new RegExp('^(?:'+cc.p+')').test(dg))return null;
@@ -77,7 +77,7 @@ function formHTML(id){var f=F[lang];return '<form class="signup" data-f="'+id+'"
 '<div class="fld"><label class="pcw"><svg class="pci" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><input name="promo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="'+f.pc+'" aria-label="'+f.pc+'"></label><small class="fe" data-e="promo"></small></div>'+
 '<div class="fld"><input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="'+f.e+'" aria-label="'+f.e+'"><small class="fe" data-e="email"></small></div>'+
 '<input name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">'+
-plcHTML()+'<label class="agree"><input type="checkbox" name="agree" required aria-required="true"><span>'+f.agree1+'<a href="legal.html">'+f.agreeT+'</a></span></label><small class="fe" data-e="agree"></small><button class="btn" type="submit">'+f.go+'</button><p class="priv"><svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> '+f.priv+'</p><p class="msg" role="status" aria-live="polite"></p></form>'}
+plcHTML()+'<label class="agree"><input type="checkbox" name="agree" required aria-required="true"><span>'+f.agree1+'<a href="/policy" target="_blank" rel="noopener">'+f.agreeT+'</a></span></label><small class="fe" data-e="agree"></small><button class="btn" type="submit">'+f.go+'</button><p class="priv"><svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> '+f.priv+'</p><p class="msg" role="status" aria-live="polite"></p></form>'}
 function jsonp(ep,data){return new Promise(function(res){var cb='stepsyCb'+Math.random().toString(36).slice(2,10);var sc=document.createElement('script');var done=false;
   var clean=function(v){if(done)return;done=true;try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc);res(v)};
   window[cb]=function(j){clean(j&&typeof j==='object'?j:{ok:false})};

@@ -735,7 +735,7 @@
     receipt_type: 'ارفع صورة JPG أو PNG أو PDF.', pay_admin_h: 'المدفوعات والإيصالات', pay_late: 'متأخرين', pay_waiting: 'إيصالات مستنية',
     record_pay: 'سجّل دفعة', confirm: 'أكّد', open_receipt: 'افتح الإيصال', remind: 'ابعت تذكير', filter_all: 'الكل',
     pay_confirmed: 'الدفعة اتأكدت.', pay_recorded: 'الدفعة اتسجلت.', pay_confirm_q: 'تأكيد الدفعة؟',
-    student_lbl: 'الطالب', reference: 'المرجع', paid_on: 'تاريخ الدفع', th_period: 'الفترة', th_amount: 'المبلغ', th_method: 'الطريقة', th_due_date: 'الموعد', th_status: 'الحالة',
+    student_lbl: 'الطالب', reference: 'المرجع', paid_on: 'تاريخ الدفع', th_period: 'الفترة', th_amount: 'المبلغ', th_method: 'الطريقة', th_due_date: 'الموعد', th_status: 'الحالة', th_notes: 'ملاحظات',
     remind_msg: 'تذكير: دفعة {period} بمبلغ {amount} لسه مستحقة. لو دفعت خلاص ارفع الإيصال من صفحة الدفع.',
     signup_inbox: 'طلبات التسجيل', audit_h: 'سجل التعديلات', no_signups: 'لسه مفيش طلبات تسجيل.',
     team_h: 'إدارة الفريق', team_role: 'الدور', team_you: 'أنت', team_saved: 'الدور اتحدّث.',
@@ -808,7 +808,7 @@
     receipt_type: 'Upload a JPG, PNG or PDF.', pay_admin_h: 'Payments and receipts', pay_late: 'Late', pay_waiting: 'Receipts waiting',
     record_pay: 'Record payment', confirm: 'Confirm', open_receipt: 'Open receipt', remind: 'Send reminder', filter_all: 'All',
     pay_confirmed: 'Payment confirmed.', pay_recorded: 'Payment recorded.', pay_confirm_q: 'Confirm this payment?',
-    student_lbl: 'Student', reference: 'Reference', paid_on: 'Paid on', th_period: 'Period', th_amount: 'Amount', th_method: 'Method', th_due_date: 'Due date', th_status: 'Status',
+    student_lbl: 'Student', reference: 'Reference', paid_on: 'Paid on', th_period: 'Period', th_amount: 'Amount', th_method: 'Method', th_due_date: 'Due date', th_status: 'Status', th_notes: 'Notes',
     remind_msg: 'Reminder: the {period} payment of {amount} is still due. If you already paid, please upload the receipt from the payment page.',
     signup_inbox: 'Sign-up requests', audit_h: 'Audit log', no_signups: 'No sign-up requests yet.',
     team_h: 'Team management', team_role: 'Role', team_you: 'you', team_saved: 'Role updated.',
@@ -2427,7 +2427,7 @@
       var box = document.getElementById('signupBox');
       if (!box) return;
       if (!rows.length) { box.innerHTML = '<p class="pt-m">' + t('no_signups') + '</p>'; return; }
-      var h = '<div class="pt-scroll"><table class="pt-table" id="reqTable"><thead><tr><th>' + t('th_name') + '</th><th>' + t('th_id') + '</th><th>' + t('phone') + '</th><th>' + t('level') + '</th><th>' + t('th_status') + '</th><th>' + t('date') + '</th><th></th></tr></thead><tbody>';
+      var h = '<div class="pt-scroll"><table class="pt-table" id="reqTable"><thead><tr><th>' + t('th_name') + '</th><th>' + t('th_id') + '</th><th>' + t('phone') + '</th><th>' + t('level') + '</th><th>' + t('th_status') + '</th><th>' + t('th_notes') + '</th><th>' + t('date') + '</th><th></th></tr></thead><tbody>';
       rows.forEach(function (r) {
         var wa = String(r.whatsapp || '').replace(/[^0-9]/g, '');
         var msg = encodeURIComponent(t('wa_msg_signup').replace('{name}', r.name || ''));
@@ -2438,6 +2438,7 @@
           '<td><select data-act="req-status" data-id="' + r.id + '">' +
           ['new', 'contacted', 'rejected'].map(function (s) { return '<option value="' + s + '"' + (r.status === s ? ' selected' : '') + '>' + t('st_' + s) + '</option>'; }).join('') + (r.status === 'converted' ? '<option value="converted" selected>' + t('st_converted') + '</option>' : '') +
           '</select></td>' +
+          '<td class="pt-note" title="' + esc(r.note || '') + '">' + (r.note ? esc(String(r.note).slice(0, 90)) : '—') + '</td>' +
           '<td dir="ltr">' + esc((r.created_at || '').slice(0, 10)) + '</td>' +
           '<td class="pt-act"><a class="btn sm ghost" href="https://wa.me/' + wa + '?text=' + msg + '" target="_blank" rel="noopener">' + t('wa_open') + '</a>' +
           (r.converted_user_id ? '<span class="pt-tag ok">' + t('st_converted') + '</span>' : '<button type="button" class="btn sm" data-do="signup-convert" data-id="' + r.id + '">' + t('convert') + '</button>') +
