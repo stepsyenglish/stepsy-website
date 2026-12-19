@@ -527,6 +527,7 @@
       /* the home tab is already named by the active tab button; a second «الرئيسية» under the bar reads as a duplicate */
       th.hidden = (v === 'home');
     }
+    if (v === 'set') { try { ensureAcctButton(); } catch (e) { } }
     if (v === 'mats') paintMats();
     var content = root.querySelector('.sx-main');
     if (content) content.scrollTop = 0;
@@ -1646,6 +1647,25 @@ function paintHwList() {
     m.textContent = txt || '';
     m.className = 'fl-msg' + (txt ? ' on' : '') + (okv ? ' ok' : ' err');
   }
+  /* the merged «الإعدادات» tab carries the account details too: this puts the one button that
+     opens the account sheet into that screen, and does nothing if it is already there */
+  function ensureAcctButton() {
+    if (!root) return;
+    var sec = root.querySelector('.sx-screen[data-view="set"]');
+    if (!sec || sec.querySelector('#sxAcctOpen')) return;
+    var ab = document.createElement('button');
+    ab.id = 'sxAcctOpen';
+    ab.className = 'sx-btn sec';
+    ab.type = 'button';
+    ab.textContent = t('acct_open');
+    ab.addEventListener('click', function () { openAcct(); });
+    var aw = document.createElement('div');
+    aw.className = 'sx-outwrap';
+    aw.appendChild(ab);
+    var out = sec.querySelector('.sx-outwrap');
+    if (out) sec.insertBefore(aw, out); else sec.appendChild(aw);
+  }
+
   function openAcct() {
     if (!D || !D.prof) return;
     var p = acctSheet();
