@@ -85,19 +85,6 @@ async function verifyGoogle(token) {
   return { email, name: String(j.name || '').trim(), sub: String(j.sub || '') };
 }
 
-async function exists(env, email) {
-  try {
-    const v = await rpc(env, 'srv_signup_exists', { p_email: email });
-    if (v === true || v === 'true') return true;
-    if (v === false || v === 'false') return false;
-    if (v && typeof v === 'object' && 'exists' in v) return !!v.exists;
-    return false;
-  } catch (e) {
-    /* the check needs one small additive function in the database (db/2026-12-19-signup-google.sql).
-       Until it is applied the request is still stored; the team sees it in the admin list anyway. */
-    return false;
-  }
-}
 
 async function insertRow(env, row) {
   const base = env.SUPABASE_URL || SB_URL;
@@ -167,8 +154,8 @@ export async function onRequestPost({ request, env }) {
   if (goal.length < 3) return reply({ ok: false, error: 'goal' }, 400);
   const promo = String(body.promo || '').trim().toUpperCase().slice(0, 40);
 
-  if (await exists(env, g.email)) return reply({ ok: false, error: 'exists' }, 409);
-
+  /* no "already registered" gate: every signup is its own request, so the team sees the second
+     one too (Tofi, 20 Dec). The Google path never creates an account, so this stores a request. */
   if (env.LOGIN_SECRET) {
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
     const ipKey = 'gip|' + (await sha256hex('ip|' + ip + '|' + env.LOGIN_SECRET));
@@ -214,9 +201,9 @@ export async function onRequestPost({ request, env }) {
           p_promo: row.promo, p_placement: row.placement, p_region: row.region, p_lang: row.lang,
           p_note: row.note,
         });
-        /* the writer returns the new row's uuid (a bare JSON string) or null when the same
-           person already sent a request today. Anything that came back without throwing means
-           the row is stored; reading .ok here was wrong and made every Google signup fail. */
+        /* the writer returns the new row's uuid (a bare JSON string) on every call now that the
+           duplicate check is gone. Anything that came back without throwing means the row is
+           stored; reading .ok here was wrong and made every Google signup fail. */
         saved = { ok: true, viaRpc: true, id: alt ? String(alt).replace(/"/g, '') : '' };
       } catch (e) {}
     }

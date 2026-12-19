@@ -259,10 +259,10 @@ export async function onRequestPost(context) {
 
   const saved = await createRow(env, row);
   if (!saved.ok) return reply({ ok: false, error: 'save', status: saved.status || 0 }, 502);
-  /* no id back means the database found the same phone+email inside 24 hours and stored
-     nothing: the person already has a request, so the form still says "sent" and the sheet
-     gets no second row either. */
-  if (!saved.id) return reply({ ok: true, promo: '', pct: 0, sheet: false, duplicate: true, id: '' });
+  /* the writer returns the new row's id on every call now that the 24-hour duplicate check is
+     gone, so there is no "already requested" case: every signup goes on to the sheet copy. An
+     empty id would mean the write did not come back with a row, and only the steps that need the
+     row's id are skipped - the person still gets their sheet copy and a "sent" answer. */
 
   const sheet = await notifySheet(env, {
     name: name,
@@ -283,15 +283,17 @@ export async function onRequestPost(context) {
 
   // an unknown promo code used to mean "nothing is stored"; keep that: the sheet is the only
   // place that knows the codes, so it answers, and the row we just wrote goes away again.
-  if (!sheet || sheet.ok !== true) {
-    reportSheetMiss(saved.id, email, sheet);
-    await markSheet(env, saved.id, false, (sheet && (sheet.error || sheet.why || ('status ' + (sheet.status || 0)))) || 'no answer from the sheet');
-  } else {
-    await markSheet(env, saved.id, true, null);
+  if (saved.id) {
+    if (!sheet || sheet.ok !== true) {
+      reportSheetMiss(saved.id, email, sheet);
+      await markSheet(env, saved.id, false, (sheet && (sheet.error || sheet.why || ('status ' + (sheet.status || 0)))) || 'no answer from the sheet');
+    } else {
+      await markSheet(env, saved.id, true, null);
+    }
   }
 
   if (sheet && sheet.error === 'promo') {
-    await dropRow(env, saved.id);
+    if (saved.id) await dropRow(env, saved.id);
     return reply({ ok: false, error: 'promo' });
   }
 
