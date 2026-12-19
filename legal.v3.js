@@ -49,6 +49,27 @@
     if (o.opener && o.opener.focus) { try { o.opener.focus({ preventScroll: true }); } catch (e) { } }
     if (!fromPop && history.state && history.state.stepsyLegal) { try { history.back(); } catch (e) { } }
   }
+
+  /* the legal text ships Arabic-Indic digits (٢٠٢٦). The home page has a site-wide converter that
+     turns them into latin digits, so the same text read as "2026" there and "٢٠٢٦" anywhere the
+     converter is not loaded. The reader does its own conversion, so the text looks the same on
+     every page that opens it. */
+  var ARD = /[\u0660-\u0669\u06F0-\u06F9]/g;
+  function latinDigits(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (ARD.test(n.nodeValue)) {
+        ARD.lastIndex = 0;
+        n.nodeValue = n.nodeValue.replace(ARD, function (c) {
+          var k = c.charCodeAt(0);
+          return String(k >= 0x0660 && k <= 0x0669 ? k - 0x0660 : k - 0x06F0);
+        });
+      }
+      ARD.lastIndex = 0;
+    }
+  }
   function show(url, opener, section) {
     load(url, function (c) {
       if (!c) { window.location.href = url; return; }
@@ -64,6 +85,7 @@
         '<div class="lgl-body"></div><div class="lgl-bot"><button type="button" data-lgl-close></button></div></div>';
       el.querySelector('h2').textContent = title;
       el.querySelector('.lgl-body').innerHTML = html;
+      latinDigits(el.querySelector('.lgl-body'));
       var bs = el.querySelectorAll('[data-lgl-close]'); bs[0].textContent = '✕ ' + closeTxt; bs[1].textContent = backTxt;
       el.addEventListener('click', function (e) { var ja = e.target.closest && e.target.closest('a[href^="#"]'); if (ja && el.contains(ja)) { e.preventDefault(); e.stopPropagation(); var jt = el.querySelector(ja.getAttribute('href')); if (jt) jt.scrollIntoView(); return; }
         if (e.target === el || e.target.closest('[data-lgl-close]')) close(false); });
@@ -73,7 +95,17 @@
       document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
       document.body.appendChild(el);
       try { history.pushState({ stepsyLegal: 1 }, '', location.href); } catch (e) { }
-      requestAnimationFrame(function () { el.classList.add('on'); });
+      /* the reader inherits the page's typeface. On a page whose webfont has not arrived yet the
+         text would paint in the fallback and then reflow, which is what made the same text look
+         lighter on one page than another. Wait for the fonts the page declares, then reveal;
+         a page with no webfont (or one that never resolves) reveals immediately. */
+      var reveal = function () { requestAnimationFrame(function () { el.classList.add('on'); }); };
+      var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : null;
+      if (ready && ready.then) {
+        var done = false, go = function () { if (done) return; done = true; reveal(); };
+        ready.then(go);
+        setTimeout(go, 700);
+      } else { reveal(); }
       el.querySelector('.lgl-x').focus({ preventScroll: true });
       if (section) { var tgt = el.querySelector('#' + section + (en ? '-en' : '-ar')); if (tgt) setTimeout(function () { tgt.scrollIntoView(); }, 60); }
     });
