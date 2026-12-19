@@ -1691,7 +1691,14 @@ For STEPSY — name and signature:</div>
             return;
           }
           var lb = t.closest("[data-lang]");
-          if (lb) { setLang(lb.getAttribute("data-lang")); return; }
+          if (lb) {
+            var target = lb.getAttribute("data-lang");
+            /* let the site bar switch too, so its own labels match the document */
+            var hbBtn = document.getElementById("hbLang");
+            if (hbBtn && getLang() !== target) hbBtn.click();
+            setLang(target);
+            return;
+          }
           var toc = t.closest(".toc a");
           if (toc) {
             var id = (toc.getAttribute("href") || "").slice(1);
