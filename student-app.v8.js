@@ -327,6 +327,7 @@
         '<section class="sx-screen" data-view="prog"><div class="sx-embed" data-embed="prog"></div></section>' +
         '<section class="sx-screen" data-view="set">' +
           '<div id="sxSetHost"></div>' +
+          '<div class="sx-outwrap"><button class="sx-btn sec" type="button" data-acct-open="1">' + esc(t('acct_open')) + '</button></div>' +
           '<div class="sx-acctwrap"><div class="sx-embed" data-embed="me"></div>' +
           '<div id="sxReqs"></div>' +
           '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="sxOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div></div>' +
@@ -343,6 +344,8 @@
     hideOldReqs();
 
     root.querySelector('#sxNav').addEventListener('click', function (e) {
+      var ao = e.target.closest('[data-acct-open]');
+      if (ao) { openAcct(); return; }
       var b = e.target.closest('[data-go]');
       if (b) go(b.getAttribute('data-go'));
     });
