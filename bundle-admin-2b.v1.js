@@ -2578,7 +2578,8 @@ if (!window.STEPSY_LAT) {
             '<ul>' + sheetFails.slice(0, 8).map(function (x) {
               return '<li>' + esc(x.name || '') + ' · <span dir="ltr">' + esc(x.whatsapp || '') + '</span> · ' + esc(fmtDate(x.created_at)) + '</li>';
             }).join('') + '</ul>' +
-            '<span class="ad-alert-sub">' + esc(ht('الطلب محفوظ في الموقع — الشيت بس اللي ناقصه. راجع المزامنة أو أضِفه يدوي.', 'The request is saved on the site; only the sheet copy is missing. Check the sync or add it by hand.')) + '</span></span></div>'
+            '<span class="ad-alert-sub">' + esc(ht('الطلب محفوظ في الموقع — الشيت بس اللي ناقصه. اضغط «أعد المزامنة» وهو يحاول تاني، أو أضِفه يدوي.', 'The request is saved on the site; only the sheet copy is missing. Press “Re-sync” to try again, or add it by hand.')) + '</span>' +
+            '<span class="ad-alert-act"><button class="ad-btn" type="button" data-do="signup-resync">' + esc(ht('أعد المزامنة', 'Re-sync')) + '</button></span></span></div>'
         : '';
       var fltBody = document.getElementById('adFltBody');
       if (fltBody) {
@@ -4585,6 +4586,7 @@ if (!window.STEPSY_LAT) {
       }
       case 'del-purge': purgeDeleted(); break;
       case 'signup-copy-mail': copySignupEmail(id); break;
+      case 'signup-resync': resyncSheet(); break;
       case 'req-done': setReq(id, 'done'); break;
       case 'req-reject': ask(t('reject') + '؟', t('reject'), function () { setReq(id, 'rejected'); }, true); break;
       case 'pay-confirm': ask(t('pay_confirm_q'), t('confirm_pay'), function () { confirmPay(id); }); break;
@@ -4912,6 +4914,24 @@ if (!window.STEPSY_LAT) {
       toast(t('del_signup_fail'), true);
     });
   }
+  /* replay the sheet copy for the signups the sheet never received (see /api/signup-resync):
+     the row is already the record, so this only retries the copy and reports what happened */
+  function resyncSheet() {
+    sb.auth.getSession().then(function (r) {
+      var s2 = r && r.data && r.data.session;
+      var tok = s2 ? s2.access_token : null;
+      if (!tok) { toast(ht('الجلسة انتهت، سجّل دخول تاني', 'Session expired, sign in again')); return; }
+      fetch('/api/signup-resync', { method: 'POST', headers: { Authorization: 'Bearer ' + tok } })
+        .then(function (res) { return res.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) { toast(ht('المزامنة مش متاحة دلوقتي', 'Re-sync is not available right now')); return; }
+          toast(ht('اتزامن ' + j.synced + ' من ' + j.tried, 'Synced ' + j.synced + ' of ' + j.tried));
+          if (window.__adReload) window.__adReload();
+        })
+        .catch(function () { toast(ht('المزامنة فشلت، جرّب تاني', 'Re-sync failed, try again')); });
+    });
+  }
+
   function copySignupEmail(id) {
     var s = (ST.signups || []).filter(function (y) { return y.id === id; })[0];
     var mail = s && s.email ? String(s.email) : '';
