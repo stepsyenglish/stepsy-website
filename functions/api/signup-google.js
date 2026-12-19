@@ -160,6 +160,10 @@ export async function onRequestPost({ request, env }) {
   const plan = /^(group|private)$/.test(String(body.plan || '')) ? String(body.plan) : 'group';
   const lang = /^(ar|en)$/.test(String(body.lang || '')) ? String(body.lang) : 'ar';
   const goal = String(body.goal || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 600);
+  /* the level the student already measured on this device, when they took the test: same
+     two columns the manual form fills, so the request looks the same in the admin list */
+  const plcText = String(body.placement || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80);
+  const plcLevel = String(body.test_level || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40);
   if (goal.length < 3) return reply({ ok: false, error: 'goal' }, 400);
   const promo = String(body.promo || '').trim().toUpperCase().slice(0, 40);
 
@@ -183,13 +187,13 @@ export async function onRequestPost({ request, env }) {
     name: name,
     whatsapp: '+' + String(body.ccd || '').replace(/\D/g, '').slice(0, 4) + nat,
     email: g.email,
-    test_level: null,
+    test_level: plcLevel || null,
     country: String(cf.country || '').slice(0, 60) || null,
     region: String(cf.region || '').slice(0, 60) || null,
     city: String(cf.city || '').slice(0, 60) || null,
     plan: plan,
     promo: promo || null,
-    placement: null,
+    placement: plcText || null,
     lang: lang,
     note: 'هدف الطالب: ' + goal,
   };
@@ -225,7 +229,7 @@ export async function onRequestPost({ request, env }) {
      behind, exactly like the manual form. */
   const sheet = await notifySheet(env, {
     name: name, plan: plan, whatsapp: row.whatsapp, wafull: row.whatsapp, cc: '+' + String(body.ccd || ''),
-    ccn: iso, email: g.email, promo: promo, placement: '', lang: lang, page: 'join-google',
+    ccn: iso, email: g.email, promo: promo, placement: plcText, lang: lang, page: 'join-google',
     country: row.country || '', region: row.region || '', city: row.city || '', goal: goal,
   });
   if (sheet && sheet.error === 'promo') {

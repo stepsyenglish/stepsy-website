@@ -9,13 +9,13 @@
 var SB_URL='https://gragwxrldlovyncaawye.supabase.co',SB_KEY='sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 var WA='https://wa.me/message/Z7FOYX2NVGAII1?text='+encodeURIComponent(window.STEPSY_WA_TEXT||'');
 var F={ar:{h:'سجّل واتعلم معانا',sub:'سيب بياناتك وهنكلمك على واتساب.',n:'الاسم',w:'رقم الواتساب',e:'الإيميل',pl:'الخطة',plg:'جروب',plp:'برايفت',pc:'كود الخصم (اختياري)',go:'سجّلني',sending:'جاري الإرسال...',badpromo:'الكود ده مش صحيح أو انتهت صلاحيته. راجعه واكتبه تاني، أو سيب الخانة فاضية.',congrats:function(c,p){return 'مبروك! الكود <b dir="ltr">'+c+'</b> اتفعّل، ودلوقتي معاك خصم '+p+'%. هنأكد معاك الخصم على واتساب.'},
-okh:'تم تسجيلك ✓',ok:'وفريق ستيبسي هيتواصل معاك على الواتساب لتحديد موعد البدء والمستوى.',okwa:'كمل على واتساب',promo:'كود الخصم اللي كتبته:',
+okh:'تم تسجيلك ✓',ok:'وفريق ستيبسي هيتواصل معاك على الواتساب لتحديد موعد البدء والمستوى.',okwa:'كمل على واتساب',okhome:'الرجوع للصفحة الرئيسية',promo:'كود الخصم اللي كتبته:',
 priv:'بياناتك بتتبعت لتيم STEPSY بس عشان نتواصل معاك بخصوص الكورس، ومبنشاركهاش مع حد. بنسجل كمان بلدك ومدينتك التقريبية من الشبكة، مش عنوانك.',
 badname:'اكتب اسمك (حرفين على الأقل).',badwa:'رقم الواتساب مش مظبوط. اكتبه من غير المفتاح، أو غيّر الدولة من القايمة.',ccs:'ابحث بالدولة أو المفتاح',ccn:'مفيش نتيجة',ccl:'مفتاح الدولة',bademail:'الإيميل مش مظبوط. اكتبه زي كده: name@example.com',
 agree1:'موافق على ',agreeT:'الشروط والأحكام وسياسة الخصوصية',badagree:'لازم توافق على الشروط وسياسة الخصوصية الأول.',
 err:'مقدرناش نسجل بياناتك. جرب تاني، أو كلمنا على واتساب.',prev:'تعذر إرسال التسجيل، جرب تاني أو كلمنا على واتساب.',res:'نتيجة تحديد المستوى'},
 en:{h:'Sign up and learn with us',sub:'Leave your details and we will message you on WhatsApp.',n:'Name',w:'WhatsApp number',e:'Email',pl:'Plan',plg:'Group',plp:'Private',pc:'Promo code (optional)',go:'Sign me up',sending:'Sending...',badpromo:'This code is not valid or has expired. Check it and try again, or leave the field empty.',congrats:function(c,p){return 'Congratulations! Code <b dir="ltr">'+c+'</b> is active, and you now get '+p+'% off. We will confirm the discount with you on WhatsApp.'},
-okh:"You're registered ✓",ok:"A member of the STEPSY team will contact you on WhatsApp to set your start date and level.",okwa:'Continue on WhatsApp',promo:'Promo code recorded:',
+okh:"You're registered ✓",ok:"A member of the STEPSY team will contact you on WhatsApp to set your start date and level.",okwa:'Continue on WhatsApp',okhome:'Back to the home page',promo:'Promo code recorded:',
 priv:'Your details go to the STEPSY team only, to contact you about the course. We do not share them with anyone. We also record your approximate country and city from the network, not your address.',
 badname:'Enter your name (at least two letters).',badwa:'That WhatsApp number does not look right. Write it without the country code, or change the country from the list.',ccs:'Search country or code',ccn:'No results',ccl:'Country code',bademail:'That email does not look right. Write it like name@example.com',
 agree1:'I agree to the ',agreeT:'terms and privacy policy',badagree:'Please accept the terms and the privacy policy first.',
@@ -129,7 +129,7 @@ root.querySelectorAll('form.signup').forEach(function(fm){
   }catch(e){res=null}
   if(res&&res.ok){
     fm.reset();
-    fm.innerHTML='<div class="done" role="status"><div class="tick"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="#0b3b1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>'+f.okh+'</h3><p>'+f.ok+'</p>'+(res.promo?'<p class="okp">'+f.congrats(esc(res.promo),+res.pct||15)+'</p>':'')+'<a class="btn wa" href="'+WA+'" target="_blank" rel="noopener">'+f.okwa+'</a></div>';
+    fm.innerHTML='<div class="done" role="status"><div class="tick"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="#0b3b1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>'+f.okh+'</h3><p>'+f.ok+'</p>'+(res.promo?'<p class="okp">'+f.congrats(esc(res.promo),+res.pct||15)+'</p>':'')+'<a class="btn wa" href="'+WA+'" target="_blank" rel="noopener">'+f.okwa+'</a><a class="home" href="/">'+f.okhome+'</a></div>';
     var sb=document.getElementById('signup-box');if(sb&&sb.contains(fm))sb.dataset.done='1';
     try{if(fm.dispatchEvent)fm.dispatchEvent(new CustomEvent('sx-signup-done',{bubbles:true}))}catch(e){}
   }else if(res&&res.error==='promo'){

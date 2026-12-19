@@ -203,6 +203,8 @@
 .sx-signup .signup .plc-v b{color:#fff;font-weight:600}
 .sx-signup .signup .done .okp{margin:0;font-size:14px;color:#9be7b0}
 .sx-signup .signup .done .btn{margin-top:8px}
+.sx-signup .signup .done .home{color:#cfd8ff;font-size:14.5px;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(207,216,255,.4);padding-bottom:2px}
+.sx-signup .signup .done .home:hover{color:#fff}
 .sx-signup .signup .priv{text-wrap:pretty;max-width:52ch}
 .sx-signup .signup .pcw:has(input.bad){border-color:#ff8f8f;box-shadow:0 0 0 3px rgba(255,120,120,.16)}
 .sx-signup .signup .pcw input.bad{box-shadow:none!important;border:0!important}

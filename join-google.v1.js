@@ -16,7 +16,7 @@
   var PREVIEW = /(^|\.)pages\.dev$/.test(location.hostname);
 
   var T = {
-    ar: {
+    ar: { home: 'الرجوع للصفحة الرئيسية', 
       h1: 'كمّل تسجيلك', sub: 'جوجل أثبت إيميلك وملأ اسمك. باقي البيانات بس، وبعدها طلبك يدخل قائمة الانتظار.',
       ln: 'الاسم', lw: 'رقم الواتساب', lp: 'الخطة', lg: 'جروب', lpr: 'برايفت',
       le: 'الإيميل', pc: 'كود الخصم (اختياري)', badpromo: 'الكود ده مش صحيح أو انتهت صلاحيته. راجعه واكتبه تاني، أو سيب الخانة فاضية.',
@@ -30,7 +30,7 @@
       exH: 'عندك حساب بالفعل', exP: 'الإيميل ده مسجل عندنا قبل كده. ادخل بحسابك بدل ما تعمل حساب جديد.', login: 'تسجيل الدخول',
       err: 'مقدرناش نبعت طلبك. جرب تاني.'
     },
-    en: {
+    en: { home: 'Back to the home page', 
       h1: 'Finish your sign-up', sub: 'Google confirmed your email and filled your name. Just the rest, then your request joins the queue.',
       ln: 'Name', lw: 'WhatsApp number', lp: 'Plan', lg: 'Group', lpr: 'Private',
       le: 'Email', pc: 'Promo code (optional)', badpromo: 'That code is not valid or has expired. Check it and try again, or leave the field empty.',
@@ -99,7 +99,10 @@
         '<p><a class="jg-link" href="/login">' + t.login + '</a></p></div>';
     } else {
       var pr = extra && extra.promo ? '<p class="jg-okp">' + t.congrats(String(extra.promo).replace(/[<>&]/g, ''), +extra.pct || 15) + '</p>' : '';
-      card.innerHTML = '<div class="jg-done">' + tick + '<h2>' + t.okH + '</h2><p>' + t.okP + '</p>' + pr + '</div>';
+      /* the card used to end on the message with a lot of empty space under it, so the page
+         had no way out: one clear button back to the site */
+      card.innerHTML = '<div class="jg-done">' + tick + '<h2>' + t.okH + '</h2><p>' + t.okP + '</p>' + pr +
+        '<p class="jg-home"><a class="jg-btn-home" href="/">' + t.home + '</a></p></div>';
     }
   }
 
@@ -156,9 +159,16 @@
       if (!ok) return;
       var btn = form.querySelector('.jg-btn'), msg = document.getElementById('jgMsg');
       btn.disabled = true; var old = btn.textContent; btn.textContent = t.sending; msg.textContent = ''; msg.className = 'jg-msg';
+      /* the placement result the student already has on this device (placement.v1.js stores it
+         as {level,cefr} under 'test_level') travels with the request, exactly like the manual
+         form sends it, so a Google signup is not the one request with no level on it */
+      var plc = null;
+      try { plc = JSON.parse(localStorage.getItem('test_level') || 'null'); } catch (e) { plc = null; }
+      var plcLevel = (plc && plc.level) ? (String(plc.cefr || '').trim() + ' ' + plc.level).trim() : '';
+      var plcText = (plc && plc.level) ? ('CEFR ' + String(plc.cefr || '').trim() + ' · ' + plc.level + ' من 12') : '';
       var body = {
         name: name, wa: wa, cc: opt.value, ccd: opt.getAttribute('data-d'), plan: plan, goal: goal.slice(0, 600), promo: promo,
-        token: id.token, lang: lang, agree: true
+        token: id.token, lang: lang, agree: true, placement: plcText, test_level: plcLevel
       };
       fetch('/api/signup-google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
