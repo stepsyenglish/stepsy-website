@@ -319,7 +319,7 @@
       '<nav class="sx-nav" id="sxNav" aria-label="' + esc(t('nav_home')) + '">' + nav + '</nav>' +
       '<main class="sx-main" id="sxMain">' +
         /* the screen's only h1: it names the tab you are on, and it is rewritten when you move */
-        '<h1 class="sx-tabh" id="sxTabH">' + esc(t('nav_home')) + '</h1>' +
+        '<h1 class="sx-tabh" id="sxTabH" hidden>' + esc(t('nav_home')) + '</h1>' +
         '<section class="sx-screen on" data-view="home" id="sxHome">' +
           '<div id="sxHomeTop"></div><div class="sx-embed" data-embed="home"></div></section>' +
         '<section class="sx-screen" data-view="hw"><div class="sx-embed" data-embed="hw"></div></section>' +
@@ -518,7 +518,12 @@
       b.classList.toggle('on', b.getAttribute('data-go') === v);
     });
     var th = root.querySelector('#sxTabH');
-    if (th) { var hit = navItems().filter(function (x) { return x.v === v; })[0]; th.textContent = hit ? t(hit.k) : t('nav_home'); }
+    if (th) {
+      var hit = navItems().filter(function (x) { return x.v === v; })[0];
+      th.textContent = hit ? t(hit.k) : t('nav_home');
+      /* the home tab is already named by the active tab button; a second «الرئيسية» under the bar reads as a duplicate */
+      th.hidden = (v === 'home');
+    }
     if (v === 'mats') paintMats();
     var content = root.querySelector('.sx-main');
     if (content) content.scrollTop = 0;
