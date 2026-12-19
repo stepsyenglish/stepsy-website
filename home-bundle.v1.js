@@ -301,8 +301,8 @@ window.CC_REST=[{"i":"US","d":"1","min":10,"max":10,"ar":"الولايات ال�
 /* langfix v2 - footer links follow the chosen language, including the target page
    (English UI -> policy-en.html, Arabic UI -> policy.html) */
 (function(){
-  var AR={policy:'\u0633\u064a\u0627\u0633\u0629 \u0627\u0644\u0637\u0627\u0644\u0628',legal:'\u0627\u0644\u0634\u0631\u0648\u0637 \u0648\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629',href:'policy.html'};
-  var EN={policy:'Student policy',legal:'Terms & Privacy',href:'policy-en.html'};
+  var AR={policy:'\u0633\u064a\u0627\u0633\u0629 \u0627\u0644\u0637\u0627\u0644\u0628',legal:'\u0627\u0644\u0634\u0631\u0648\u0637 \u0648\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629',login:'\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644',href:'policy.html'};
+  var EN={policy:'Student policy',legal:'Terms & Privacy',login:'Log in',href:'policy-en.html'};
   function isEn(){return document.documentElement.lang==='en'}
   function apply(){
     var box=document.getElementById('foot-policy');
@@ -312,6 +312,8 @@ window.CC_REST=[{"i":"US","d":"1","min":10,"max":10,"ar":"الولايات ال�
     var l=box.querySelector('a[data-foot-legal]')||box.querySelector('a[href="legal.html"]');
     if(p){ if(p.textContent!==t.policy)p.textContent=t.policy; if(p.getAttribute('href')!==t.href)p.setAttribute('href',t.href); }
     if(l&&l.textContent!==t.legal)l.textContent=t.legal;
+    var g=box.querySelector('a[data-foot-login]');
+    if(g&&t.login&&g.textContent!==t.login)g.textContent=t.login;
   }
   function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
   ready(function(){
