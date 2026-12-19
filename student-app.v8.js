@@ -492,7 +492,7 @@
     var pos = rtl ? Math.abs(n.scrollLeft) : n.scrollLeft;
     var more = max > 4 && pos < max - 4;
     var edge = rtl ? 'left' : 'right';
-    var m = more ? 'linear-gradient(to ' + edge + ', #000 calc(100% - 14px), transparent 100%)' : '';
+    var m = more ? 'linear-gradient(to ' + edge + ', #000 calc(100% - 46px), transparent 100%)' : '';
     if (n.style.maskImage !== m) {
       n.style.maskImage = m;
       n.style.webkitMaskImage = m;
