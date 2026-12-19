@@ -513,6 +513,11 @@
     .row-card, .row-card .when, .row-card .what, .tline, .tline .what { min-width: 0; max-width: 100%; }
     .row-card .when, .row-card .what, .tline .what { overflow-wrap: anywhere; }
   }
+  /* the theme chip sits in the hero's own corner instead of floating over the logo */
+  @media (max-width: 520px) {
+    header.brand { position: relative; }
+    header.brand > #tpTheme { position: absolute; top: 10px; inset-inline-end: 12px; margin: 0; }
+  }
   @media (max-width: 900px) {
     html, body { overflow-x: hidden; }
     body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
