@@ -48,15 +48,6 @@
   var nextBtn = host.querySelector('.sx-next');
   var cards = [].slice.call(inner.children);
 
-  // In Arabic the strip reads right-to-left, so the pair swaps together: the arrow that
-  // moves the strip right (next) belongs on the right edge, and prev on the left edge.
-  // Each button keeps its own glyph and its own handler.
-  if (isRTL()) {
-    var hintRow = host.querySelector('.sx-hint');
-    hintRow.insertBefore(nextBtn, hintRow.firstChild);
-    hintRow.appendChild(prevBtn);
-  }
-
   // equal card heights across the whole set
   var h = 0;
   cards.forEach(function (c) { c.style.minHeight = '0px'; h = Math.max(h, c.offsetHeight); });

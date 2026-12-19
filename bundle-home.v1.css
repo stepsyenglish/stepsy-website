@@ -2113,8 +2113,6 @@ html.theme-light header.nav .nav-in a.nav-login{
 .sx-fade.l{left:0;background:linear-gradient(90deg,var(--bg),rgba(7,11,24,0))}
 .sx-fade.r{right:0;background:linear-gradient(270deg,var(--bg),rgba(7,11,24,0))}
 .sx-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:13px;margin-top:12px}
-/* Arabic reads right-to-left: the arrow that moves the strip right belongs on the right edge */
-html[dir="rtl"] .sx-hint .sx-next{order:-1}
 .sx-hint-i{width:16px;height:16px;opacity:.8}
 .sx-hint-t{opacity:.85}
 /* arrows: over the edge fades on desktop, in the row under the strip on mobile */
@@ -2124,7 +2122,8 @@ html[dir="rtl"] .sx-hint .sx-next{order:-1}
   box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09);
   transition:opacity .18s var(--ease),transform .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
 .sx-arrow svg{width:20px;height:20px;opacity:.95;transform:none}
-[dir=rtl] .sx-arrow svg{transform:scaleX(-1)}
+/* Arabic: the chevron keeps its own direction, so the arrow points the way the strip moves */
+[dir=rtl] .sx-arrow svg{transform:none}
 @media(hover:hover){.sx-arrow:hover{opacity:1;transform:scale(1.07);border-color:rgba(143,162,255,.5)}}
 .sx-arrow:active{transform:scale(.94)}
 .sx-arrow:focus-visible{outline:2px solid var(--glow);outline-offset:3px;opacity:1}
