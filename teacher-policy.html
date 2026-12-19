@@ -204,19 +204,19 @@
       }
       img { max-width: 100%; }
 
-      .brand {
+      header.brand {
         background: var(--navy);
         background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
         padding: 2rem 1.25rem 1.75rem;
         text-align: center;
       }
-      .brand img {
+      header.brand img {
         width: min(430px, 92%);
         height: auto;
         display: block;
         margin: 0 auto;
       }
-      .brand .doc-label {
+      header.brand .doc-label {
         color: #cdd6ec;
         font-size: 0.95rem;
         margin: 1rem 0 0;
@@ -450,6 +450,40 @@
   border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px}
 @media (max-width:520px){.type-card dl{grid-template-columns:1fr}.type-card dt{margin-top:6px}}
 </style>
+  <style id="tp-interactive">
+    /* language switch button, next to the font size buttons */
+    .font-tools .lang-btn {
+      min-width: 56px; min-height: 44px;
+      padding-inline: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      font-family: inherit; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .font-tools .lang-btn:active { background: var(--accent-soft); }
+
+    /* collapsible sections: the heading is the control, the chevron shows the state */
+    section.policy > h2 { cursor: pointer; user-select: none; }
+    section.policy > h2 .chev {
+      margin-inline-start: auto;
+      flex: 0 0 auto;
+      width: 26px; height: 26px;
+      margin-top: 0.1rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 0.85rem; line-height: 1;
+      transition: transform 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    section.policy > h2:hover .chev { color: var(--ink); border-color: var(--muted); }
+    section.policy.collapsed > h2 { margin-bottom: 0; }
+    section.policy.collapsed > h2 .chev { transform: rotate(-90deg); }
+    section.policy.collapsed > *:not(h2) { display: none; }
+    section.policy > h2:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
+  </style>
 </head><body class="hb-auto">
 <header class="nav">
   <div class="wrap nav-in">
@@ -467,10 +501,11 @@
 <nav style="max-width:1100px;margin:16px auto;padding:0 20px;direction:rtl"><a href="/" style="display:inline-block;padding:10px 18px;border:1px solid #8fa2ff;border-radius:12px;color:#eef1f8;text-decoration:none;font:inherit">رجوع للموقع</a></nav>
     <header class="brand"><button id="tpTheme" type="button" aria-pressed="false">فاتح</button>
       <img src="/img/pol-e797d9913d.png" alt="STEPSY — Take the Next Step">
-      <p class="doc-label">سياسة المدرس — الإصدار 1.0، ديسمبر 2026</p>
+      <p class="doc-label" id="docLabel">سياسة المدرس — الإصدار 1.0، ديسمبر 2026</p>
     </header>
 
     <div class="wrap">
+      <div id="docAr">
 
       <div class="meta-row">
         <span class="meta-chip">الإصدار <strong>1.0</strong></span>
@@ -492,8 +527,9 @@
 
       <div class="font-tools" aria-label="حجم الخط">
         <span>حجم الخط:</span>
-        <button type="button" id="fontMinus" aria-label="تصغير الخط">أ−</button>
-        <button type="button" id="fontPlus" aria-label="تكبير الخط">أ+</button>
+        <button type="button" data-font="minus" aria-label="تصغير الخط">أ−</button>
+        <button type="button" data-font="plus" aria-label="تكبير الخط">أ+</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-label="Switch to English">English</button>
       </div>
 
       <div class="summary">
@@ -1026,45 +1062,657 @@
         <p class="brandline">STEPSY — TAKE THE NEXT STEP</p>
         <p>سياسة مدرسي STEPSY — الإصدار 1.0، ديسمبر 2026 — نسخة داخل بوابة المدرس. الأرقام والبنود المظللة بالأصفر ليست معتمدة حتى تُحسم وتُراجع الصياغة النهائية قانونيًا.</p>
       </footer>
+      </div>
+
+      <div id="docEn" dir="ltr" hidden>
+      <div class="meta-row">
+        <span class="meta-chip">Version <strong>1.0</strong></span>
+        <span class="meta-chip"><strong>December 2026</strong></span>
+        <span class="meta-chip">A <strong>review and approval</strong> copy — not legal advice</span>
+      </div>
+
+      <h1>STEPSY Teacher Policy — Contracting, Teaching, Pay, Cancellation and Termination</h1>
+      <p class="lede">
+        STEPSY works with teachers in three ways: <strong>Freelance, paid by the hour</strong>,
+        <strong>Part-time with fixed daily hours</strong>, and <strong>Full-time with a full working day</strong>.
+        This document brings together the clauses shared by all three, the clauses of each type on its own,
+        the cancellation and absence rules, the violation scale, and the legal basis the clauses are built on.
+      </p>
+      <p class="lede">
+        The <span class="blank">yellow-highlighted</span> boxes are numbers and rules that are not settled yet —
+        they are completed on approval and written into the final agreement of each teacher.
+      </p>
+
+      <div class="font-tools" aria-label="Font size">
+        <span>Font size:</span>
+        <button type="button" data-font="minus" aria-label="Smaller text">A−</button>
+        <button type="button" data-font="plus" aria-label="Larger text">A+</button>
+        <button type="button" class="lang-btn" data-lang="ar" aria-label="Switch to Arabic">عربي</button>
+      </div>
+
+      <div class="summary">
+        <h2>In short</h2>
+        <p>
+          The camera stays on for the whole session, you join <span class="gold">3–5 minutes</span> before the start,
+          you cancel or reschedule at least <span class="gold">12 hours</span> before the session,
+          and all contact with the student goes through STEPSY's official channels only — no contact and no payment outside them, ever.
+          Everything else is the detail of these rules for each employment type.
+        </p>
+      </div>
+
+      <div class="principle">
+        <strong>Classification warning — the most important point in this policy</strong>
+        The authorities look at the reality, not the name on the contract. A teacher labelled "Freelance" who has
+        fixed daily hours, a set timetable, STEPSY's curriculum and supervision is likely to be reclassified as an
+        employee with retroactive effect on insurance and benefits. The rule: either real independence for the
+        freelancer, or a part-time / full-time appointment from the start — and the daily reality must match the written description.
+      </div>
+
+      <h2 class="section-title">The key numbers in two lines</h2>
+      <div class="numbers-grid">
+        <div class="num-card"><span class="big">3</span><span class="lbl">Employment types: Freelance, Part-time and Full-time</span></div>
+        <div class="num-card"><span class="big">12 hours</span><span class="lbl">The limit for cancelling or rescheduling a session without penalty</span></div>
+        <div class="num-card"><span class="big">15 minutes</span><span class="lbl">How long the teacher waits when the student is absent before it counts as absence</span></div>
+        <div class="num-card"><span class="big">3 months</span><span class="lbl">Notice to end an open-ended employee contract — and the maximum probation period</span></div>
+        <div class="num-card"><span class="big">12–24 hours</span><span class="lbl">The deadline for the short note and the attendance log after each session</span></div>
+        <div class="num-card"><span class="big">6 months</span><span class="lbl">How long a STEPSY student may not be solicited after the contract ends (proposed)</span></div>
+      </div>
+
+      <h2 class="section-title">Sections</h2>
+      <nav class="toc" aria-label="Policy sections">
+        <a href="#ens1"><span class="n">1</span>The three employment types</a>
+        <a href="#ens2"><span class="n">2</span>Shared clauses (A)</a>
+        <a href="#ens3"><span class="n">3</span>Shared clauses (B)</a>
+        <a href="#ens4"><span class="n">4</span>Freelance — by the hour</a>
+        <a href="#ens5"><span class="n">5</span>Part-time — fixed hours</a>
+        <a href="#ens6"><span class="n">6</span>Full-time — a full day</a>
+        <a href="#ens7"><span class="n">7</span>Cancellation, absence and the violation scale</a>
+        <a href="#ens8"><span class="n">8</span>Legal basis, tax and insurance</a>
+        <a href="#enack">Teacher acknowledgement</a>
+      </nav>
+
+      <section class="policy" id="ens1">
+        <h2><span class="sec-num">1</span>The three employment types and how they differ</h2>
+        <p>
+          The difference between the three types is not the name — it is the commitment, the rights and the way pay is
+          calculated, and the daily reality must match the description written in each teacher's agreement.
+        </p>
+        <div class="types-grid">
+          <div class="type-card">
+            <h3>Freelance — by the hour</h3>
+            <dl>
+              <dt>Nature of the relationship</dt>
+              <dd>An independent contractor, not a STEPSY employee</dd>
+              <dt>Pay basis</dt>
+              <dd>For each completed teaching hour</dd>
+              <dt>Schedule</dt>
+              <dd>The teacher offers availability and STEPSY confirms bookings</dd>
+              <dt>Leave, sick days and paid holidays</dt>
+              <dd>None</dd>
+              <dt>Social insurance on STEPSY</dt>
+              <dd>No — the teacher's own responsibility</dd>
+              <dt>Probation period</dt>
+              <dd>Does not apply in law — replaced by a contractual evaluation period if needed</dd>
+              <dt>Termination notice</dt>
+              <dd><span class="blank">14 / 30 days</span></dd>
+              <dt>Working for others</dt>
+              <dd>Allowed — provided STEPSY students are not solicited</dd>
+            </dl>
+          </div>
+          <div class="type-card">
+            <h3>Part-time — fixed daily hours</h3>
+            <dl>
+              <dt>Nature of the relationship</dt>
+              <dd>Settled in writing before hiring: employee, or a genuinely independent contractor (clause P1)</dd>
+              <dt>Pay basis</dt>
+              <dd>For a fixed number of agreed hours on each working day</dd>
+              <dt>Schedule</dt>
+              <dd>Fixed hours on set days of the week</dd>
+              <dt>Leave, sick days and paid holidays</dt>
+              <dd>For employees: pro rata, according to the law</dd>
+              <dt>Social insurance</dt>
+              <dd>For employees: yes — 18.75% employer + 11% employee</dd>
+              <dt>Probation period</dt>
+              <dd>For employees: 3 months maximum</dd>
+              <dt>Termination notice</dt>
+              <dd>For employees: 3 months in writing</dd>
+              <dt>Working for others</dt>
+              <dd>By agreement, without disclosing secrets or creating a conflict</dd>
+            </dl>
+          </div>
+          <div class="type-card">
+            <h3>Full-time — a full working day</h3>
+            <dl>
+              <dt>Nature of the relationship</dt>
+              <dd>An employee under Labour Law 14/2025</dd>
+              <dt>Pay basis</dt>
+              <dd>A fixed monthly salary for a full working day</dd>
+              <dt>Schedule</dt>
+              <dd>A full working week covering teaching, preparation, meetings and notes</dd>
+              <dt>Leave, sick days and paid holidays</dt>
+              <dd>Full, according to the law (clause T2)</dd>
+              <dt>Social insurance</dt>
+              <dd>Yes — 18.75% employer + 11% employee</dd>
+              <dt>Probation period</dt>
+              <dd>3 months maximum, once</dd>
+              <dt>Termination notice</dt>
+              <dd>3 months in writing from either side</dd>
+              <dt>Working for others</dt>
+              <dd>While employed: competing with STEPSY in the same activity is not allowed</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Golden rule</strong>
+          If STEPSY imposes fixed daily hours, a set timetable, its curriculum and its supervision on the teacher —
+          then in reality that is an appointment, whatever the paper is called. Real Freelance means: the teacher
+          chooses their availability and their method, and can work with others.
+        </div>
+        <h3>Shared scope of work</h3>
+        <p>
+          In all three types the teacher's work covers: delivering live conversation sessions on Zoom for STEPSY's
+          nine levels (one-to-one and groups of 3–6 students), the daily WhatsApp follow-up within the role, a short
+          note and an attendance log after each session, and taking part in the end-of-level project and the student's
+          assessment according to STEPSY's guidance.
+        </p>
+      </section>
+
+      <section class="policy" id="ens2">
+        <h2><span class="sec-num">2</span>Shared clauses (A): status, platform, conduct and confidentiality</h2>
+        <p>Clauses A to H apply to all three types, unless a clause specific to one type says otherwise.</p>
+
+        <h3>A. Status and scope of work</h3>
+        <p>
+          The employment type is stated in the title of the agreement and in one explicit sentence: for Freelance,
+          "an independent contractor, not an employee, with no employment rights or benefits, responsible for their own
+          tax and insurance"; for part-time and full-time, "an employee under Labour Law 14/2025" if we choose
+          employment — or a genuinely independent contractor if we choose independence, provided the reality matches the description.
+        </p>
+
+        <h3>B. Platform, tools and attendance</h3>
+        <ul>
+          <li>Sessions run on Zoom. The teacher provides at their own expense: a laptop, a camera, a headset, a stable internet connection and a quiet private space.</li>
+          <li>The camera stays on for the whole session, the face fully visible and facing the camera, the mouth uncovered and speech movements visible.</li>
+          <li>The background is simple and professional, free of distracting content or noise. Sound and connection are the teacher's responsibility.</li>
+          <li>Join 3–5 minutes before the session. No eating, smoking or vaping in front of the camera.</li>
+        </ul>
+
+        <h3>C. Conduct and student protection</h3>
+        <ul>
+          <li>Professional language and dress throughout the session. No profanity or aggression, no romantic behaviour, no remarks that demean culture, religion or nationality, and no escalation of contentious topics.</li>
+          <li>Meeting the student in person is not allowed, and exchanging personal contact details (phone, WhatsApp, social media, email) is not allowed — all contact goes through STEPSY's official channels only.</li>
+          <li>Any concern about a student's safety or worrying behaviour is reported to STEPSY management immediately, the same day.</li>
+        </ul>
+
+        <h3>D. Confidentiality and student data</h3>
+        <ul>
+          <li>Disclosing or copying student data (names, phone numbers, images, voices, payment or level records), STEPSY's curriculum, prices or internal information is not allowed — during the contract and after it.</li>
+          <li>Recording or sharing sessions is not allowed except on written instruction from STEPSY. Data is processed on STEPSY systems only, and is not stored on personal devices or accounts.</li>
+          <li>Breaching this clause is a serious violation. Both parties commit to the Personal Data Protection Law 151/2020: a legal basis for processing, written consent from the guardian for children's data, and notification of any breach within 72 hours.</li>
+        </ul>
+      </section>
+
+      <section class="policy" id="ens3">
+        <h2><span class="sec-num">3</span>Shared clauses (B): non-solicitation, ownership, quality and qualification</h2>
+
+        <h3>E. Non-solicitation — not a general non-compete</h3>
+        <p>
+          During the contract and for <span class="blank">6 months</span> after it: soliciting any STEPSY student,
+          teaching them privately, or moving them to any other provider is not allowed; accepting any payment outside
+          STEPSY is not allowed; and soliciting STEPSY teachers or students is not allowed.
+        </p>
+        <p>
+          Freelance and part-time teachers are not barred from teaching for others as such — the bar concerns STEPSY
+          students only. A general ban on working for any competitor does not hold up in law unless it is limited in
+          time, place and type of work, and only as far as necessary.
+        </p>
+
+        <h3>F. Intellectual property and recordings</h3>
+        <ul>
+          <li>STEPSY owns its curriculum, its level materials, its trademark and its student records.</li>
+          <li>Supplementary materials a teacher creates themselves remain theirs, and they license them to STEPSY on a non-exclusive, worldwide basis for use in STEPSY sessions without additional payment.</li>
+          <li>STEPSY may record sessions for quality and training purposes, with advance notice to the student and the teachers, secure storage, limited access and a retention period <span class="blank">set on approval</span>.</li>
+        </ul>
+
+        <h3>G. Quality and review</h3>
+        <p>
+          STEPSY may observe sessions (with notice), review recordings, collect student ratings and feedback, and hold
+          periodic reviews. Consistently low ratings or proven complaints call for a written improvement plan before any
+          effect on pay or on continuing the contract. Every case is reviewed by a human before any action — no automated decisions.
+        </p>
+
+        <h3>H. The duty of notes and administration</h3>
+        <p>
+          A short written note and an attendance log for every session within 12–24 hours of it ending. Repeated delay
+          starts with a written warning — no automatic deduction. Each teacher's agreement states explicitly whether
+          preparation time is inside the paid rate or not, so that the matter does not stay ambiguous.
+        </p>
+
+        <h3>I. Qualification and induction training</h3>
+        <p>
+          Minimum to join: a university degree, English at C1 or above (C2 preferred), a teaching certificate (CELTA,
+          TESOL, TEFL or equivalent) or proven experience, and passing an interview, a demo session and induction
+          training on STEPSY's curriculum and tools before the first paid session with a student.
+        </p>
+      </section>
+
+      <section class="policy" id="ens4">
+        <h2><span class="sec-num">4</span>Freelance — by the hour</h2>
+
+        <h3>F1. Pay</h3>
+        <ul>
+          <li><span class="blank">……… EGP</span> for each completed teaching hour. A "teaching hour" = 60 minutes — and the agreement states whether a 50-minute session counts as a full hour or not <span class="blank">settled on approval</span>.</li>
+          <li>No pay for preparation, for waiting between sessions, or for cancelled sessions, except as in cancellation clause F3.</li>
+          <li>Pay is reviewed every <span class="blank">6 / 12 months</span> against criteria <span class="blank">set on approval</span>. Any change is notified in writing 15 days in advance and does not apply retroactively.</li>
+          <li>The teacher invoices monthly, and payment is by bank transfer or e-wallet on day <span class="blank">………</span> of the following month. The teacher is responsible for their own tax and insurance; STEPSY withholds 5% as an advance payment of tax (Form 41) where the law requires it, and gives them a withholding certificate.</li>
+        </ul>
+
+        <h3>F2. Schedule</h3>
+        <p>
+          The teacher offers their availability and STEPSY confirms bookings. There is no guaranteed minimum number of
+          hours and no exclusivity — this is the honesty condition of independent-contractor status. They may teach for
+          others provided they do not solicit STEPSY students and do not use STEPSY's confidential materials.
+        </p>
+
+        <h3>F3. Cancellation and absence</h3>
+        <ul>
+          <li>Teacher cancels at least 12 hours ahead: no penalty, and STEPSY provides the student with a replacement.</li>
+          <li>Less than 12 hours, or absence without excuse: no pay for the session + a written warning.</li>
+          <li>Repetition (3 times in a rolling period <span class="blank">defined on approval</span>): new bookings paused for 7 days, then the agreement ends if it continues.</li>
+          <li>An emergency or documented illness reported immediately is recorded and may be excused once in the period.</li>
+          <li>Student cancels less than 12 hours ahead, or is absent: the teacher is paid <span class="blank">50% of the session rate / a fixed amount</span>, provided they joined on time and waited a full 15 minutes.</li>
+        </ul>
+
+        <h3>F4. Termination</h3>
+        <p>
+          Either side may end the agreement with written notice of <span class="blank">14 / 30 days</span> —
+          independent-contractor agreements have no statutory notice, so we choose a number and state it, and we do not
+          copy the employee notice (3 months). Immediate termination for a serious violation: soliciting a student, a data
+          breach, a protection violation, fraud, or repeated absence. No leave, no sick pay, no paid holidays and no end-of-service reward.
+        </p>
+      </section>
+
+      <section class="policy" id="ens5">
+        <h2><span class="sec-num">5</span>Part-time — fixed daily hours</h2>
+
+        <h3>P1. The status decision — the most important clause in this type</h3>
+        <p>
+          Settled in writing and with legal advice before the first part-time hire: either an employee (pro-rata leave,
+          sick days and holidays, insurance 18.75% / 11%, 3 months' notice, probation of 3 months maximum) or a genuinely
+          part-time independent contractor (no benefits, their own tax, no insurance on STEPSY). Calling it "Part-time
+          Freelance" while imposing fixed daily hours, a set timetable, STEPSY's curriculum and supervision is not
+          allowed — that is the classic reclassification pattern.
+        </p>
+        <p>
+          If it is an employee, leave is stated pro rata: 15 days in the first year and 21 from the second, calculated on
+          their work pattern; official holidays are paid only when they fall on a scheduled working day (the rule is
+          stated explicitly); and sick leave follows Article 131 through social insurance.
+        </p>
+
+        <h3>P2. Pay and hours</h3>
+        <ul>
+          <li><span class="blank">………</span> fixed teaching hours per day on <span class="blank">………</span> days a week, for <span class="blank">……… EGP</span> per hour (or a fixed daily rate for the fixed hours).</li>
+          <li>Pay for the fixed hours is due whether or not a particular group is full, except as in cancellation clause P3.</li>
+          <li>Hours beyond the fixed ones at the same hourly rate — and the agreement states whether the statutory
+            overtime premiums apply to the employee (+35% by day / +70% by night) or not.</li>
+          <li>Monthly payment by bank transfer on day <span class="blank">………</span>.</li>
+        </ul>
+
+        <h3>P3. Cancellation and absence</h3>
+        <p>
+          The same 12-hour limit, but a late cancellation or absence also counts as absence from the fixed hours: first
+          occurrences lead to a written warning; repetition leads to a deduction capped at the pay of the missed hours
+          only (the cap is stated in writing — no fixed fines without an Egyptian legal basis); an employee has the
+          statutory disciplinary steps, and dismissal only happens through the labour court.
+        </p>
+        <p>
+          Student absence: the teacher stays available throughout their fixed hours and is paid for them in full — the day
+          is reserved anyway, and this is the essential commercial difference from Freelance.
+        </p>
+
+        <h3>P4. Termination</h3>
+        <p>
+          If an employee: probation of 3 months maximum (termination without notice during it), then 3 months' written
+          notice (Article 156) — or a fixed-term version: a renewable one-year contract with the expiry rule written in.
+          If an independent contractor: written notice of <span class="blank">30 days</span>. In both cases immediate
+          termination only for the serious violation defined in the agreement.
+        </p>
+      </section>
+
+      <section class="policy" id="ens6">
+        <h2><span class="sec-num">6</span>Full-time — a full working day</h2>
+
+        <h3>T1. Salary and hours</h3>
+        <ul>
+          <li>A fixed monthly salary of <span class="blank">……… EGP</span> for a working week of <span class="blank">37.5 / 40 / 48 hours</span> covering teaching, preparation, meetings and notes as scheduled.</li>
+          <li>The salary is fixed and unaffected by student cancellations — the academy carries the cancellation risk with the employee.</li>
+          <li>Overtime, rest-day and holiday work follow the statutory premiums: +35% by day, +70% by night, and double on the rest day with compensatory rest.</li>
+          <li>Insurance: 18.75% on the employer and 11% deducted from the employee, income tax withheld at source, and a monthly payslip.</li>
+        </ul>
+
+        <h3>T2. Leave — the statutory minimum, not to be gone below</h3>
+        <div class="rows">
+          <div class="row-card">
+            <div class="when">Annual</div>
+            <div class="what">15 days in the first year (after 6 months, pro rata), 21 from the second year, 30 after 10 years or at age 50+</div>
+          </div>
+          <div class="row-card">
+            <div class="when">Casual</div>
+            <div class="what">Up to 7 days a year, two days maximum at a time, deducted from the annual balance</div>
+          </div>
+          <div class="row-card">
+            <div class="when">Sick</div>
+            <div class="what">According to Article 131 through social insurance and with a certificate from the competent medical authority</div>
+          </div>
+          <div class="row-card">
+            <div class="when">Official holidays</div>
+            <div class="what">13 paid holidays</div>
+          </div>
+          <div class="row-card">
+            <div class="when">Maternity / paternity</div>
+            <div class="what">4 months' paid maternity and one paid day of paternity, within the limits of the law</div>
+          </div>
+        </div>
+        <p>
+          STEPSY may grant leave above the statutory minimum as a retention benefit. The way to request leave is stated:
+          advance notice, blocked peak periods <span class="blank">set on approval</span>, and arrangements for covering sessions.
+        </p>
+
+        <h3>T3. Cancellation and absence</h3>
+        <p>
+          A student cancellation does not reduce the salary. Teacher absence (late cancellation / not attending) is
+          treated as an attendance and discipline matter, not as a deduction per session — an employee is not fined per
+          session the way an independent contractor is. Repeated absence without excuse is a serious violation
+          (Article 148) and may end in dismissal through the labour court. "Lateness" is defined in the agreement
+          (joining after the start time) with a grace rule <span class="blank">set on approval</span> and graduated warnings.
+        </p>
+
+        <h3>T4. Probation and termination</h3>
+        <ul>
+          <li>Probation: 3 months maximum, once, in writing (Article 90), during which either side may end it without notice or compensation.</li>
+          <li>After probation: 3 months' written notice from either side (Article 156).</li>
+          <li>Resignation is written, signed and certified by the administrative authority, and is deemed accepted after 10 days' silence and may be withdrawn within 10 days (Article 167).</li>
+          <li>Dismissal only by a labour court ruling for a serious violation, and compensation for unfair dismissal is at least two months' pay for each year of service (Article 165).</li>
+          <li>On leaving: a final settlement, an experience certificate, and Form 6 for social insurance.</li>
+          <li>Fixed-term alternative: a one-year contract renewable by agreement, with explicit wording on the term, renewal and notice at expiry.</li>
+        </ul>
+      </section>
+
+      <section class="policy" id="ens7">
+        <h2><span class="sec-num">7</span>Cancellation and absence at a glance + the violation scale</h2>
+
+        <div class="rows">
+          <div class="row-card">
+            <div class="when">Teacher cancels 12+ hours ahead</div>
+            <div class="what">
+              <span class="tline"><strong>Freelance:</strong> no penalty</span>
+              <span class="tline"><strong>Part-time:</strong> no penalty</span>
+              <span class="tline"><strong>Full-time:</strong> arranged as leave / a swap according to the schedule</span>
+            </div>
+          </div>
+          <div class="row-card">
+            <div class="when">Late cancellation / absence without excuse</div>
+            <div class="what">
+              <span class="tline"><strong>Freelance:</strong> no pay + written warning</span>
+              <span class="tline"><strong>Part-time:</strong> warning, then a deduction capped at the pay of the missed hours</span>
+              <span class="tline"><strong>Full-time:</strong> a discipline matter — no deduction per session</span>
+            </div>
+          </div>
+          <div class="row-card">
+            <div class="when">Repeated absence</div>
+            <div class="what">
+              <span class="tline"><strong>Freelance:</strong> bookings paused for 7 days, then termination</span>
+              <span class="tline"><strong>Part-time:</strong> disciplinary steps according to the law</span>
+              <span class="tline"><strong>Full-time:</strong> a possible serious violation — dismissal through the court only</span>
+            </div>
+          </div>
+          <div class="row-card">
+            <div class="when">Student cancels late / is absent</div>
+            <div class="what">
+              <span class="tline"><strong>Freelance:</strong> 50% or a fixed amount after a 15-minute wait <span class="blank">settled on approval</span></span>
+              <span class="tline"><strong>Part-time:</strong> full pay — the hours are reserved</span>
+              <span class="tline"><strong>Full-time:</strong> no effect on the salary</span>
+            </div>
+          </div>
+          <div class="row-card">
+            <div class="when">Emergency / documented illness</div>
+            <div class="what">
+              <span class="tline"><strong>Freelance:</strong> recorded and may be excused once in the period</span>
+              <span class="tline"><strong>Part-time:</strong> sick leave according to the law if an employee</span>
+              <span class="tline"><strong>Full-time:</strong> sick leave according to Article 131</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Violation and penalty scale — for all types</h3>
+        <p>Every case is reviewed by a human before any action:</p>
+        <div class="rows">
+          <div class="row-card danger">
+            <div class="when">Level 1 — serious</div>
+            <div class="what">
+              Soliciting the student or taking payment outside STEPSY, breaching student privacy or data,
+              a child-safety violation, inappropriate behaviour.
+              <span class="tline"><strong>Maximum penalty:</strong> suspension / immediate termination from the first occurrence</span>
+            </div>
+          </div>
+          <div class="row-card">
+            <div class="when">Level 2 — major</div>
+            <div class="what">
+              Camera off or face not visible, an unprofessional background or dress, profanity or aggression,
+              repeated absence / late cancellation.
+              <span class="tline"><strong>Maximum penalty:</strong> a probation period / restricted bookings and loss of benefits</span>
+            </div>
+          </div>
+          <div class="row-card">
+            <div class="when">Level 3 — minor</div>
+            <div class="what">
+              Late notes, slight lateness in joining, repeated sound or connection problems.
+              <span class="tline"><strong>Maximum penalty:</strong> a warning and a reminder</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>The substitute-teacher rule</strong>
+          When any teacher is absent, STEPSY is responsible to the student for providing a substitute or rescheduling the
+          session — the student is not left without a session. The internal coverage arrangement (who covers whom and at
+          what pay) is an operational rule written and approved together with the cancellation rules.
+        </div>
+      </section>
+
+      <section class="policy" id="ens8">
+        <h2><span class="sec-num">8</span>Legal basis, tax and insurance</h2>
+        <p>
+          A summary of the overall picture — not legal advice. The final text of any contract is reviewed by an Egyptian
+          lawyer, especially the classification, non-solicitation and the numbers marked for verification.
+        </p>
+
+        <h3>Labour Law 14 of 2025 — the main points</h3>
+        <ul>
+          <li>In force from 1 September 2025 and replacing Law 12 of 2003. Any rule that mentions two months' / three months' notice by seniority is out of date.</li>
+          <li>Probation: 3 months maximum, once with the same employer (Article 90).</li>
+          <li>Ending an open-ended contract: 3 months' written notice from either side (Article 156). Dismissal only by a labour court ruling for a serious violation (Article 148), and compensation for unfair dismissal ≥ two months' pay for each year (Article 165).</li>
+          <li>Working hours: 8 hours a day and 48 a week maximum. Minimum wage: 7,000 EGP a month from March 2025.</li>
+          <li>A part-time or flexible worker may work for more than one employer or for themselves if the two parties agree and no secrets are disclosed (Articles 96–98). While employed, competing with the employer in the same activity is prohibited (Article 136).</li>
+        </ul>
+
+        <h3>Employee versus independent contractor — tax and insurance</h3>
+        <div class="types-grid" style="grid-template-columns: 1fr;">
+          <div class="type-card">
+            <h3>Employee (Part-time / Full-time)</h3>
+            <dl>
+              <dt>Social insurance</dt>
+              <dd>Employer 18.75% + employee 11% of the insurable wage (Law 148/2019), registered before the first working day</dd>
+              <dt>Income tax</dt>
+              <dd>Withheld at source and remitted by STEPSY</dd>
+              <dt>Value added tax</dt>
+              <dd>Does not apply</dd>
+              <dt>Leave, sick days and holidays</dt>
+              <dd>Full or pro rata according to the law</dd>
+            </dl>
+          </div>
+          <div class="type-card">
+            <h3>Independent contractor (Freelance)</h3>
+            <dl>
+              <dt>Social insurance</dt>
+              <dd>No insurance on the academy — they register themselves voluntarily if they wish</dd>
+              <dt>Income tax</dt>
+              <dd>They register for tax within 30 days, hold a 5-year tax card and file their own annual return; the 5% advance withholding (Form 41) is an advance payment, not the final tax</dd>
+              <dt>Value added tax</dt>
+              <dd>14%, and registration is mandatory above 500,000 EGP of annual revenue</dd>
+              <dt>Leave, sick days and holidays</dt>
+              <dd>No statutory entitlement</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Numbers not to be written into a contract before official verification</strong>
+          The maximum insurable wage for 2026, the income tax brackets and independent-contractor exemptions, the number
+          of casual leave days in some drafts (6 versus 7), and the date of full application of Data Protection Law
+          151/2020. They are verified with the social insurance authority, the tax authority and a legal adviser.
+        </div>
+
+        <h3>Student data — Law 151/2020</h3>
+        <p>
+          Students' names, phone numbers, voices and images are personal data that needs a legal basis for processing,
+          and children's data is sensitive and needs written consent from the guardian. Any breach is reported within 72
+          hours, and fines reach 5 million EGP.
+        </p>
+      </section>
+
+      <section class="policy" id="enack">
+        <h2><span class="sec-num">✎</span>Teacher acknowledgement</h2>
+        <p>
+          By signing this form (or giving explicit approval through an official STEPSY channel), the teacher acknowledges
+          that they have read the STEPSY Teacher Policy in full and understood it, agree to comply with it for the whole
+          of their contract, and know that any change to the policy will be notified to them in writing before it applies to them.
+        </p>
+        <p>
+          This acknowledgement does not replace the contract or the engagement agreement itself — the final pay, the
+          number of hours, the payment day and every settled number are written in each teacher's own agreement, with a
+          copy of the approved policy attached to it.
+        </p>
+        <div class="template" id="ackTemplateEn">STEPSY Teacher Acknowledgement
+Full name:
+Employment type (Freelance / Part-time / Full-time):
+Phone / WhatsApp:
+Email:
+Contract start date:
+I have read the STEPSY Teacher Policy, understood it, and agree to comply with it — date:
+Teacher signature:
+For STEPSY — name and signature:</div>
+      </section>
+
+      <footer>
+        <p class="brandline">STEPSY — TAKE THE NEXT STEP</p>
+        <p>STEPSY Teacher Policy — version 1.0, December 2026 — a copy inside the teacher portal. The numbers and clauses highlighted in yellow are not approved until they are settled and the final wording is legally reviewed.</p>
+      </footer>
+      </div>
     </div>
 
     <script>
+      /* font size, the Arabic/English switch, and collapsible sections.
+         Both language versions live in the page (docAr / docEn); one is shown at a time. */
       (function () {
+        var KEY = "stepsy-lang";
+        function getLang() { try { return localStorage.getItem(KEY) === "en" ? "en" : "ar"; } catch (e) { return "ar"; } }
+
         var sizes = [1.0, 1.125, 1.25, 1.4];
         var idx = 1;
-        function apply() {
-          document.body.style.fontSize = sizes[idx] + "rem";
-        }
-        document.getElementById("fontPlus").addEventListener("click", function () {
-          if (idx < sizes.length - 1) { idx++; apply(); }
-        });
-        document.getElementById("fontMinus").addEventListener("click", function () {
-          if (idx > 0) { idx--; apply(); }
-        });
+        function applyFont() { document.body.style.fontSize = sizes[idx] + "rem"; }
 
-        var btn = document.getElementById("copyBtn");
-        var note = document.getElementById("copyNote");
-        btn.addEventListener("click", function () {
-          var text = document.getElementById("requestTemplate").innerText;
-          function done() { note.textContent = "اتنسخ ✓ الصقه في واتساب واملأ البيانات"; }
-          function fail() { note.textContent = "انسخ النص من المربع اللي فوق يدويًا"; }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, function () {
-              fallback();
-            });
-          } else { fallback(); }
-          function fallback() {
-            var ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed"; ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand("copy"); done(); } catch (e) { fail(); }
-            document.body.removeChild(ta);
+        function paintThemeLabel() {
+          var b = document.getElementById("tpTheme");
+          if (!b) return;
+          var light = document.documentElement.classList.contains("theme-light");
+          var ar = document.documentElement.lang !== "en";
+          b.textContent = ar ? (light ? "\u063a\u0627\u0645\u0642" : "\u0641\u0627\u062a\u062d") : (light ? "Dark" : "Light");
+        }
+
+        function initSections() {
+          var secs = document.querySelectorAll("#docAr section.policy, #docEn section.policy");
+          for (var i = 0; i < secs.length; i++) {
+            (function (s) {
+              var h = s.firstElementChild;
+              if (!h || h.tagName !== "H2" || h.getAttribute("data-ready")) return;
+              h.setAttribute("data-ready", "1");
+              h.setAttribute("role", "button");
+              h.setAttribute("tabindex", "0");
+              h.setAttribute("aria-expanded", s.classList.contains("collapsed") ? "false" : "true");
+              var c = document.createElement("span");
+              c.className = "chev";
+              c.setAttribute("aria-hidden", "true");
+              c.textContent = "\u25be";
+              h.appendChild(c);
+              function toggle() {
+                var col = s.classList.toggle("collapsed");
+                h.setAttribute("aria-expanded", col ? "false" : "true");
+              }
+              h.addEventListener("click", toggle);
+              h.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32) {
+                  e.preventDefault(); toggle();
+                }
+              });
+            })(secs[i]);
           }
-        });
+        }
+
+        function setLang(l) {
+          var ar = l !== "en";
+          try { localStorage.setItem(KEY, ar ? "ar" : "en"); } catch (e) {}
+          var a = document.getElementById("docAr"), b = document.getElementById("docEn");
+          if (a) a.hidden = !ar;
+          if (b) b.hidden = ar;
+          document.documentElement.lang = ar ? "ar" : "en";
+          document.documentElement.dir = ar ? "rtl" : "ltr";
+          var dl = document.getElementById("docLabel");
+          if (dl) dl.textContent = ar
+            ? "\u0633\u064a\u0627\u0633\u0629 \u0627\u0644\u0645\u062f\u0631\u0633 \u2014 \u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0\u060c \u062f\u064a\u0633\u0645\u0628\u0631 2026"
+            : "STEPSY Teacher Policy \u2014 version 1.0, December 2026";
+          var hb = document.getElementById("hbLang");
+          if (hb) hb.textContent = ar ? "EN" : "\u0639\u0631\u0628\u064a";
+          paintThemeLabel();
+          initSections();
+        }
+
+        document.addEventListener("click", function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          var f = t.closest("[data-font]");
+          if (f) {
+            var d = f.getAttribute("data-font");
+            if (d === "plus" && idx < sizes.length - 1) { idx++; applyFont(); }
+            else if (d === "minus" && idx > 0) { idx--; applyFont(); }
+            return;
+          }
+          var lb = t.closest("[data-lang]");
+          if (lb) { setLang(lb.getAttribute("data-lang")); return; }
+          var toc = t.closest(".toc a");
+          if (toc) {
+            var id = (toc.getAttribute("href") || "").slice(1);
+            var sec = id && document.getElementById(id);
+            if (sec && sec.classList.contains("collapsed")) {
+              sec.classList.remove("collapsed");
+              var hh = sec.firstElementChild;
+              if (hh) hh.setAttribute("aria-expanded", "true");
+            }
+            return;
+          }
+          if (t.closest("#hbLang")) {
+            setTimeout(function () { setLang(getLang()); }, 0);
+          }
+        }, true);
+
+        function boot() {
+          applyFont();
+          setLang(getLang());
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+        else boot();
       })();
     </script>
+
   
 
 <nav style="max-width:1100px;margin:16px auto 40px;padding:0 20px;direction:rtl"><a href="/" style="display:inline-block;padding:10px 18px;border:1px solid #8fa2ff;border-radius:12px;color:#eef1f8;text-decoration:none;font:inherit">رجوع للموقع</a></nav>
