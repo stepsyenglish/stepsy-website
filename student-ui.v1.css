@@ -22,20 +22,25 @@
 }
 
 @media (max-width: 719px) {
-  body.sx-ready .sx-nav {
+  /* the tab strip: every tab the same width, one gap, no sideways scroll on a phone. The id
+     selector is what out-ranks bar-shapes.v1.css (`html body[data-bar] .sx-nav button`), which
+     pins each tab at 62px and makes the row overflow. */
+  #sxNav.sx-nav {
     margin: 0 -14px !important;
     padding: 4px 6px !important;
     gap: 4px !important;
+    overflow-x: hidden !important;
   }
-  body.sx-ready .sx-nav button {
+  #sxNav.sx-nav > button {
     flex: 1 1 0 !important;
     min-width: 0 !important;
     padding: 4px 2px !important;
     gap: 3px !important;
-    font-size: 10px !important;
+    font-size: 9.5px !important;
     flex-direction: column !important;
+    white-space: nowrap !important;
   }
-  body.sx-ready .sx-nav button svg {
+  #sxNav.sx-nav > button svg {
     width: 18px !important;
     height: 18px !important;
   }
