@@ -115,6 +115,25 @@ async function rpc(env, fn, args) {
   } finally { g.done(); }
 }
 
+/* one rule for a double tap, and only one place that decides it: an identical request (same
+   name, phone and email) written inside the last 30 seconds is the same person pressing the
+   button twice. The answer stays "sent" and nothing new is stored - no row, no sheet, no email.
+   Anything older than that is a real second request, as the owner decided on 20 Dec. */
+async function recentSignup(env, row) {
+  try {
+    const r = await rpc(env, 'srv_signup_recent', {
+      p_secret: env.LOGIN_SECRET,
+      p_name: row.name,
+      p_whatsapp: row.whatsapp,
+      p_email: row.email,
+      p_seconds: 30,
+    });
+    return r.ok === true && r.data === true;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function createRow(env, row) {
   const res = await rpc(env, 'srv_signup_create', {
     p_secret: env.LOGIN_SECRET,
@@ -256,6 +275,8 @@ export async function onRequestPost(context) {
     region: region || null,
     lang: lang,
   };
+
+  if (await recentSignup(env, row)) return reply({ ok: true, promo: '', pct: 0, sheet: false, repeat: true, id: '' });
 
   const saved = await createRow(env, row);
   if (!saved.ok) return reply({ ok: false, error: 'save', status: saved.status || 0 }, 502);

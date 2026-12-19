@@ -185,6 +185,14 @@ export async function onRequestPost({ request, env }) {
     note: 'هدف الطالب: ' + goal,
   };
 
+  /* a double tap inside 30 seconds is the same request: answer success and store nothing */
+  try {
+    const dup = await rpc(env, 'srv_signup_recent', {
+      p_secret: env.LOGIN_SECRET, p_name: row.name, p_whatsapp: row.whatsapp, p_email: row.email, p_seconds: 30,
+    });
+    if (dup.ok === true && dup.data === true) return reply({ ok: true, id: '', goalSaved: true, promo: '', pct: 0, repeat: true });
+  } catch (e) { /* the guard must never block a real signup */ }
+
   /* The write goes straight into signup_requests with the public key, the same table the manual
      form writes, and it asks for nothing back: the row is inserted, and asking PostgREST to return
      it needs a SELECT the public role does not have - that is what made a successful signup look
