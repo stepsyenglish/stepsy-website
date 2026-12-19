@@ -505,7 +505,18 @@
   .sec-num { font-size: calc(1.15rem * var(--fscale)); }
   .type-card h3 { font-size: calc(15px * var(--fscale)); }
   .blank { white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  @media (max-width: 900px) { body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }
+  /* narrow phones: the shift rows stack instead of holding one line, and no word can push
+     the column past the screen edge */
+  @media (max-width: 460px) {
+    .tline { flex-wrap: wrap; }
+    .tline .when { min-width: 0; flex: 1 1 100%; }
+    .row-card, .row-card .when, .row-card .what, .tline, .tline .what { min-width: 0; max-width: 100%; }
+    .row-card .when, .row-card .what, .tline .what { overflow-wrap: anywhere; }
+  }
+  @media (max-width: 900px) {
+    html, body { overflow-x: hidden; }
+    body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head><body class="hb-auto">
 <header class="nav">
