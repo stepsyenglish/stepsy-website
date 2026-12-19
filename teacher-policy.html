@@ -1082,20 +1082,21 @@ p()})();</script>
 <script src="/pwa-fix.v1.js?v=4f106770" defer></script>
 <script src="header-bar.v1.js?v=17c6452b"></script>
 
-<script src="/sx-client.v1.js"></script>
 <script>
-/* the page lives inside the teacher portal: no session, no page. This is a browser-side check
-   that keeps the link from being shared as a public page; the wording is the same either way. */
+/* the page lives inside the teacher portal: no session, no page. The check is the same one the
+   portal itself uses (a stored Supabase auth token), so a signed-in teacher always gets in and a
+   stranger who finds the address is sent to the login page. */
 (function(){
-  function go(){
+  function hasSession(){
     try{
-      var c=window.__sxClient;
-      if(!c||!c.auth){location.replace('/login.html');return;}
-      c.auth.getSession().then(function(r){
-        if(!r||!r.data||!r.data.session){location.replace('/login.html');}
-      },function(){location.replace('/login.html');});
-    }catch(e){location.replace('/login.html');}
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i)||'';
+        if(k.indexOf('sb-')===0&&k.indexOf('auth-token')>-1&&(localStorage.getItem(k)||'').length>20)return true;
+      }
+    }catch(e){}
+    return false;
   }
+  function go(){ if(!hasSession()) location.replace('/login.html'); }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',go);}else{go();}
 })();
 </script>
