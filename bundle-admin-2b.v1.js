@@ -5661,7 +5661,7 @@ if (!window.STEPSY_LAT) {
      buckets so they are never touched. */
   function ht(ar, en) { return lang() === 'en' ? en : ar; }
 
-  var HW = { loaded: false, busy: false, assignments: [], subs: [], certs: [], levels: [], pend: null };
+  var HW = { loaded: false, busy: false, assignments: [], subs: [], certs: [], levels: [], pend: null, flt: {} };
 
   function hwLoad(force) {
     if (HW.busy) return HW.pend || Promise.resolve();
@@ -5720,6 +5720,22 @@ if (!window.STEPSY_LAT) {
 
   function hwPending() {
     return ST.groups.filter(function (g) { return hwStat(g).pend; });
+  }
+
+  /* the group panel's filter row: a submission counts as late when it landed after the
+     assignment's due date; «waiting to grade» is every submission with no grade yet */
+  function hwLateOf(s) {
+    var a = HW.assignments.filter(function (x) { return x.id === s.assignment_id; })[0];
+    return !!(a && a.due_at && s.submitted_at && new Date(s.submitted_at).getTime() > new Date(a.due_at).getTime());
+  }
+  function hwMatch(s, f) {
+    if (f === 'pending') return s.grade == null;
+    if (f === 'late') return hwLateOf(s);
+    return true;
+  }
+  function hwChip(gid, v, lbl, cur) {
+    return '<button class="ad-chip' + (cur === v ? ' on' : '') + '" type="button" data-do="hw-flt" data-id="' + esc(gid) +
+      '" data-v="' + v + '">' + esc(lbl) + '</button>';
   }
 
   function hwName(s) {
@@ -5901,10 +5917,20 @@ if (!window.STEPSY_LAT) {
     if (!g) return;
     if (!HW.loaded) { hwLoad().then(function () { hwOpen(gid); }); return; }
     var st = hwStat(g);
-    var body = st.asgs.length ? st.asgs.map(function (a) {
+    var flt = HW.flt[gid] || 'all';
+    var chipRow = st.subs.length ? '<div class="ad-chiprow">' +
+      hwChip(gid, 'all', ht('اتسلم', 'Submitted') + ' · ' + st.subs.length, flt) +
+      hwChip(gid, 'pending', ht('مستني تصحيح', 'Waiting to grade') + ' · ' + st.subs.filter(function (s) { return s.grade == null; }).length, flt) +
+      hwChip(gid, 'late', ht('متأخر', 'Late') + ' · ' + st.subs.filter(hwLateOf).length, flt) +
+      '</div>' : '';
+    var shownCards = 0;
+    var body = chipRow + (st.asgs.length ? st.asgs.map(function (a) {
       var subs = HW.subs.filter(function (s) { return s.assignment_id === a.id; });
       var files = hwWithFile(subs);
-      var list = subs.length ? subs.map(function (s) {
+      var rows = subs.filter(function (s) { return hwMatch(s, flt); });
+      if (flt !== 'all' && !rows.length) return '';
+      shownCards++;
+      var list = rows.length ? rows.map(function (s) {
         return '<div class="ad-row">' +
           '<span class="ad-grow"><b>' + esc(hwName(s) || ht('طالب', 'Student')) + '</b>' +
           '<span class="ad-sub"> · ' + esc([hwCode(s), fmtDate(s.submitted_at)].filter(Boolean).join(' · ')) + '</span></span>' +
@@ -5925,7 +5951,8 @@ if (!window.STEPSY_LAT) {
         '<span class="ad-m">' + esc(ht(files.length + ' ملف من ' + subs.length + ' تسليم', files.length + ' files of ' + subs.length)) + '</span>' +
         (files.length ? '<button class="ad-btn sec sm" type="button" data-do="hw-zip-a" data-id="' + esc(a.id) + '">' + esc(ht('تنزيل الكل', 'Download all')) + '</button>' : '') +
         '</div>' + list + '</div>';
-    }).join('') : empty(ht('مفيش واجبات في المجموعة دي', 'No homework in this group'), '', 'inbox');
+    }).join('') : empty(ht('مفيش واجبات في المجموعة دي', 'No homework in this group'), '', 'inbox'));
+    if (flt !== 'all' && !shownCards) body = chipRow + empty(ht('مفيش تسليمات في الفلتر ده', 'Nothing matches this filter'), '', 'inbox');
 
     var foot = '<button class="ad-btn sec" type="button" data-do="panel-close">' + esc(t('close')) + '</button>' +
       (st.files.length ? '<button class="ad-btn sec" type="button" data-do="hw-zip-g" data-id="' + esc(gid) + '">' + esc(ht('تنزيل المجموعة (ZIP)', 'Download group (ZIP)')) + '</button>' : '') +
@@ -6024,6 +6051,11 @@ if (!window.STEPSY_LAT) {
       return;
     }
     if (d === 'hw-open') { hwOpen(id); return; }
+    if (d === 'hw-flt') {
+      HW.flt[id] = (btn && btn.getAttribute('data-v')) || 'all';
+      hwOpen(id);
+      return;
+    }
     if (d === 'hw-one') { hwOne(id); return; }
     if (d === 'hw-clean') { hwClean(id); return; }
     if (d === 'hw-zip-g') {
