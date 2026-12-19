@@ -2608,7 +2608,7 @@ if (!window.STEPSY_LAT) {
           '<td class="ad-m">' + esc(fmtDate(s.created_at)) + '</td>' +
           '<td class="ad-act">' +
             (wa ? '<a class="ad-btn sec sm" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a>' : '') +
-            (s.converted_user_id ? tag(t('st_converted'), 'ok') : '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(ht('حوّله لحساب', 'Convert')) + '</button>') +
+            (s.converted_user_id ? tag(t('st_converted'), 'ok') : (can('signups.convert') ? '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(ht('حوّله لحساب', 'Convert')) + '</button>' : '')) +
             (can('signups.delete') ? '<button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button>' : '') +
           '</td></tr>';
       }).join('');
@@ -2621,7 +2621,7 @@ if (!window.STEPSY_LAT) {
           (mmail ? '<div class="ad-kv ad-mailrow"><span class="ad-mailtxt" dir="ltr" title="' + esc(mmail) + '">' + esc(mmail) + '</span>' +
             '<button class="ad-mailcopy" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '" title="' + esc(t('email_copy')) + '" aria-label="' + esc(t('email_copy')) + '">' + ic('copy') + '</button></div>' : '') +
           '<div class="ad-mcard-acts">' +
-            (s.converted_user_id ? tag(t('st_converted'), 'ok') : '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(ht('حوّله لحساب', 'Convert')) + '</button>') +
+            (s.converted_user_id ? tag(t('st_converted'), 'ok') : (can('signups.convert') ? '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(ht('حوّله لحساب', 'Convert')) + '</button>' : '')) +
             (can('signups.delete') ? '<button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button>' : '') +
           '</div>' +
           '</div>';
@@ -4577,10 +4577,11 @@ if (!window.STEPSY_LAT) {
       case 'signup-open': {
         var sg0 = (ST.signups || []).filter(function (y) { return y.id === id; })[0];
         if (sg0 && sg0.converted_user_id) { toast(ht('الطلب ده اتحوّل لحساب خلاص.', 'This request is already a student account.')); break; }
+        if (!can('signups.convert')) { toast(ht('مالكش صلاحية تحويل طلب لحساب.', 'You cannot convert a request to an account.'), true); break; }
         addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
       }
       case 'req-open': openReq(id); break;
-      case 'signup-convert': addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
+      case 'signup-convert': if (!can('signups.convert')) { toast(ht('مالكش صلاحية تحويل طلب لحساب.', 'You cannot convert a request to an account.'), true); break; } addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
       case 'leave-set': setLeaveStatus(id, b.getAttribute('data-v')); break;
       case 'signup-restore': restoreSignup(id); break;
       case 'signup-delete': deleteSignupModal(id); break;
