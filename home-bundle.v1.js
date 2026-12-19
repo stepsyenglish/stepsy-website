@@ -750,6 +750,15 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   var nextBtn = host.querySelector('.sx-next');
   var cards = [].slice.call(inner.children);
 
+  // In Arabic the strip reads right-to-left, so the pair swaps together: the arrow that
+  // moves the strip right (next) belongs on the right edge, and prev on the left edge.
+  if (isRTL()) {
+    var hintRow = host.querySelector('.sx-hint');
+    hintRow.insertBefore(nextBtn, hintRow.firstChild);
+    hintRow.appendChild(prevBtn);
+  }
+
+
   // equal card heights across the whole set
   var h = 0;
   cards.forEach(function (c) { c.style.minHeight = '0px'; h = Math.max(h, c.offsetHeight); });
@@ -832,12 +841,14 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     if (reduced) { x = to; wrap(); render(); return; }
     anim = { from: x, to: to, t0: performance.now(), dur: 460 };
   }
-  prevBtn.addEventListener('click', function () { step(-1); });
-  nextBtn.addEventListener('click', function () { step(1); });
+  // Arabic mirrors the chevrons, so the button drawn pointing right is prevBtn there:
+  // the arrow that points right moves the strip right, the one that points left moves it left.
+  prevBtn.addEventListener('click', function () { step(isRTL() ? 1 : -1); });
+  nextBtn.addEventListener('click', function () { step(isRTL() ? -1 : 1); });
   [prevBtn, nextBtn].forEach(function (b) {
     b.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { step(isRTL() ? 1 : -1); e.preventDefault(); }
-      else if (e.key === 'ArrowRight') { step(isRTL() ? -1 : 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { step(1); e.preventDefault(); }
     });
   });
 

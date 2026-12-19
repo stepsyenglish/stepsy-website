@@ -2113,6 +2113,8 @@ html.theme-light header.nav .nav-in a.nav-login{
 .sx-fade.l{left:0;background:linear-gradient(90deg,var(--bg),rgba(7,11,24,0))}
 .sx-fade.r{right:0;background:linear-gradient(270deg,var(--bg),rgba(7,11,24,0))}
 .sx-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:13px;margin-top:12px}
+/* Arabic reads right-to-left: the arrow that moves the strip right belongs on the right edge */
+html[dir="rtl"] .sx-hint .sx-next{order:-1}
 .sx-hint-i{width:16px;height:16px;opacity:.8}
 .sx-hint-t{opacity:.85}
 /* arrows: over the edge fades on desktop, in the row under the strip on mobile */
