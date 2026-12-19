@@ -2557,6 +2557,19 @@
     a.download = 'stepsy-schedule.ics';
     document.body.appendChild(a); a.click(); a.remove();
   }
+  /* «جدولي» chips: both lists are already in the page, so the switch is instant and needs no refetch */
+  if (!window.__ptSchF) {
+    window.__ptSchF = 1;
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-schf]') : null;
+      if (!b) return;
+      var host = b.closest('.pt-mini');
+      if (!host) return;
+      var want = b.getAttribute('data-schf');
+      Array.prototype.forEach.call(host.querySelectorAll('[data-schf]'), function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(host.querySelectorAll('[data-schlist]'), function (x) { x.hidden = x.getAttribute('data-schlist') !== want; });
+    }, true);
+  }
   function studentPages() {
     var box = document.getElementById('pagesSec');
     if (!box) return;
@@ -2580,21 +2593,30 @@
         var lname = function (l) { return lang() === 'en' ? (l.name_en || l.code) : (l.name_ar || l.code); };
         var h = '';
 
-        /* جدولي */
-        var future = sess.filter(function (x) { return x.starts_at && new Date(x.starts_at).getTime() > Date.now() - 60 * 60000; })
+        /* جدولي: the approved filter row — upcoming / past, both lists built here and switched in place */
+        var nowT = Date.now();
+        var future = sess.filter(function (x) { return x.starts_at && new Date(x.starts_at).getTime() > nowT - 60 * 60000; })
           .sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); });
+        var past = sess.filter(function (x) { return x.starts_at && new Date(x.starts_at).getTime() <= nowT - 60 * 60000; })
+          .sort(function (a, b) { return Date.parse(b.starts_at) - Date.parse(a.starts_at); }).slice(0, 12);
+        var sRow = function (x) {
+          var isCancelled = x.status === 'cancelled';
+          return '<div class="pt-row sx-sched-row"><div class="pt-m sx-sched-text"' + dirltr() + '><time class="sx-session-time" datetime="' + esc(x.starts_at) + '">' + esc(fmtDT(x.starts_at)) + '</time>' +
+            (x.topic ? '<span class="sx-sched-topic"> · ' + esc(x.topic) + '</span>' : '') + '</div>' +
+            (isCancelled ? '<span class="pt-tag no">' + t('holiday') + (x.cancel_reason ? ': ' + esc(x.cancel_reason) : '') + '</span>' :
+              (x.status === 'postponed' ? '<span class="pt-tag late">' + t('postponed') + '</span>' : '<span class="pt-tag ok">' + t('scheduled') + '</span>')) + '</div>';
+        };
+        var enS = lang() === 'en';
         h += '<h2 class="pt-sec-h">' + t('schedule_h') + '</h2><div class="glass pt-mini">';
-        if (!future.length) h += '<p class="pt-m">' + t('no_upcoming') + '</p>';
-        else {
-          future.forEach(function (x) {
-            var isCancelled = x.status === 'cancelled';
-            h += '<div class="pt-row sx-sched-row"><div class="pt-m sx-sched-text"' + dirltr() + '><time class="sx-session-time" datetime="' + esc(x.starts_at) + '">' + esc(fmtDT(x.starts_at)) + '</time>' +
-              (x.topic ? '<span class="sx-sched-topic"> · ' + esc(x.topic) + '</span>' : '') + '</div>' +
-              (isCancelled ? '<span class="pt-tag no">' + t('holiday') + (x.cancel_reason ? ': ' + esc(x.cancel_reason) : '') + '</span>' :
-                (x.status === 'postponed' ? '<span class="pt-tag late">' + t('postponed') + '</span>' : '<span class="pt-tag ok">' + t('scheduled') + '</span>')) + '</div>';
-          });
-          h += '<div class="pt-btn-row"><button class="btn sm ghost" type="button" id="icsBtn">' + t('add_calendar') + '</button></div>';
-        }
+        h += '<div class="sx-hwf pt-schf">' +
+          '<button class="sx-chip on" type="button" data-schf="up">' + (enS ? 'Upcoming' : 'القادمة') + ' · ' + future.length + '</button>' +
+          '<button class="sx-chip" type="button" data-schf="past">' + (enS ? 'Past' : 'الفاتت') + ' · ' + past.length + '</button>' +
+          '</div>';
+        h += '<div data-schlist="up">' + (future.length ? future.map(sRow).join('') +
+          '<div class="pt-btn-row"><button class="btn sm ghost" type="button" id="icsBtn">' + t('add_calendar') + '</button></div>'
+          : '<p class="pt-m">' + t('no_upcoming') + '</p>') + '</div>';
+        h += '<div data-schlist="past" hidden>' + (past.length ? past.map(sRow).join('')
+          : '<p class="pt-m">' + (enS ? 'No past sessions yet' : 'مفيش حصص فاتت لسه') + '</p>') + '</div>';
         h += '</div>';
 
         /* تقدمي */
