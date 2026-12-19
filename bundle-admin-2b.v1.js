@@ -3733,10 +3733,18 @@ if (!window.STEPSY_LAT) {
            'The team, the roles and the per-account switches live in the Admins tab now, on each account. There is no second copy here.')
       : ht('الصلاحيات بقت في تاب الإدارة، ومعاها إضافة الأدمن. مفيش نسخة تانية هنا.',
            'Permissions live in the Admins tab now, together with adding an admin. There is no second copy here.');
+    var chipNow = (document.documentElement.getAttribute('data-chip') === 'purple') ? 'purple' : 'blue';
+    var chipCard = '<div class="ad-card" style="margin-bottom:12px">' +
+      '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('لون الشرايب', 'Filter chip colour')) + '</b></div>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('بيتطبق على صفوف الفلترة في بوابات الطالب والمدرس والإدارة. الحفظ بيسري على طول من غير نشر، وأي جهاز بيفتح البوابة بعد كده بياخد اللون ده.', 'Applies to every filter row in the student, teacher and admin portals. Saving takes effect without a deploy, and every device that opens a portal afterwards follows it.')) + '</p>' +
+      '<div class="ad-flex" style="gap:8px;flex-wrap:wrap">' +
+      '<button class="ad-btn' + (chipNow === 'blue' ? '' : ' sec') + '" type="button" data-do="chip-blue">' + esc(ht('أزرق STEPSY', 'STEPSY blue')) + '</button>' +
+      '<button class="ad-btn' + (chipNow === 'purple' ? '' : ' sec') + '" type="button" data-do="chip-purple">' + esc(ht('بنفسجي', 'Purple')) + '</button>' +
+      '</div></div>';
     var gd = cfgGroupDefaults(), cj = cfgJoin();
     /* the first real settings block: three numbers the portal itself reads. The copy under each
        one says where it shows up, so nobody has to guess what changing it does. */
-    var cfgCard = '<div class="ad-card" style="margin-bottom:12px">' +
+    var cfgCard = chipCard + '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('الحصص', 'Sessions')) + '</b></div>' +
       '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('القيم دي بتتقرأ في البوابة نفسها: المجموعة الجديدة بتاخد المدة الافتراضية، والأزرار السريعة بتظهر في نموذج المجموعة، وزرار «انضم للحصة» بيفتح قبل الحصة بالمدة المكتوبة هنا.', 'The portal reads these values itself: a new group starts with the default length, the quick buttons appear in the group form, and the join button opens this many minutes before a session.')) + '</p>' +
       '<p class="ad-hint" style="margin:0 0 12px"><b>' + esc(ht('الحفظ بيسري على طول من غير نشر', 'Saving takes effect without a deploy')) + '</b> — ' + esc(ht('الصفحات بتقرأ القيمة عند فتحها، فأول ما حد يفتح البوابة بعد الحفظ بيشوف الرقم الجديد.', 'Pages read the value when they open, so the next person to open the portal sees the new number.')) + '</p>' +
@@ -4587,6 +4595,8 @@ if (!window.STEPSY_LAT) {
       case 'del-purge': purgeDeleted(); break;
       case 'signup-copy-mail': copySignupEmail(id); break;
       case 'signup-resync': resyncSheet(); break;
+      case 'chip-blue': setChipAccent('blue'); break;
+      case 'chip-purple': setChipAccent('purple'); break;
       case 'req-done': setReq(id, 'done'); break;
       case 'req-reject': ask(t('reject') + '؟', t('reject'), function () { setReq(id, 'rejected'); }, true); break;
       case 'pay-confirm': ask(t('pay_confirm_q'), t('confirm_pay'), function () { confirmPay(id); }); break;
@@ -4916,6 +4926,18 @@ if (!window.STEPSY_LAT) {
   }
   /* replay the sheet copy for the signups the sheet never received (see /api/signup-resync):
      the row is already the record, so this only retries the copy and reports what happened */
+  /* the owner's chip colour: one settings row, applied at once on this page and read by every
+     portal on its next load (see chip-accent.v1.js) */
+  function setChipAccent(v) {
+    if (v !== 'blue' && v !== 'purple') return;
+    sb.from('settings').upsert({ key: 'chip_accent', value: v }).then(function (r) {
+      if (r && r.error) { toast(ht('مش قادر أحفظ اللون دلوقتي', 'Could not save the colour right now')); return; }
+      if (window.__chipAccent) window.__chipAccent(v);
+      toast(t('saved'));
+      render();
+    });
+  }
+
   function resyncSheet() {
     sb.auth.getSession().then(function (r) {
       var s2 = r && r.data && r.data.session;

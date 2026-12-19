@@ -13,6 +13,26 @@
   if (!pick) { try { pick = localStorage.getItem(KEY) || ''; } catch (e) { } }
   if (!ok[pick]) pick = 'blue';
   document.documentElement.setAttribute('data-chip', pick);
+
+  /* the owner's saved choice lives in settings.chip_accent; read it with the page's own session
+     so every device follows, and keep the local value as the instant first paint */
+  try {
+    var SB = 'https://gragwxrldlovyncaawye.supabase.co';
+    var KEY2 = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+    var rawTok = localStorage.getItem('sb-gragwxrldlovyncaawye-auth-token');
+    var tok = rawTok ? (JSON.parse(rawTok) || {}).access_token : '';
+    if (tok) {
+      fetch(SB + '/rest/v1/settings?select=value&key=eq.chip_accent', {
+        headers: { apikey: KEY2, authorization: 'Bearer ' + tok }
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+        var v = rows && rows[0] && rows[0].value;
+        if (!ok[v]) return;
+        document.documentElement.setAttribute('data-chip', v);
+        try { localStorage.setItem(KEY, v); } catch (e) { }
+      }).catch(function () { });
+    }
+  } catch (e) { }
+
   window.__chipAccent = function (v) {
     if (!ok[v]) return;
     try { localStorage.setItem(KEY, v); } catch (e) { }
