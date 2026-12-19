@@ -200,14 +200,15 @@ export async function onRequestPost({ request, env }) {
      like a failure once already. */
   let saved = await insertRow(env, row);
   if (!saved.ok) {
-    /* if the public path is ever refused, the site's own writer still records the request (it takes
-       no note, so the goal would ride in the sheet only) */
+    /* if the public path is ever refused, the site's own writer still records the request, goal
+       included (srv_signup_create takes p_note since 2026-12-19) */
     if (env.LOGIN_SECRET) {
       try {
         const alt = await rpc(env, 'srv_signup_create', {
           p_secret: env.LOGIN_SECRET, p_name: row.name, p_whatsapp: row.whatsapp, p_email: row.email,
           p_test_level: row.test_level, p_country: row.country, p_city: row.city, p_plan: row.plan,
           p_promo: row.promo, p_placement: row.placement, p_region: row.region, p_lang: row.lang,
+          p_note: row.note,
         });
         if (alt && alt.ok) saved = { ok: true, viaRpc: true, id: alt.data || '' };
       } catch (e) {}
@@ -232,7 +233,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   return reply({
-    ok: true, id: saved.id || '', goalSaved: !saved.viaRpc,
+    ok: true, id: saved.id || '', goalSaved: true,
     promo: sheet && sheet.promo ? sheet.promo : '',
     pct: sheet && sheet.pct ? sheet.pct : 0,
   });
