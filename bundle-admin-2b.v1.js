@@ -2620,7 +2620,10 @@ if (!window.STEPSY_LAT) {
           (s.note ? '<div class="ad-kv"><span style="opacity:.8">' + esc(String(s.note).slice(0, 90)) + '</span></div>' : '') +
           (mmail ? '<div class="ad-kv"><span class="ad-mailtxt" dir="ltr">' + esc(mmail) + '</span>' +
             '<button class="ad-btn sec sm" type="button" data-do="signup-copy-mail" data-id="' + esc(s.id) + '">' + ic('copy') + esc(t('email_copy')) + '</button></div>' : '') +
-          (can('signups.delete') ? '<div class="ad-mcard-acts"><button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button></div>' : '') +
+          '<div class="ad-mcard-acts">' +
+            (s.converted_user_id ? tag(t('st_converted'), 'ok') : '<button class="ad-btn sm" type="button" data-do="signup-convert" data-id="' + esc(s.id) + '">' + esc(ht('حوّله لحساب', 'Convert')) + '</button>') +
+            (can('signups.delete') ? '<button class="ad-btn danger sm" type="button" data-do="signup-delete" data-id="' + esc(s.id) + '">' + esc(t('del_signup')) + '</button>' : '') +
+          '</div>' +
           '</div>';
       }).join('');
       return {
@@ -4570,7 +4573,11 @@ if (!window.STEPSY_LAT) {
         });
         break;
       }
-      case 'signup-open': break;
+      case 'signup-open': {
+        var sg0 = (ST.signups || []).filter(function (y) { return y.id === id; })[0];
+        if (sg0 && sg0.converted_user_id) { toast(ht('الطلب ده اتحوّل لحساب خلاص.', 'This request is already a student account.')); break; }
+        addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
+      }
       case 'req-open': openReq(id); break;
       case 'signup-convert': addStudentModal(); setTimeout(function () { nsFill(id); }, 80); break;
       case 'leave-set': setLeaveStatus(id, b.getAttribute('data-v')); break;
