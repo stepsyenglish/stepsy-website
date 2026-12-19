@@ -300,7 +300,8 @@
       { v: 'mats', k: 'nav_mats', i: IC.folder },
       { v: 'sched', k: 'nav_sched', i: IC.cal },
       { v: 'prog', k: 'nav_prog', i: IC.chart },
-      { v: 'set', k: 'nav_set', i: IC.gear }
+      { v: 'set', k: 'nav_set', i: IC.gear },
+      { v: 'me', k: 'nav_me', i: IC.user }
     ];
   }
 
@@ -325,12 +326,10 @@
         '<section class="sx-screen" data-view="mats"><div id="sxMats"></div></section>' +
         '<section class="sx-screen" data-view="sched"><div class="sx-embed" data-embed="sched"></div></section>' +
         '<section class="sx-screen" data-view="prog"><div class="sx-embed" data-embed="prog"></div></section>' +
-        '<section class="sx-screen" data-view="set">' +
-          '<div id="sxSetHost"></div>' +
-          '<div class="sx-outwrap"><button class="sx-btn sec" type="button" data-acct-open="1">' + esc(t('acct_open')) + '</button></div>' +
-          '<div class="sx-acctwrap"><div class="sx-embed" data-embed="me"></div>' +
+        '<section class="sx-screen" data-view="set"><div id="sxSetHost"></div></section>' +
+        '<section class="sx-screen" data-view="me"><div class="sx-embed" data-embed="me"></div>' +
           '<div id="sxReqs"></div>' +
-          '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="sxOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div></div>' +
+          '<div class="sx-outwrap"><button class="sx-btn sec" type="button" id="sxOut">' + IC.out + '<span>' + esc(t('out')) + '</span></button></div>' +
         '</section>' +
       '</main>' +
       '</div>');
@@ -358,7 +357,6 @@
     });
     root.addEventListener('click', function (e) {
       if (e.target.closest('#sxBell')) { openNotifs(); return; }
-      if (e.target.closest('[data-acct-open]')) { openAcct(); return; }
       var b = e.target.closest('[data-go]');
       if (b && !b.closest('#sxNav')) go(b.getAttribute('data-go'));
       var hwf = e.target.closest('[data-hwf]');
@@ -440,7 +438,7 @@
     return root;
   }
 
-  var VIEWS = ['home', 'hw', 'mats', 'sched', 'prog', 'set'];
+  var VIEWS = ['home', 'hw', 'mats', 'sched', 'prog', 'set', 'me'];
   var curView = 'home';
 
   /* ---------- the portal's side menu ----------
@@ -509,9 +507,6 @@
   }
 
   function go(v) {
-    /* the account tab was merged into «الإعدادات»: every old link, hash or block target that
-       still says 'me' opens the merged tab instead of a screen that no longer exists */
-    if (v === 'me') v = 'set';
     if (VIEWS.indexOf(v) < 0) v = 'home';
     curView = v;
     try { history.replaceState(null, '', location.pathname + location.search + (v === 'home' ? '' : '#' + v)); } catch (e) { }
@@ -529,7 +524,6 @@
       /* the home tab is already named by the active tab button; a second «الرئيسية» under the bar reads as a duplicate */
       th.hidden = (v === 'home');
     }
-    if (v === 'set') { try { ensureAcctButton(); } catch (e) { } }
     if (v === 'mats') paintMats();
     var content = root.querySelector('.sx-main');
     if (content) content.scrollTop = 0;
@@ -705,8 +699,7 @@
         meHost.appendChild(acctWrap);
       }
       try { paintSettings(); } catch (e) { console.error(e); }
-      /* the account block lives in the merged «الإعدادات» tab now, so its open button goes there */
-      var meSec = root.querySelector('.sx-screen[data-view="set"]');
+      var meSec = root.querySelector('.sx-screen[data-view="me"]');
       if (meSec && !meSec.querySelector('#sxAcctOpen')) {
         var ab = document.createElement('button');
         ab.id = 'sxAcctOpen';
@@ -1649,25 +1642,6 @@ function paintHwList() {
     m.textContent = txt || '';
     m.className = 'fl-msg' + (txt ? ' on' : '') + (okv ? ' ok' : ' err');
   }
-  /* the merged «الإعدادات» tab carries the account details too: this puts the one button that
-     opens the account sheet into that screen, and does nothing if it is already there */
-  function ensureAcctButton() {
-    if (!root) return;
-    var sec = root.querySelector('.sx-screen[data-view="set"]');
-    if (!sec || sec.querySelector('#sxAcctOpen')) return;
-    var ab = document.createElement('button');
-    ab.id = 'sxAcctOpen';
-    ab.className = 'sx-btn sec';
-    ab.type = 'button';
-    ab.textContent = t('acct_open');
-    ab.addEventListener('click', function () { openAcct(); });
-    var aw = document.createElement('div');
-    aw.className = 'sx-outwrap';
-    aw.appendChild(ab);
-    var out = sec.querySelector('.sx-outwrap');
-    if (out) sec.insertBefore(aw, out); else sec.appendChild(aw);
-  }
-
   function openAcct() {
     if (!D || !D.prof) return;
     var p = acctSheet();
