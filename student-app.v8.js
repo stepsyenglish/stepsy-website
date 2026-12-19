@@ -344,8 +344,6 @@
     hideOldReqs();
 
     root.querySelector('#sxNav').addEventListener('click', function (e) {
-      var ao = e.target.closest('[data-acct-open]');
-      if (ao) { openAcct(); return; }
       var b = e.target.closest('[data-go]');
       if (b) go(b.getAttribute('data-go'));
     });
@@ -360,6 +358,7 @@
     });
     root.addEventListener('click', function (e) {
       if (e.target.closest('#sxBell')) { openNotifs(); return; }
+      if (e.target.closest('[data-acct-open]')) { openAcct(); return; }
       var b = e.target.closest('[data-go]');
       if (b && !b.closest('#sxNav')) go(b.getAttribute('data-go'));
       var hwf = e.target.closest('[data-hwf]');
