@@ -117,14 +117,17 @@ root.querySelectorAll('form.signup').forEach(function(fm){
   if(!ph){setErr('wa',f.badwa);ok=false}else if(ph.cc.i!==curCC().i)ccIso=ph.cc.i;
   if(!em){setErr('email',f.bademail);ok=false}else if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em)){setErr('email',f.bademail);ok=false}
   if(!ok){var first=fm.querySelector('[aria-invalid=true]');if(first)first.focus();return}
-  var ep=window.STEPSY_ENDPOINT||'https://script.google.com/macros/s/AKfycbySb9zK1Y6CBbx0V4gpBxZTs115dUcpaS89cYS2CDhLBa-v5vpk5E-izet0ybVQ2nyB/exec';if(!ep){msg.textContent=f.prev;msg.className='msg';return}
   fm.dataset.busy='1';btn.disabled=true;var old=btn.textContent;btn.textContent=f.sending;msg.textContent='';msg.className='msg';
   var country='',region='',city='';try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},2500);var r=await fetch('/api/country',{signal:ac.signal,cache:'no-store'});clearTimeout(tm);if(r.ok&&(r.headers.get('content-type')||'').indexOf('json')>=0){var j=await r.json();country=String(j.country||'').slice(0,60);region=String(j.region||'').slice(0,60);city=String(j.city||'').slice(0,60)}}catch(e){}
-  var res=await jsonp(ep,{name:name,plan:plan,whatsapp:ph.full,wafull:ph.full,cc:'+'+ph.cc.d,ccn:ph.cc.en,email:em,promo:promo,placement:placement?placement.text:'',lang:lang,page:fm.dataset.f,country:country,region:region,city:city,agree:true});
+  /* one writer for every public form: /api/signup writes the row (the browser cannot - the table
+     refuses an anonymous insert) and then tells Apps Script so the sheet gets its copy. The
+     response is the truth: ok means the request is stored, whatever happened to the sheet. */
+  var res=null;
+  try{
+    var rr=await fetch('/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:name,email:em,wa:ph.full,cc:ph.cc.i,plan:plan,promo:promo,lang:lang,page:fm.dataset.f||'',country:country,region:region,city:city,placement:(placement?placement.text:''),test_level:(placement?(placement.cefr+' '+placement.num):''),agree:true})});
+    res=await rr.json();
+  }catch(e){res=null}
   if(res&&res.ok){
-    var saved=false;
-    for(var i=0;i<2&&!saved;i++){try{var rr=await saveSignupRequest({name:name,whatsapp:ph.full,email:em,test_level:(placement?(placement.cefr+' '+placement.num):null),country:country||null,city:city||null,plan:plan||null,promo:promo||null,placement:(placement?placement.text:null),region:region||null,lang:lang,agree:true});saved=!!(rr&&rr.ok!==false)}catch(e){}}
-    if(!saved){delete fm.dataset.busy;btn.disabled=false;btn.textContent=old;msg.textContent=f.err;msg.className='msg bad';return}
     fm.reset();
     fm.innerHTML='<div class="done" role="status"><div class="tick"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="#0b3b1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>'+f.okh+'</h3><p>'+f.ok+'</p>'+(res.promo?'<p class="okp">'+f.congrats(esc(res.promo),+res.pct||15)+'</p>':'')+'<a class="btn wa" href="'+WA+'" target="_blank" rel="noopener">'+f.okwa+'</a></div>';
     var sb=document.getElementById('signup-box');if(sb&&sb.contains(fm))sb.dataset.done='1';
