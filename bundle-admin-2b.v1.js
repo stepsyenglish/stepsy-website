@@ -2586,6 +2586,8 @@ if (!window.STEPSY_LAT) {
             '<span class="ad-alert-act"><button class="ad-btn" type="button" data-do="signup-resync">' + esc(ht('أعد المزامنة', 'Re-sync')) + '</button></span></span></div>'
         : '';
       var fltBody = document.getElementById('adFltBody');
+      var reqFltH = document.querySelector('#adFltSheet h3');
+      if (reqFltH) reqFltH.textContent = ht('فلترة الطلبات', 'Filter requests');
       if (fltBody) {
         fltBody.innerHTML = '<div class="ad-filters ad-sh2">' +
           '<label class="ad-shf"><span>' + esc(ht('من تاريخ', 'From date')) + '</span><input type="date" data-rf="signups:from" value="' + esc(RQ.from || '') + '" aria-label="' + esc(ht('من تاريخ', 'From date')) + '"></label>' +
