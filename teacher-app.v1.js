@@ -777,13 +777,10 @@
     root.addEventListener('click', onRootClick);
     /* the screen is repainted on every keystroke and every tap, so the click is also caught on the
        document in the capture phase: the controls answer even if the app's own node is swapped */
-    if (!window.__thRootClick) {
-      window.__thRootClick = 1;
-      document.addEventListener('click', function (e) {
-        if (!root || !e.target || !root.contains(e.target)) return;
-        onRootClick(e);
-      }, true);
-    }
+    document.addEventListener('click', function (e) {
+      if (!root || !root.isConnected || !e.target || !root.contains(e.target)) return;
+      onRootClick(e);
+    }, true);
     return root;
   }
 
