@@ -707,7 +707,7 @@
       try { paintSettings(); } catch (e) { console.error(e); }
       /* the account block lives in the merged «الإعدادات» tab now, so its open button goes there */
       var meSec = root.querySelector('.sx-screen[data-view="set"]');
-      if (meSec && !meSec.querySelector('#sxAcctOpen')) {
+      if (meSec && !meSec.querySelector('#sxAcctOpen, [data-acct-open]')) {
         var ab = document.createElement('button');
         ab.id = 'sxAcctOpen';
         ab.className = 'sx-btn sec';
@@ -1654,7 +1654,7 @@ function paintHwList() {
   function ensureAcctButton() {
     if (!root) return;
     var sec = root.querySelector('.sx-screen[data-view="set"]');
-    if (!sec || sec.querySelector('#sxAcctOpen')) return;
+    if (!sec || sec.querySelector('#sxAcctOpen, [data-acct-open]')) return;
     var ab = document.createElement('button');
     ab.id = 'sxAcctOpen';
     ab.className = 'sx-btn sec';

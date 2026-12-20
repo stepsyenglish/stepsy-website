@@ -1,0 +1,21 @@
+/* Student portal, settings round: one rhythm for the tab strip and the settings spacing.
+   Shape only. The strip keeps its own horizontal scroll and the tab size Tofi approved. */
+
+/* every tab is the same size and the same rhythm, the active one included */
+#sxNav > button,
+#sxNav > a{
+  flex:0 0 62px!important;width:62px!important;min-width:62px!important;
+  height:40px!important;min-height:40px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:1px!important;padding:2px 3px!important;margin:0!important;
+  font-size:10px!important;line-height:1.1!important;
+  text-decoration:none!important;box-sizing:border-box!important;
+}
+/* the chat tab shipped with its own size and spacing: put its icon and label on the same rhythm */
+#sxNav > a svg{width:16px!important;height:16px!important;flex:0 0 16px!important}
+#sxNav > a > span,
+#sxNav > a > b,
+#sxNav > a > i{font-size:10px!important;line-height:1.1!important}
+
+/* settings: the same air above «طلباتي» as below it, before «خروج» */
+.sx-screen[data-view="set"] #sxReqs{margin-top:26px!important}
