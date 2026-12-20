@@ -4388,7 +4388,7 @@ if (!window.STEPSY_LAT) {
       case 'bulk-apply': bulkApply(); break;
       case 'bulk-clear': ST.sel = {}; render(); break;
       case 'student-save': saveStudent(id); break;
-      case 'stu-del-view': ST.f.stuDeleted = !ST.f.stuDeleted; render(); break;
+      case 'stu-del-view': ST.f.stuDeleted = !ST.f.stuDeleted; if (ST.f.stuDeleted) loadDeletedStudents(); render(); break;
       case 'student-delete': deleteStudentModal(id); break;
       case 'student-del-go': deleteStudentGo(id); break;
       case 'student-restore': restoreStudent(id); break;
@@ -5456,6 +5456,16 @@ if (!window.STEPSY_LAT) {
       closeModal(); toast(t('g_extra_ok')); refresh();
     }, function (e) { submitDone('groupx', btn); console.error(e); toast(t('error'), true); });
   }
+  /* the bootstrap leaves soft-deleted students out on purpose, so the «المحذوفة» tab asks for
+     them itself, on demand, and only when it is opened */
+  function loadDeletedStudents() {
+    sb.from('profiles').select('id,full_name,name_en,person_code,email,deleted_at,deleted_reason,deleted_by')
+      .eq('role', 'student').not('deleted_at', 'is', null)
+      .then(function (r) {
+        ST.studentsDeleted = (r && r.data) || [];
+        try { render(); } catch (e) {}
+      }, function () { ST.studentsDeleted = ST.studentsDeleted || []; });
+  }
   function deleteStudentModal(id) {
     var s = studentById(id);
     if (!s) return;
@@ -5483,7 +5493,7 @@ if (!window.STEPSY_LAT) {
       submitDone('studentrestore', btn);
       if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
       if (r && r.data && r.data !== null) { toast(String(r.data), true); return; }
-      toast(ht('الطالب رجع', 'Student restored')); refresh();
+      toast(ht('الطالب رجع', 'Student restored')); loadDeletedStudents(); refresh();
     }, function (e) { submitDone('studentrestore', btn); console.error(e); toast(t('error'), true); });
   }
   function deleteGroupModal(id) {
