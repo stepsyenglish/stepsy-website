@@ -1050,7 +1050,7 @@
   var PFP = null;
   function pfAll() {
     if (!PFP) {
-      PFP = sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,terms_accepted_at,lang,person_code,username,created_at').then(function (r) {
+      PFP = sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,terms_accepted_at,lang,person_code,username,created_at,deleted_at,deleted_by,deleted_reason,restored_at').then(function (r) {
         return { data: (r && r.data) || [], error: (r && r.error) || null };
       }, function (e) { return { data: [], error: e || true }; });
     }
