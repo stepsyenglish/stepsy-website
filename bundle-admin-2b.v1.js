@@ -6022,7 +6022,29 @@ if (!window.STEPSY_LAT) {
       '<span class="ad-m" style="display:block">' + esc(ht('راجع الملفات الأول وبعدين امسحها. الدرجات والشهادات بتفضل.', 'Review the files, then delete them. Grades and certificates stay.')) + '</span></span></span>' +
       '<button class="ad-btn sm" type="button" data-do="hw-open" data-id="' + esc(pend[0].id) + '">' + esc(ht('راجع', 'Review')) + '</button></div>' : '';
 
-    var rowsH = groups.map(function (g) {
+    /* the same shell as the other admin screens: a search line, then the quick states as chips.
+       Homework has only two states worth a filter, so there is no sheet behind a «فلترة» button. */
+    var hwq = String(ST.f.hwq || '').toLowerCase();
+    var hwQuick = String(ST.f.hwquick || '');
+    var shownGroups = groups.filter(function (g) {
+      var st = hwStat(g);
+      if (hwq) {
+        var hay = String(g.name || '').toLowerCase() + ' ' + String(teacherName(g.teacher_id) || '').toLowerCase();
+        if (hay.indexOf(hwq) < 0) return false;
+      }
+      if (hwQuick === 'grade' && !st.subs.some(function (x) { return x.grade == null; })) return false;
+      if (hwQuick === 'clean' && !st.pend) return false;
+      return true;
+    });
+    var hwFilters = '<div class="ad-filters">' +
+      '<input id="adHwQ" type="search" data-f="hwq" autocomplete="off" placeholder="' + esc(ht('بحث باسم المجموعة أو المدرس', 'Search by group or teacher')) + '" value="' + esc(ST.f.hwq || '') + '">' +
+      '</div>' +
+      '<div class="ad-chiprow">' +
+        '<button class="ad-chip' + (hwQuick === '' ? ' on' : '') + '" type="button" data-f="hwquick" data-v="">' + esc(t('all')) + ' · ' + arNum(groups.length) + '</button>' +
+        '<button class="ad-chip' + (hwQuick === 'grade' ? ' on' : '') + '" type="button" data-f="hwquick" data-v="grade">' + esc(ht('مستني تصحيح', 'Waiting to grade')) + '</button>' +
+        '<button class="ad-chip' + (hwQuick === 'clean' ? ' on' : '') + '" type="button" data-f="hwquick" data-v="clean">' + esc(ht('مستني تنضيف', 'To clean')) + '</button>' +
+      '</div>';
+    var rowsH = shownGroups.map(function (g) {
       var st = hwStat(g);
       var state = st.cl.n
         ? (st.cl.closed ? tag(ht('المستوى مقفول', 'Level closed'), 'ok') : tag(ht('قفل جزئي', 'Partly closed'), 'warn'))
@@ -6036,9 +6058,9 @@ if (!window.STEPSY_LAT) {
         '</div>';
     }).join('');
 
-    var card = '<div class="ad-card">' +
+    var card = '<div class="ad-card">' + hwFilters +
       '<div class="ad-sec-title">' + esc(ht('المجموعات', 'Groups')) + '</div>' +
-      (groups.length ? rowsH : empty(ht('مفيش مجموعات', 'No groups yet'), '', 'grid')) +
+      (groups.length ? (shownGroups.length ? rowsH : empty(ht('مفيش مجموعة مطابقة للفلتر', 'No group matches the filter'), ht('جرّب تمسح البحث أو تختار «الكل».', 'Clear the search or pick “All”.'), 'grid')) : empty(ht('مفيش مجموعات', 'No groups yet'), '', 'grid')) +
       '</div>';
 
     return {
