@@ -183,6 +183,8 @@
     if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); });
     return s;
   }
+  /* a few labels carry their two languages inline instead of a dictionary key */
+  function ht(ar, en) { return lang() === 'en' ? en : ar; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function num(n) { return (Number(n) || 0).toLocaleString('en-US'); }
   function money(n) { return num(Math.round((Number(n) || 0) * 100) / 100); }
