@@ -1007,10 +1007,30 @@
       return true;
     });
   }
+  /* the same approved filter row as «واجباتي»: a title search, then the kinds as chips */
+  var MATF = { q: '', k: '' };
   function matsHtml() {
-    var list = matsFor();
+    var all = matsFor();
+    var mq = String(MATF.q || '').trim().toLowerCase();
+    var list = all.filter(function (m) {
+      if (MATF.k && (m.kind || '') !== MATF.k) return false;
+      if (mq && String(m.title || '').toLowerCase().indexOf(mq) < 0) return false;
+      return true;
+    });
+    var kcnt = { all: all.length };
+    all.forEach(function (m) { kcnt[m.kind || ''] = (kcnt[m.kind || ''] || 0) + 1; });
     var h = '<section class="sx-block"><div class="sx-block-h"><h2>' + esc(t('nav_mats')) + '</h2></div>';
-    if (!list.length) h += '<p class="sx-empty">' + esc(t('mats_none')) + '</p>';
+    if (all.length) {
+      h += '<input class="sx-in sx-flt-q" id="matFq" type="search" autocomplete="off" placeholder="' + esc(hwTxt('بحث باسم المادة', 'Search materials')) + '" value="' + esc(MATF.q || '') + '">';
+      h += '<div class="sx-hwf">' +
+        [['', hwTxt('الكل', 'All'), kcnt.all]].concat([['file', 'mk_file'], ['link', 'mk_link'], ['live', 'mk_live']].map(function (o) {
+          return [o[0], t(o[1]) || o[1], kcnt[o[0]] || 0];
+        })).map(function (o) {
+          return '<button class="sx-chip sx-flt-chip' + (MATF.k === o[0] ? ' on' : '') + '" type="button" data-matf="' + esc(o[0]) + '">' + esc(o[1]) + ' · ' + o[2] + '</button>';
+        }).join('') + '</div>';
+    }
+    if (!all.length) h += '<p class="sx-empty">' + esc(t('mats_none')) + '</p>';
+    else if (!list.length) h += '<p class="sx-empty">' + esc(hwTxt('مفيش مواد بالفلتر ده', 'No materials match this filter')) + '</p>';
     list.forEach(function (m) {
       h += '<div class="sx-task"><div class="sx-task-t"><b>' + esc(m.title || '') + '</b>' +
         (m.kind ? '<small>' + esc(t('mk_' + m.kind) || m.kind) + '</small>' : '') + '</div>' +
@@ -1031,6 +1051,25 @@
   }
 
   function bindMats(el) {
+    var q = el.querySelector('#matFq');
+    if (q) {
+      q.addEventListener('input', function () {
+        MATF.q = q.value;
+        var host = root.querySelector('#sxMats');
+        if (host) host.setAttribute('data-done', '0');
+        paintMats();
+        var again = root.querySelector('#matFq');
+        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      });
+    }
+    Array.prototype.forEach.call(el.querySelectorAll('[data-matf]'), function (b) {
+      b.addEventListener('click', function () {
+        MATF.k = b.getAttribute('data-matf') || '';
+        var host = root.querySelector('#sxMats');
+        if (host) host.setAttribute('data-done', '0');
+        paintMats();
+      });
+    });
     Array.prototype.forEach.call(el.querySelectorAll('[data-matfile]'), function (b) {
       b.addEventListener('click', function () {
         var path = b.getAttribute('data-matfile');
