@@ -3015,12 +3015,16 @@ if (!window.STEPSY_LAT) {
             '</div><div class="ad-ppgrid">' + ppGrid + '</div>' +
             '<button class="ad-chip" type="button" data-do="pay-period" data-v="">' + esc(t('all_months')) + '</button>' +
             '</div>' : '') +
-        '</div>' + pstatSel + '</div>';
+        '</div>' +
+        '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ pq: ST.f.pq, pstat: ST.f.pstat, pmethod: ST.f.pmethod, period: ST.f.period })) + '</button>' +
+        pstatSel + '</div>';
     } else {
       filters = '<div class="ad-filters">' +
         '<select data-f="period"><option value="">' + esc(t('all_months')) + '</option>' +
           periodKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.period === k ? ' selected' : '') + '>' + esc(monthLabel(k)) + '</option>'; }).join('') +
-        '</select>' + pstatSel + '</div>';
+        '</select>' +
+        '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ pq: ST.f.pq, pstat: ST.f.pstat, pmethod: ST.f.pmethod, period: ST.f.period })) + '</button>' +
+        pstatSel + '</div>';
     }
     return {
       h: t('nav_money'), sub: t('money_sub'),
