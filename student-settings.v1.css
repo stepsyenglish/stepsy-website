@@ -6,7 +6,7 @@
 .sx-nav > a{
   flex:0 0 62px!important;width:62px!important;min-width:62px!important;
   height:40px!important;min-height:40px!important;
-  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
   gap:1px!important;padding:2px 3px!important;margin:0!important;
   font-size:10px!important;line-height:1.1!important;
   text-decoration:none!important;box-sizing:border-box!important;
