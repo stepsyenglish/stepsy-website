@@ -672,6 +672,7 @@ if (!window.STEPSY_LAT) {
       return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, person_code: p.person_code,
                deleted_at: p.deleted_at, deleted_reason: p.deleted_reason, deleted_by: p.deleted_by };
     });
+    try { window.__dbgStu = { deleted: (ST.studentsDeleted || []).length, profs: profs.length, sampleKeys: Object.keys(profs[0] || {}).slice(0, 40) }; } catch (e) {}
     ST.students = profs.filter(function (p) { return p.role === 'student' && !p.deleted_at; }).map(function (p) {
       var s = sBy[p.id] || {};
       /* the level on screen is the one the student is actually on. level_no is what a pass and a
