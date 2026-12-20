@@ -1,0 +1,52 @@
+/* One filter row for the five admin screens (requests, students, payments, groups, homework).
+   The requests screen already carried the approved shape: a search field, then chips for the quick
+   states, then the rest behind «فلترة». This file gives every .ad-filters the same shell so the
+   five screens stop looking like five different products. */
+.ad-filters{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:8px!important;margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;
+}
+/* the search field owns the first line on every screen */
+.ad-filters input[type="search"],
+.ad-filters input[type="text"],
+.ad-filters input#adStuQ{
+  order:-1;flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0!important;
+  height:40px!important;padding:0 12px!important;border-radius:12px!important;
+  border:1px solid var(--line)!important;background:rgba(10,14,30,.35)!important;color:var(--ink)!important;
+  font:inherit!important;font-size:13.5px!important;
+}
+.ad-filters > label:has(input[type="search"]),
+.ad-filters > label:has(input#adStuQ){order:-1;flex:1 1 100%!important;display:flex!important}
+/* every select on the second line reads as a chip, exactly like the requests chips */
+.ad-filters select{
+  order:1;flex:0 0 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;
+  height:34px!important;padding:0 30px 0 12px!important;border-radius:11px!important;
+  border:1px solid var(--line)!important;background-color:rgba(10,14,30,.35)!important;
+  color:var(--ink)!important;font:inherit!important;font-size:12.5px!important;line-height:32px!important;
+  appearance:none!important;-webkit-appearance:none!important;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;
+  background-position:calc(100% - 16px) 15px,calc(100% - 11px) 15px!important;
+  background-size:5px 5px,5px 5px!important;background-repeat:no-repeat!important;
+}
+html[dir="rtl"] .ad-filters select{
+  padding:0 12px 0 30px!important;
+  background-position:14px 15px,19px 15px!important;
+}
+.ad-filters select:focus-visible,
+.ad-filters input:focus-visible{outline:2px solid rgba(143,162,255,.45);outline-offset:1px}
+/* a select that carries a value reads as an applied filter, the same way .ad-chip.on does */
+.ad-filters select[data-on="1"]{border-color:rgba(143,162,255,.32)!important;background-color:var(--glow-s)!important}
+html.theme-light .ad-filters input[type="search"],
+html.theme-light .ad-filters input[type="text"],
+html.theme-light .ad-filters input#adStuQ,
+html.theme-light .ad-filters select{background-color:#F2F5FD!important;border-color:rgba(17,24,39,.12)!important}
+html.theme-light .ad-filters select[data-on="1"]{background-color:#E4EAFF!important;border-color:rgba(47,79,216,.3)!important}
+/* the row that already exists on requests keeps its chips; only its spacing is matched here */
+.ad-filters .ad-chiprow{margin:0 0 2px!important}
+@media(max-width:719px){
+  .ad-filters select,
+  .ad-filters > label{flex:1 1 calc(50% - 4px)!important;max-width:none!important;min-width:0!important}
+  .ad-filters > label{order:1;display:flex}
+  .ad-filters > label:has(input[type="search"]),
+  .ad-filters > label:has(input#adStuQ){flex:1 1 100%!important;order:-1}
+}
