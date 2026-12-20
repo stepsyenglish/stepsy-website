@@ -1,0 +1,26 @@
+/* The student portal's homework filters, in the same shell the admin screens use: the search
+   field owns the first line, then the quick states sit in one chip row. The chips here are
+   filters, not status labels, so they take the filter size and the same on-state fill. */
+.sx-flt-q{
+  display:block!important;width:100%!important;box-sizing:border-box!important;
+  height:40px!important;margin:0 0 8px!important;padding:0 12px!important;
+  border-radius:12px!important;border:1px solid var(--line)!important;
+  background:rgba(255,255,255,.05)!important;color:var(--ink)!important;
+  font:inherit!important;font-size:13.5px!important;
+}
+.sx-hwf{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;margin:0 0 12px!important}
+.sx-hwf .sx-flt-chip{
+  height:34px!important;padding:0 12px!important;border-radius:11px!important;
+  display:inline-flex!important;align-items:center!important;
+  font-size:12.5px!important;line-height:1!important;
+  border:1px solid var(--line)!important;background:rgba(255,255,255,.04)!important;
+  color:var(--ink)!important;cursor:pointer!important;
+}
+.sx-hwf .sx-flt-chip.on{
+  border-color:rgba(143,162,255,.34)!important;
+  background:rgba(143,162,255,.16)!important;
+  color:var(--glow)!important;
+}
+html.theme-light .sx-flt-q{background:#F2F5FD!important;border-color:rgba(17,24,39,.12)!important}
+html.theme-light .sx-hwf .sx-flt-chip{background:#F2F5FD!important;border-color:rgba(17,24,39,.12)!important}
+html.theme-light .sx-hwf .sx-flt-chip.on{background:#E4EAFF!important;border-color:rgba(47,79,216,.3)!important;color:#2F4FD8!important}

@@ -1062,13 +1062,13 @@ function paintHwList() {
     });
     var cnt2 = { all: all.length };
     all.forEach(function (x) { cnt2[x.status] = (cnt2[x.status] || 0) + 1; });
+    var hwSearch = all.length ? '<input class="sx-in sx-flt-q" id="hwFq" type="search" autocomplete="off" placeholder="' + esc(hwTxt('بحث باسم الواجب', 'Search homework')) + '" value="' + esc(HWF.q || '') + '">' : '';
     var hwRow = all.length ? '<div class="sx-hwf">' +
       [['all', 'الكل'], ['late', 'متأخر'], ['today', 'النهاردة'], ['soon', 'قادم'], ['done', 'اتسلّم']].map(function (o) {
-        return '<button class="sx-chip' + (HWF.st === o[0] ? ' on' : '') + '" style="cursor:pointer' + (HWF.st === o[0] ? ';outline:2px solid rgba(120,150,255,.65);outline-offset:1px' : '') + '" type="button" data-hwf="' + o[0] + '">' + esc(hwTxt(o[1], o[0] === 'all' ? 'All' : (o[0] === 'late' ? 'Late' : (o[0] === 'today' ? 'Today' : (o[0] === 'soon' ? 'Upcoming' : 'Submitted'))))) + ' · ' + (cnt2[o[0]] || 0) + '</button>';
-      }).join('') + '</div>' +
-      '<input class="sx-in" id="hwFq" type="search" autocomplete="off" style="width:100%;box-sizing:border-box;margin:10px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit" placeholder="' + esc(hwTxt('بحث باسم الواجب', 'Search homework')) + '" value="' + esc(HWF.q || '') + '">' : '';
+        return '<button class="sx-chip sx-flt-chip' + (HWF.st === o[0] ? ' on' : '') + '" type="button" data-hwf="' + o[0] + '">' + esc(hwTxt(o[1], o[0] === 'all' ? 'All' : (o[0] === 'late' ? 'Late' : (o[0] === 'today' ? 'Today' : (o[0] === 'soon' ? 'Upcoming' : 'Submitted'))))) + ' · ' + (cnt2[o[0]] || 0) + '</button>';
+      }).join('') + '</div>' : '';
     var h = '<div class="sx-fb"><section class="sx-block"><div class="sx-block-h"><h2>' + esc(t('nav_hw')) + '</h2></div>';
-    h += hwRow;
+    h += hwSearch + hwRow;
     if (!list.length) h += '<p class="sx-empty">' + esc(all.length ? hwTxt('مفيش واجبات بالفلتر ده', 'No homework matches this filter') : t('tasks_none')) + '</p>';
     list.forEach(function (x) {
       h += '<div class="sx-task"><div class="sx-task-t"><b>' + esc(x.title) + '</b>' +
