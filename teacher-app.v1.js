@@ -731,9 +731,33 @@
       var b = e.target.closest('[data-go]');
       if (b) go(b.getAttribute('data-go'));
     });
-    function onRootClick(e) {
-      if (e.__thClickDone) return;
-      e.__thClickDone = 1;
+    /* one-tap filters answer on a capture listener: the card is repainted constantly, so the
+       click is caught before anything else can swallow it */
+    if (!window.__thQuickClick) {
+      window.__thQuickClick = 1;
+      document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        if (!t || !root || !root.contains(t)) return;
+        var qk = t.closest('[data-quick]');
+        if (qk) { e.__thQ = 1; F.quick = qk.getAttribute('data-quick'); paint(); return; }
+        var hws = t.closest('[data-hwst]');
+        if (hws) { e.__thQ = 1; HWST = hws.getAttribute('data-hwst'); paintHw(); return; }
+        var fo = t.closest('[data-flt-open]');
+        if (fo) { e.__thQ = 1; openFilterSheet(); return; }
+        var fc = t.closest('[data-flt-clear]');
+        if (fc) { e.__thQ = 1; clearFilters(); return; }
+        var tab = t.closest('[data-tab]');
+        if (tab) { e.__thQ = 1; hwTab = tab.getAttribute('data-tab'); paint(); return; }
+        var hw = t.closest('[data-hw]');
+        if (hw) { e.__thQ = 1; hwOpen = hw.getAttribute('data-hw'); view = 'hw'; paint(); return; }
+        var bk = t.closest('[data-back]');
+        if (bk) { e.__thQ = 1; groupOpen = null; hwOpen = null; paint(); return; }
+        var rqs = t.closest('[data-reqst]');
+        if (rqs) { e.__thQ = 1; REQF.st = rqs.getAttribute('data-reqst'); paintReqs(); return; }
+      }, true);
+    }
+    root.addEventListener('click', function (e) {
+      if (e.__thQ) return;
       var g = e.target.closest('[data-go]');
       if (g && !g.closest('#thNav')) { go(g.getAttribute('data-go')); return; }
       var gop = e.target.closest('[data-group-open]');
@@ -773,14 +797,7 @@
       if (out) { doLogout(); }
       var rt = e.target.closest('[data-retry]');
       if (rt) { boot(true); }
-    }
-    root.addEventListener('click', onRootClick);
-    /* the screen is repainted on every keystroke and every tap, so the click is also caught on the
-       document in the capture phase: the controls answer even if the app's own node is swapped */
-    document.addEventListener('click', function (e) {
-      if (!root || !root.isConnected || !e.target || !root.contains(e.target)) return;
-      onRootClick(e);
-    }, true);
+    });
     return root;
   }
 
