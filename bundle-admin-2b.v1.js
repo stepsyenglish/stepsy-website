@@ -634,7 +634,7 @@ if (!window.STEPSY_LAT) {
      content, reports and the permission matrix. The shell paints after wave 1 and repaints once
      wave 2 lands, so the admin waits for ~7 queries instead of all 20. Same data either way. */
   var LOADERS = [
-    /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username').in('role', ['student', 'teacher', 'admin']); },
+    /* 0 profiles */ function () { return window.pfAllProfiles ? window.pfAllProfiles() : sb.from('profiles').select('id,role,admin_role,full_name,name_en,email,phone,active,person_code,username,deleted_at,deleted_by,deleted_reason,restored_at').in('role', ['student', 'teacher', 'admin']); },
     /* 1 students */ function () { return sb.from('students').select('id,level,progress,group_id,level_no').order('created_at'); },
     /* 2 teachers */ function () { return sb.from('teachers').select('id,rate_per_session,hourly_rate,pay_mode,monthly_salary,payroll_start_on,payroll_end_on'); },
     /* 3 groups */ function () { return sb.from('groups').select('id,name,kind,level,level_no,schedule,teacher_id,join_url,days,start_time,duration_min,deleted_at,deleted_by,deleted_reason,restored_at,restored_by').order('name'); },
@@ -666,7 +666,13 @@ if (!window.STEPSY_LAT) {
     var profs = rows(slots[0]), studs = rows(slots[1]), trs = rows(slots[2]);
     var sBy = {}; studs.forEach(function (s) { sBy[s.id] = s; });
     var tBy = {}; trs.forEach(function (x) { tBy[x.id] = x; });
-    ST.students = profs.filter(function (p) { return p.role === 'student'; }).map(function (p) {
+    /* a soft-deleted student leaves every list, every counter and every picker; the row stays in
+       the database with who deleted it and why, and the «المحذوفة» tab is the only place it shows */
+    ST.studentsDeleted = profs.filter(function (p) { return p.role === 'student' && p.deleted_at; }).map(function (p) {
+      return { id: p.id, full_name: p.full_name, name_en: p.name_en, email: p.email, person_code: p.person_code,
+               deleted_at: p.deleted_at, deleted_reason: p.deleted_reason, deleted_by: p.deleted_by };
+    });
+    ST.students = profs.filter(function (p) { return p.role === 'student' && !p.deleted_at; }).map(function (p) {
       var s = sBy[p.id] || {};
       /* the level on screen is the one the student is actually on. level_no is what a pass and a
          closed level write; level is the older manual column, so a row that has both must show the
@@ -1674,6 +1680,14 @@ if (!window.STEPSY_LAT) {
   /* ---------------- students ---------------- */
   function studentFiltered() {
     var qq = (ST.f.q || '').toLowerCase();
+    if (ST.f.stuDeleted) {
+      return (ST.studentsDeleted || []).filter(function (s) {
+        if (!qq) return true;
+        return String(dn(s) || '').toLowerCase().indexOf(qq) >= 0 ||
+               String(s.person_code || '').toLowerCase().indexOf(qq) >= 0 ||
+               String(s.email || '').toLowerCase().indexOf(qq) >= 0;
+      });
+    }
     return ST.students.filter(function (s) {
       if (ST.f.hideInactive !== false && s.active === false && !ST.f.showInactive) return true; /* handled below */
       return true;
@@ -1842,6 +1856,7 @@ if (!window.STEPSY_LAT) {
       '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ q: ST.f.q, squick: ST.f.squick, course: ST.f.course, level: ST.f.level, group: ST.f.group, pay: ST.f.pay, showInactive: ST.f.showInactive })) + '</button>' +
       '</div>' +
       '<div class="ad-chiprow">' +
+        '<button class="ad-chip' + (ST.f.stuDeleted ? ' on' : '') + '" type="button" data-do="stu-del-view">' + esc(ht('المحذوفة', 'Deleted')) + ' · ' + arNum((ST.studentsDeleted || []).length) + '</button>' +
         stuChip('', t('all')) +
         (mayPay ? stuChip('late', ht('متأخر في الدفع', 'Overdue')) + stuChip('partial', ht('دفع جزئي', 'Part-paid')) : '') +
         stuChip('renew', ht('مستني تجديد', 'Awaiting renewal')) +
@@ -1875,6 +1890,12 @@ if (!window.STEPSY_LAT) {
 
     var head = '<tr>' + (maySel ? '<th class="ad-selcol"><input type="checkbox" data-do="stu-sel-all" aria-label="' + esc(t('bulk_sel', { n: '' })) + '"></th>' : '') + '<th>' + esc(t('th_student')) + '</th><th>' + esc(t('th_group')) + '</th><th>' + esc(t('th_level')) + '</th><th>' + esc(t('th_progress')) + '</th>' + (mayPay ? '<th>' + esc(t('th_pay')) + '</th>' : '') + '<th class="ad-act"></th></tr>';
     var body = list.map(function (s) {
+      if (ST.f.stuDeleted) {
+        return '<tr>' +
+          '<td><span class="ad-name">' + esc(dn(s)) + '</span><span class="ad-sub">' + esc(s.person_code || '') + (s.deleted_reason ? ' · ' + esc(s.deleted_reason) : '') + '</span></td>' +
+          '<td colspan="' + (mayPay ? 4 : 3) + '" class="ad-m">' + esc(fmtDT(s.deleted_at)) + '</td>' +
+          '<td class="ad-act"><button class="ad-btn sec sm" type="button" data-do="student-restore" data-id="' + esc(s.id) + '">' + esc(ht('رجّعه', 'Restore')) + '</button></td></tr>';
+      }
       var st = payState(s.id);
       return '<tr data-do="student-open" data-id="' + esc(s.id) + '">' +
         (maySel ? '<td class="ad-selcol"><input type="checkbox" data-do="stu-sel" data-id="' + esc(s.id) + '"' + (ST.sel && ST.sel[s.id] ? ' checked' : '') + ' aria-label="' + esc(dn(s)) + '"></td>' : '') +
@@ -1887,6 +1908,13 @@ if (!window.STEPSY_LAT) {
     }).join('');
 
     var cards = list.map(function (s) {
+      if (ST.f.stuDeleted) {
+        return '<div class="ad-mcard"><div class="ad-mcard-top"><b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' +
+          '<button class="ad-btn sec sm" type="button" data-do="student-restore" data-id="' + esc(s.id) + '">' + esc(ht('رجّعه', 'Restore')) + '</button></div>' +
+          '<div class="ad-kv"><span>' + esc(t('code')) + ': <b class="ad-ltr">' + esc(s.person_code || '—') + '</b></span>' +
+          '<span>' + esc(fmtDT(s.deleted_at)) + '</span>' +
+          (s.deleted_reason ? '<span style="flex-basis:100%">' + esc(s.deleted_reason) + '</span>' : '') + '</div></div>';
+      }
       var st = payState(s.id);
       return '<div class="ad-mcard" data-do="student-open" data-id="' + esc(s.id) + '">' +
         '<div class="ad-mcard-top">' + (maySel ? '<input type="checkbox" data-do="stu-sel" data-id="' + esc(s.id) + '"' + (ST.sel && ST.sel[s.id] ? ' checked' : '') + ' aria-label="' + esc(dn(s)) + '">' : '') + '<b>' + esc(dn(s)) + '</b><span class="ad-spacer"></span>' + (s.active === false ? tag(t('suspended'), 'bad') + ' ' : '') + (mayPay ? payTag(st) : '') + '</div>' +
@@ -2061,6 +2089,9 @@ if (!window.STEPSY_LAT) {
       '<div class="ad-flex">' +
         '<button class="ad-btn sec sm" type="button" data-do="student-reset" data-id="' + esc(id) + '">' + esc(t('reset_link')) + '</button>' +
         '<button class="ad-btn ' + (s.active === false ? '' : 'danger') + ' sm" type="button" data-do="student-active" data-id="' + esc(id) + '">' + esc(s.active === false ? t('activate') : t('suspend')) + '</button>' +
+        (isOwnerMe() || can('students.delete')
+          ? '<button class="ad-btn danger sm" type="button" data-do="student-delete" data-id="' + esc(id) + '">' + esc(ht('حذف الطالب', 'Delete student')) + '</button>'
+          : '') +
       '</div>';
 
     /* same rule as the teacher and admin panels: a role that cannot write gets no Save button
@@ -4284,14 +4315,14 @@ if (!window.STEPSY_LAT) {
       case 'more': document.getElementById('adSheet').classList.add('on'); break;
       case 'sheet-close': closeSheet(); break;
       case 'req-chip': ST.f.sst = b.getAttribute('data-v') || ''; render(); break;
-      case 'stu-chip': ST.f.squick = b.getAttribute('data-v') || ''; render(); break;
+      case 'stu-chip': ST.f.stuDeleted = false; ST.f.squick = b.getAttribute('data-v') || ''; render(); break;
       case 'pay-chip': ST.f.pstat = b.getAttribute('data-v') || ''; render(); break;
       case 'pay-flt-clear': ST.f.pmethod = ''; ST.f.pstat = ''; ST.f.pq = ''; ST.f.period = ''; render(); break;
       case 'grp-chip': ST.f.gquick = b.getAttribute('data-v') || ''; render(); break;
       case 'grp-flt-clear': ST.f.gteacher = ''; ST.f.glevel = ''; ST.f.gq = ''; ST.f.gquick = ''; render(); break;
       case 'flt-open': { var fsS = document.getElementById('adFltSheet'); if (fsS) fsS.classList.add('on'); break; }
       case 'flt-close': { var fsT = document.getElementById('adFltSheet'); if (fsT) fsT.classList.remove('on'); break; }
-      case 'stu-flt-clear': ST.f.q = ''; ST.f.squick = ''; ST.f.course = ''; ST.f.level = ''; ST.f.group = ''; ST.f.pay = ''; ST.f.showInactive = false; saveStudentFilters(); render(); break;
+      case 'stu-flt-clear': ST.f.stuDeleted = false; ST.f.q = ''; ST.f.squick = ''; ST.f.course = ''; ST.f.level = ''; ST.f.group = ''; ST.f.pay = ''; ST.f.showInactive = false; saveStudentFilters(); render(); break;
       case 'req-flt-open': { var fsO = document.getElementById('adFltSheet'); if (fsO) fsO.classList.add('on'); break; }
       case 'req-flt-close': { var fsC = document.getElementById('adFltSheet'); if (fsC) fsC.classList.remove('on'); break; }
       case 'req-flt-clear': ST.f.sq = ''; ST.f.sst = ''; rfSet('signups', 'from', ''); rfSet('signups', 'to', ''); render(); break;
@@ -4357,6 +4388,10 @@ if (!window.STEPSY_LAT) {
       case 'bulk-apply': bulkApply(); break;
       case 'bulk-clear': ST.sel = {}; render(); break;
       case 'student-save': saveStudent(id); break;
+      case 'stu-del-view': ST.f.stuDeleted = !ST.f.stuDeleted; render(); break;
+      case 'student-delete': deleteStudentModal(id); break;
+      case 'student-del-go': deleteStudentGo(id); break;
+      case 'student-restore': restoreStudent(id); break;
       case 'student-active': {
         var s = studentById(id) || {};
         var on = s.active === false;
@@ -5420,6 +5455,36 @@ if (!window.STEPSY_LAT) {
       if (r && r.error) { toast(r.error.message || t('error'), true); return; }
       closeModal(); toast(t('g_extra_ok')); refresh();
     }, function (e) { submitDone('groupx', btn); console.error(e); toast(t('error'), true); });
+  }
+  function deleteStudentModal(id) {
+    var s = studentById(id);
+    if (!s) return;
+    openModal(ht('حذف الطالب', 'Delete student'), '',
+      '<p class="ad-hint" style="margin:0 0 10px">' + esc(ht('الطالب هيختفي من كل القوايم والعدّادات ومش هيقدر يدخل البوابة. البيانات بتفضل محفوظة وممكن ترجّعه من تاب «المحذوفة».', 'The student leaves every list and counter and cannot sign in. The row is kept and can be restored from the «Deleted» tab.')) + '</p>' +
+      field(ht('سبب الحذف', 'Reason'), '<input id="sdReason" maxlength="200">'),
+      '<button class="ad-btn sec" type="button" data-do="modal-close">' + esc(t('cancel')) + '</button>' +
+      '<button class="ad-btn danger" type="button" data-do="student-del-go" data-id="' + esc(id) + '">' + esc(ht('حذف الطالب', 'Delete student')) + '</button>');
+  }
+  function deleteStudentGo(id) {
+    var rs = ((document.getElementById('sdReason') || {}).value || '').trim();
+    if (rs.length < 3) { toast(ht('اكتب سبب الحذف (٣ حروف على الأقل)', 'Write a reason (3+ characters)'), true); return; }
+    var btn = document.querySelector('[data-do="student-del-go"]');
+    if (!submitOnce('studentdel', btn)) return;
+    sb.rpc('admin_delete_student', { p_id: id, p_reason: rs }).then(function (r) {
+      submitDone('studentdel', btn);
+      if (r && r.error) { console.error(r.error); toast(r.error.message || t('error'), true); return; }
+      closeModal(); closePanel(); toast(ht('الطالب اتحذف', 'Student deleted')); refresh();
+    }, function (e) { submitDone('studentdel', btn); console.error(e); toast(t('error'), true); });
+  }
+  function restoreStudent(id) {
+    var btn = document.querySelector('[data-do="student-restore"][data-id="' + id + '"]');
+    if (!submitOnce('studentrestore', btn)) return;
+    sb.rpc('admin_restore_student', { p_id: id }).then(function (r) {
+      submitDone('studentrestore', btn);
+      if (r && r.error) { console.error(r.error); toast(t('error'), true); return; }
+      if (r && r.data && r.data !== null) { toast(String(r.data), true); return; }
+      toast(ht('الطالب رجع', 'Student restored')); refresh();
+    }, function (e) { submitDone('studentrestore', btn); console.error(e); toast(t('error'), true); });
   }
   function deleteGroupModal(id) {
     var g = ST.groups.filter(function (x) { return x.id === id; })[0];
