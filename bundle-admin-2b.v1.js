@@ -594,6 +594,10 @@ if (!window.STEPSY_LAT) {
     try { localStorage.setItem(RF_KEY, JSON.stringify(R)); } catch (e) {}
   }
   function rfAny(o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); }
+  /* the filter sheet reads the same on every screen: one badge on the «فلترة» button that counts
+     what is actually applied, and one «امسح الفلتر» that clears all of it, search included. */
+  function fltCount(o) { return Object.keys(o || {}).filter(function (k) { return o[k]; }).length; }
+  function fltBadge(n) { return n > 0 ? ' · ' + arNum(n) : ''; }
   /* ST.perms holds {permission} objects, so a plain indexOf would answer false for a role that
      does hold the permission. This reads both shapes. */
   function canP(p) {
@@ -1835,7 +1839,7 @@ if (!window.STEPSY_LAT) {
     }
     var filters = '<div class="ad-filters">' +
       '<input id="adStuQ" type="search" data-f="q" autocomplete="off" placeholder="' + esc(t('search_students')) + '" value="' + esc(ST.f.q || '') + '" style="flex:1 1 220px">' +
-      '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + '</button>' +
+      '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ q: ST.f.q, squick: ST.f.squick, course: ST.f.course, level: ST.f.level, group: ST.f.group, pay: ST.f.pay, showInactive: ST.f.showInactive })) + '</button>' +
       '</div>' +
       '<div class="ad-chiprow">' +
         stuChip('', t('all')) +
@@ -2237,7 +2241,7 @@ if (!window.STEPSY_LAT) {
     }
     var grpFilters = '<div class="ad-filters">' +
         '<input id="adGrpQ" type="search" data-f="gq" autocomplete="off" placeholder="' + esc(ht('بحث باسم المجموعة أو المدرس', 'Search by group or teacher')) + '" value="' + esc(ST.f.gq || '') + '" style="flex:1 1 220px">' +
-        '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + '</button>' +
+        '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ gq: ST.f.gq, gquick: ST.f.gquick, gteacher: ST.f.gteacher, glevel: ST.f.glevel })) + '</button>' +
       '</div>' +
       '<div class="ad-chiprow">' + grpChip('', t('all')) + grpChip('full', ht('فيها طلبة', 'Has students')) +
         grpChip('empty', ht('فاضية', 'Empty')) + grpChip('noteacher', ht('من غير مدرس', 'No teacher')) + '</div>';
@@ -2557,7 +2561,7 @@ if (!window.STEPSY_LAT) {
       }
       var reqFilters = '<div class="ad-filters">' +
         '<input id="adReqQ" type="search" data-f="sq" autocomplete="off" placeholder="' + esc(ht('بحث بالاسم أو الموبايل', 'Search by name or phone')) + '" aria-label="' + esc(ht('بحث بالاسم أو الموبايل', 'Search by name or phone')) + '" value="' + esc(ST.f.sq || '') + '" style="flex:1 1 220px">' +
-        '<button class="ad-btn sec sm" type="button" data-do="req-flt-open">' + esc(t('filter')) + (rfAny(RQ) ? ' · ١' : '') + '</button>' +
+        '<button class="ad-btn sec sm" type="button" data-do="req-flt-open">' + esc(t('filter')) + fltBadge(fltCount({ from: RQ.from, to: RQ.to, sst: ST.f.sst, sq: ST.f.sq })) + '</button>' +
         '</div>' +
         '<div class="ad-chiprow">' +
           reqChip('', t('all') + ' · ' + ST.signups.length) +
@@ -2582,12 +2586,14 @@ if (!window.STEPSY_LAT) {
             '<span class="ad-alert-act"><button class="ad-btn" type="button" data-do="signup-resync">' + esc(ht('أعد المزامنة', 'Re-sync')) + '</button></span></span></div>'
         : '';
       var fltBody = document.getElementById('adFltBody');
+      var reqFltH = document.querySelector('#adFltSheet h3');
+      if (reqFltH) reqFltH.textContent = ht('فلترة الطلبات', 'Filter requests');
       if (fltBody) {
         fltBody.innerHTML = '<div class="ad-filters ad-sh2">' +
           '<label class="ad-shf"><span>' + esc(ht('من تاريخ', 'From date')) + '</span><input type="date" data-rf="signups:from" value="' + esc(RQ.from || '') + '" aria-label="' + esc(ht('من تاريخ', 'From date')) + '"></label>' +
           '<label class="ad-shf"><span>' + esc(ht('إلى تاريخ', 'To date')) + '</span><input type="date" data-rf="signups:to" value="' + esc(RQ.to || '') + '" aria-label="' + esc(ht('إلى تاريخ', 'To date')) + '"></label>' +
           '</div>' +
-          '<div class="ad-flt-act"><button class="ad-btn" type="button" data-do="req-flt-close">' + esc(ht('تم', 'Done')) + '</button>' +
+          '<div class="ad-flt-act"><button class="ad-btn" type="button" data-do="flt-close">' + esc(ht('تم', 'Done')) + '</button>' +
           '<button class="ad-btn sec" type="button" data-do="req-flt-clear">' + esc(ht('امسح الفلتر', 'Clear filter')) + '</button></div>';
       }
       var rows2 = list.map(function (s) {
@@ -2987,7 +2993,7 @@ if (!window.STEPSY_LAT) {
       }
       filters = '<div class="ad-filters">' +
           '<input id="adPayQ" type="search" data-f="pq" autocomplete="off" placeholder="' + esc(ht('بحث باسم الطالب', 'Search by student')) + '" value="' + esc(ST.f.pq || '') + '" style="flex:1 1 220px">' +
-          '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + '</button>' +
+          '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ pq: ST.f.pq, pstat: ST.f.pstat, pmethod: ST.f.pmethod, period: ST.f.period })) + '</button>' +
         '</div>' +
         '<div class="ad-filters ad-pp2"><div class="ad-ppchips">' +
           '<button class="ad-chip' + (ppSel ? '' : ' on') + '" type="button" data-do="pay-period" data-v="">' + esc(t('all_months')) + '</button>' +
@@ -3011,12 +3017,16 @@ if (!window.STEPSY_LAT) {
             '</div><div class="ad-ppgrid">' + ppGrid + '</div>' +
             '<button class="ad-chip" type="button" data-do="pay-period" data-v="">' + esc(t('all_months')) + '</button>' +
             '</div>' : '') +
-        '</div>' + pstatSel + '</div>';
+        '</div>' +
+        '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ pq: ST.f.pq, pstat: ST.f.pstat, pmethod: ST.f.pmethod, period: ST.f.period })) + '</button>' +
+        pstatSel + '</div>';
     } else {
       filters = '<div class="ad-filters">' +
         '<select data-f="period"><option value="">' + esc(t('all_months')) + '</option>' +
           periodKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (ST.f.period === k ? ' selected' : '') + '>' + esc(monthLabel(k)) + '</option>'; }).join('') +
-        '</select>' + pstatSel + '</div>';
+        '</select>' +
+        '<button class="ad-btn sec sm" type="button" data-do="flt-open">' + esc(t('filter')) + fltBadge(fltCount({ pq: ST.f.pq, pstat: ST.f.pstat, pmethod: ST.f.pmethod, period: ST.f.period })) + '</button>' +
+        pstatSel + '</div>';
     }
     return {
       h: t('nav_money'), sub: t('money_sub'),
@@ -4281,10 +4291,10 @@ if (!window.STEPSY_LAT) {
       case 'grp-flt-clear': ST.f.gteacher = ''; ST.f.glevel = ''; ST.f.gq = ''; ST.f.gquick = ''; render(); break;
       case 'flt-open': { var fsS = document.getElementById('adFltSheet'); if (fsS) fsS.classList.add('on'); break; }
       case 'flt-close': { var fsT = document.getElementById('adFltSheet'); if (fsT) fsT.classList.remove('on'); break; }
-      case 'stu-flt-clear': ST.f.course = ''; ST.f.level = ''; ST.f.group = ''; ST.f.pay = ''; ST.f.showInactive = false; saveStudentFilters(); render(); break;
+      case 'stu-flt-clear': ST.f.q = ''; ST.f.squick = ''; ST.f.course = ''; ST.f.level = ''; ST.f.group = ''; ST.f.pay = ''; ST.f.showInactive = false; saveStudentFilters(); render(); break;
       case 'req-flt-open': { var fsO = document.getElementById('adFltSheet'); if (fsO) fsO.classList.add('on'); break; }
       case 'req-flt-close': { var fsC = document.getElementById('adFltSheet'); if (fsC) fsC.classList.remove('on'); break; }
-      case 'req-flt-clear': rfSet('signups', 'from', ''); rfSet('signups', 'to', ''); render(); break;
+      case 'req-flt-clear': ST.f.sq = ''; ST.f.sst = ''; rfSet('signups', 'from', ''); rfSet('signups', 'to', ''); render(); break;
       case 'panel-close': closePanel(); break;
       case 'modal-close': closeModal(); break;
       case 'student-open': openStudent(id); break;
