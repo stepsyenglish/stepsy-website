@@ -792,6 +792,20 @@
 
   /* the result is held server-side the moment the test ends, so a visitor who leaves the form can
      come back and still have it. Nothing about the level is put on screen until they register. */
+  /* a retake replaces the held result instead of adding a second one for the same visitor */
+  function dropHeld(){
+    var t = '';
+    try { t = localStorage.getItem('stepsy-held-result') || ''; localStorage.removeItem('stepsy-held-result'); } catch(e) {}
+    if (!t) return;
+    try {
+      fetch(SB_URL + '/rest/v1/rpc/placement_drop_result', {
+        method:'POST', keepalive:true,
+        headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY, 'Content-Type':'application/json' },
+        body: JSON.stringify({ p_token: t })
+      }).catch(function(){});
+    } catch(e) {}
+  }
+
   function holdResult(level, cefr, cnt){
     try {
       fetch(SB_URL + '/rest/v1/rpc/save_placement_result', {
@@ -967,16 +981,21 @@
        the page from the form's own success event, so nothing is recomputed and the test is never
        retaken. The result is also saved server-side against a token the moment the test ends. */
     holdResult(finalBand, CEFR[finalBand], gvAsked + askedCount(S.rAns) + askedCount(S.lAns));
+    /* Two choices only: register and see the result, or take the test again. The form stays out
+       of sight until they pick the first one, so nothing about the level can be read off this
+       screen. A retake drops the held result first, so one visitor never holds two results. */
     var gateHtml = '<div class="gate"><h2>تم الاختبار، ونتيجتك محفوظة</h2>' +
-         '<p class="lead">إجاباتك اتسجلت ونتيجتك اتحفظت. عشان تظهر لك، سجّل بياناتك هنا.</p>' +
+         '<p class="lead">إجاباتك اتسجلت. عايز تشوف نتيجتك؟ سجّل بياناتك، أو ابدأ الاختبار من جديد.</p>' +
+         '<div style="display:flex;gap:10px;margin-top:6px">' +
+         '<button class="btn" id="wantSignup" type="button" style="flex:1 1 0;min-width:0">سجّل وشوف نتيجتك</button>' +
+         '<button class="btn ghost" id="again" type="button" style="flex:1 1 0;min-width:0">أعد الاختبار</button>' +
+         '</div>' +
+         '<div id="formWrap" hidden style="margin-top:14px">' +
          '<div class="sx-signup" id="sxform"></div>' +
          '<a class="btn wa" id="waBtn" href="' + waHref(finalBand) + '" target="_blank" rel="noopener">' +
          '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
          '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.1.2-.3.2-.6.1-.3-.1-1.1-.4-2-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.3 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.9.9 3.4.9.5 0 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3z"/></svg>' +
          'كلّمنا على واتساب</a>' +
-         '<div style="display:flex;gap:10px;margin-top:12px">' +
-         '<button class="btn ghost" id="again" type="button" style="flex:1 1 0;min-width:0">أعد الاختبار</button>' +
-         '<a class="btn ghost" href="/" style="flex:1 1 0;min-width:0;text-decoration:none">الرئيسية</a>' +
          '</div>' +
          '<div class="note" id="gnote"></div></div>';
     app.innerHTML = gateHtml;
@@ -988,7 +1007,11 @@
     }
     var gateEl = document.querySelector('.gate');
     if (gateEl) gateEl.addEventListener('sx-signup-done', revealResult);
-    document.getElementById('again').onclick = function(){ startOver(); };
+    document.getElementById('wantSignup').onclick = function(){
+      var w = document.getElementById('formWrap');
+      if (w) { w.hidden = false; try { w.scrollIntoView({ block:'center' }); } catch(e){} }
+    };
+    document.getElementById('again').onclick = function(){ dropHeld(); startOver(); };
     save();
   }
 
