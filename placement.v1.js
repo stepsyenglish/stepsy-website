@@ -1164,3 +1164,5 @@
     intro();
   }
 })();
+
+/* placement gate: stacked primary/secondary buttons (cache-bust 2) */
