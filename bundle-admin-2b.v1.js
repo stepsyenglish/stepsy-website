@@ -2388,6 +2388,50 @@ if (!window.STEPSY_LAT) {
     if (!(d >= 0 && d <= 365)) d = 0;
     return { days: d, enforced: v.enforced === undefined || v.enforced === null ? false : !!v.enforced };
   }
+  /* the chat's own numbers: one row in chat_settings that the chat, the purge job and the
+     attachment limit all read. The write goes through chat_set_settings, which checks
+     settings.manage and writes before/after into the review log, so a change is never silent.
+     The portal does not keep a second copy of these values: it reads the row every time. */
+  var CHAT_CFG_F = [
+    ['retention_months', 'الاحتفاظ بالمحادثات', 'Chat retention', 'شهور', 'months', 1, 36],
+    ['purge_grace_days', 'مهلة قبل الحذف النهائي', 'Grace before final delete', 'أيام', 'days', 0, 365],
+    ['attachment_retention_days', 'الاحتفاظ بالمرفقات', 'Attachment retention', 'أيام', 'days', 1, 365],
+    ['attachment_max_bytes', 'أقصى حجم للمرفق', 'Max attachment size', 'ميجا', 'MB', 1, 50],
+    ['attachment_max_width', 'أقصى عرض للصورة', 'Max image width', 'بكسل', 'px', 200, 4000],
+    ['audit_retention_months', 'الاحتفاظ بسجل المراجعة', 'Audit log retention', 'شهور', 'months', 1, 120],
+    ['poll_seconds', 'مدة تحديث الشات', 'Chat refresh', 'ثواني', 'seconds', 5, 300]
+  ];
+  var CHAT_CFG_MB = 1048576;
+  function chatCfgLoad(cb) {
+    sb.from('chat_settings').select('*').limit(1).then(function (r) {
+      ST.chatCfg = rows(r && r.data)[0] || null;
+      if (cb) cb();
+    }, function () { ST.chatCfg = null; if (cb) cb(); });
+  }
+  function chatCfgCard() {
+    if (!canP('settings.manage')) return '';
+    var row = ST.chatCfg;
+    if (!row) {
+      /* the row lands a moment after the screen: read it, then paint again so no field ever
+         shows a number the database does not hold */
+      chatCfgLoad(function () { try { render(); } catch (e) {} });
+      return '<div class="ad-card" style="margin-bottom:12px"><b>' + esc(ht('الشات والمرفقات', 'Chat and attachments')) + '</b>' +
+        '<p class="ad-hint" style="margin:6px 0 0">' + esc(ht('بنجيب القيم من الداتابيز…', 'Reading the values…')) + '</p></div>';
+    }
+    var fields = CHAT_CFG_F.map(function (f) {
+      var v = row[f[0]];
+      if (f[0] === 'attachment_max_bytes' && v) v = Math.round(Number(v) / CHAT_CFG_MB);
+      return field(ht(f[1], f[2]),
+        '<div class="ad-flex" style="gap:6px;align-items:center"><input id="ccfg_' + f[0] + '" type="number" inputmode="numeric" min="' + f[5] + '" max="' + f[6] + '" step="1" dir="ltr" style="width:6rem" value="' + (v == null ? '' : esc(String(v))) + '"><span class="ad-m">' + esc(ht(f[3], f[4])) + '</span></div>',
+        ht('من ' + f[5] + ' لـ' + f[6] + '.', 'From ' + f[5] + ' to ' + f[6] + '.'));
+    }).join('');
+    return '<div class="ad-card" style="margin-bottom:12px">' +
+      '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('الشات والمرفقات', 'Chat and attachments')) + '</b></div>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('الشات نفسه بيقرا الأرقام دي، ومهمة الحذف الدوري بتستخدمها. الحفظ محتاج صلاحية إدارة الإعدادات، وبيتسجل في سجل المراجعة بالقيمة القديمة والجديدة، فالتغيير مش بيمر من غير أثر.', 'The chat reads these numbers, and the periodic purge job uses them. Saving needs the settings permission and is written to the review log with the old and new value, so no change goes through silently.')) + '</p>' +
+      '<div class="ad-grid2">' + fields + '</div>' +
+      '<button class="ad-btn" type="button" data-do="chatcfg-save">' + esc(ht('حفظ إعدادات الشات', 'Save chat settings')) + '</button>' +
+      '</div>';
+  }
   function durField(prefix, cur) {
     var gd = cfgGroupDefaults();
     var id = prefix + 'Duration';
@@ -3844,7 +3888,7 @@ if (!window.STEPSY_LAT) {
     var saveRow = '<div class="ad-card" style="margin-bottom:12px"><button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button></div>';
     return {
       h: t('nav_settings'), sub: ht('الحصص والفريق والصلاحيات', 'Sessions, team and permissions'), acts: '',
-      html: chipCard + cfgCard + freeCard + saveRow + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
+      html: chipCard + cfgCard + freeCard + saveRow + chatCfgCard() + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
         '<button class="ad-btn" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>'
     };
   }
@@ -4529,6 +4573,25 @@ if (!window.STEPSY_LAT) {
       case 'pay-period-year': {
         PPYEAR = (PPYEAR || new Date().getFullYear()) + Number(b.getAttribute('data-v') || 0);
         render();
+        break;
+      }
+      case 'chatcfg-save': {
+        var ccArgs = {}, ccBad = null;
+        CHAT_CFG_F.forEach(function (f) {
+          var inp = document.getElementById('ccfg_' + f[0]);
+          var n = Number(inp && inp.value);
+          if (!inp || inp.value === '' || !isFinite(n) || n < f[5] || n > f[6]) { ccBad = ccBad || f; return; }
+          ccArgs['p_' + f[0]] = f[0] === 'attachment_max_bytes' ? Math.round(n * CHAT_CFG_MB) : Math.round(n);
+        });
+        if (ccBad) { toast(ht('راجع «' + ccBad[1] + '»: لازم رقم من ' + ccBad[5] + ' لـ' + ccBad[6], 'Check ' + ccBad[2] + ': it must be a number from ' + ccBad[5] + ' to ' + ccBad[6]), true); break; }
+        sb.rpc('chat_set_settings', ccArgs).then(function (res) {
+          var ok = res === 'ok' || res === true || (res && (res.ok || res.data === 'ok'));
+          if (!ok) { toast(ht('مش عندك صلاحية تغيير إعدادات الشات', 'You cannot change the chat settings'), true); return; }
+          toast(ht('اتحفظ واتسجل في سجل المراجعة', 'Saved and written to the review log'));
+          chatCfgLoad(function () { try { render(); } catch (e) {} });
+        }, function (e) {
+          toast(ht('مش قادرين نحفظ دلوقتي: ' + String((e && e.message) || e).slice(0, 120), 'Could not save: ' + String((e && e.message) || e).slice(0, 120)), true);
+        });
         break;
       }
       case 'cfg-free': {
