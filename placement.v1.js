@@ -999,6 +999,15 @@
          '</div>' +
          '<div class="note" id="gnote"></div></div>';
     app.innerHTML = gateHtml;
+    /* the form is mounted while the wrapper is still hidden, so it is ready the moment the
+       visitor picks «سجّل وشوف نتيجتك» */
+    if (window.SXSignup) {
+      SXSignup.mount(document.getElementById('sxform'), 'placement', {
+        cefr: CEFR[finalBand], num: String(finalBand),
+        lvl: 'المستوى', of: 'من ١٢',
+        text: plcText, line: false
+      }, 'ar');
+    }
     function revealResult(){
       app.innerHTML = h + '<div class="gate done"><div class="note">النتيجة دي ظهرت بعد ما سجلت بياناتك، وهي محفوظة على السيرفر كمان.</div>' +
         '<button class="btn ghost" id="again" type="button" style="margin-top:10px">أعد الاختبار</button></div>';
