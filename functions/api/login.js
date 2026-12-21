@@ -6,6 +6,12 @@ const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+/* v2: the session the server can read. sy_sess is the access token and sy_rft renews it; both are
+   HttpOnly, so the page gate in functions/_middleware.js can decide before a page is generated
+   and no script on the page can read or write them. */
+const SESS_MAX = 3600;
+const sessCookie = (tok, maxAge) => 'sy_sess=' + encodeURIComponent(tok) + '; Path=/; Max-Age=' + maxAge + '; HttpOnly; Secure; SameSite=Lax';
+const rftCookie = (tok) => 'sy_rft=' + encodeURIComponent(tok) + '; Path=/; Max-Age=' + (60 * 60 * 24 * 30) + '; HttpOnly; Secure; SameSite=Lax';
 // v2: every call to Supabase is capped, so a slow upstream answers instead of hanging the form.
 const TIMEOUT_MS = 10000;
 function guard(ms) {
@@ -159,9 +165,14 @@ export async function onRequestPost(context) {
       const h = new Headers({ location: dest2, 'cache-control': 'no-store' });
       h.append('set-cookie', one('sy_at', j.access_token));
       h.append('set-cookie', one('sy_rt', j.refresh_token));
+      h.append('set-cookie', sessCookie(j.access_token, Math.min(Number(j.expires_in) || SESS_MAX, SESS_MAX)));
+      h.append('set-cookie', rftCookie(j.refresh_token));
       return new Response(null, { status: 303, headers: h });
     }
-    return reply({ ok: true, access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in });
+    const jh = new Headers(JSON_HEADERS);
+    jh.append('set-cookie', sessCookie(j.access_token, Math.min(Number(j.expires_in) || SESS_MAX, SESS_MAX)));
+    jh.append('set-cookie', rftCookie(j.refresh_token));
+    return new Response(JSON.stringify({ ok: true, access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in }), { status: 200, headers: jh });
   } catch (e) {
     return native ? back('service') : reply({ ok: false, error: 'unavailable' }, 503);
   }

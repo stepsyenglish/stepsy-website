@@ -27,6 +27,9 @@
     } catch (e) {}
   }
   function out() {
+    /* the server-side session cookie is cleared too, so a page the server gates cannot be reopened
+       after signing out in this browser. */
+    try { fetch('/api/session', { method: 'DELETE', keepalive: true }); } catch (e) {}
     var done = function () { location.href = '/login'; };
     var c = window.__sxClient || window.sb;
     try {
