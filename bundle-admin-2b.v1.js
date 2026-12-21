@@ -648,7 +648,7 @@ if (!window.STEPSY_LAT) {
     /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
     /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar,label_en,note_en'); },
     /* 13 settings: reminders, the group defaults and the join window. One query, three keys */
-    /* 13 reminders */ function () { return sb.from('settings').select('key,value').in('key', ['reminders', 'group_defaults', 'session_join', 'sessions_per_level']); },
+    /* 13 reminders */ function () { return sb.from('settings').select('key,value').in('key', ['reminders', 'group_defaults', 'session_join', 'sessions_per_level', 'chat', 'grades_purge', 'free_test_window_days']); },
     /* 14 attendance */ function () { return sb.from('attendance_by_group').select('*'); },
     /* 15 absentees */ function () { return sb.from('attendance_absentees').select('*').limit(8); },
     /* 16 sales */ function () { return sb.from('sales_by_month').select('*').limit(12); },
@@ -696,7 +696,7 @@ if (!window.STEPSY_LAT) {
       var cfgRows = rows(slots[13]), byKey = {};
       cfgRows.forEach(function (x) { if (x && x.key) byKey[x.key] = x.value; });
       ST.reminders = byKey.reminders || null;
-      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null, gradesPurge: byKey.grades_purge || null };
+      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null, gradesPurge: byKey.grades_purge || null, freeWindow: byKey.free_test_window_days || null };
       /* the settings rows land after the first paint. On the two screens that show them as
          switches, paint again so a switch never sits on a value the database does not hold. */
       try {
@@ -2378,6 +2378,16 @@ if (!window.STEPSY_LAT) {
     if (!(n >= 1 && n <= 40)) n = 8;
     return n;
   }
+  /* the free placement window. days 0 means open to everyone; a larger number keeps the test
+     free for that many days from signup and then closes the result. enforced=false ignores the
+     number. The database reads this same row in placement_free_state(), which also refuses to
+     save a result once the window is closed, so the page and the server cannot disagree. */
+  function cfgFree() {
+    var v = (ST.cfg && ST.cfg.freeWindow) || {};
+    var d = Math.round(Number(v.days));
+    if (!(d >= 0 && d <= 365)) d = 0;
+    return { days: d, enforced: v.enforced === undefined || v.enforced === null ? false : !!v.enforced };
+  }
   function durField(prefix, cur) {
     var gd = cfgGroupDefaults();
     var id = prefix + 'Duration';
@@ -3790,7 +3800,7 @@ if (!window.STEPSY_LAT) {
     var gd = cfgGroupDefaults(), cj = cfgJoin();
     /* the first real settings block: three numbers the portal itself reads. The copy under each
        one says where it shows up, so nobody has to guess what changing it does. */
-    var cfgCard = chipCard + '<div class="ad-card" style="margin-bottom:12px">' +
+    var cfgCard = '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('الحصص', 'Sessions')) + '</b></div>' +
       '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('القيم دي بتتقرأ في البوابة نفسها: المجموعة الجديدة بتاخد المدة الافتراضية، والأزرار السريعة بتظهر في نموذج المجموعة، وزرار «انضم للحصة» بيفتح قبل الحصة بالمدة المكتوبة هنا.', 'The portal reads these values itself: a new group starts with the default length, the quick buttons appear in the group form, and the join button opens this many minutes before a session.')) + '</p>' +
       '<p class="ad-hint" style="margin:0 0 12px"><b>' + esc(ht('الحفظ بيسري على طول من غير نشر', 'Saving takes effect without a deploy')) + '</b> — ' + esc(ht('الصفحات بتقرأ القيمة عند فتحها، فأول ما حد يفتح البوابة بعد الحفظ بيشوف الرقم الجديد.', 'Pages read the value when they open, so the next person to open the portal sees the new number.')) + '</p>' +
@@ -3815,11 +3825,26 @@ if (!window.STEPSY_LAT) {
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgSess" type="number" min="1" max="40" step="1" dir="ltr" style="width:5rem" value="' + cfgSessionsPerLevel() + '"><span class="ad-m">' + esc(ht('حصة', 'sessions')) + '</span></div>',
           ht('ده الرقم اللي زرار «ولّد حصص المستوى» بيولّد على أساسه، وشرط إن المستوى خلص.', 'The generator uses this number, and it is the point where a level counts as finished.')) +
       '</div>' +
-      '<button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button>' +
       '</div>';
+    var fw = cfgFree();
+    var freeCard = '<div class="ad-card" style="margin-bottom:12px">' +
+      '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('اختبار تحديد المستوى', 'The placement test')) + '</b></div>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('الاختبار مجاني للزائر دايمًا: بيعمله من غير حساب. الرقم هنا بيتحكم في الزائر المسجّل، اللي بيسجّل ويشوف نتيجته على طول. بعد المدة المكتوبة، النتيجة مش بتتحفظ تاني والسيرفر بيرفضها كمان، مش الصفحة بس.', 'The test stays free for a visitor: they take it with no account. The number here applies to a registered student, who signs up and sees the result at once. Once that many days pass the result can no longer be saved, and the server refuses it, not just the page.')) + '</p>' +
+      '<div class="ad-grid2">' +
+        field(ht('النتيجة بتتقفل بعد', 'The result closes after'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgFreeDays" type="number" min="0" max="365" step="1" dir="ltr" style="width:5rem" value="' + fw.days + '"><span class="ad-m">' + esc(ht('يوم من فتح الحساب', 'days from signup')) + '</span></div>',
+          ht('٠ يعني مفتوح للكل من غير حد. أي رقم أكبر بيتحسب من يوم ما الحساب اتفتح.', '0 means open to everyone with no limit. A larger number counts from the day the account was created.')) +
+        field(ht('المفتاح', 'The switch'),
+          '<div class="ad-seg" id="cfgFree" role="group" data-v="' + (fw.enforced ? '1' : '0') + '">' +
+          '<button type="button" class="' + (fw.enforced ? 'on' : '') + '" data-do="cfg-free" data-v="1" aria-pressed="' + (fw.enforced ? 'true' : 'false') + '">' + esc(ht('مفعّل', 'On')) + '</button>' +
+          '<button type="button" class="' + (fw.enforced ? '' : 'on') + '" data-do="cfg-free" data-v="0" aria-pressed="' + (fw.enforced ? 'false' : 'true') + '">' + esc(ht('مقفول', 'Off')) + '</button>' +
+          '</div>',
+          ht('لما يكون مقفول، الرقم بيتجاهل والاختبار بيفضل مفتوح. الحفظ بيسري على طول من غير نشر.', 'With the switch off the number is ignored and the test stays open. Saving applies at once, with no deploy.')) +
+      '</div></div>';
+    var saveRow = '<div class="ad-card" style="margin-bottom:12px"><button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button></div>';
     return {
       h: t('nav_settings'), sub: ht('الحصص والفريق والصلاحيات', 'Sessions, team and permissions'), acts: '',
-      html: cfgCard + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
+      html: chipCard + cfgCard + freeCard + saveRow + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
         '<button class="ad-btn" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>'
     };
   }
@@ -4506,6 +4531,19 @@ if (!window.STEPSY_LAT) {
         render();
         break;
       }
+      case 'cfg-free': {
+        var fwWrap = document.getElementById('cfgFree');
+        if (fwWrap) {
+          var fwWant = b.getAttribute('data-v') === '0' ? '0' : '1';
+          fwWrap.setAttribute('data-v', fwWant);
+          Array.prototype.forEach.call(fwWrap.querySelectorAll('button'), function (x) {
+            var fwOn = x.getAttribute('data-v') === fwWant;
+            x.classList.toggle('on', fwOn);
+            x.setAttribute('aria-pressed', fwOn ? 'true' : 'false');
+          });
+        }
+        break;
+      }
       case 'owner-purge': {
         var pgWrap = document.getElementById('cfgPurge');
         if (pgWrap) {
@@ -4560,6 +4598,10 @@ if (!window.STEPSY_LAT) {
         if (!(cjv >= 1 && cjv <= 120)) { toast(ht('نافذة الانضمام من دقيقة لـ١٢٠ دقيقة', 'The join window must be 1 to 120 minutes'), true); break; }
         var csv = Math.round(Number((document.getElementById('cfgSess') || {}).value));
         if (!(csv >= 1 && csv <= 40)) { toast(ht('عدد الحصص لازم يكون من ١ لـ٤٠', 'Sessions per level must be 1 to 40'), true); break; }
+        var cfd = Math.round(Number((document.getElementById('cfgFreeDays') || {}).value));
+        if (!(cfd >= 0 && cfd <= 365)) { toast(ht('أيام نافذة الاختبار من ٠ لـ٣٦٥', 'The placement window must be 0 to 365 days'), true); break; }
+        var fwEl = document.getElementById('cfgFree');
+        var fwEnf = fwEl ? fwEl.getAttribute('data-v') !== '0' : cfgFree().enforced;
         var gdOld = (ST.cfg && ST.cfg.groupDefaults) || {}, cjOld = (ST.cfg && ST.cfg.sessionJoin) || {}, spOld = (ST.cfg && ST.cfg.sessionsPerLevel) || {};
         var gdNew = {}, cjNew = {}, spNew = {}, kk;
         for (kk in gdOld) { if (Object.prototype.hasOwnProperty.call(gdOld, kk)) gdNew[kk] = gdOld[kk]; }
@@ -4578,7 +4620,11 @@ if (!window.STEPSY_LAT) {
         ST.cfg.sessionJoin = cjNew;
         ST.cfg.sessionsPerLevel = spNew;
         ST.cfg.chat = chNew;
-        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }, { key: 'chat', value: chNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
+        var fwOld = (ST.cfg && ST.cfg.freeWindow) || {}, fwNew = {}, k3;
+        for (k3 in fwOld) { if (Object.prototype.hasOwnProperty.call(fwOld, k3)) fwNew[k3] = fwOld[k3]; }
+        fwNew.days = cfd; fwNew.enforced = !!fwEnf;
+        ST.cfg.freeWindow = fwNew;
+        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }, { key: 'chat', value: chNew }, { key: 'free_test_window_days', value: fwNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
       }
       case 'group-save': {
