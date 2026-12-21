@@ -790,6 +790,20 @@
     } catch(e){}
   }
 
+  /* the result is held server-side the moment the test ends, so a visitor who leaves the form can
+     come back and still have it. Nothing about the level is put on screen until they register. */
+  function holdResult(level, cefr, cnt){
+    try {
+      fetch(SB_URL + '/rest/v1/rpc/save_placement_result', {
+        method:'POST', keepalive:true,
+        headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY, 'Content-Type':'application/json' },
+        body: JSON.stringify({ p_level: level, p_cefr: cefr || null, p_total: null, p_count: cnt || null })
+      }).then(function(r){ return r.ok ? r.json() : null; }).then(function(t){
+        if (typeof t === 'string' && t) { try { localStorage.setItem('stepsy-held-result', t); } catch(e){} }
+      }).catch(function(){});
+    } catch(e) {}
+  }
+
   function submitAttempt(rec, cb){
     var body = { p_name: rec.name, p_whatsapp: rec.phone, p_level: rec.level,
                  p_cefr: rec.cefr || null, p_score: rec.score || {}, p_writing: rec.writing || {},
@@ -948,9 +962,13 @@
     }
     h += '</div>';
     var plcText = 'ترشيحك لكورس STEPSY: ' + levelLabel(finalBand);
-    h += '<div class="gate"><h2>سجّل عشان نحفظ نتيجتك</h2>' +
-         '<p class="lead">النتيجة دي مش محفوظة لحد ما تعمل حساب. سيب بياناتك والنتيجة بتتربط بالحساب على طول.</p>' +
-         '<div class="note">النتيجة محفوظة على الجهاز ده كمان — تقدر ترجع تشوفها من صفحة البداية أو من لينك النتيجة.</div>' +
+    /* Hold the result: no level, no CEFR band and no course recommendation on screen until the
+       signup form is submitted. The full result markup is already built in h and is only put on
+       the page from the form's own success event, so nothing is recomputed and the test is never
+       retaken. The result is also saved server-side against a token the moment the test ends. */
+    holdResult(finalBand, CEFR[finalBand], gvAsked + askedCount(S.rAns) + askedCount(S.lAns));
+    var gateHtml = '<div class="gate"><h2>تم الاختبار، ونتيجتك محفوظة</h2>' +
+         '<p class="lead">إجاباتك اتسجلت ونتيجتك اتحفظت. عشان تظهر لك، سجّل بياناتك هنا.</p>' +
          '<div class="sx-signup" id="sxform"></div>' +
          '<a class="btn wa" id="waBtn" href="' + waHref(finalBand) + '" target="_blank" rel="noopener">' +
          '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
@@ -961,40 +979,15 @@
          '<a class="btn ghost" href="/" style="flex:1 1 0;min-width:0;text-decoration:none">الرئيسية</a>' +
          '</div>' +
          '<div class="note" id="gnote"></div></div>';
-    app.innerHTML = h;
-    function recFor(c, kind){
-      return { kind:kind, name:c.name, phone:c.phone, level:finalBand, cefr:CEFR[finalBand],
-               score:{ gv:Math.round(gvPct*100), rd:Math.round(rOk / rN * 100), ls:Math.round(lPctL * 100),
-                       obj:gvLevel, answered: gvAsked + askedCount(S.rAns) + askedCount(S.lAns),
-                       unsure:unsureN, unreliable:unrelN },
-               writing: hasWrite ? { total:sc.total, tc:sc.tc, gr:sc.gr, vo:sc.vo, co:sc.co, words:sc.words } : {},
-               ts:Date.now() };
+    app.innerHTML = gateHtml;
+    function revealResult(){
+      app.innerHTML = h + '<div class="gate done"><div class="note">النتيجة دي ظهرت بعد ما سجلت بياناتك، وهي محفوظة على السيرفر كمان.</div>' +
+        '<button class="btn ghost" id="again" type="button" style="margin-top:10px">أعد الاختبار</button></div>';
+      var a2 = document.getElementById('again');
+      if (a2) a2.onclick = function(){ startOver(); };
     }
-    function bindSave(btnId, noteId, fieldId, kind, pendingText){
-      document.getElementById(btnId).onclick = function(){
-        var note = document.getElementById(noteId);
-        var c = readContact(fieldId);
-        var err = contactError(c);
-        if (err) { note.textContent = err; note.className = 'note low'; return; }
-        var rec = recFor(c, kind);
-        note.className = 'note'; note.textContent = pendingText;
-        document.getElementById(btnId).disabled = true;
-        submitAttempt(rec, function(ok, txt){
-          rec.saved = ok ? 'db' : 'local'; rec.rid = ok ? txt : '';
-          saveLead(rec);
-          var g = document.querySelector('.gate');
-          g.innerHTML = linkedHtml(rec, ok);
-          g.className = 'gate done';
-        });
-      };
-    }
-    if (window.SXSignup) {
-      SXSignup.mount(document.getElementById('sxform'), 'placement', {
-        cefr: CEFR[finalBand], num: String(finalBand),
-        lvl: 'المستوى', of: 'من ١٢',
-        text: plcText, line: false
-      }, 'ar');
-    }
+    var gateEl = document.querySelector('.gate');
+    if (gateEl) gateEl.addEventListener('sx-signup-done', revealResult);
     document.getElementById('again').onclick = function(){ startOver(); };
     save();
   }
@@ -1044,7 +1037,7 @@
     S = fresh(); clear();
     var h = '<h1>اختبار تحديد المستوى</h1>' +
       '<p class="lead">أول اختبار تحديد مستوى تكيفي في مصر والوطن العربي. بيفهم مستواك سؤال بسؤال، وكل سؤال بيتظبط على إجابتك، وبيوصلك لأدق نتيجة في أقل من 10 دقايق.</p>' +
-      '<p class="lead">4 مهارات، من غير تسجيل، والنتيجة بتظهر في الآخر.</p>' +
+      '<p class="lead">4 مهارات، من غير تسجيل، والنتيجة بتظهر بعد ما تسجّل بياناتك.</p>' +
       '<ul class="pts">' +
       '<li><b>الأسئلة بتتظبط على مستواك</b> — كل سؤال بيتختار على إجابة اللي قبله، والاختبار بيقف لما يبقى عنده صورة واضحة عن مستواك</li>' +
       '<li><b>من ' + ar(MIN_GV) + ' إلى ' + ar(MAX_GV) + ' سؤال جرامر ومفردات</b></li>' +
