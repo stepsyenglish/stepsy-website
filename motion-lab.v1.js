@@ -76,7 +76,7 @@
     wordEls.forEach(function (el) {
       var r = el.getBoundingClientRect();
       /* 0 when the block's top reaches 85% of the viewport, 1 once its bottom passes 45% */
-      var start = vh * 0.85, end = vh * 0.45;
+      var start = vh * 1.0, end = vh * 0.55;
       var span = Math.max(1, (r.height + (start - end)));
       var p = (start - r.top) / span;
       p = Math.min(1, Math.max(0, p));
@@ -86,7 +86,7 @@
         var lo = i / n, hi = (i + 1) / n;
         var q = (p - lo) / (hi - lo);
         q = Math.min(1, Math.max(0, q));
-        ws[i].style.opacity = (0.22 + 0.78 * q).toFixed(3);
+        ws[i].style.opacity = (0.40 + 0.60 * q).toFixed(3);
       }
     });
   }

@@ -79,7 +79,7 @@
 /* ---------- 4. words that light up ---------- */
 .ml-words .ml-w {
   display: inline-block;
-  opacity: .22;
+  opacity: .40;
   transition: opacity .18s linear;
 }
 
