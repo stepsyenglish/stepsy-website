@@ -111,28 +111,27 @@
     })();
   }
 
-  /* ---------- 5. the band as a pinned strip: it stays put and its track slides sideways ---------- */
-  function pinBand() {
+  /* ---------- 5. the band's track moves as you scroll ----------
+     Tried first as a pinned strip (180vh of sticky). Rejected: for a 59px band it just adds a
+     long empty scroll on a phone. Driving the track from the scroll keeps the same "the content
+     moves with you" feel and adds no page height at all. */
+  function bandDrift() {
     if (reduce) return;
     var band = document.querySelector('.ml-band');
-    if (!band || !band.parentNode) return;
-    var wide = window.matchMedia('(min-width: 900px)');
-    var wrap = document.createElement('div');
-    wrap.className = 'ml-pin';
-    band.parentNode.insertBefore(wrap, band);
-    wrap.appendChild(band);
-    var track = band.querySelector('.ml-track');
+    var track = band && band.querySelector('.ml-track');
     if (!track) return;
+    band.classList.add('ml-band-live');
     var tick = false;
     function paint() {
       tick = false;
-      if (!wide.matches) { track.style.transform = ''; band.style.animation = ''; return; }
-      band.classList.add('ml-band-pinned');
-      var r = wrap.getBoundingClientRect();
-      var span = wrap.offsetHeight - window.innerHeight;
-      var p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-      var dist = Math.max(0, track.scrollWidth - band.offsetWidth);
-      track.style.transform = 'translate3d(' + (-p * dist).toFixed(1) + 'px,0,0)';
+      var r = band.getBoundingClientRect();
+      var vh = window.innerHeight;
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var half = track.scrollWidth / 2;
+      if (!half) return;
+      /* -0.45 of the distance the band has travelled, wrapped inside one copy of the set */
+      var tx = -(r.top * 0.45) % half;
+      track.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
     }
     function onScroll() { if (!tick) { tick = true; raf(paint); } }
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -174,7 +173,7 @@
     });
   }
 
-  function boot() { rail(); activeCard(); words(); pinBand(); magnetic(); clipCards(); }
+  function boot() { rail(); activeCard(); words(); bandDrift(); magnetic(); clipCards(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

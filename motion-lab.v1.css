@@ -91,13 +91,8 @@ html:not(.theme-light) .ml-band {
 }
 html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
 
-/* ---------- 5. the band pinned while its track slides ---------- */
-.ml-pin { position: relative; }
-@media (min-width: 900px) {
-  .ml-pin { height: 180vh; }
-  .ml-band-pinned { position: sticky; top: calc(50% - 26px); animation: none; }
-  .ml-band-pinned .ml-track { animation: none; will-change: transform; }
-}
+/* ---------- 5. the band's track, driven by scroll instead of the CSS animation ---------- */
+.ml-band-live .ml-track { animation: none; will-change: transform; }
 
 /* ---------- 6. magnetic buttons ---------- */
 .ml-mag { will-change: transform; transition: transform .28s var(--ease, cubic-bezier(.2, .7, .2, 1)); }
@@ -116,7 +111,6 @@ html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
   .ml-rail { display: none; }
   .ldr-card { transition: none; }
   .ldr-card.is-now { transform: none; }
-  .ml-pin { height: auto !important; }
   .ml-clip, .ml-clip.ml-clip-in { clip-path: none; transition: none; }
   .ml-mag { transition: none; }
 }
