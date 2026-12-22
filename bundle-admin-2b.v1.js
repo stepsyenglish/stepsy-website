@@ -3524,8 +3524,11 @@ if (!window.STEPSY_LAT) {
     var search = '<input data-f="permQ" class="ad-q" type="search" autocomplete="off" value="' + esc(ST.f.permQ || '') + '" placeholder="' + esc(ht('دوّر على صلاحية…', 'Search a permission…')) + '">';
     var groups = {};
     var cat = (ST.permCat && ST.permCat.length ? ST.permCat : (m.cat || []));
+    var LAB = (lang() === 'ar') ? PERMW_AR : PERMW_EN;
     cat.forEach(function (c) {
       var label = permLabel(c);
+      /* the catalog can arrive without its labels; the permission name alone is not readable */
+      if (!label || label === c.permission) label = LAB[c.permission] || label;
       var note = permNote(c);
       if (q && (label + ' ' + note + ' ' + c.permission).toLowerCase().indexOf(q) < 0) return;
       var g = c.group_key || 'other';
