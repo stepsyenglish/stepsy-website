@@ -97,13 +97,6 @@ html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
 /* ---------- 6. magnetic buttons ---------- */
 .ml-mag { will-change: transform; transition: transform .28s var(--ease, cubic-bezier(.2, .7, .2, 1)); }
 
-/* ---------- 7. cards uncovered from the top ---------- */
-.ml-clip {
-  clip-path: inset(0 0 100% 0 round 18px);
-  transition: clip-path .8s var(--ease, cubic-bezier(.2, .7, .2, 1));
-}
-.ml-clip.ml-clip-in { clip-path: inset(0 0 0 0 round 18px); }
-
 /* ---------- off switch ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ml-band .ml-track { animation: none; }
@@ -111,6 +104,5 @@ html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
   .ml-rail { display: none; }
   .ldr-card { transition: none; }
   .ldr-card.is-now { transform: none; }
-  .ml-clip, .ml-clip.ml-clip-in { clip-path: none; transition: none; }
   .ml-mag { transition: none; }
 }

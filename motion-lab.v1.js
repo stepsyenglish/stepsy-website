@@ -155,25 +155,7 @@
     });
   }
 
-  /* ---------- 7. cards uncovered from the top edge as they arrive ---------- */
-  function clipCards() {
-    if (reduce || !window.IntersectionObserver) return;
-    var els = document.querySelectorAll('.ldr-card, .acc, .glass.course');
-    if (!els.length) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('ml-clip-in');
-        io.unobserve(en.target);
-      });
-    }, { threshold: 0.15 });
-    Array.prototype.forEach.call(els, function (el) {
-      el.classList.add('ml-clip');
-      io.observe(el);
-    });
-  }
-
-  function boot() { rail(); activeCard(); words(); bandDrift(); magnetic(); clipCards(); }
+  function boot() { rail(); activeCard(); words(); bandDrift(); magnetic(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -184,7 +166,7 @@
     var mo = new MutationObserver(function () {
       if (seen || !document.querySelector('.ldr-card')) return;
       seen = true;
-      activeCard(); clipCards();
+      activeCard();
       mo.disconnect();
     });
     mo.observe(document.body, { childList: true, subtree: true });
