@@ -3920,6 +3920,18 @@ if (!window.STEPSY_LAT) {
       : { accounts: 'Accounts', roles: 'Roles', students: 'Students', groups: 'Groups', teachers: 'Teachers', payments: 'Money', content: 'Content', reports: 'Reports', requests: 'Requests', chat: 'Chat' };
     var onSet = {};
     ((ST.permsMatrix && ST.permsMatrix.on) || []).forEach(function (x) { onSet[x.role + '|' + x.permission] = true; });
+    /* one permission, drawn as a row of role switches: the same write the grid uses, so a tick
+       here and a tick there are the same change to role_permissions */
+    function permRoleToggles(perm) {
+      var ROLES = ['owner', 'manager', 'supervisor', 'operations', 'finance', 'marketing', 'support'];
+      return '<div style="display:flex;flex-wrap:wrap;gap:6px">' + ROLES.map(function (r) {
+        var on = r === 'owner' ? true : !!onSet[r + '|' + perm];
+        var dis = r === 'owner';
+        return '<label style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line,rgba(17,24,39,.14));border-radius:10px">' +
+          '<input type="checkbox" data-do="perm-toggle" data-role="' + r + '" data-perm="' + perm + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '>' +
+          '<span style="font-size:13px">' + esc(roleName(r)) + '</span></label>';
+      }).join('') + '</div>';
+    }
     var switches = '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ar ? 'المفاتيح' : 'Switches') + '</b></div>' +
       '<p class="ad-hint" style="margin:0 0 12px">' + esc(ar
@@ -3943,6 +3955,10 @@ if (!window.STEPSY_LAT) {
       (isOwner ? field(ar ? 'محادثة طالب-لطالب' : 'Student-to-student chat',
         '<label class="ad-kv" style="gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" data-do="perm-toggle" data-role="owner" data-perm="chat.student"' + (onSet['owner|chat.student'] ? ' checked' : '') + '><span>' + esc(ar ? 'مسموحة' : 'Allowed') + '</span></label>',
         ar ? 'مقفولة افتراضيًا. لما تتفتح، الطالب يقدر يبدأ محادثة مع طالب تاني، والسيرفر هو اللي بيسمح أو يرفض.' : 'Off by default. When on, a student can start a conversation with another student; the server allows or refuses it.') : '') +
+      (isOwner ? field(ar ? 'إجمالي الفلوس' : 'Money totals',
+        permRoleToggles('finance.view_totals'),
+        ar ? 'المالك شايف الإجماليات دايمًا. علّم جنب أي دور عشان تديه صلاحية شوفان إجماليات الفلوس، وشيل العلامة عشان تسحبها. لو عايز تديهالها لشخص واحد بس، افتح حسابه من تاب الإدارة. الافتراضي عند الإطلاق: المالك بس.'
+           : 'The owner always sees the totals. Tick a role to give it the money-totals permission, untick to take it back. For one person only, open their account on the Admins tab. Default at launch: the owner only.') : '') +
       '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
       '</div>';
 
