@@ -1,19 +1,24 @@
-/* motion-lab v1 — the preview motion layer, built after studying premotio.com.
+/* motion-lab v1 — the site's motion layer, built after studying premotio.com.
    Four effects, all additive: nothing here changes a layout box, loads a library, or draws
    to a canvas. Each one is skipped when the visitor asks for reduced motion.
 
      1. ml-rail      a 3px scroll-progress rail on the page edge
-     2. .ldr-card    the level card nearest the middle of the screen gets a raised state
-     3. [data-ml-words]  a heading or paragraph whose words light up one by one as you scroll
+     2. .ldr-card    the one level card nearest the middle of the screen gets a raised state
+     3. [data-ml-words]  a heading whose words light up one by one as you scroll
      4. .ml-mag      buttons that lean toward the pointer on desktop
 
-   The word splitter waits for the page's own text to land (the bundles fill the copy from
-   the language table after load), so it never splits an empty heading. */
+   Everything here is rebuilt from the live DOM on every paint, never remembered from a first
+   pass. The site re-renders its copy and its cards when the language is switched (same heading
+   element, new text; brand new card elements), so anything cached at boot - a split heading, a
+   list of observed cards, a bound button - goes stale the moment someone taps EN. One paint
+   function, run on scroll, resize and any DOM change, keeps all four effects working through
+   any number of switches without a reload. */
 (function () {
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+  var finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
-  /* ---------- 2. progress rail ---------- */
+  /* ---------- 1. progress rail ---------- */
   function rail() {
     if (reduce) return;
     var el = document.createElement('div');
@@ -23,57 +28,72 @@
     el.appendChild(bar);
     document.body.appendChild(el);
     var tick = false;
-    function paint() {
+    function draw() {
       tick = false;
       var h = document.documentElement.scrollHeight - window.innerHeight;
       var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
       bar.style.height = (p * 100).toFixed(2) + '%';
     }
-    function onScroll() { if (!tick) { tick = true; raf(paint); } }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    paint();
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; raf(draw); } }, { passive: true });
+    window.addEventListener('resize', draw, { passive: true });
+    draw();
   }
 
-  /* ---------- 3. the level card in the middle of the screen ---------- */
-  function activeCard() {
-    if (reduce || !window.IntersectionObserver) return;
+  /* ---------- 2. the one level card nearest the middle of the screen ----------
+     Read from the DOM every paint: the ladder re-renders its cards on a language switch, so a
+     list of elements captured at boot would keep watching nodes that are no longer on the page.
+     Only one card is lifted - the one whose centre sits closest to the middle of the viewport,
+     and only while a real part of it is on screen. */
+  function paintCards() {
     var cards = document.querySelectorAll('.ldr-card');
     if (!cards.length) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        en.target.classList.toggle('is-now', en.isIntersecting);
-      });
-    }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
-    Array.prototype.forEach.call(cards, function (c) { io.observe(c); });
+    var vh = window.innerHeight, mid = vh / 2, best = null, bestD = Infinity;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], r = c.getBoundingClientRect();
+      if (r.height <= 0) continue;
+      var shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (shown < Math.min(r.height, vh) * 0.45) continue;   /* mostly off screen: not a candidate */
+      var d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    for (var j = 0; j < cards.length; j++) {
+      var on = !reduce && cards[j] === best;
+      if (on !== cards[j].classList.contains('is-now')) cards[j].classList.toggle('is-now', on);
+    }
   }
 
-  /* ---------- 4. words that light up as the section crosses the screen ---------- */
-  var wordEls = [];
-
+  /* ---------- 3. words that light up as the section crosses the screen ----------
+     The heading is split into one span per word, and the split is checked against the text the
+     element holds right now. A language switch swaps that text without touching the element, so
+     the stored copy no longer matches, the heading is split again, and the reveal keeps working.
+     Nothing is marked as "done": the only truth is the text on the page. */
   function splitWords(el) {
-    if (!el || el.getAttribute('data-ml-done')) return;
-    var text = (el.textContent || '').trim();
-    if (!text) return;
-    var words = text.split(/\s+/);
+    var src = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!src) return false;
+    if (el.getAttribute('data-ml-src') === src && el.querySelector('.ml-w')) return true;
+    var words = src.split(' ');
     el.textContent = '';
-    words.forEach(function (w, i) {
+    for (var i = 0; i < words.length; i++) {
       var s = document.createElement('span');
       s.className = 'ml-w';
-      s.textContent = w;
+      s.textContent = words[i];
       el.appendChild(s);
       if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
-    });
-    el.setAttribute('data-ml-done', '1');
+    }
+    el.setAttribute('data-ml-src', src);
     el.classList.add('ml-words');
-    wordEls.push(el);
+    return true;
   }
 
   function paintWords() {
+    var targets = document.querySelectorAll('[data-ml-words]');
+    if (!targets.length) return;
     var vh = window.innerHeight;
-    wordEls.forEach(function (el) {
+    for (var t = 0; t < targets.length; t++) {
+      var el = targets[t];
+      if (!splitWords(el)) continue;
       var r = el.getBoundingClientRect();
-      /* 0 when the block's top reaches 85% of the viewport, 1 once its bottom passes 45% */
+      /* 0 when the block's top reaches the bottom of the viewport, 1 once its bottom passes 55% */
       var start = vh * 1.0, end = vh * 0.55;
       var span = Math.max(1, (r.height + (start - end)));
       var p = (start - r.top) / span;
@@ -86,59 +106,59 @@
         q = Math.min(1, Math.max(0, q));
         ws[i].style.opacity = (0.40 + 0.60 * q).toFixed(3);
       }
-    });
+    }
   }
 
-  function words() {
-    var targets = document.querySelectorAll('[data-ml-words]');
-    if (!targets.length) return;
-    if (reduce) return;              /* plain text stays as it is */
-    var tries = 0;
-    (function wait() {
-      var filled = 0;
-      Array.prototype.forEach.call(targets, function (el) {
-        if (el.textContent && el.textContent.trim().length > 1) { splitWords(el); filled++; }
-      });
-      if (filled < targets.length && tries++ < 40) { setTimeout(wait, 150); return; }
-      if (!wordEls.length) return;
-      var tick = false;
-      function onScroll() { if (!tick) { tick = true; raf(function () { tick = false; paintWords(); }); } }
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-      paintWords();
-    })();
-  }
-
-  /* ---------- 4. buttons that lean toward the pointer (desktop pointers only) ---------- */
-  function magnetic() {
-    if (reduce || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  /* ---------- 4. buttons that lean toward the pointer (desktop pointers only) ----------
+     Buttons are re-rendered by the same language switch, so the class and the listener are
+     re-attached to any button that does not have them yet. */
+  var bound = typeof WeakSet === 'function' ? new WeakSet() : null;
+  function paintMagnetic() {
+    if (reduce || !finePointer) return;
     var els = document.querySelectorAll('.btn, .cta-wa');
-    Array.prototype.forEach.call(els, function (el) {
-      el.classList.add('ml-mag');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.classList.contains('ml-mag')) el.classList.add('ml-mag');
+      if (bound && bound.has(el)) continue;
+      if (bound) bound.add(el);
       el.addEventListener('pointermove', function (e) {
-        var r = el.getBoundingClientRect();
+        var r = this.getBoundingClientRect();
         var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
         var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-        el.style.transform = 'translate(' + (dx * 5).toFixed(1) + 'px,' + (dy * 4 - 1).toFixed(1) + 'px)';
+        this.style.transform = 'translate(' + (dx * 5).toFixed(1) + 'px,' + (dy * 4 - 1).toFixed(1) + 'px)';
       });
-      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
-    });
+      el.addEventListener('pointerleave', function () { this.style.transform = ''; });
+    }
   }
 
-  function boot() { rail(); activeCard(); words(); magnetic(); }
+  /* ---------- one paint, driven by the page itself ---------- */
+  var queued = false;
+  function paint() {
+    queued = false;
+    if (document.hidden) return;
+    paintCards();
+    paintWords();
+    paintMagnetic();
+  }
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    raf(paint);
+  }
+
+  function boot() {
+    rail();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    /* copy, cards and buttons all arrive and change after load, and again on every language
+       switch: repaint whenever the document changes, not once at boot */
+    if (window.MutationObserver) {
+      new MutationObserver(function () { schedule(); })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    paint();
+  }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-
-  /* the level cards are rendered by courses-ladder.v1.js after load, so watch for them once */
-  if (window.MutationObserver) {
-    var seen = false;
-    var mo = new MutationObserver(function () {
-      if (seen || !document.querySelector('.ldr-card')) return;
-      seen = true;
-      activeCard();
-      mo.disconnect();
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
-  }
 })();
