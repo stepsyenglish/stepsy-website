@@ -73,7 +73,8 @@
       activeKey = null;
       return;
     }
-    var vh = window.innerHeight, mid = vh / 2;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var midX = vw / 2, midY = vh / 2;
     var best = null, bestD = Infinity, bestKey = null, cur = null, curD = Infinity;
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i], r = c.getBoundingClientRect();
@@ -83,7 +84,12 @@
       var shown = Math.min(bottom, vh) - Math.max(top, 0);
       if (shown < Math.min(r.height, vh) * 0.45) continue;   /* mostly off screen: not a candidate */
       var key = c.id || ('mlc' + i);
-      var d = Math.abs((top + bottom) / 2 - mid);
+      /* distance to the middle of the screen on both axes: three cards side by side sit at the
+         same height, so the one nearest the middle of the row is the one in the middle of the
+         screen; stacked on a phone the vertical axis decides, as before */
+      var dx = (r.left + r.width / 2) - midX;
+      var dy = (top + bottom) / 2 - midY;
+      var d = Math.sqrt(dx * dx + dy * dy);
       if (d < bestD) { bestD = d; best = c; bestKey = key; }
       if (key === activeKey) { cur = c; curD = d; }
     }
