@@ -3935,6 +3935,9 @@ if (!window.STEPSY_LAT) {
         '<button type="button" class="' + (cfgPurge().allowed ? '' : 'on') + '" data-do="owner-purge" data-v="0" aria-pressed="' + (cfgPurge().allowed ? 'false' : 'true') + '">' + esc(ar ? 'مقفول' : 'Off') + '</button>' +
         '</div>',
         ar ? 'لما يتقفل، مسح الدرجات بيتقفل من السيرفر كمان، وأي محاولة مسح بتتسجل في سجل التعديلات. وكل عملية مسح بتتسجل دائمًا.' : 'With it off, purging is refused by the server as well, and an attempt is written to the audit log. Every purge is recorded either way.') : '') +
+      (isOwner ? field(ar ? 'محادثة طالب-لطالب' : 'Student-to-student chat',
+        '<label class="ad-kv" style="gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" data-do="perm-toggle" data-role="owner" data-perm="chat.student"' + (permOn('owner', 'chat.student') ? ' checked' : '') + '><span>' + esc(ar ? 'مسموحة' : 'Allowed') + '</span></label>',
+        ar ? 'مقفولة افتراضيًا. لما تتفتح، الطالب يقدر يبدأ محادثة مع طالب تاني، والسيرفر هو اللي بيسمح أو يرفض.' : 'Off by default. When on, a student can start a conversation with another student; the server allows or refuses it.') : '') +
       '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
       '</div>';
 
@@ -3946,8 +3949,7 @@ if (!window.STEPSY_LAT) {
       var p = String(key || '').split('.');
       return (p.length > 2 && PERM_SCOPE[p[p.length - 1]]) ? p.slice(0, -1).join('.') : p.join('.');
     }
-    var permSeen = {};
-    var permCards = order.map(function (g) {
+    var permCards = [].map(function (g) {
       var M = ar ? PERM_AR : PERM_EN;
       var rows = (groups[g] || []).filter(function (c) {
         var b = basePerm(c.permission);
@@ -3968,11 +3970,11 @@ if (!window.STEPSY_LAT) {
       h: isOwner ? t('nav_owner') : t('nav_settings'),
       sub: isOwner ? (ar ? 'المفاتيح اللي بتحكم في البوابة، وكل صلاحيات المالك' : 'The switches that drive the portal, and every permission the owner holds') : (ar ? 'المفاتيح المسموحة لك' : 'The switches you can set'),
       acts: '',
-      html: switches + (isOwner ? '<div class="ad-card" style="margin-bottom:12px"><b>' + esc(ar ? 'صلاحيات المالك' : 'Owner permissions') + '</b>' +
+      html: switches + (isOwner ? '<div class="ad-card" style="margin-bottom:12px"><b>' + esc(ar ? 'كل الصلاحيات' : 'Every permission') + '</b>' +
         '<p class="ad-hint" style="margin:8px 0 0">' + esc(ar
-          ? 'المالك عنده كل الصلاحيات دايمًا، ومفيش حد يقدر يشيلها منه. القائمة دي بتقول إيه اللي بيقدر يعمله، وباقي الأدوار بتتظبط من مصفوفة الصلاحيات في تاب الإدارة.'
-          : 'The owner always holds every permission and nobody can take one away. This list says what he can do; the other roles are set in the permission matrix on the Admins tab.') + '</p></div>' +
-        permCards : '')
+          ? 'المالك عنده كل الصلاحيات دايمًا، ومفيش حد يقدر يشيلها منه، فصفّه ثابت. باقي الأدوار بتتفتح وتتقفل من هنا مباشرة، والحفظ بيسري على طول على السيرفر. الاستثناء الوحيد صلاحية «محادثة طالب-لطالب»، اللي بتبدأ مقفولة للمالك كمان.'
+          : 'The owner always holds every permission and nobody can take one away, so his row is fixed. The other roles are switched on and off from here directly, and the change applies on the server at once. The one exception is student-to-student chat, which starts off for the owner too.') + '</p></div>' +
+        '<div class="ad-card" style="margin-bottom:12px">' + permsPanel() + '</div>' : '')
     };
   }
 
