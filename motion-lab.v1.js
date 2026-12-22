@@ -111,7 +111,70 @@
     })();
   }
 
-  function boot() { rail(); activeCard(); words(); }
+  /* ---------- 5. the band as a pinned strip: it stays put and its track slides sideways ---------- */
+  function pinBand() {
+    if (reduce) return;
+    var band = document.querySelector('.ml-band');
+    if (!band || !band.parentNode) return;
+    var wide = window.matchMedia('(min-width: 900px)');
+    var wrap = document.createElement('div');
+    wrap.className = 'ml-pin';
+    band.parentNode.insertBefore(wrap, band);
+    wrap.appendChild(band);
+    var track = band.querySelector('.ml-track');
+    if (!track) return;
+    var tick = false;
+    function paint() {
+      tick = false;
+      if (!wide.matches) { track.style.transform = ''; band.style.animation = ''; return; }
+      band.classList.add('ml-band-pinned');
+      var r = wrap.getBoundingClientRect();
+      var span = wrap.offsetHeight - window.innerHeight;
+      var p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      var dist = Math.max(0, track.scrollWidth - band.offsetWidth);
+      track.style.transform = 'translate3d(' + (-p * dist).toFixed(1) + 'px,0,0)';
+    }
+    function onScroll() { if (!tick) { tick = true; raf(paint); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    paint();
+  }
+
+  /* ---------- 6. buttons that lean toward the pointer (desktop pointers only) ---------- */
+  function magnetic() {
+    if (reduce || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var els = document.querySelectorAll('.btn, .cta-wa');
+    Array.prototype.forEach.call(els, function (el) {
+      el.classList.add('ml-mag');
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        el.style.transform = 'translate(' + (dx * 5).toFixed(1) + 'px,' + (dy * 4 - 1).toFixed(1) + 'px)';
+      });
+      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+    });
+  }
+
+  /* ---------- 7. cards uncovered from the top edge as they arrive ---------- */
+  function clipCards() {
+    if (reduce || !window.IntersectionObserver) return;
+    var els = document.querySelectorAll('.ldr-card, .acc, .glass.course');
+    if (!els.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('ml-clip-in');
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.15 });
+    Array.prototype.forEach.call(els, function (el) {
+      el.classList.add('ml-clip');
+      io.observe(el);
+    });
+  }
+
+  function boot() { rail(); activeCard(); words(); pinBand(); magnetic(); clipCards(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -122,7 +185,7 @@
     var mo = new MutationObserver(function () {
       if (seen || !document.querySelector('.ldr-card')) return;
       seen = true;
-      activeCard();
+      activeCard(); clipCards();
       mo.disconnect();
     });
     mo.observe(document.body, { childList: true, subtree: true });

@@ -83,6 +83,24 @@
   transition: opacity .18s linear;
 }
 
+/* ---------- 5. the band pinned while its track slides ---------- */
+.ml-pin { position: relative; }
+@media (min-width: 900px) {
+  .ml-pin { height: 180vh; }
+  .ml-band-pinned { position: sticky; top: calc(50% - 26px); animation: none; }
+  .ml-band-pinned .ml-track { animation: none; will-change: transform; }
+}
+
+/* ---------- 6. magnetic buttons ---------- */
+.ml-mag { will-change: transform; transition: transform .28s var(--ease, cubic-bezier(.2, .7, .2, 1)); }
+
+/* ---------- 7. cards uncovered from the top ---------- */
+.ml-clip {
+  clip-path: inset(0 0 100% 0 round 18px);
+  transition: clip-path .8s var(--ease, cubic-bezier(.2, .7, .2, 1));
+}
+.ml-clip.ml-clip-in { clip-path: inset(0 0 0 0 round 18px); }
+
 /* ---------- off switch ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ml-band .ml-track { animation: none; }
@@ -90,4 +108,7 @@
   .ml-rail { display: none; }
   .ldr-card { transition: none; }
   .ldr-card.is-now { transform: none; }
+  .ml-pin { height: auto !important; }
+  .ml-clip, .ml-clip.ml-clip-in { clip-path: none; transition: none; }
+  .ml-mag { transition: none; }
 }
