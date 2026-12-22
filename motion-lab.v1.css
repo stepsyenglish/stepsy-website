@@ -2,49 +2,6 @@
    Additive only: no rule here touches a layout box, a font size or an existing component.
    Every effect is turned off under prefers-reduced-motion at the bottom of the file. */
 
-/* ---------- 1. the marquee band ---------- */
-.ml-band {
-  overflow: hidden;
-  border-top: 1px solid var(--line, rgba(17, 24, 39, .14));
-  border-bottom: 1px solid var(--line, rgba(17, 24, 39, .14));
-  background: linear-gradient(90deg, rgba(47, 79, 216, .07), rgba(124, 92, 255, .09) 50%, rgba(47, 79, 216, .07));
-  color: inherit;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-.ml-band .ml-track {
-  display: flex;
-  width: max-content;
-  direction: ltr;
-  animation: ml-scroll 34s linear infinite;
-  will-change: transform;
-}
-.ml-band .ml-set { display: flex; }
-.ml-band .ml-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  padding: 15px 26px;
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: .01em;
-  color: inherit;
-  white-space: nowrap;
-}
-.ml-band .ml-item::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--glow, #2F4FD8);
-  opacity: .55;
-}
-.ml-band .ml-item[dir="ltr"] { font-weight: 700; opacity: .72; }
-@keyframes ml-scroll {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
-
 /* ---------- 2. the scroll-progress rail ---------- */
 .ml-rail {
   position: fixed;
@@ -85,21 +42,13 @@
 }
 
 /* the site's default theme is the dark one; the light one is html.theme-light */
-html:not(.theme-light) .ml-band {
-  background: linear-gradient(90deg, rgba(124, 92, 255, .16), rgba(47, 79, 216, .20) 50%, rgba(124, 92, 255, .16));
-  border-color: rgba(143, 162, 255, .28);
-}
 html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
-
-/* ---------- 5. the band's track, driven by scroll instead of the CSS animation ---------- */
-.ml-band-live .ml-track { animation: none; will-change: transform; }
 
 /* ---------- 6. magnetic buttons ---------- */
 .ml-mag { will-change: transform; transition: transform .28s var(--ease, cubic-bezier(.2, .7, .2, 1)); }
 
 /* ---------- off switch ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .ml-band .ml-track { animation: none; }
   .ml-words .ml-w { opacity: 1 !important; }
   .ml-rail { display: none; }
   .ldr-card { transition: none; }
