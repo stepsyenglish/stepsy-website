@@ -42,24 +42,57 @@
   /* ---------- 2. the one level card nearest the middle of the screen ----------
      Read from the DOM every paint: the ladder re-renders its cards on a language switch, so a
      list of elements captured at boot would keep watching nodes that are no longer on the page.
-     Only one card is lifted - the one whose centre sits closest to the middle of the viewport,
-     and only while a real part of it is on screen. */
+
+     Two rules keep the highlight steady, because the lift itself moves the card:
+       - the geometry is taken with the lift removed, so a lifted card is never measured 3px
+         closer to the middle than it really is;
+       - the highlight only moves to another card when that card is clearly closer (HYST px),
+         so a few pixels of scroll, or a tie, cannot make two cards take turns. */
+  var activeKey = null;
+  var HYST = 24;                    /* px a challenger must win by before the lift moves */
+
+  /* the translateY the lift applies, read back so it can be taken out of the measurement */
+  function liftOffset(el) {
+    var t = '';
+    try { t = getComputedStyle(el).transform; } catch (e) { return 0; }
+    if (!t || t === 'none') return 0;
+    var m = t.match(/matrix\(([^)]+)\)/);
+    if (m) { var p = m[1].split(','); return parseFloat(p[5]) || 0; }
+    m = t.match(/matrix3d\(([^)]+)\)/);
+    if (m) { var q = m[1].split(','); return parseFloat(q[13]) || 0; }
+    return 0;
+  }
+
   function paintCards() {
     var cards = document.querySelectorAll('.ldr-card');
-    if (!cards.length) return;
-    var vh = window.innerHeight, mid = vh / 2, best = null, bestD = Infinity;
+    if (!cards.length) { activeKey = null; return; }
+    if (reduce) {
+      for (var z = 0; z < cards.length; z++) {
+        if (cards[z].classList.contains('is-now')) cards[z].classList.remove('is-now');
+      }
+      activeKey = null;
+      return;
+    }
+    var vh = window.innerHeight, mid = vh / 2;
+    var best = null, bestD = Infinity, bestKey = null, cur = null, curD = Infinity;
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i], r = c.getBoundingClientRect();
       if (r.height <= 0) continue;
-      var shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      var ty = c.classList.contains('is-now') ? liftOffset(c) : 0;
+      var top = r.top - ty, bottom = r.bottom - ty;
+      var shown = Math.min(bottom, vh) - Math.max(top, 0);
       if (shown < Math.min(r.height, vh) * 0.45) continue;   /* mostly off screen: not a candidate */
-      var d = Math.abs((r.top + r.bottom) / 2 - mid);
-      if (d < bestD) { bestD = d; best = c; }
+      var key = c.id || ('mlc' + i);
+      var d = Math.abs((top + bottom) / 2 - mid);
+      if (d < bestD) { bestD = d; best = c; bestKey = key; }
+      if (key === activeKey) { cur = c; curD = d; }
     }
+    var next = (cur && cur !== best && (bestD + HYST) > curD) ? cur : best;
     for (var j = 0; j < cards.length; j++) {
-      var on = !reduce && cards[j] === best;
-      if (on !== cards[j].classList.contains('is-now')) cards[j].classList.toggle('is-now', on);
+      if (cards[j] !== next && cards[j].classList.contains('is-now')) cards[j].classList.remove('is-now');
     }
+    if (next && !next.classList.contains('is-now')) next.classList.add('is-now');
+    activeKey = next ? (next.id || bestKey) : null;
   }
 
   /* ---------- 3. words that light up as the section crosses the screen ----------
