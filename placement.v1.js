@@ -1010,6 +1010,11 @@
         text: plcText, line: false
       }, 'ar');
     }
+    /* signup-google.v1.js looks for a signup form for twenty seconds after the page loads, and
+       gives up. This form only appears when the test ends, minutes later, so the Google block it
+       adds would never show up here. Ask it again now that the form is on the page, so the
+       placement form carries the same «التسجيل بجوجل» block as the homepage form. */
+    if (window.SXGoogle && window.SXGoogle.refresh) { try { SXGoogle.refresh(); } catch (e) {} }
     function revealResult(){
       app.innerHTML = h + '<div class="gate done"><div class="note">النتيجة دي ظهرت بعد ما سجلت بياناتك، وهي محفوظة على السيرفر كمان.</div>' +
         '<button class="btn ghost" id="again" type="button" style="margin-top:10px">أعد الاختبار</button></div>';
