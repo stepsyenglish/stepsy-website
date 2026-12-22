@@ -3915,6 +3915,8 @@ if (!window.STEPSY_LAT) {
     var GNAME = ar
       ? { accounts: 'الحسابات', roles: 'الأدوار', students: 'الطلبة', groups: 'المجموعات', teachers: 'المدرسين', payments: 'الفلوس', content: 'المحتوى', reports: 'التقارير', requests: 'الطلبات', chat: 'الشات' }
       : { accounts: 'Accounts', roles: 'Roles', students: 'Students', groups: 'Groups', teachers: 'Teachers', payments: 'Money', content: 'Content', reports: 'Reports', requests: 'Requests', chat: 'Chat' };
+    var onSet = {};
+    ((ST.permsMatrix && ST.permsMatrix.on) || []).forEach(function (x) { onSet[x.role + '|' + x.permission] = true; });
     var switches = '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ar ? 'المفاتيح' : 'Switches') + '</b></div>' +
       '<p class="ad-hint" style="margin:0 0 12px">' + esc(ar
@@ -3936,7 +3938,7 @@ if (!window.STEPSY_LAT) {
         '</div>',
         ar ? 'لما يتقفل، مسح الدرجات بيتقفل من السيرفر كمان، وأي محاولة مسح بتتسجل في سجل التعديلات. وكل عملية مسح بتتسجل دائمًا.' : 'With it off, purging is refused by the server as well, and an attempt is written to the audit log. Every purge is recorded either way.') : '') +
       (isOwner ? field(ar ? 'محادثة طالب-لطالب' : 'Student-to-student chat',
-        '<label class="ad-kv" style="gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" data-do="perm-toggle" data-role="owner" data-perm="chat.student"' + (permOn('owner', 'chat.student') ? ' checked' : '') + '><span>' + esc(ar ? 'مسموحة' : 'Allowed') + '</span></label>',
+        '<label class="ad-kv" style="gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" data-do="perm-toggle" data-role="owner" data-perm="chat.student"' + (onSet['owner|chat.student'] ? ' checked' : '') + '><span>' + esc(ar ? 'مسموحة' : 'Allowed') + '</span></label>',
         ar ? 'مقفولة افتراضيًا. لما تتفتح، الطالب يقدر يبدأ محادثة مع طالب تاني، والسيرفر هو اللي بيسمح أو يرفض.' : 'Off by default. When on, a student can start a conversation with another student; the server allows or refuses it.') : '') +
       '<button class="ad-btn" type="button" data-do="owner-save">' + esc(ar ? 'حفظ' : 'Save') + '</button>' +
       '</div>';
