@@ -8,6 +8,7 @@
   border-top: 1px solid var(--line, rgba(17, 24, 39, .14));
   border-bottom: 1px solid var(--line, rgba(17, 24, 39, .14));
   background: linear-gradient(90deg, rgba(47, 79, 216, .07), rgba(124, 92, 255, .09) 50%, rgba(47, 79, 216, .07));
+  color: inherit;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
@@ -27,7 +28,7 @@
   font-weight: 800;
   font-size: 15px;
   letter-spacing: .01em;
-  color: var(--ink, #111827);
+  color: inherit;
   white-space: nowrap;
 }
 .ml-band .ml-item::after {
@@ -82,6 +83,13 @@
   opacity: .40;
   transition: opacity .18s linear;
 }
+
+/* the site's default theme is the dark one; the light one is html.theme-light */
+html:not(.theme-light) .ml-band {
+  background: linear-gradient(90deg, rgba(124, 92, 255, .16), rgba(47, 79, 216, .20) 50%, rgba(124, 92, 255, .16));
+  border-color: rgba(143, 162, 255, .28);
+}
+html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
 
 /* ---------- 5. the band pinned while its track slides ---------- */
 .ml-pin { position: relative; }
