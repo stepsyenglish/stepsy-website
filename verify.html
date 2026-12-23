@@ -72,9 +72,10 @@
       sub: 'اكتب كود الشهادة اللي مكتوب عليها عشان تتأكد إنها صادرة من STEPSY.',
       lbl: 'كود الشهادة', btn: 'تحقق', busy: 'بنتحقق…',
       ok: 'شهادة صحيحة', bad: 'مفيش شهادة بالكود ده',
-      name: 'الاسم', level: 'المستوى', date: 'تاريخ الإصدار', code: 'الكود',
+      name: 'الاسم', level: 'المستوى', date: 'تاريخ الإصدار', code: 'الكود', type: 'نوع الشهادة',
+      kind_level: 'شهادة مستوى', kind_final: 'شهادة إتمام الدورة', course_all: 'الدورة كاملة · 12 مستوى',
       empty: 'اكتب الكود الأول.', err: 'حصلت مشكلة في الاتصال. جرب تاني.',
-      foot: 'الصفحة دي بتعرض اسم صاحب الشهادة ومستواها وتاريخ إصدارها بس.',
+      foot: 'الصفحة دي بتعرض نوع الشهادة واسم صاحبها ومستواها وتاريخ إصدارها بس.',
       lang: 'EN', lv: 'المستوى '
     },
     en: {
@@ -82,9 +83,10 @@
       sub: 'Enter the code printed on the certificate to check that STEPSY issued it.',
       lbl: 'Certificate code', btn: 'Verify', busy: 'Checking…',
       ok: 'Valid certificate', bad: 'No certificate with this code',
-      name: 'Name', level: 'Level', date: 'Issued', code: 'Code',
+      name: 'Name', level: 'Level', date: 'Issued', code: 'Code', type: 'Certificate type',
+      kind_level: 'Level certificate', kind_final: 'Course certificate', course_all: 'Full course · 12 levels',
       empty: 'Enter the code first.', err: 'Connection problem. Try again.',
-      foot: 'This page shows only the holder name, the level and the issue date.',
+      foot: 'This page shows only the certificate type, the holder name, the level and the issue date.',
       lang: 'ع', lv: 'Level '
     }
   };
@@ -96,13 +98,14 @@
     $('go').textContent = d.btn; $('foot').textContent = d.foot; $('lang').textContent = d.lang;
     document.title = d.title + ' | STEPSY';
   }
-  var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع'];
+  /* the course is twelve levels, numbered 1 to 12 everywhere on the site: 1 to 9 are the basic
+     course, 10 to 12 the advanced conversation. A course certificate has no level at all. */
   function lvlText(n) {
-    var k = Number(n) || 1;
-    var adv = k >= 10, inC = adv ? k - 9 : k, size = adv ? 3 : 9;
-    var cname = adv ? 'Advanced Conversation' : 'Basic Course';
-    if (L === 'en') return cname + ' · Level ' + inC + ' of ' + size;
-    return cname + ' · المستوى ' + inC + ' من ' + size;
+    var k = Number(n);
+    if (!k || k < 1 || k > 12) return '';
+    var cname = k >= 10 ? 'Advanced Conversation' : 'Basic Course';
+    if (L === 'en') return cname + ' · Level ' + k + ' of 12';
+    return cname + ' · المستوى ' + k + ' من 12';
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function fmt(iso) {
@@ -114,9 +117,13 @@
     var d = T[L], el = $('res');
     el.className = 'res on ' + (ok ? 'ok' : 'bad');
     if (!ok) { el.innerHTML = '<span class="tag">' + d.bad + '</span>'; return; }
+    var isFinal = String(data.kind || 'level') === 'final';
     el.innerHTML = '<span class="tag">' + d.ok + '</span>' +
+      '<div class="row"><span>' + d.type + '</span><b>' + esc(isFinal ? d.kind_final : d.kind_level) + '</b></div>' +
       '<div class="row"><span>' + d.name + '</span><b>' + esc(data.name) + '</b></div>' +
-      '<div class="row"><span>' + d.level + '</span><b>' + esc(lvlText(data.level_no)) + '</b></div>' +
+      (isFinal
+        ? '<div class="row"><span>' + d.level + '</span><b>' + esc(d.course_all) + '</b></div>'
+        : '<div class="row"><span>' + d.level + '</span><b>' + esc(lvlText(data.level_no)) + '</b></div>') +
       '<div class="row"><span>' + d.date + '</span><b>' + esc(fmt(data.issued_at)) + '</b></div>' +
       '<div class="row"><span>' + d.code + '</span><b>' + esc(data.code) + '</b></div>';
   }
