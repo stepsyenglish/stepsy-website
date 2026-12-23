@@ -59,13 +59,35 @@
     if (m) return en ? (m.label_en || m.id) : (m.label_ar || m.id);
     return en ? id : (RC_METHOD_AR[id] || id);
   }
+  /* the receipt is a document the student keeps: the amount carries its currency, the period
+     reads as a month name, and the date is day/month/year (the owner's date rule), not raw ISO */
+  var RC_MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var RC_MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function receiptPeriod(v, en) {
+    var m = String(v == null ? '' : v).match(/^(\d{4})-(\d{2})$/);
+    if (!m) return v == null ? '' : String(v);
+    var i = parseInt(m[2], 10) - 1;
+    if (i < 0 || i > 11) return String(v);
+    return (en ? RC_MONTHS_EN[i] : RC_MONTHS_AR[i]) + ' ' + m[1];
+  }
+  function receiptDate(v) {
+    var m = String(v == null ? '' : v).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return v == null ? '' : String(v).slice(0, 10);
+    return parseInt(m[3], 10) + '/' + parseInt(m[2], 10) + '/' + m[1];
+  }
+  function receiptAmount(v, en) {
+    if (v == null || v === '') return '';
+    var n = Number(v);
+    var s = isFinite(n) ? String(Math.round(n * 100) / 100) : String(v);
+    return en ? ('EGP ' + s) : (s + ' ج.م');
+  }
   function printReceipt(p, name, code, methods) {
     var w = window.open('', '_blank');
     if (!w) { return; }
     var en = lang() === 'en';
-    var rows = [[en ? 'Student' : 'الطالب', name], [en ? 'Student ID' : 'رقم الطالب (ID)', code], [en ? 'Period' : 'الفترة', p.period || ''],
-      [en ? 'Amount' : 'المبلغ', p.amount != null ? String(p.amount) : ''], [en ? 'Method' : 'طريقة الدفع', receiptMethodLabel(methods, p.method, en)],
-      [en ? 'Paid on' : 'تاريخ الدفع', p.paid_on ? String(p.paid_on).slice(0, 10) : '']];
+    var rows = [[en ? 'Student' : 'الطالب', name], [en ? 'Student ID' : 'رقم الطالب (ID)', code], [en ? 'Period' : 'الفترة', receiptPeriod(p.period, en)],
+      [en ? 'Amount' : 'المبلغ', receiptAmount(p.amount, en)], [en ? 'Method' : 'طريقة الدفع', receiptMethodLabel(methods, p.method, en)],
+      [en ? 'Paid on' : 'تاريخ الدفع', p.paid_on ? receiptDate(p.paid_on) : '']];
     if (p.reference) { rows.splice(rows.length - 1, 0, [en ? 'Reference' : 'المرجع', p.reference]); }
     var html = '<!doctype html><html dir="' + (en ? 'ltr' : 'rtl') + '" lang="' + (en ? 'en' : 'ar') + '"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
       '<style>body{font-family:"Cairo",Tahoma,sans-serif;margin:0;padding:40px;color:#111}.c{border:2px solid #1B2340;border-radius:14px;padding:32px;max-width:640px;margin:0 auto}' +
