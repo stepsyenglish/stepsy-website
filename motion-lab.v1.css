@@ -2,28 +2,6 @@
    Additive only: no rule here touches a layout box, a font size or an existing component.
    Every effect is turned off under prefers-reduced-motion at the bottom of the file. */
 
-/* ---------- 2. the scroll-progress rail ---------- */
-.ml-rail {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 3px;
-  height: 100vh;
-  z-index: 60;
-  pointer-events: none;
-  background: rgba(17, 24, 39, .05);
-}
-.ml-rail i {
-  display: block;
-  width: 100%;
-  height: 0;
-  background: linear-gradient(180deg, #7C5CFF, #2F4FD8);
-  border-radius: 0 0 3px 0;
-}
-@media (max-width: 760px) {
-  .ml-rail { width: 2px; }
-}
-
 /* ---------- 3. the level card nearest the middle ---------- */
 .ldr-card {
   transition: box-shadow .45s var(--ease, cubic-bezier(.2, .7, .2, 1)),
@@ -42,7 +20,6 @@
 }
 
 /* the site's default theme is the dark one; the light one is html.theme-light */
-html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
 
 /* ---------- 6. magnetic buttons ---------- */
 .ml-mag { will-change: transform; transition: transform .28s var(--ease, cubic-bezier(.2, .7, .2, 1)); }
@@ -50,7 +27,6 @@ html:not(.theme-light) .ml-rail { background: rgba(255, 255, 255, .07); }
 /* ---------- off switch ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ml-words .ml-w { opacity: 1 !important; }
-  .ml-rail { display: none; }
   .ldr-card { transition: none; }
   .ldr-card.is-now { transform: none; }
   .ml-mag { transition: none; }

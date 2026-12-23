@@ -1,8 +1,7 @@
 /* motion-lab v1 — the site's motion layer, built after studying premotio.com.
-   Four effects, all additive: nothing here changes a layout box, loads a library, or draws
+   Three effects, all additive: nothing here changes a layout box, loads a library, or draws
    to a canvas. Each one is skipped when the visitor asks for reduced motion.
 
-     1. ml-rail      a 3px scroll-progress rail on the page edge
      2. .ldr-card    the one level card nearest the middle of the screen gets a raised state
      3. [data-ml-words]  a heading whose words light up one by one as you scroll
      4. .ml-mag      buttons that lean toward the pointer on desktop
@@ -18,26 +17,9 @@
   var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
   var finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
-  /* ---------- 1. progress rail ---------- */
-  function rail() {
-    if (reduce) return;
-    var el = document.createElement('div');
-    el.className = 'ml-rail';
-    el.setAttribute('aria-hidden', 'true');
-    var bar = document.createElement('i');
-    el.appendChild(bar);
-    document.body.appendChild(el);
-    var tick = false;
-    function draw() {
-      tick = false;
-      var h = document.documentElement.scrollHeight - window.innerHeight;
-      var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
-      bar.style.height = (p * 100).toFixed(2) + '%';
-    }
-    window.addEventListener('scroll', function () { if (!tick) { tick = true; raf(draw); } }, { passive: true });
-    window.addEventListener('resize', draw, { passive: true });
-    draw();
-  }
+  /* ---------- 1. progress rail: removed ----------
+     The blue edge rail pulled the eye more than it helped. Nothing here draws an indicator now;
+     the page keeps the section labels it already shows. */
 
   /* ---------- 2. the one level card nearest the middle of the screen ----------
      Read from the DOM every paint: the ladder re-renders its cards on a language switch, so a
@@ -186,7 +168,6 @@
   }
 
   function boot() {
-    rail();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
     /* copy, cards and buttons all arrive and change after load, and again on every language
