@@ -5222,7 +5222,9 @@
       });
     });
 
-    bsel('certificates', function () { return sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).order('level_no', { ascending: false }); }).then(function (r) {
+    /* read straight from the table: the student bootstrap cache predates the kind column, so a
+       cached row would silently look like a level certificate */
+    sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).order('level_no', { ascending: false }).then(function (r) {
       var el = document.getElementById('p8Cert');
       if (!el) return;
       var rows = r.data || [];
@@ -5259,7 +5261,7 @@
         var h = '<span class="pt-k">' + esc(lvlLabel(lvl)) + '</span>';
         h += '<p class="pt-m">' + (isFinStage ? t('p8_final_project_intro') : t('p8_project_intro')) + '</p>';
         if (p) {
-          h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + t('p8_project') + '</span><span>' + p8statusTag(p.status) + '</span></div>';
+          h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + (isFinStage ? t('p8_final_project_h') : t('p8_project')) + '</span><span>' + p8statusTag(p.status) + '</span></div>';
           if (p.submitted_at) h += '<div class="pt-m">' + t('p8_submitted_at') + ': ' + esc(fmtDT(p.submitted_at)) + '</div>';
           if (p.status === 'graded') {
             h += '<div class="pt-m">' + t('p8_grade') + ': <b>' + esc(String(p.grade == null ? '' : p.grade)) + ' / 100</b></div>';
