@@ -164,6 +164,28 @@
     noticeTimer = setTimeout(function () { if (n.textContent === msg) { n.hidden = true; } }, 6000);
   }
 
+  /* ---------- thread state ----------
+     A thread can be paused by its assigned teacher (chat_stop) and reopened by oversight
+     (chat_resume). The server already refuses a send on a thread that is not open; the page has
+     to say so before someone types into a box that cannot work, instead of failing after send. */
+  function threadStatus(id) {
+    var t = state.threads.filter(function (x) { return x.thread_id === id; })[0];
+    return t ? String(t.status || 'open') : 'open';
+  }
+  function applyThreadState(id) {
+    var st = threadStatus(id);
+    var closed = st !== 'open';
+    var comp = el('composer');
+    if (comp) comp.hidden = closed;
+    var n = el('notice');
+    if (closed && n) {
+      clearTimeout(noticeTimer);
+      n.textContent = 'المحادثة مقفولة، مش هينفع تبعت رسائل جديدة.';
+      n.hidden = false;
+    }
+    return closed;
+  }
+
   /* ---------- list ---------- */
   function skeleton(on) { el('list-skeleton').hidden = !on; }
 
@@ -318,6 +340,7 @@
     el('messages').hidden = false;
     el('composer').hidden = false;
     el('notice').hidden = true;
+    applyThreadState(state.current);
     document.getElementById('app').classList.add('open');
     renderList();
     refreshThread(true);
@@ -357,7 +380,7 @@
         if (first || grew) call('chat_mark_read', { p_thread: id }).catch(function () {});
         state.threads.forEach(function (t) { if (t.thread_id === id) t.unread = 0; });
         renderList();
-        notice('');
+        if (!applyThreadState(id)) notice('');
       })
       .catch(function (e) {
         if (e.kind === 'closed') notice('الشات لسه مقفول.');
@@ -517,6 +540,11 @@
     }).catch(function (e) {
       tmp.state = 'failed';
       if (state.current === id) renderMessages();
+      if (e && /cannot send in this thread/i.test(String(e.message || ''))) {
+        state.threads.forEach(function (t) { if (t.thread_id === id) t.status = 'archived'; });
+        applyThreadState(id);
+        return;
+      }
       notice(e.kind === 'closed' ? 'الشات لسه مقفول.' : human(e));
     }).then(function () {
       el('send').disabled = !el('body').value.trim();
