@@ -687,6 +687,20 @@
         if (typeof window.__studentPayments === 'function') window.__studentPayments();
       }
     } catch (e) { console.error(e); }
+    /* the level project and the certificate live in #p8Student, which portal-live paints inside the
+       hidden #live: a student could neither submit the level project nor see or print the
+       certificate. Adopt the whole host into the Progress screen so both blocks are reachable;
+       portal-live keeps painting into it by id, so later renders still land in the same place. */
+    try {
+      var progHost = root.querySelector('[data-embed="prog"]');
+      var p8 = document.getElementById('p8Student');
+      if (p8 && progHost && !progHost.contains(p8)) {
+        var p8Wrap = document.createElement('div');
+        p8Wrap.className = 'sx-p8';
+        progHost.appendChild(p8Wrap);
+        p8Wrap.appendChild(p8);
+      }
+    } catch (e) { console.error(e); }
     /* the account panel lives beside #liveBody inside the hidden #live, and its only trigger
        (#liveAcct, in the hello bar) is hidden with it: adopt the panel into the Account screen
        and give that screen its own way in, so the details, phone, language and password forms
