@@ -291,6 +291,22 @@
     p8_close_level: "اعتمد انتهاء المستوى",
     p8_close_confirm: "متأكد إنك عايز تعتمد انتهاء المستوى لـ",
     p8_closed: "اتعتمد المستوى، كود الشهادة:",
+    p8_level_cert: "شهادة إتمام مستوى",
+    p8_final_cert: "شهادة إتمام الدورة",
+    p8_strip_h: "طريقك للشهادة النهائية",
+    p8_strip_done: "خلصت",
+    p8_strip_here: "هنا",
+    p8_strip_final: "الشهادة",
+    p8_strip_shut: "مقفولة",
+    p8_strip_open: "جاهزة",
+    p8_strip_locked: "الشهادة النهائية بتتفتح لما تخلّص الـ12 مستوى وتعدّي مشروع نهاية الدورة.",
+    p8_strip_ready: "مبروك، خلّصت الـ12 مستوى ومشروع النهاية. شهادتك النهائية جاهزة للتحميل.",
+    p8_final_project_h: "مشروع نهاية الدورة",
+    p8_final_project_intro: "ده آخر مشروع في الدورة. المدرس بيصححه، ولما تعدّيه الشهادة النهائية بتتفتح.",
+    p8_issue_final: "اعتمد الشهادة النهائية",
+    p8_issue_final_confirm: "متأكد إنك عايز تصدر الشهادة النهائية لـ",
+    p8_final_issued: "اتصدرت الشهادة النهائية، الكود:",
+    p8_stage_final: "مرحلة مشروع نهاية الدورة",
     p8_grade_bad: "الدرجة من ٠ لـ١٠٠ بس.",
     p8_reports_h: "التقارير",
     p8_att_h: "الحضور لكل مجموعة",
@@ -346,6 +362,22 @@
     p8_close_level: "Approve level completion",
     p8_close_confirm: "Approve level completion for ",
     p8_closed: "Level approved, certificate code:",
+    p8_level_cert: "Level certificate",
+    p8_final_cert: "Course certificate",
+    p8_strip_h: "Your route to the final certificate",
+    p8_strip_done: "Done",
+    p8_strip_here: "You are here",
+    p8_strip_final: "Certificate",
+    p8_strip_shut: "Locked",
+    p8_strip_open: "Ready",
+    p8_strip_locked: "The final certificate opens once you finish all 12 levels and pass the end-of-course project.",
+    p8_strip_ready: "You finished all 12 levels and the final project. Your course certificate is ready to download.",
+    p8_final_project_h: "End-of-course project",
+    p8_final_project_intro: "This is the last project of the course. Your teacher grades it, and passing it opens the final certificate.",
+    p8_issue_final: "Approve final certificate",
+    p8_issue_final_confirm: "Issue the final certificate for ",
+    p8_final_issued: "Final certificate issued, code:",
+    p8_stage_final: "End-of-course project stage",
     p8_grade_bad: "Grade must be between 0 and 100.",
     p8_reports_h: "Reports",
     p8_att_h: "Attendance per group",
@@ -561,6 +593,7 @@
   /* twelve levels in one course: 1-9 basic, 10-12 Advanced Conversation, always "X من ١٢" */
   function lvlLabel(n) {
     var k = Number(n) || 1;
+    if (k > 12) return t('p8_stage_final');
     var adv = k >= 10;
     var cname = adv ? 'Advanced Conversation' : 'Basic Course';
     if (lang() === 'en') return cname + ' · Level ' + k + ' of 12';
@@ -5173,8 +5206,12 @@
     var host = p8host('p8Student');
     if (!host) return;
     host.innerHTML =
-      '<h2 class="pt-sec-h">' + t('p8_project_h') + '</h2><div class="glass pt-mini" id="p8Proj"><p class="pt-m">' + t('loading') + '</p></div>' +
+      '<div class="sxstrip" id="p8Strip"><div class="sxstrip-h"><span class="sxstrip-t">' + t('p8_strip_h') + '</span>' +
+      '<span class="sxstrip-c" id="p8StripC"></span></div><div class="sxstrip-rail" id="p8StripRail"></div>' +
+      '<p class="sxstrip-note" id="p8StripNote"></p></div>' +
+      '<h2 class="pt-sec-h" id="p8ProjH">' + t('p8_project_h') + '</h2><div class="glass pt-mini" id="p8Proj"><p class="pt-m">' + t('loading') + '</p></div>' +
       '<h2 class="pt-sec-h">' + t('p8_cert_h') + '</h2><div class="glass pt-mini" id="p8Cert"><p class="pt-m">' + t('loading') + '</p></div>';
+    p8strip();
 
     bselOne('students', function () { return sb.from('students').select('level_no').eq('id', me.id).maybeSingle(); }).then(function (r) {
       var lvl = (r.data && r.data.level_no) || 1;
@@ -5183,8 +5220,11 @@
           var p = r2.data || null;
           var el = document.getElementById('p8Proj');
           if (!el) return;
+          var isFinStage = lvl > 12;
+          var projH = document.getElementById('p8ProjH');
+          if (projH) projH.textContent = isFinStage ? t('p8_final_project_h') : t('p8_project_h');
           var h = '<span class="pt-k">' + esc(lvlLabel(lvl)) + '</span>';
-          h += '<p class="pt-m">' + t('p8_project_intro') + '</p>';
+          h += '<p class="pt-m">' + (isFinStage ? t('p8_final_project_intro') : t('p8_project_intro')) + '</p>';
           if (p) {
             h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + t('p8_project') + '</span><span>' + p8statusTag(p.status) + '</span></div>';
             if (p.submitted_at) h += '<div class="pt-m">' + t('p8_submitted_at') + ': ' + esc(fmtDT(p.submitted_at)) + '</div>';
@@ -5237,44 +5277,96 @@
         });
     });
 
-    bsel('certificates', function () { return sb.from('certificates').select('level_no,code,issued_at,person_code').eq('student_id', me.id).order('level_no', { ascending: false }); }).then(function (r) {
+    bsel('certificates', function () { return sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).order('level_no', { ascending: false }); }).then(function (r) {
       var el = document.getElementById('p8Cert');
       if (!el) return;
       var rows = r.data || [];
       if (!rows.length) { el.innerHTML = '<p class="pt-m">' + t('p8_no_cert') + '</p>'; return; }
       el.innerHTML = rows.map(function (c) {
-        return '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + esc(lvlLabel(c.level_no)) + '</span>' +
+        var ckind = c.kind || 'level';
+        return '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + esc(ckind === 'final' ? t('p8_final_cert') : lvlLabel(c.level_no)) + '</span>' +
           '<span class="pt-tag ok">' + t('p8_issued') + '</span></div>' +
           '<div class="pt-m">' + t('p8_id') + ': <b dir="ltr">' + esc(c.person_code || me.person_code || '') + '</b></div>' +
           '<div class="pt-m">' + t('p8_code') + ': <b dir="ltr">' + esc(c.code) + '</b></div>' +
           '<div class="pt-m">' + esc(fmtDT(c.issued_at)) + '</div>' +
           '<div class="pt-btn-row"><a class="btn sm ghost" href="/verify?code=' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener">' + t('p8_verify') + '</a>' +
-          '<button class="btn sm" type="button" data-p8print="' + esc(c.code) + '" data-p8lvl="' + esc(String(c.level_no)) + '" data-p8date="' + esc(c.issued_at) + '" data-p8pc="' + esc(c.person_code || me.person_code || '') + '">' + t('p8_print') + '</button></div></div>';
+          '<button class="btn sm" type="button" data-p8print="' + esc(c.code) + '" data-p8lvl="' + esc(String(c.level_no)) + '" data-p8date="' + esc(c.issued_at) + '" data-p8pc="' + esc(c.person_code || me.person_code || '') + '" data-p8kind="' + esc(ckind) + '">' + t('p8_print') + '</button></div></div>';
       }).join('');
       Array.prototype.forEach.call(el.querySelectorAll('[data-p8print]'), function (b) {
         b.addEventListener('click', function () {
-          p8certPrint(b.getAttribute('data-p8print'), b.getAttribute('data-p8lvl'), b.getAttribute('data-p8date'), b.getAttribute('data-p8pc'));
+          p8certPrint(b.getAttribute('data-p8print'), b.getAttribute('data-p8lvl'), b.getAttribute('data-p8date'), b.getAttribute('data-p8pc'), b.getAttribute('data-p8kind'));
         });
       });
     });
   }
 
-  function p8certPrint(code, lvl, issued, pcode) {
+  /* the route to the final certificate: 12 level points plus the certificate itself at the end.
+     Read from students.level_no (where the student is) and certificates (which levels are sealed),
+     so it is right for a student at level 1 and for one at level 11. */
+  function p8strip() {
+    var rail = document.getElementById('p8StripRail');
+    var note = document.getElementById('p8StripNote');
+    var cnt = document.getElementById('p8StripC');
+    if (!rail) return;
+    sb.from('students').select('level_no').eq('id', me.id).maybeSingle().then(function (sr) {
+      var raw = Number((sr.data && sr.data.level_no) || 1);
+      if (!raw || raw < 1) raw = 1;
+      sb.from('certificates').select('level_no,kind').eq('student_id', me.id).then(function (cr) {
+        var rows = cr.data || [], sealed = {}, finalCert = null;
+        rows.forEach(function (c) {
+          var k = c.kind || 'level';
+          if (k === 'final') finalCert = c; else sealed[c.level_no] = true;
+        });
+        var doneCount = 0, h = '';
+        for (var n = 1; n <= 12; n++) {
+          var done = !!(sealed[n] || n < raw);
+          var now = (n === raw);
+          if (done) doneCount++;
+          h += '<div class="sxstep' + (done ? ' done' : '') + (now && !done ? ' now' : '') + '">' +
+            '<b>' + n + '</b><i>' + (done ? '&#10003;' : (now ? t('p8_strip_here') : '')) + '</i></div>';
+        }
+        var lock = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>';
+        h += '<div class="sxstep fin ' + (finalCert ? 'earned' : 'locked') + '"><b>' +
+          (finalCert ? '&#10003; ' : lock) + t('p8_strip_final') + '</b><i>' +
+          (finalCert ? t('p8_strip_open') : t('p8_strip_shut')) + '</i></div>';
+        rail.innerHTML = h;
+        if (cnt) cnt.textContent = t('p8_strip_done') + ' ' + doneCount + ' / 12';
+        if (note) note.textContent = finalCert ? t('p8_strip_ready') : t('p8_strip_locked');
+        try {
+          var mark = rail.querySelector('.now') || rail.querySelector('.fin');
+          if (mark && rail.scrollWidth > rail.clientWidth + 4) mark.scrollIntoView({ inline: 'center', block: 'nearest' });
+        } catch (e) { }
+      });
+    });
+  }
+
+  /* one certificate design, two types: the level certificate (levels 1 to 12) and the course
+     certificate, which only exists after all 12 levels and the end-of-course project are passed.
+     Always English and always A4, whatever the interface language is. */
+  function p8certPrint(code, lvl, issued, pcode, kind) {
     var name = (me && me.full_name) || '';
+    var isFinal = kind === 'final';
     var w = window.open('', '_blank');
     if (!w) { bad(); return; }
-    var html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
-      '<style>body{font-family:"Cairo",Tahoma,sans-serif;margin:0;padding:40px;color:#111}' +
+    var when = String(issued || '');
+    try { when = new Date(issued).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { }
+    var sub = isFinal ? 'Full Course &middot; Levels 1 to 12' : 'Level ' + esc(String(lvl)) + ' of 12';
+    var line = isFinal
+      ? 'Completed all 12 levels of the Basic Course and passed the end-of-course project'
+      : 'Completed Level ' + esc(String(lvl)) + ' of 12 successfully';
+    var html = '<!doctype html><html dir="ltr" lang="en"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
+      '<style>@page{size:A4;margin:14mm}body{font-family:"Cairo",Tahoma,Arial,sans-serif;margin:0;padding:40px;color:#111}' +
       '.c{border:8px double #5b8cff;border-radius:16px;padding:48px;text-align:center;max-width:760px;margin:0 auto}' +
       'h1{font-size:34px;margin:0 0 6px}b{font-size:26px}span{display:block;margin-top:10px;font-size:16px;color:#444}' +
+      '.sub{margin-top:2px;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#5b8cff}' +
       '.code{margin-top:26px;font-family:monospace;font-size:18px;letter-spacing:2px}</style></head><body>' +
-      '<div class="c"><h1>STEPSY</h1><span>شهادة إتمام مستوى</span>' +
+      '<div class="c"><h1>STEPSY</h1><span>Certificate of Completion</span><span class="sub">' + sub + '</span>' +
       '<b style="display:block;margin-top:22px">' + esc(name) + '</b>' +
-      '<span style="font-family:monospace;font-size:20px;letter-spacing:2px;color:#111" dir="ltr">' + esc(pcode || '') + '</span>' +
-      '<span>أتم المستوى ' + esc(ordAr(lvl)) + ' بنجاح</span>' +
-      '<span>تاريخ الإصدار: ' + esc(fmtDT(issued)) + '</span>' +
+      '<span style="font-family:monospace;font-size:20px;letter-spacing:2px;color:#111">' + esc(pcode || '') + '</span>' +
+      '<span>' + line + '</span>' +
+      '<span>Issued: ' + esc(when) + '</span>' +
       '<div class="code">' + esc(code) + '</div>' +
-      '<span>للتحقق: stepsyenglish.com/verify</span></div>' +
+      '<span>Verify at stepsyenglish.com/verify</span></div>' +
       '<script>window.onload=function(){setTimeout(function(){window.print();},300);};</scr' + 'ipt></body></html>';
     w.document.open(); w.document.write(html); w.document.close();
   }
@@ -5304,13 +5396,27 @@
               h += '<tr><td>' + esc(names[s.id] || '') + '</td><td>' + esc(lvlLabel(s.level_no || 1)) + '</td><td>' + p8statusTag(st) + '</td>' +
                 '<td>' + esc(p && p.grade != null ? String(p.grade) : '—') + '</td><td><div class="pt-btn-row">' +
                 (p && p.status !== 'pending' ? '<button class="btn sm ghost" type="button" data-p8grade="' + esc(p.id) + '" data-nm="' + esc(names[s.id] || '') + '">' + t('p8_grade_btn') + '</button>' : '') +
-                (p && p.status === 'graded' ? '<button class="btn sm" type="button" data-p8close="' + esc(s.id) + '" data-lv="' + esc(String(p.level_no)) + '" data-nm="' + esc(names[s.id] || '') + '">' + t('p8_close_level') + '</button>' : '') +
+                (p && p.status === 'graded' ? (p.level_no > 12
+                  ? '<button class="btn sm" type="button" data-p8final="' + esc(s.id) + '" data-nm="' + esc(names[s.id] || '') + '">' + t('p8_issue_final') + '</button>'
+                  : '<button class="btn sm" type="button" data-p8close="' + esc(s.id) + '" data-lv="' + esc(String(p.level_no)) + '" data-nm="' + esc(names[s.id] || '') + '">' + t('p8_close_level') + '</button>') : '') +
                 '</div></td></tr>';
             });
             h += '</tbody></table></div>';
             el.innerHTML = h;
             Array.prototype.forEach.call(el.querySelectorAll('[data-p8grade]'), function (b) {
               b.addEventListener('click', function () { p8gradeModal(b.getAttribute('data-p8grade'), b.getAttribute('data-nm')); });
+            });
+            Array.prototype.forEach.call(el.querySelectorAll('[data-p8final]'), function (b) {
+              b.addEventListener('click', function () {
+                if (!window.confirm(t('p8_issue_final_confirm') + ' ' + b.getAttribute('data-nm') + '؟')) return;
+                b.disabled = true;
+                sb.rpc('issue_final_certificate', { p_student_id: b.getAttribute('data-p8final') }).then(function (r) {
+                  b.disabled = false;
+                  if (r.error) { console.error(r.error); bad(); return; }
+                  ok(t('p8_final_issued') + ' ' + ((r.data && r.data.code) || ''));
+                  p8teacher();
+                });
+              });
             });
             Array.prototype.forEach.call(el.querySelectorAll('[data-p8close]'), function (b) {
               b.addEventListener('click', function () {
