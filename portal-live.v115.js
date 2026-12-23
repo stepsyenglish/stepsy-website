@@ -2892,6 +2892,7 @@
   }
 
   try { window.__studentPayments = studentPayments; } catch (e) {}
+  try { window.__studentP8 = p8student; } catch (e) {}
 
   function uploadReceipt(file, cur, inpEl) {
     if (!file) return;
@@ -5095,10 +5096,12 @@
   }
 
   function p8host(id) {
+    /* the student shell moves these hosts into the visible screen; reuse the one that is
+       already on the page instead of rebuilding it inside the hidden #liveBody */
+    var old = document.getElementById(id);
+    if (old) return old;
     var body = document.getElementById('liveBody');
     if (!body) return null;
-    var old = document.getElementById(id);
-    if (old && old.parentNode) old.parentNode.removeChild(old);
     var host = document.createElement('div');
     host.id = id;
     body.appendChild(host);

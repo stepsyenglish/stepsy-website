@@ -693,12 +693,24 @@
        portal-live keeps painting into it by id, so later renders still land in the same place. */
     try {
       var progHost = root.querySelector('[data-embed="prog"]');
-      var p8 = document.getElementById('p8Student');
-      if (p8 && progHost && !progHost.contains(p8)) {
-        var p8Wrap = document.createElement('div');
-        p8Wrap.className = 'sx-p8';
-        progHost.appendChild(p8Wrap);
-        p8Wrap.appendChild(p8);
+      if (progHost) {
+        var p8 = document.getElementById('p8Student');
+        if (!p8) {
+          var p8Wrap = document.createElement('div');
+          p8Wrap.className = 'sx-p8';
+          p8 = document.createElement('div');
+          p8.id = 'p8Student';
+          p8Wrap.appendChild(p8);
+          progHost.appendChild(p8Wrap);
+          /* the legacy student render never runs inside this shell, so nothing ever painted the
+             level project or the certificate: paint them now that the host is on screen */
+          if (typeof window.__studentP8 === 'function') window.__studentP8();
+        } else if (!progHost.contains(p8) && p8.parentNode) {
+          var p8Wrap2 = document.createElement('div');
+          p8Wrap2.className = 'sx-p8';
+          progHost.appendChild(p8Wrap2);
+          p8Wrap2.appendChild(p8);
+        }
       }
     } catch (e) { console.error(e); }
     /* the account panel lives beside #liveBody inside the hidden #live, and its only trigger
