@@ -5214,67 +5214,12 @@
     p8strip();
 
     bselOne('students', function () { return sb.from('students').select('level_no').eq('id', me.id).maybeSingle(); }).then(function (r) {
-      var lvl = (r.data && r.data.level_no) || 1;
-      bselFirst('level_projects', function (x) { return x.level_no === lvl; }, function () { return sb.from('level_projects').select('id,level_no,status,file_path,link,grade,feedback,submitted_at,graded_at')
-        .eq('student_id', me.id).eq('level_no', lvl).maybeSingle(); }).then(function (r2) {
-          var p = r2.data || null;
-          var el = document.getElementById('p8Proj');
-          if (!el) return;
-          var isFinStage = lvl > 12;
-          var projH = document.getElementById('p8ProjH');
-          if (projH) projH.textContent = isFinStage ? t('p8_final_project_h') : t('p8_project_h');
-          var h = '<span class="pt-k">' + esc(lvlLabel(lvl)) + '</span>';
-          h += '<p class="pt-m">' + (isFinStage ? t('p8_final_project_intro') : t('p8_project_intro')) + '</p>';
-          if (p) {
-            h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + t('p8_project') + '</span><span>' + p8statusTag(p.status) + '</span></div>';
-            if (p.submitted_at) h += '<div class="pt-m">' + t('p8_submitted_at') + ': ' + esc(fmtDT(p.submitted_at)) + '</div>';
-            if (p.status === 'graded') {
-              h += '<div class="pt-m">' + t('p8_grade') + ': <b>' + esc(String(p.grade == null ? '' : p.grade)) + ' / 100</b></div>';
-              if (p.feedback) h += '<div class="pt-m">' + t('p8_feedback') + ': ' + esc(p.feedback) + '</div>';
-            }
-            if (p.file_path) h += '<div class="pt-btn-row"><button class="btn sm ghost" type="button" data-p8file="' + esc(p.file_path) + '">' + t('p8_open_file') + '</button></div>';
-            if (p.link) h += '<div class="pt-btn-row"><a class="btn sm ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + t('p8_open_link') + '</a></div>';
-            h += '</div>';
-          } else {
-            h += '<p class="pt-m">' + t('p8_no_project') + '</p>';
-          }
-          if (!p || p.status !== 'graded') {
-            h += '<div class="pt-form"><span class="pt-k">' + t('p8_upload') + '</span>' +
-              '<div class="pt-file"><input id="p8File" class="pt-file-in" type="file" accept=".pdf,image/png,image/jpeg">' +
-              '<label class="btn sm ghost pt-file-btn" for="p8File">' + t('p8_choose') + '</label>' +
-              '<span class="pt-file-name" id="p8FileName">' + t('p8_no_file') + '</span></div>' +
-              '<div class="pt-btn-row"><button class="btn sm" type="button" id="p8Send">' + (p && p.status === 'submitted' ? t('p8_resend') : t('p8_submit')) + '</button></div>' +
-              '<p class="pt-hint">' + t('p8_upload_hint') + '</p><p class="pt-msg" id="p8Msg" style="display:none"></p></div>';
-          }
-          el.innerHTML = h;
-          var fb = el.querySelector('[data-p8file]');
-          if (fb) fb.addEventListener('click', function () { p6open('submissions', fb.getAttribute('data-p8file'), false); });
-          var fin = el.querySelector('#p8File'), fname = el.querySelector('#p8FileName');
-          if (fin && fname) fin.addEventListener('change', function () {
-            fname.textContent = (fin.files && fin.files[0]) ? fin.files[0].name : t('p8_no_file');
-          });
-          var send = el.querySelector('#p8Send');
-          if (send) send.addEventListener('click', function () {
-            var inp = el.querySelector('#p8File');
-            var msg = el.querySelector('#p8Msg');
-            var f = inp && inp.files && inp.files[0];
-            if (!f) { p6say(msg, t('p8_need_file')); return; }
-            if (f.size > 5 * 1024 * 1024) { p6say(msg, t('p8_big')); return; }
-            send.disabled = true;
-            var path = me.id + '/project-l' + lvl + '-' + Date.now() + (f.name && f.name.toLowerCase().slice(-4) === '.pdf' ? '.pdf' : '.png');
-            p6upload('submissions', path, f, function (upErr) {
-              if (upErr) { console.error(upErr); send.disabled = false; p6say(msg, t('error')); return; }
-              sb.from('level_projects').upsert({
-                student_id: me.id, level_no: lvl, status: 'submitted', file_path: path, storage: 'r2', submitted_at: new Date().toISOString()
-              }, { onConflict: 'student_id,level_no' }).then(function (w) {
-                send.disabled = false;
-                if (w.error) { console.error(w.error); p6say(msg, t('error')); return; }
-                ok(t('p8_sent_ok'));
-                p8student();
-              });
-            });
-          });
-        });
+      var baseLvl = Number((r.data && r.data.level_no) || 1) || 1;
+      sb.from('certificates').select('level_no,kind').eq('student_id', me.id).then(function (cr) {
+        /* level 12 sealed means every level is done, so the student is on the end-of-course project */
+        var sealed12 = (cr.data || []).some(function (c) { return (c.kind || 'level') === 'level' && c.level_no === 12; });
+        p8paintProject(sealed12 ? 13 : baseLvl);
+      });
     });
 
     bsel('certificates', function () { return sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).order('level_no', { ascending: false }); }).then(function (r) {
@@ -5300,6 +5245,71 @@
     });
   }
 
+  /* the project block: the student's current level, or the end-of-course project
+     (level 13, a reserved slot that is not one of the 12 levels) once level 12 is sealed */
+  function p8paintProject(lvl) {
+    bselFirst('level_projects', function (x) { return x.level_no === lvl; }, function () { return sb.from('level_projects').select('id,level_no,status,file_path,link,grade,feedback,submitted_at,graded_at')
+      .eq('student_id', me.id).eq('level_no', lvl).maybeSingle(); }).then(function (r2) {
+        var p = r2.data || null;
+        var el = document.getElementById('p8Proj');
+        if (!el) return;
+        var isFinStage = lvl > 12;
+        var projH = document.getElementById('p8ProjH');
+        if (projH) projH.textContent = isFinStage ? t('p8_final_project_h') : t('p8_project_h');
+        var h = '<span class="pt-k">' + esc(lvlLabel(lvl)) + '</span>';
+        h += '<p class="pt-m">' + (isFinStage ? t('p8_final_project_intro') : t('p8_project_intro')) + '</p>';
+        if (p) {
+          h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + t('p8_project') + '</span><span>' + p8statusTag(p.status) + '</span></div>';
+          if (p.submitted_at) h += '<div class="pt-m">' + t('p8_submitted_at') + ': ' + esc(fmtDT(p.submitted_at)) + '</div>';
+          if (p.status === 'graded') {
+            h += '<div class="pt-m">' + t('p8_grade') + ': <b>' + esc(String(p.grade == null ? '' : p.grade)) + ' / 100</b></div>';
+            if (p.feedback) h += '<div class="pt-m">' + t('p8_feedback') + ': ' + esc(p.feedback) + '</div>';
+          }
+          if (p.file_path) h += '<div class="pt-btn-row"><button class="btn sm ghost" type="button" data-p8file="' + esc(p.file_path) + '">' + t('p8_open_file') + '</button></div>';
+          if (p.link) h += '<div class="pt-btn-row"><a class="btn sm ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + t('p8_open_link') + '</a></div>';
+          h += '</div>';
+        } else {
+          h += '<p class="pt-m">' + t('p8_no_project') + '</p>';
+        }
+        if (!p || p.status !== 'graded') {
+          h += '<div class="pt-form"><span class="pt-k">' + t('p8_upload') + '</span>' +
+            '<div class="pt-file"><input id="p8File" class="pt-file-in" type="file" accept=".pdf,image/png,image/jpeg">' +
+            '<label class="btn sm ghost pt-file-btn" for="p8File">' + t('p8_choose') + '</label>' +
+            '<span class="pt-file-name" id="p8FileName">' + t('p8_no_file') + '</span></div>' +
+            '<div class="pt-btn-row"><button class="btn sm" type="button" id="p8Send">' + (p && p.status === 'submitted' ? t('p8_resend') : t('p8_submit')) + '</button></div>' +
+            '<p class="pt-hint">' + t('p8_upload_hint') + '</p><p class="pt-msg" id="p8Msg" style="display:none"></p></div>';
+        }
+        el.innerHTML = h;
+        var fb = el.querySelector('[data-p8file]');
+        if (fb) fb.addEventListener('click', function () { p6open('submissions', fb.getAttribute('data-p8file'), false); });
+        var fin = el.querySelector('#p8File'), fname = el.querySelector('#p8FileName');
+        if (fin && fname) fin.addEventListener('change', function () {
+          fname.textContent = (fin.files && fin.files[0]) ? fin.files[0].name : t('p8_no_file');
+        });
+        var send = el.querySelector('#p8Send');
+        if (send) send.addEventListener('click', function () {
+          var inp = el.querySelector('#p8File');
+          var msg = el.querySelector('#p8Msg');
+          var f = inp && inp.files && inp.files[0];
+          if (!f) { p6say(msg, t('p8_need_file')); return; }
+          if (f.size > 5 * 1024 * 1024) { p6say(msg, t('p8_big')); return; }
+          send.disabled = true;
+          var path = me.id + '/project-l' + lvl + '-' + Date.now() + (f.name && f.name.toLowerCase().slice(-4) === '.pdf' ? '.pdf' : '.png');
+          p6upload('submissions', path, f, function (upErr) {
+            if (upErr) { console.error(upErr); send.disabled = false; p6say(msg, t('error')); return; }
+            sb.from('level_projects').upsert({
+              student_id: me.id, level_no: lvl, status: 'submitted', file_path: path, storage: 'r2', submitted_at: new Date().toISOString()
+            }, { onConflict: 'student_id,level_no' }).then(function (w) {
+              send.disabled = false;
+              if (w.error) { console.error(w.error); p6say(msg, t('error')); return; }
+              ok(t('p8_sent_ok'));
+              p8student();
+            });
+          });
+        });
+      });
+  }
+
   /* the route to the final certificate: 12 level points plus the certificate itself at the end.
      Read from students.level_no (where the student is) and certificates (which levels are sealed),
      so it is right for a student at level 1 and for one at level 11. */
@@ -5317,18 +5327,19 @@
           var k = c.kind || 'level';
           if (k === 'final') finalCert = c; else sealed[c.level_no] = true;
         });
+        var allSealed = !!sealed[12] || raw > 12;
         var doneCount = 0, h = '';
         for (var n = 1; n <= 12; n++) {
-          var done = !!(sealed[n] || n < raw);
-          var now = (n === raw);
+          var done = !!(sealed[n] || n < raw || allSealed);
+          var now = (n === raw && !done);
           if (done) doneCount++;
-          h += '<div class="sxstep' + (done ? ' done' : '') + (now && !done ? ' now' : '') + '">' +
+          h += '<div class="sxstep' + (done ? ' done' : '') + (now ? ' now' : '') + '">' +
             '<b>' + n + '</b><i>' + (done ? '&#10003;' : (now ? t('p8_strip_here') : '')) + '</i></div>';
         }
         var lock = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>';
         h += '<div class="sxstep fin ' + (finalCert ? 'earned' : 'locked') + '"><b>' +
           (finalCert ? '&#10003; ' : lock) + t('p8_strip_final') + '</b><i>' +
-          (finalCert ? t('p8_strip_open') : t('p8_strip_shut')) + '</i></div>';
+          (finalCert ? t('p8_strip_open') : (allSealed ? t('p8_strip_here') : t('p8_strip_shut'))) + '</i></div>';
         rail.innerHTML = h;
         if (cnt) cnt.textContent = t('p8_strip_done') + ' ' + doneCount + ' / 12';
         if (note) note.textContent = finalCert ? t('p8_strip_ready') : t('p8_strip_locked');
@@ -5391,7 +5402,9 @@
             if (!el) return;
             var h = '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('th_name') + '</th><th>' + t('p8_level') + '</th><th>' + t('p8_status') + '</th><th>' + t('p8_grade') + '</th><th></th></tr></thead><tbody>';
             studs.forEach(function (s) {
-              var p = projs.filter(function (x) { return x.student_id === s.id && x.level_no === (s.level_no || 1); })[0];
+              var mine = projs.filter(function (x) { return x.student_id === s.id; });
+              var p = mine.filter(function (x) { return x.level_no === 13; })[0] ||
+                      mine.filter(function (x) { return x.level_no === (s.level_no || 1); })[0];
               var st = p ? p.status : 'pending';
               h += '<tr><td>' + esc(names[s.id] || '') + '</td><td>' + esc(lvlLabel(s.level_no || 1)) + '</td><td>' + p8statusTag(st) + '</td>' +
                 '<td>' + esc(p && p.grade != null ? String(p.grade) : '—') + '</td><td><div class="pt-btn-row">' +
