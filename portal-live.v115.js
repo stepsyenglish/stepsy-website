@@ -5359,14 +5359,9 @@
     });
   }
 
-  /* the level certificate artwork the owner approved: navy, gold double frame, gold guilloche
-     bands, corner flourishes, a faint arabesque motif, gold name and gold seal. Kept as one
-     ASCII template and filled per student, always English, always A4. The course certificate
-     still prints the plain layout until he approves its artwork and wording. */
-  var P8CERT_B64 = 'PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz0iZW4iPjxoZWFkPjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij48dGl0bGU+U1RFUFNZIENlcnRpZmljYXRlIHt7Q09ERX19PC90aXRsZT4KPHN0eWxlPgogIEBwYWdlIHsgc2l6ZTogQTQ7IG1hcmdpbjogMDsgfQogICogeyBib3gtc2l6aW5nOiBib3JkZXItYm94OyB9CiAgaHRtbCxib2R5IHsgbWFyZ2luOjA7IGJhY2tncm91bmQ6I2U5ZWRmNTsgfQogIC5wYWdlIHsgd2lkdGg6MjEwbW07IGhlaWdodDoyOTdtbTsgbWFyZ2luOjAgYXV0bzsgcG9zaXRpb246cmVsYXRpdmU7IG92ZXJmbG93OmhpZGRlbjsgYmFja2dyb3VuZDojMGMxODMwOyBjb2xvcjojZjNlZmU0OyB9CiAgLm1vdGlmIHsgcG9zaXRpb246YWJzb2x1dGU7IGluc2V0OjA7IG9wYWNpdHk6LjA3NTsKICAgIGJhY2tncm91bmQtaW1hZ2U6dXJsKCJkYXRhOmltYWdlL3N2Zyt4bWw7dXRmOCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgd2lkdGg9Jzg0JyBoZWlnaHQ9Jzg0JyB2aWV3Qm94PScwIDAgODQgODQnPjxnIGZpbGw9J25vbmUnIHN0cm9rZT0nJTIzYzhhMzRhJyBzdHJva2Utd2lkdGg9Jy45Jz48cGF0aCBkPSdNNDIgNGM5IDEwIDkgMjQgMCAzNC05LTEwLTktMjQgMC0zNHonLz48cGF0aCBkPSdNNDIgODBjLTktMTAtOS0yNCAwLTM0IDkgMTAgOSAyNCAwIDM0eicvPjxwYXRoIGQ9J000IDQyYzEwLTkgMjQtOSAzNCAwLTEwIDktMjQgOS0zNCAweicvPjxwYXRoIGQ9J004MCA0MmMtMTAgOS0yNCA5LTM0IDAgMTAtOSAyNC05IDM0IDB6Jy8+PGNpcmNsZSBjeD0nNDInIGN5PSc0Micgcj0nMi4yJy8+PC9nPjwvc3ZnPiIpOwogICAgYmFja2dyb3VuZC1zaXplOjg0cHggODRweDsgfQogIC52aWcgeyBwb3NpdGlvbjphYnNvbHV0ZTsgaW5zZXQ6MDsgYmFja2dyb3VuZDpyYWRpYWwtZ3JhZGllbnQoMTIwJSA5MCUgYXQgNTAlIDAlLCByZ2JhKDI1NSwyNTUsMjU1LC4wNiksIHJnYmEoMCwwLDAsLjI4KSA3MCUpOyB9CiAgLmZyYW1lMSB7IHBvc2l0aW9uOmFic29sdXRlOyBpbnNldDoxMm1tOyBib3JkZXI6MS42cHQgc29saWQgI2M4YTM0YTsgfQogIC5mcmFtZTIgeyBwb3NpdGlvbjphYnNvbHV0ZTsgaW5zZXQ6MTQuNm1tOyBib3JkZXI6LjVwdCBzb2xpZCByZ2JhKDIwMCwxNjMsNzQsLjU1KTsgfQogIC5iYW5kIHsgcG9zaXRpb246YWJzb2x1dGU7IGxlZnQ6MTQuNm1tOyByaWdodDoxNC42bW07IGhlaWdodDo3bW07IG92ZXJmbG93OmhpZGRlbjsgfQogIC5iYW5kLnQgeyB0b3A6MTQuNm1tOyB9IC5iYW5kLmIgeyBib3R0b206MTQuNm1tOyB0cmFuc2Zvcm06cm90YXRlKDE4MGRlZyk7IH0KICAuYmFuZCBzdmcgeyB3aWR0aDoxMDAlOyBoZWlnaHQ6MTAwJTsgZGlzcGxheTpibG9jazsgfQogIC5jb3JuZXJzIHN2ZyB7IHBvc2l0aW9uOmFic29sdXRlOyB3aWR0aDoyNm1tOyBoZWlnaHQ6MjZtbTsgfQogIC5jLXRsIHsgbGVmdDoxNC42bW07IHRvcDoxNC42bW07IH0gLmMtdHIgeyByaWdodDoxNC42bW07IHRvcDoxNC42bW07IHRyYW5zZm9ybTpzY2FsZVgoLTEpOyB9CiAgLmMtYmwgeyBsZWZ0OjE0LjZtbTsgYm90dG9tOjE0LjZtbTsgdHJhbnNmb3JtOnNjYWxlWSgtMSk7IH0gLmMtYnIgeyByaWdodDoxNC42bW07IGJvdHRvbToxNC42bW07IHRyYW5zZm9ybTpzY2FsZSgtMSwtMSk7IH0KICAuaW5uZXIgeyBwb3NpdGlvbjphYnNvbHV0ZTsgaW5zZXQ6NDRtbSAyMm1tOyB0ZXh0LWFsaWduOmNlbnRlcjsgfQogIC53b3JkIHsgZm9udC1mYW1pbHk6R2VvcmdpYSwnVGltZXMgTmV3IFJvbWFuJyxzZXJpZjsgZm9udC1zaXplOjI5cHQ7IGxldHRlci1zcGFjaW5nOi40NGVtOyBjb2xvcjojZjdmMmU0OyBtYXJnaW4tdG9wOjZtbTsgdGV4dC1pbmRlbnQ6LjQ0ZW07IH0KICAuc3ViIHsgZm9udC1mYW1pbHk6R2VvcmdpYSxzZXJpZjsgZm9udC1zaXplOjhwdDsgbGV0dGVyLXNwYWNpbmc6LjQyZW07IGNvbG9yOiNjOGEzNGE7IG1hcmdpbi10b3A6NG1tOyB0ZXh0LXRyYW5zZm9ybTp1cHBlcmNhc2U7IH0KICAucnVsZSB7IHdpZHRoOjY0bW07IG1hcmdpbjo5bW0gYXV0byAwOyBoZWlnaHQ6MXB4OyBiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCg5MGRlZyx0cmFuc3BhcmVudCwjYzhhMzRhIDIwJSwjZTljOTZmIDUwJSwjYzhhMzRhIDgwJSx0cmFuc3BhcmVudCk7IH0KICAucnVsZS5zbWFsbCB7IHdpZHRoOjI2bW07IG1hcmdpbi10b3A6OG1tOyB9CiAgLnRpdGxlIHsgZm9udC1mYW1pbHk6R2VvcmdpYSwnVGltZXMgTmV3IFJvbWFuJyxzZXJpZjsgZm9udC1zaXplOjI1cHQ7IGNvbG9yOiNmZmY7IGxldHRlci1zcGFjaW5nOi4wNWVtOyBtYXJnaW4tdG9wOjExbW07IH0KICAubmFtZSB7IGZvbnQtZmFtaWx5Okdlb3JnaWEsJ1RpbWVzIE5ldyBSb21hbicsc2VyaWY7IGZvbnQtc2l6ZTozMXB0OyBjb2xvcjojZTljOTZmOyBtYXJnaW46MTBtbSAwIDRtbTsgbGV0dGVyLXNwYWNpbmc6LjAxZW07IH0KICAubGluZSB7IGZvbnQtZmFtaWx5Okdlb3JnaWEsc2VyaWY7IGZvbnQtc2l6ZToxMXB0OyBjb2xvcjojY2RkNmU2OyBmb250LXN0eWxlOml0YWxpYzsgfQogIC5sdmwgeyBmb250LWZhbWlseTpHZW9yZ2lhLHNlcmlmOyBmb250LXNpemU6MTMuNXB0OyBjb2xvcjojZmZmOyBtYXJnaW4tdG9wOjNtbTsgfQogIC5zZWFsIHsgcG9zaXRpb246YWJzb2x1dGU7IGxlZnQ6NTAlOyB0cmFuc2Zvcm06dHJhbnNsYXRlWCgtNTAlKTsgYm90dG9tOjU0bW07IHdpZHRoOjM2bW07IGhlaWdodDozNm1tOyBib3JkZXItcmFkaXVzOjUwJTsKICAgICAgICAgIGJvcmRlcjoxLjRwdCBzb2xpZCAjYzhhMzRhOyBkaXNwbGF5OmZsZXg7IGFsaWduLWl0ZW1zOmNlbnRlcjsganVzdGlmeS1jb250ZW50OmNlbnRlcjsgdGV4dC1hbGlnbjpjZW50ZXI7CiAgICAgICAgICBjb2xvcjojZTljOTZmOyBmb250LWZhbWlseTpHZW9yZ2lhLHNlcmlmOyBmb250LXNpemU6Ny41cHQ7IGxldHRlci1zcGFjaW5nOi4yNGVtOyBsaW5lLWhlaWdodDoxLjc7IH0KICAuc2VhbDpiZWZvcmUgeyBjb250ZW50OiIiOyBwb3NpdGlvbjphYnNvbHV0ZTsgaW5zZXQ6Mi42bW07IGJvcmRlcjouNXB0IHNvbGlkIHJnYmEoMjAwLDE2Myw3NCwuNjUpOyBib3JkZXItcmFkaXVzOjUwJTsgfQogIC5zZWFsOmFmdGVyIHsgY29udGVudDoiIjsgcG9zaXRpb246YWJzb2x1dGU7IGluc2V0Oi0yLjJtbTsgYm9yZGVyOi40cHQgZGFzaGVkIHJnYmEoMjAwLDE2Myw3NCwuMzUpOyBib3JkZXItcmFkaXVzOjUwJTsgfQogIC5mb290IHsgcG9zaXRpb246YWJzb2x1dGU7IGxlZnQ6MDsgcmlnaHQ6MDsgYm90dG9tOjMxbW07IHRleHQtYWxpZ246Y2VudGVyOyBmb250LWZhbWlseTpHZW9yZ2lhLHNlcmlmOyBmb250LXNpemU6OHB0OyBjb2xvcjojYTliOGQwOyBsZXR0ZXItc3BhY2luZzouMDNlbTsgfQogIC5mb290IC5jb2RlIHsgZm9udC1mYW1pbHk6IkNvdXJpZXIgTmV3Iixtb25vc3BhY2U7IGxldHRlci1zcGFjaW5nOi4xNmVtOyBjb2xvcjojZTljOTZmOyB9Cjwvc3R5bGU+PC9oZWFkPjxib2R5Pgo8ZGl2IGNsYXNzPSJwYWdlIj4KICA8ZGl2IGNsYXNzPSJtb3RpZiI+PC9kaXY+PGRpdiBjbGFzcz0idmlnIj48L2Rpdj4KICA8ZGl2IGNsYXNzPSJmcmFtZTEiPjwvZGl2PjxkaXYgY2xhc3M9ImZyYW1lMiI+PC9kaXY+CgogIDxkaXYgY2xhc3M9ImJhbmQgdCI+PHN2ZyB2aWV3Qm94PSIwIDAgNjAwIDIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4YTM0YSIgc3Ryb2tlLXdpZHRoPSIuNyIgb3BhY2l0eT0iLjg1Ij4KICAgICAgPHBhdGggZD0iTTAgMTAgcTE1IC04IDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAiLz4KICAgICAgPHBhdGggZD0iTTAgMTAgcTE1IDggMzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCB0MzAgMCIgb3BhY2l0eT0iLjciLz4KICAgIDwvZz48L3N2Zz48L2Rpdj4KICA8ZGl2IGNsYXNzPSJiYW5kIGIiPjxzdmcgdmlld0JveD0iMCAwIDYwMCAyMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+CiAgICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNjOGEzNGEiIHN0cm9rZS13aWR0aD0iLjciIG9wYWNpdHk9Ii44NSI+CiAgICAgIDxwYXRoIGQ9Ik0wIDEwIHExNSAtOCAzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIHQzMCAwIi8+CiAgICAgIDxwYXRoIGQ9Ik0wIDEwIHExNSA4IDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAgdDMwIDAiIG9wYWNpdHk9Ii43Ii8+CiAgICA8L2c+PC9zdmc+PC9kaXY+CgogIDxkaXYgY2xhc3M9ImNvcm5lcnMiPgogICAgPHN2ZyBjbGFzcz0iYy10bCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4YTM0YSIgc3Ryb2tlLXdpZHRoPSIxLjQiPgogICAgICA8cGF0aCBkPSJNNCA0NGMwLTIyIDE4LTQwIDQwLTQwIi8+PHBhdGggZD0iTTQgMzBjMC0xNCAxMi0yNiAyNi0yNiIgb3BhY2l0eT0iLjciLz4KICAgICAgPHBhdGggZD0iTTEyIDUyYzE0IDAgMjYtMTIgMjYtMjYiIG9wYWNpdHk9Ii44NSIvPgogICAgICA8cGF0aCBkPSJNMjIgMjJjOCAwIDE0IDYgMTQgMTQiIG9wYWNpdHk9Ii41NSIvPgogICAgICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxLjgiIGZpbGw9IiNjOGEzNGEiIHN0cm9rZT0ibm9uZSIvPjwvZz48L3N2Zz4KICAgIDxzdmcgY2xhc3M9ImMtdHIiIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNjOGEzNGEiIHN0cm9rZS13aWR0aD0iMS40Ij4KICAgICAgPHBhdGggZD0iTTQgNDRjMC0yMiAxOC00MCA0MC00MCIvPjxwYXRoIGQ9Ik00IDMwYzAtMTQgMTItMjYgMjYtMjYiIG9wYWNpdHk9Ii43Ii8+CiAgICAgIDxwYXRoIGQ9Ik0xMiA1MmMxNCAwIDI2LTEyIDI2LTI2IiBvcGFjaXR5PSIuODUiLz4KICAgICAgPHBhdGggZD0iTTIyIDIyYzggMCAxNCA2IDE0IDE0IiBvcGFjaXR5PSIuNTUiLz4KICAgICAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMS44IiBmaWxsPSIjYzhhMzRhIiBzdHJva2U9Im5vbmUiLz48L2c+PC9zdmc+CiAgICA8c3ZnIGNsYXNzPSJjLWJsIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzhhMzRhIiBzdHJva2Utd2lkdGg9IjEuNCI+CiAgICAgIDxwYXRoIGQ9Ik00IDQ0YzAtMjIgMTgtNDAgNDAtNDAiLz48cGF0aCBkPSJNNCAzMGMwLTE0IDEyLTI2IDI2LTI2IiBvcGFjaXR5PSIuNyIvPgogICAgICA8cGF0aCBkPSJNMTIgNTJjMTQgMCAyNi0xMiAyNi0yNiIgb3BhY2l0eT0iLjg1Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMiAyMmM4IDAgMTQgNiAxNCAxNCIgb3BhY2l0eT0iLjU1Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEuOCIgZmlsbD0iI2M4YTM0YSIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPgogICAgPHN2ZyBjbGFzcz0iYy1iciIgdmlld0JveD0iMCAwIDEwMCAxMDAiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4YTM0YSIgc3Ryb2tlLXdpZHRoPSIxLjQiPgogICAgICA8cGF0aCBkPSJNNCA0NGMwLTIyIDE4LTQwIDQwLTQwIi8+PHBhdGggZD0iTTQgMzBjMC0xNCAxMi0yNiAyNi0yNiIgb3BhY2l0eT0iLjciLz4KICAgICAgPHBhdGggZD0iTTEyIDUyYzE0IDAgMjYtMTIgMjYtMjYiIG9wYWNpdHk9Ii44NSIvPgogICAgICA8cGF0aCBkPSJNMjIgMjJjOCAwIDE0IDYgMTQgMTQiIG9wYWNpdHk9Ii41NSIvPgogICAgICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxLjgiIGZpbGw9IiNjOGEzNGEiIHN0cm9rZT0ibm9uZSIvPjwvZz48L3N2Zz4KICA8L2Rpdj4KCiAgPGRpdiBjbGFzcz0iaW5uZXIiPgogICAgPGRpdiBjbGFzcz0id29yZCI+U1RFUFNZPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJzdWIiPkVuZ2xpc2ggTGFuZ3VhZ2UgQWNhZGVteTwvZGl2PgogICAgPGRpdiBjbGFzcz0icnVsZSI+PC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJ0aXRsZSI+Q2VydGlmaWNhdGUgb2YgQ29tcGxldGlvbjwvZGl2PgogICAgPGRpdiBjbGFzcz0ibmFtZSI+e3tOQU1FfX08L2Rpdj4KICAgIDxkaXYgY2xhc3M9ImxpbmUiPmhhcyBzdWNjZXNzZnVsbHkgY29tcGxldGVkPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJsdmwiPnt7TEVWRUx9fTwvZGl2PgogICAgPGRpdiBjbGFzcz0icnVsZSBzbWFsbCI+PC9kaXY+CiAgPC9kaXY+CgogIDxkaXYgY2xhc3M9InNlYWwiPlNURVBTWTxicj5DRVJUSUZJRUQ8L2Rpdj4KICA8ZGl2IGNsYXNzPSJmb290Ij5TdHVkZW50IElEIDxzcGFuIGNsYXNzPSJjb2RlIj57e1BDT0RFfX08L3NwYW4+ICZuYnNwOyZtaWRkb3Q7Jm5ic3A7IFZlcmlmaWNhdGlvbiBjb2RlIDxzcGFuIGNsYXNzPSJjb2RlIj57e0NPREV9fTwvc3Bhbj48YnI+CiAgICBJc3N1ZWQge3tJU1NVRUR9fSAmbmJzcDsmbWlkZG90OyZuYnNwOyBWZXJpZnkgYXQgc3RlcHN5ZW5nbGlzaC5jb20vdmVyaWZ5PC9kaXY+CjwvZGl2Pgo8L2JvZHk+PC9odG1sPgo=';
-  function p8certTpl() {
-    try { return atob(P8CERT_B64); } catch (e) { return ''; }
-  }
+  /* one certificate design, two types: the level certificate (levels 1 to 12) and the course
+     certificate, which only exists after all 12 levels and the end-of-course project are passed.
+     Always English and always A4, whatever the interface language is. */
   function p8certPrint(code, lvl, issued, pcode, kind) {
     var name = (me && me.full_name) || '';
     var isFinal = kind === 'final';
@@ -5374,35 +5369,24 @@
     if (!w) { bad(); return; }
     var when = String(issued || '');
     try { when = new Date(issued).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { }
-    var html;
-    if (!isFinal) {
-      var n = Number(lvl) || 1;
-      var course = n >= 10 ? 'Advanced Conversation' : 'Basic Course';
-      html = p8certTpl()
-        .replace(/\{\{NAME\}\}/g, esc(name))
-        .replace(/\{\{LEVEL\}\}/g, course + ' &middot; Level ' + n + ' of 12')
-        .replace(/\{\{PCODE\}\}/g, esc(pcode || ''))
-        .replace(/\{\{CODE\}\}/g, esc(code))
-        .replace(/\{\{ISSUED\}\}/g, esc(when));
-    } else {
-      var sub = 'Full Course &middot; Levels 1 to 12';
-      html = '<!doctype html><html dir="ltr" lang="en"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
-        '<style>@page{size:A4;margin:14mm}body{font-family:"Cairo",Tahoma,Arial,sans-serif;margin:0;padding:40px;color:#111}' +
-        '.c{border:8px double #5b8cff;border-radius:16px;padding:48px;text-align:center;max-width:760px;margin:0 auto}' +
-        'h1{font-size:34px;margin:0 0 6px}b{font-size:26px}span{display:block;margin-top:10px;font-size:16px;color:#444}' +
-        '.sub{margin-top:2px;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#5b8cff}' +
-        '.code{margin-top:26px;font-family:monospace;font-size:18px;letter-spacing:2px}</style></head><body>' +
-        '<div class="c"><h1>STEPSY</h1><span>Certificate of Completion</span><span class="sub">' + sub + '</span>' +
-        '<b style="display:block;margin-top:22px">' + esc(name) + '</b>' +
-        '<span style="font-family:monospace;font-size:20px;letter-spacing:2px;color:#111">' + esc(pcode || '') + '</span>' +
-        '<span>Completed all 12 levels of the Basic Course and passed the end-of-course project</span>' +
-        '<span>Issued: ' + esc(when) + '</span>' +
-        '<div class="code">' + esc(code) + '</div>' +
-        '<span>Verify at stepsyenglish.com/verify</span></div></body></html>';
-    }
-    if (html.indexOf('window.print') < 0) {
-      html = html.replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print();},350);};</scr' + 'ipt></body>');
-    }
+    var sub = isFinal ? 'Full Course &middot; Levels 1 to 12' : 'Level ' + esc(String(lvl)) + ' of 12';
+    var line = isFinal
+      ? 'Completed all 12 levels of the Basic Course and passed the end-of-course project'
+      : 'Completed Level ' + esc(String(lvl)) + ' of 12 successfully';
+    var html = '<!doctype html><html dir="ltr" lang="en"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
+      '<style>@page{size:A4;margin:14mm}body{font-family:"Cairo",Tahoma,Arial,sans-serif;margin:0;padding:40px;color:#111}' +
+      '.c{border:8px double #5b8cff;border-radius:16px;padding:48px;text-align:center;max-width:760px;margin:0 auto}' +
+      'h1{font-size:34px;margin:0 0 6px}b{font-size:26px}span{display:block;margin-top:10px;font-size:16px;color:#444}' +
+      '.sub{margin-top:2px;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#5b8cff}' +
+      '.code{margin-top:26px;font-family:monospace;font-size:18px;letter-spacing:2px}</style></head><body>' +
+      '<div class="c"><h1>STEPSY</h1><span>Certificate of Completion</span><span class="sub">' + sub + '</span>' +
+      '<b style="display:block;margin-top:22px">' + esc(name) + '</b>' +
+      '<span style="font-family:monospace;font-size:20px;letter-spacing:2px;color:#111">' + esc(pcode || '') + '</span>' +
+      '<span>' + line + '</span>' +
+      '<span>Issued: ' + esc(when) + '</span>' +
+      '<div class="code">' + esc(code) + '</div>' +
+      '<span>Verify at stepsyenglish.com/verify</span></div>' +
+      '<script>window.onload=function(){setTimeout(function(){window.print();},300);};</scr' + 'ipt></body></html>';
     w.document.open(); w.document.write(html); w.document.close();
   }
 
