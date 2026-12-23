@@ -287,6 +287,8 @@
     p8_id: "كود الطالب",
     p8_verify: "تحقق من الشهادة",
     p8_print: "نزّل PDF",
+    p8_pdf_wait: "بيتولّد…",
+    p8_pdf_fail: "مش قادر أطلع الشهادة دلوقتي. جرّب تاني بعد لحظة.",
     p8_no_cert: "لسه مفيش شهادات. الشهادة بتطلع بعد ما تخلص مشروع المستوى وتتعتمد.",
     p8_endproject_h: "مشروع آخر المستوى",
     p8_status: "الحالة",
@@ -308,6 +310,10 @@
     p8_final_project_intro: "ده آخر مشروع في الدورة. المدرس بيصححه، ولما تعدّيه الشهادة النهائية بتتفتح.",
     p8_issue_final: "اعتمد الشهادة النهائية",
     p8_final_auto: "الشهادة النهائية بتصدر تلقائيًا مع تصحيح المشروع",
+    p8_final_sec_h: "مشروع نهاية الدورة",
+    p8_final_none: "مفيش طالب وصل لمشروع نهاية الدورة لسه. المشروع بيظهر هنا بعد ما الطالب يخلص الـ12 مستوى.",
+    p8_final_reached: "وصل لمشروع نهاية الدورة",
+    p8_final_waiting: "مستني تصحيح المشروع النهائي",
     p8_final_auto_hint: "تصحيح المشروع ده بيصدر الشهادة النهائية للطالب على طول، بشرط إن الـ12 مستوى كلهم متصححين.",
     p8_final_not_yet: "المشروع اتصحح، بس الشهادة النهائية لسه ما اتصدرتش",
     p8_issue_final_confirm: "متأكد إنك عايز تصدر الشهادة النهائية لـ",
@@ -361,6 +367,8 @@
     p8_id: "Student ID",
     p8_verify: "Verify certificate",
     p8_print: "Download PDF",
+    p8_pdf_wait: "Preparing…",
+    p8_pdf_fail: "The certificate could not be generated just now. Try again in a moment.",
     p8_no_cert: "No certificates yet. One is issued after your level project is graded and approved.",
     p8_endproject_h: "End-of-level project",
     p8_status: "Status",
@@ -382,6 +390,10 @@
     p8_final_project_intro: "This is the last project of the course. Your teacher grades it, and passing it opens the final certificate.",
     p8_issue_final: "Approve final certificate",
     p8_final_auto: "Grading this project issues the final certificate",
+    p8_final_sec_h: "End-of-course project",
+    p8_final_none: "No student has reached the end-of-course project yet. It appears here once a student finishes all 12 levels.",
+    p8_final_reached: "Reached the end-of-course project",
+    p8_final_waiting: "Waiting for the end-of-course project to be graded",
     p8_final_auto_hint: "Grading this project issues the student's final certificate straight away, as long as all 12 levels are graded.",
     p8_final_not_yet: "Project graded, but the final certificate was not issued",
     p8_issue_final_confirm: "Issue the final certificate for ",
@@ -5240,44 +5252,79 @@
 
     /* read straight from the table: the student bootstrap cache predates the kind column, so a
        cached row would silently look like a level certificate */
-    sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).order('level_no', { ascending: false }).then(function (r) {
+    /* one type of certificate now: the end-of-course one. Level certificates are not issued any
+       more, so a level row is never shown here (and the server refuses to draw one). */
+    sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).eq('kind', 'final').order('issued_at', { ascending: false }).then(function (r) {
       var el = document.getElementById('p8Cert');
       if (!el) return;
       var rows = r.data || [];
       if (!rows.length) { el.innerHTML = '<p class="pt-m">' + t('p8_no_cert') + '</p>'; return; }
       el.innerHTML = rows.map(function (c) {
-        var ckind = c.kind || 'level';
-        return '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + esc(ckind === 'final' ? t('p8_final_cert') : lvlLabel(c.level_no)) + '</span>' +
+        return '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + esc(t('p8_final_cert')) + '</span>' +
           '<span class="pt-tag ok">' + t('p8_issued') + '</span></div>' +
           '<div class="pt-m">' + t('p8_id') + ': <b dir="ltr">' + esc(c.person_code || me.person_code || '') + '</b></div>' +
           '<div class="pt-m">' + t('p8_code') + ': <b dir="ltr">' + esc(c.code) + '</b></div>' +
           '<div class="pt-m">' + esc(fmtDT(c.issued_at)) + '</div>' +
           '<div class="pt-btn-row"><a class="btn sm ghost" href="/verify?code=' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener">' + t('p8_verify') + '</a>' +
-          '<button class="btn sm" type="button" data-p8print="' + esc(c.code) + '" data-p8lvl="' + esc(String(c.level_no)) + '" data-p8date="' + esc(c.issued_at) + '" data-p8pc="' + esc(c.person_code || me.person_code || '') + '" data-p8kind="' + esc(ckind) + '">' + t('p8_print') + '</button></div></div>';
+          '<button class="btn sm" type="button" data-p8pdf="' + esc(c.code) + '" data-p8day="' + esc(p8day(c.issued_at)) + '">' + t('p8_print') + '</button></div></div>';
       }).join('');
-      Array.prototype.forEach.call(el.querySelectorAll('[data-p8print]'), function (b) {
-        b.addEventListener('click', function () {
-          p8certPrint(b.getAttribute('data-p8print'), b.getAttribute('data-p8lvl'), b.getAttribute('data-p8date'), b.getAttribute('data-p8pc'), b.getAttribute('data-p8kind'));
-        });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-p8pdf]'), function (b) {
+        b.addEventListener('click', function () { p8certPdf(b.getAttribute('data-p8pdf'), b, b.getAttribute('data-p8day')); });
       });
     });
+  }
+
+  /* The course certificate is a real PDF, drawn by the Pages Function in functions/api/cert-pdf.js:
+     the student's own token goes in, R2 comes out. Nothing is stored in the browser and no design
+     lives in this file, so a change of artwork never needs a front-end change. */
+  /* the day the certificate prints: the same Cairo day the card shows */
+  function p8day(iso) {
+    try {
+      return new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) { return ''; }
+  }
+
+  function p8certPdf(code, btn, day) {
+    if (!code) return;
+    var old = btn ? btn.textContent : '';
+    function done() { if (btn) { btn.disabled = false; btn.textContent = old; } }
+    if (btn) { btn.disabled = true; btn.textContent = t('p8_pdf_wait'); }
+    sb.auth.getSession().then(function (r) {
+      var tok = r && r.data && r.data.session && r.data.session.access_token;
+      if (!tok) { done(); return; }
+      return fetch('/api/cert-pdf?code=' + encodeURIComponent(code) + (day ? '&d=' + encodeURIComponent(day) : ''), { headers: { Authorization: 'Bearer ' + tok } }).then(function (res) {
+        if (!res.ok) { done(); alert(t('p8_pdf_fail')); return null; }
+        return res.blob();
+      }).then(function (blob) {
+        if (!blob) return;
+        var u = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = u;
+        a.download = 'STEPSY-' + code + '.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+        done();
+      });
+    }).catch(function () { done(); alert(t('p8_pdf_fail')); });
   }
 
   /* the project block: the student's current level, or the end-of-course project
      (level 13, a reserved slot that is not one of the 12 levels) once level 12 is sealed */
   function p8paintProject(lvl) {
+    if (Number(lvl) > 12) { p8paintFinalProject(); return; }
     bselFirst('level_projects', function (x) { return x.level_no === lvl; }, function () { return sb.from('level_projects').select('id,level_no,status,file_path,link,grade,feedback,submitted_at,graded_at')
       .eq('student_id', me.id).eq('level_no', lvl).maybeSingle(); }).then(function (r2) {
         var p = r2.data || null;
         var el = document.getElementById('p8Proj');
         if (!el) return;
-        var isFinStage = lvl > 12;
         var projH = document.getElementById('p8ProjH');
-        if (projH) projH.textContent = isFinStage ? t('p8_final_project_h') : t('p8_project_h');
+        if (projH) projH.textContent = t('p8_project_h');
         var h = '<span class="pt-k">' + esc(lvlLabel(lvl)) + '</span>';
-        h += '<p class="pt-m">' + (isFinStage ? t('p8_final_project_intro') : t('p8_project_intro')) + '</p>';
+        h += '<p class="pt-m">' + t('p8_project_intro') + '</p>';
         if (p) {
-          h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + (isFinStage ? t('p8_final_project_h') : t('p8_project')) + '</span><span>' + p8statusTag(p.status) + '</span></div>';
+          h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + t('p8_project') + '</span><span>' + p8statusTag(p.status) + '</span></div>';
           if (p.submitted_at) h += '<div class="pt-m">' + t('p8_submitted_at') + ': ' + esc(fmtDT(p.submitted_at)) + '</div>';
           if (p.status === 'graded') {
             h += '<div class="pt-m">' + t('p8_grade') + ': <b>' + esc(String(p.grade == null ? '' : p.grade)) + ' / 100</b></div>';
@@ -5326,6 +5373,69 @@
           });
         });
       });
+  }
+
+  /* the end-of-course project: its own record, its own heading, graded like a level project but
+     it finishes the course instead of unlocking a level */
+  function p8paintFinalProject() {
+    var el = document.getElementById('p8Proj');
+    if (!el) return;
+    var projH = document.getElementById('p8ProjH');
+    if (projH) projH.textContent = t('p8_final_sec_h');
+    sb.from('final_projects').select('id,status,file_path,link,grade,feedback,submitted_at').eq('student_id', me.id).maybeSingle().then(function (r) {
+      var p = r.data || null;
+      var h = '<span class="pt-k">' + esc(t('p8_stage_final')) + '</span>';
+      h += '<p class="pt-m">' + t('p8_final_project_intro') + '</p>';
+      if (p) {
+        h += '<div class="pt-card2"><div class="pt-row"><span class="pt-v">' + t('p8_final_sec_h') + '</span><span>' + p8statusTag(p.status) + '</span></div>';
+        if (p.submitted_at) h += '<div class="pt-m">' + t('p8_submitted_at') + ': ' + esc(fmtDT(p.submitted_at)) + '</div>';
+        if (p.status === 'graded') {
+          h += '<div class="pt-m">' + t('p8_grade') + ': <b>' + esc(String(p.grade == null ? '' : p.grade)) + ' / 100</b></div>';
+          if (p.feedback) h += '<div class="pt-m">' + t('p8_feedback') + ': ' + esc(p.feedback) + '</div>';
+        }
+        if (p.file_path) h += '<div class="pt-btn-row"><button class="btn sm ghost" type="button" data-p8ffile="' + esc(p.file_path) + '">' + t('p8_open_file') + '</button></div>';
+        if (p.link) h += '<div class="pt-btn-row"><a class="btn sm ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + t('p8_open_link') + '</a></div>';
+        h += '</div>';
+      } else {
+        h += '<p class="pt-m">' + t('p8_no_project') + '</p>';
+      }
+      if (!p || p.status !== 'graded') {
+        h += '<div class="pt-form"><span class="pt-k">' + t('p8_upload') + '</span>' +
+          '<div class="pt-file"><input id="p8FFile" class="pt-file-in" type="file" accept=".pdf,image/png,image/jpeg">' +
+          '<label class="btn sm ghost pt-file-btn" for="p8FFile">' + t('p8_choose') + '</label>' +
+          '<span class="pt-file-name" id="p8FFileName">' + t('p8_no_file') + '</span></div>' +
+          '<div class="pt-btn-row"><button class="btn sm" type="button" id="p8FSend">' + (p && p.status === 'submitted' ? t('p8_resend') : t('p8_submit')) + '</button></div>' +
+          '<p class="pt-hint">' + t('p8_upload_hint') + '</p><p class="pt-msg" id="p8FMsg" style="display:none"></p></div>';
+      }
+      el.innerHTML = h;
+      var fb = el.querySelector('[data-p8ffile]');
+      if (fb) fb.addEventListener('click', function () { p6open('submissions', fb.getAttribute('data-p8ffile'), false); });
+      var fin = el.querySelector('#p8FFile'), fname = el.querySelector('#p8FFileName');
+      if (fin && fname) fin.addEventListener('change', function () {
+        fname.textContent = (fin.files && fin.files[0]) ? fin.files[0].name : t('p8_no_file');
+      });
+      var send = el.querySelector('#p8FSend');
+      if (send) send.addEventListener('click', function () {
+        var inp = el.querySelector('#p8FFile');
+        var msg = el.querySelector('#p8FMsg');
+        var f = inp && inp.files && inp.files[0];
+        if (!f) { p6say(msg, t('p8_need_file')); return; }
+        if (f.size > 5 * 1024 * 1024) { p6say(msg, t('p8_big')); return; }
+        send.disabled = true;
+        var path = me.id + '/project-final-' + Date.now() + (f.name && f.name.toLowerCase().slice(-4) === '.pdf' ? '.pdf' : '.png');
+        p6upload('submissions', path, f, function (upErr) {
+          if (upErr) { console.error(upErr); send.disabled = false; p6say(msg, t('error')); return; }
+          sb.from('final_projects').upsert({
+            student_id: me.id, status: 'submitted', file_path: path, storage: 'r2', submitted_at: new Date().toISOString()
+          }, { onConflict: 'student_id' }).then(function (w) {
+            send.disabled = false;
+            if (w.error) { console.error(w.error); p6say(msg, t('error')); return; }
+            ok(t('p8_sent_ok'));
+            p8paintFinalProject();
+          });
+        });
+      });
+    });
   }
 
   /* the route to the final certificate: 12 level points plus the certificate itself at the end.
@@ -5407,7 +5517,8 @@
   function p8teacher() {
     var host = p8host('p8Teacher');
     if (!host) return;
-    host.innerHTML = '<h2 class="pt-sec-h">' + t('p8_endproject_h') + '</h2><div class="glass pt-mini" id="p8TList"><p class="pt-m">' + t('loading') + '</p></div>';
+    host.innerHTML = '<h2 class="pt-sec-h">' + t('p8_endproject_h') + '</h2><div class="glass pt-mini" id="p8TList"><p class="pt-m">' + t('loading') + '</p></div>' +
+      '<h2 class="pt-sec-h">' + t('p8_final_sec_h') + '</h2><div class="glass pt-mini" id="p8TFinal"><p class="pt-m">' + t('loading') + '</p></div>';
     sb.from('groups').select('id,name').eq('teacher_id', me.id).then(function (gr) {
       var gids = (gr.data || []).map(function (g) { return g.id; });
       if (!gids.length) { var e0 = document.getElementById('p8TList'); if (e0) e0.innerHTML = '<p class="pt-m">' + t('no_data') + '</p>'; return; }
@@ -5424,23 +5535,20 @@
             if (!el) return;
             var h = '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('th_name') + '</th><th>' + t('p8_level') + '</th><th>' + t('p8_status') + '</th><th>' + t('p8_grade') + '</th><th></th></tr></thead><tbody>';
             studs.forEach(function (s) {
-              var mine = projs.filter(function (x) { return x.student_id === s.id; });
-              var p = mine.filter(function (x) { return x.level_no === 13; })[0] ||
-                      mine.filter(function (x) { return x.level_no === (s.level_no || 1); })[0];
+              var p = projs.filter(function (x) { return x.student_id === s.id && x.level_no === (s.level_no || 1); })[0];
               var st = p ? p.status : 'pending';
               h += '<tr><td>' + esc(names[s.id] || '') + '</td><td>' + esc(lvlLabel(s.level_no || 1)) + '</td><td>' + p8statusTag(st) + '</td>' +
                 '<td>' + esc(p && p.grade != null ? String(p.grade) : '—') + '</td><td><div class="pt-btn-row">' +
                 (p && p.status !== 'pending' ? '<button class="btn sm ghost" type="button" data-p8grade="' + esc(p.id) + '" data-lv="' + esc(String(p.level_no)) + '" data-sid="' + esc(s.id) + '" data-nm="' + esc(names[s.id] || '') + '">' + t('p8_grade_btn') + '</button>' : '') +
-                (p && p.level_no > 12
-                  ? '<span class="pt-m">' + t('p8_final_auto') + '</span>'
-                  : (p && p.status === 'graded' ? '<button class="btn sm" type="button" data-p8close="' + esc(s.id) + '" data-lv="' + esc(String(p.level_no)) + '" data-nm="' + esc(names[s.id] || '') + '">' + t('p8_close_level') + '</button>' : '')) +
+                (p && p.status === 'graded' ? '<button class="btn sm" type="button" data-p8close="' + esc(s.id) + '" data-lv="' + esc(String(p.level_no)) + '" data-nm="' + esc(names[s.id] || '') + '">' + t('p8_close_level') + '</button>' : '') +
                 '</div></td></tr>';
             });
             h += '</tbody></table></div>';
             el.innerHTML = h;
             Array.prototype.forEach.call(el.querySelectorAll('[data-p8grade]'), function (b) {
-              b.addEventListener('click', function () { p8gradeModal(b.getAttribute('data-p8grade'), b.getAttribute('data-nm'), b.getAttribute('data-lv'), b.getAttribute('data-sid')); });
+              b.addEventListener('click', function () { p8gradeModal(b.getAttribute('data-p8grade'), b.getAttribute('data-nm'), b.getAttribute('data-sid'), false); });
             });
+            p8teacherFinal(ids, names);
             Array.prototype.forEach.call(el.querySelectorAll('[data-p8close]'), function (b) {
               b.addEventListener('click', function () {
                 if (!window.confirm(t('p8_close_confirm') + ' ' + b.getAttribute('data-nm') + '؟')) return;
@@ -5459,8 +5567,42 @@
     });
   }
 
-  function p8gradeModal(id, name, lv, sid) {
-    var isFinalProj = Number(lv) === 13;
+  /* the end-of-course project sits in its own section, with its own name, so a teacher looks for
+     it where the course ends instead of scanning twelve level rows for it */
+  function p8teacherFinal(ids, names) {
+    var el = document.getElementById('p8TFinal');
+    if (!el) return;
+    sb.from('final_projects').select('id,student_id,status,grade,file_path,submitted_at').in('student_id', ids).then(function (fr) {
+      var rows = fr.data || [];
+      var reached = {};
+      rows.forEach(function (x) { reached[x.student_id] = true; });
+      sb.from('certificates').select('student_id,level_no,kind').in('student_id', ids).then(function (cr) {
+        (cr.data || []).forEach(function (c) {
+          if ((c.kind || 'level') === 'level' && c.level_no === 12) reached[c.student_id] = true;
+        });
+        var list = ids.filter(function (id) { return reached[id]; });
+        if (!list.length) { el.innerHTML = '<p class="pt-m">' + t('p8_final_none') + '</p>'; return; }
+        var h = '<div class="pt-scroll"><table class="pt-table"><thead><tr><th>' + t('th_name') + '</th><th>' + t('p8_status') + '</th><th>' + t('p8_grade') + '</th><th></th></tr></thead><tbody>';
+        list.forEach(function (id) {
+          var p = rows.filter(function (x) { return x.student_id === id; })[0] || null;
+          var st = p ? p.status : 'pending';
+          h += '<tr><td>' + esc(names[id] || '') + '</td><td>' + p8statusTag(st) + '</td>' +
+            '<td>' + esc(p && p.grade != null ? String(p.grade) : '—') + '</td><td><div class="pt-btn-row">' +
+            (p && p.status !== 'pending'
+              ? '<button class="btn sm ghost" type="button" data-p8fgrade="' + esc(p.id) + '" data-sid="' + esc(id) + '" data-nm="' + esc(names[id] || '') + '">' + t('p8_grade_btn') + '</button>'
+              : '<span class="pt-m">' + t('p8_final_waiting') + '</span>') +
+            '</div></td></tr>';
+        });
+        h += '</tbody></table></div><p class="pt-hint">' + t('p8_final_auto') + '</p>';
+        el.innerHTML = h;
+        Array.prototype.forEach.call(el.querySelectorAll('[data-p8fgrade]'), function (b) {
+          b.addEventListener('click', function () { p8gradeModal(b.getAttribute('data-p8fgrade'), b.getAttribute('data-nm'), b.getAttribute('data-sid'), true); });
+        });
+      });
+    });
+  }
+
+  function p8gradeModal(id, name, sid, isFinalProj) {
     var ov = p6overlay(t('p8_grade_btn') + ' — ' + (name || ''), 
       (isFinalProj ? '<p class="pt-m">' + t('p8_final_auto_hint') + '</p>' : '') +
       '<label class="pt-lbl"><span>' + t('p8_grade') + ' (0–100)</span><input id="p8G" class="pt-in" type="number" min="0" max="100"></label>' +
@@ -5474,7 +5616,8 @@
       var n = Number(g);
       if (g === '' || isNaN(n) || n < 0 || n > 100) { p6say(msg, t('p8_grade_bad')); return; }
       b.disabled = true;
-      sb.from('level_projects').update({
+      var tbl = isFinalProj ? 'final_projects' : 'level_projects';
+      sb.from(tbl).update({
         status: 'graded', grade: n, feedback: ov.querySelector('#p8F').value.trim() || null,
         graded_by: me.id, graded_at: new Date().toISOString()
       }).eq('id', id).then(function (r) {

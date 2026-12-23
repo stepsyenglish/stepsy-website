@@ -287,3 +287,11 @@ html.theme-light .th-rows { background: #fff; border-color: rgba(17, 24, 39, .12
 .th-row-t b, .th-row-t small, .th-line span, .th-earn b, .th-earn small,
 .sx-card b, .sx-card small, .sx-banner h2, .sx-banner p, .sx-banner .sx-k,
 .sx-hello h1, .sx-hello p, .th-tag, .th-num, .th-hours, .th-note { unicode-bidi: plaintext; }
+
+/* ---------- the end-of-course project row ----------
+   name on one side, then the status, the grade and the action. On a phone the action drops to its
+   own line instead of squeezing the name. */
+.th-row-f { flex-wrap: wrap; }
+.th-row-a { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-inline-start: auto; }
+.th-row-a .sx-btn { padding: 8px 12px; font-size: 12.5px; }
+@media (max-width: 560px) { .th-row-a { width: 100%; margin-inline-start: 0; } }

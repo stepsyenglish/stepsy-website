@@ -1,0 +1,236 @@
+{
+  "document": {
+    "page": {
+      "width_mm": 210,
+      "height_mm": 297,
+      "orientation": "portrait",
+      "bleed_mm": 0,
+      "raster_300dpi_px": [
+        2481,
+        3508
+      ]
+    },
+    "coordinate_system": "millimetres from the bottom-left corner of the page; every y is a text baseline",
+    "colours": {
+      "navy": "#0A182C",
+      "navy_mid": "#122944",
+      "navy_light": "#22405F",
+      "gold": "#B9924B",
+      "gold_dark": "#83642A",
+      "gold_mid": "#A6813D",
+      "gold_light": "#DCC68F",
+      "gold_pale": "#F0E3BE",
+      "ivory": "#FBF8F1",
+      "white": "#FFFFFF"
+    },
+    "gold_text_gradient": {
+      "axis": "horizontal across the text box",
+      "stops": [
+        [
+          "#83642A",
+          0.0
+        ],
+        [
+          "#A6813D",
+          0.18
+        ],
+        [
+          "#DCC68F",
+          0.42
+        ],
+        [
+          "#F0E3BE",
+          0.6
+        ],
+        [
+          "#DCC68F",
+          0.82
+        ],
+        [
+          "#A6813D",
+          1.0
+        ]
+      ]
+    },
+    "fonts": {
+      "Playfair Display": {
+        "weights": [
+          400
+        ],
+        "source": "Google Fonts"
+      },
+      "Jost": {
+        "weights": [
+          300
+        ],
+        "source": "Google Fonts"
+      },
+      "Cinzel": {
+        "weights": [
+          400
+        ],
+        "source": "Google Fonts"
+      }
+    },
+    "geometry": {
+      "page_w": 210.0,
+      "page_h": 297.0,
+      "text_left": 34.0,
+      "text_right": 176.0,
+      "text_width": 142.0,
+      "wordmark_y": 248.0,
+      "title_y": 212.0,
+      "name_y": 178.0,
+      "completed_y": 163.0,
+      "scope_y": 153.5,
+      "extra_y": 145.0,
+      "rule_y": 128.0,
+      "rule_half": 52.0,
+      "seal_y": 100.0,
+      "seal_r": 15.5,
+      "foot_rule_y": 62.5,
+      "label_y": 53.0,
+      "value_y": 41.0,
+      "verify_y": 29.0,
+      "sig_w": 22.0,
+      "name_max_w": 132.0,
+      "line_max_w": 132.0
+    }
+  },
+  "fixed_text": {
+    "wordmark": "STEPSY",
+    "title": "Certificate of Completion",
+    "completed": "has successfully completed",
+    "final_scope": "Basic and Advanced Courses · Levels 1 to 12",
+    "final_extra": "including the end-of-course project",
+    "founder": "FOUNDER",
+    "lbl_date": "ISSUED",
+    "lbl_sid": "STUDENT ID",
+    "lbl_vc": "VERIFICATION CODE",
+    "verify": "Verify at stepsyenglish.com/verify"
+  },
+  "variable_fields": [
+    {
+      "key": "student_name",
+      "placeholder": "{{STUDENT_NAME}}",
+      "x_mm": 105.0,
+      "baseline_y_mm": 178.0,
+      "align": "centre",
+      "font": "Playfair-400",
+      "size_pt": 46,
+      "tracking_pt": 0.5,
+      "fill": "gold gradient",
+      "max_width_mm": 132.0,
+      "overflow": "shrink to 24 pt; then two lines, largest size that fits both within 132 mm, second line baseline 12 mm above the completed line"
+    },
+    {
+      "key": "level_line",
+      "placeholder": "{{TRACK}} · Level {{LEVEL_NO}} of 12",
+      "x_mm": 105.0,
+      "baseline_y_mm": 153.5,
+      "align": "centre",
+      "font": "Jost-300",
+      "size_pt": 13,
+      "tracking_pt": 2.0,
+      "fill": "white",
+      "max_width_mm": 132.0,
+      "overflow": "shrink to 10 pt, never wrap"
+    },
+    {
+      "key": "date",
+      "placeholder": "{{ISSUED_DATE}}",
+      "x_mm": 81.79,
+      "baseline_y_mm": 41.0,
+      "align": "centre",
+      "font": "Jost-300",
+      "size_pt": 11,
+      "tracking_pt": 0.6,
+      "fill": "white",
+      "format": "d MMM yyyy, English month, no leading zero, e.g. 5 Dec 2026"
+    },
+    {
+      "key": "student_id",
+      "placeholder": "{{STUDENT_ID}}",
+      "x_mm": 117.23,
+      "baseline_y_mm": 41.0,
+      "align": "centre",
+      "font": "Jost-300",
+      "size_pt": 11,
+      "tracking_pt": 0.6,
+      "fill": "white",
+      "overflow": "shrink to 8 pt"
+    },
+    {
+      "key": "verification_code",
+      "placeholder": "{{VERIFICATION_CODE}}",
+      "x_mm": 158.96,
+      "baseline_y_mm": 41.0,
+      "align": "centre",
+      "font": "Jost-300",
+      "size_pt": 11,
+      "tracking_pt": 0.6,
+      "fill": "white",
+      "overflow": "shrink to 8 pt"
+    }
+  ],
+  "footer_layout": {
+    "columns_left_to_right": [
+      "signature + FOUNDER",
+      "ISSUED",
+      "STUDENT ID",
+      "VERIFICATION CODE"
+    ],
+    "column_rule": "each cell is the wider of its label and its value; the signature cell is 22 mm; the remaining width is split into three equal gaps",
+    "sample_centres_mm": [
+      45.0,
+      81.79,
+      117.23,
+      158.96
+    ],
+    "sample_gap_mm": 15.04,
+    "label_baseline_y_mm": 53.0,
+    "value_baseline_y_mm": 41.0,
+    "verify_baseline_y_mm": 29.0
+  },
+  "date_rule": {
+    "format": "d MMM yyyy",
+    "example": "5 Dec 2026",
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "applies_to": [
+      "final certificate",
+      "level certificate"
+    ],
+    "note": "abbreviated English month, no leading zero, no ordinal suffix, no comma"
+  },
+  "level_mapping": {
+    "1-9": "Basic Course",
+    "10-12": "Advanced Course",
+    "line": "{{TRACK}} · Level {{LEVEL_NO}} of 12"
+  },
+  "certificate_kinds": {
+    "final": "end of the whole programme; two descriptive lines plus the gold end-of-course-project line",
+    "level": "one level; a single line naming the track and the level"
+  },
+  "assets": {
+    "STEPSY-certificate-FINAL-approved.pdf": "vector master, approved",
+    "STEPSY-certificate-LEVEL-approved.pdf": "vector master, approved",
+    "STEPSY-certificate-FINAL-300dpi.png": "raster master 2481x3508",
+    "STEPSY-certificate-LEVEL-300dpi.png": "raster master 2481x3508",
+    "STEPSY-certificate-background-blank.pdf": "vector furniture only, no text",
+    "STEPSY-signature-gold.png": "gold signature, transparent, aspect 1.312",
+    "STEPSY-seal-gold.png": "gold seal, transparent, 600 dpi"
+  }
+}

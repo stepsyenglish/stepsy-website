@@ -117,7 +117,16 @@
       na_uploading: 'بنرفع الملف…', na_created: 'الواجب اتنشر',
       as_del: 'حذف الواجب', as_del_q: 'تحذف الواجب؟ هيختفي من عند كل الطلاب ومش هينفع ترجعه.', as_del_yes: 'احذف', as_del_no: 'سيبه',
       as_del_blocked: 'في طلاب سلّموا، فمش هينفع تحذف الواجب.', as_del_done: 'اتحذف الواجب', as_del_fail: 'مش هينفع نحذفه',
-      na_hint: 'الطلاب هيشوفوه في واجباتهم على طول، وتقدر تصحح التسليمات من نفس الشاشة.'
+      na_hint: 'الطلاب هيشوفوه في واجباتهم على طول، وتقدر تصحح التسليمات من نفس الشاشة.',
+      nav_final: 'مشروع النهاية', fin_h: 'مشروع نهاية الدورة',
+      fin_sub: 'المشروع اللي بيقفل الدورة. تصحيحه بيعتمد الشهادة النهائية للطالب.',
+      fin_none: 'مفيش طالب وصل لمشروع نهاية الدورة لسه', fin_none_sub: 'بيظهر هنا أول ما الطالب يخلص الـ12 مستوى.',
+      fin_wait: 'مستني تسليم', fin_ready: 'مستني تصحيح', fin_done: 'اتصحح',
+      fin_grade_btn: 'صحّح المشروع', fin_grade_h: 'تصحيح مشروع نهاية الدورة',
+      fin_grade_req: 'اكتب الدرجة الأول (0 إلى 100)', fin_grade_range: 'الدرجة من 0 لـ100 بس',
+      fin_issued: 'اتصحح المشروع واتصدرت الشهادة النهائية: {code}',
+      fin_fail: 'المشروع اتصحح، بس الشهادة النهائية ما اتصدرتش — اتأكد إن الـ12 مستوى كلهم متصححين',
+      fin_auto_note: 'تصحيح المشروع ده بيصدر الشهادة النهائية على طول.'
     },
     en: {
       nav_today: 'Today', nav_students: 'My students', nav_groups: 'My groups', nav_hw: 'Homework', nav_reqs: 'My requests', nav_me: 'Account',
@@ -174,7 +183,16 @@
       na_uploading: 'Uploading…', na_created: 'Assignment published',
       as_del: 'Delete assignment', as_del_q: 'Delete this assignment? It disappears for every student and cannot be restored.', as_del_yes: 'Delete', as_del_no: 'Keep it',
       as_del_blocked: 'Students have submitted, so this assignment cannot be deleted.', as_del_done: 'Assignment deleted', as_del_fail: 'Could not delete it',
-      na_hint: 'Students see it in their homework right away, and you grade the submissions from the same screen.'
+      na_hint: 'Students see it in their homework right away, and you grade the submissions from the same screen.',
+      nav_final: 'Final project', fin_h: 'End-of-course project',
+      fin_sub: 'The project that closes the course. Grading it issues the student\'s final certificate.',
+      fin_none: 'No student has reached the end-of-course project yet', fin_none_sub: 'It appears here once a student finishes all 12 levels.',
+      fin_wait: 'Not submitted', fin_ready: 'Waiting for a grade', fin_done: 'Graded',
+      fin_grade_btn: 'Grade the project', fin_grade_h: 'Grade the end-of-course project',
+      fin_grade_req: 'Enter a grade first (0 to 100)', fin_grade_range: 'The grade must be between 0 and 100',
+      fin_issued: 'Project graded and the final certificate issued: {code}',
+      fin_fail: 'The project was graded, but the final certificate was not issued — check that all 12 levels are graded',
+      fin_auto_note: 'Grading this project issues the final certificate straight away.'
     }
   };
   function lang() { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
@@ -657,16 +675,17 @@
     reqs: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10.5h6M9 14h6M9 17.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5H6v14h8M17 12H9M14 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    final: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 13.8L8 21l4-2 4 2-1-7.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8"/></svg>',
     pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   };
-  var VIEWS = ['today', 'students', 'groups', 'hw', 'reqs', 'me'];
+  var VIEWS = ['today', 'students', 'groups', 'hw', 'final', 'reqs', 'me'];
 
   function navHtml() {
     return [['today', 'nav_today', IC.today], ['students', 'nav_students', IC.students], ['groups', 'nav_groups', IC.groups],
-      ['hw', 'nav_hw', IC.hw], ['reqs', 'nav_reqs', IC.reqs], ['me', 'nav_me', IC.me]]
+      ['hw', 'nav_hw', IC.hw], ['final', 'nav_final', IC.final], ['reqs', 'nav_reqs', IC.reqs], ['me', 'nav_me', IC.me]]
       .map(function (x) { return '<button type="button" data-go="' + x[0] + '"' + (x[0] === view ? ' class="on"' : '') + '>' + x[2] + '<span>' + esc(t(x[1])) + '</span></button>'; }).join('');
   }
 
@@ -682,6 +701,7 @@
       '<section class="sx-screen" data-view="students"><div id="thStudents"></div></section>' +
       '<section class="sx-screen" data-view="groups"><div id="thGroups"></div></section>' +
       '<section class="sx-screen" data-view="hw"><div id="thHw"></div></section>' +
+      '<section class="sx-screen" data-view="final"><div id="thFinal"></div></section>' +
       '<section class="sx-screen" data-view="reqs"><div id="thReqs"></div></section>' +
       '<section class="sx-screen" data-view="me"><div id="thMe"></div></section>' +
       '</main></div>');
@@ -1427,6 +1447,114 @@
       }).join('') : empty(leave.length ? reqTxt('مفيش طلبات بالفلتر ده', 'No requests match this filter') : t('leave_none'))) + '</div>';
   }
 
+  /* ---------- the end-of-course project: its own tab, its own name, its own grading ---------- */
+  var fpSheet = null, fpState = {};
+  function gnameOf(id) {
+    var out = '';
+    Object.keys(D.students).forEach(function (k) {
+      (D.students[k] || []).forEach(function (x) { if (x.id === id) out = k; });
+    });
+    return out ? gname(out) : '';
+  }
+  function finalStatusTag(st) {
+    if (st === 'graded') return '<span class="th-tag ok">' + esc(t('fin_done')) + '</span>';
+    if (st === 'submitted') return '<span class="th-tag warn">' + esc(t('fin_ready')) + '</span>';
+    return '<span class="th-tag">' + esc(t('fin_wait')) + '</span>';
+  }
+  function paintFinal() {
+    var host = root.querySelector('#thFinal');
+    if (!host) return;
+    if (!D.ready) { host.innerHTML = skel(); return; }
+    var ids = [];
+    Object.keys(D.students).forEach(function (k) { (D.students[k] || []).forEach(function (st) { ids.push(st.id); }); });
+    var head = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('fin_h')) + '</h2>' +
+      '<p>' + esc(t('fin_sub')) + '</p></div></div>';
+    if (!ids.length) { host.innerHTML = head + empty(t('fin_none')); return; }
+    host.innerHTML = head + '<div class="sx-block"><p class="th-note">' + esc(t('loading')) + '</p></div>';
+    sb.from('final_projects').select('id,student_id,status,grade,submitted_at').in('student_id', ids).then(function (fr) {
+      var rows = fr.data || [];
+      sb.from('certificates').select('student_id,level_no,kind').in('student_id', ids).then(function (cr) {
+        var reached = {};
+        (cr.data || []).forEach(function (c) {
+          if ((c.kind || 'level') === 'level' && c.level_no === 12) reached[c.student_id] = true;
+        });
+        rows.forEach(function (x) { reached[x.student_id] = true; });
+        var list = ids.filter(function (id) { return reached[id]; });
+        if (!list.length) {
+          host.innerHTML = head + '<div class="sx-block"><h2>' + esc(t('fin_h')) + '</h2>' + empty(t('fin_none')) +
+            '<p class="th-note">' + esc(t('fin_none_sub')) + '</p></div>';
+          return;
+        }
+        var body = list.map(function (id) {
+          var fp = rows.filter(function (x) { return x.student_id === id; })[0] || null;
+          var st = fp ? fp.status : 'pending';
+          return '<div class="th-row th-row-f"><div class="th-row-t"><b>' + esc(nameOf(id)) + '</b>' +
+            '<small>' + esc(gnameOf(id)) + (fp && fp.submitted_at ? ' · ' + esc(dayLabel(fp.submitted_at)) : '') + '</small></div>' +
+            '<div class="th-row-a">' + finalStatusTag(st) +
+            (fp && fp.grade != null ? '<span class="th-tag">' + esc(String(fp.grade)) + ' / 100</span>' : '') +
+            (fp && fp.status !== 'pending'
+              ? '<button class="sx-btn sec" type="button" data-fp="' + esc(fp.id) + '" data-sid="' + esc(id) + '" data-nm="' + esc(nameOf(id)) + '">' + esc(t('fin_grade_btn')) + '</button>'
+              : '') +
+            '</div></div>';
+        }).join('');
+        host.innerHTML = head + '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('fin_h')) + '</h2>' +
+          '<span class="th-tag">' + esc(String(list.length)) + '</span></div>' +
+          '<div class="th-rows">' + body + '</div>' +
+          '<p class="th-note">' + esc(t('fin_auto_note')) + '</p></div>';
+        Array.prototype.forEach.call(host.querySelectorAll('[data-fp]'), function (b) {
+          b.addEventListener('click', function () {
+            openFinalGrade(b.getAttribute('data-fp'), b.getAttribute('data-sid'), b.getAttribute('data-nm'));
+          });
+        });
+      });
+    });
+  }
+  function openFinalGrade(id, sid, name) {
+    if (!fpSheet) {
+      fpSheet = el('<div class="sx-sheet" id="thFp"><div class="sx-scrim" data-close></div><div class="sx-panel">' +
+        '<div class="sx-panel-h"><h2 id="thFpH"></h2><button class="sx-ic" type="button" data-close aria-label="x">&times;</button></div>' +
+        '<div class="sx-panel-b" id="thFpB"></div><div class="sx-panel-f" id="thFpF"></div></div></div>');
+      document.body.appendChild(fpSheet);
+      fpSheet.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]')) { fpSheet.classList.remove('open'); return; }
+        if (e.target.closest('#thFpSave')) saveFinal(fpSheet.querySelector('#thFpSave'));
+      });
+    }
+    fpState = { id: id, sid: sid };
+    fpSheet.querySelector('#thFpH').textContent = t('fin_grade_h');
+    fpSheet.querySelector('#thFpB').innerHTML =
+      '<p class="th-note">' + esc(name || '') + '</p>' +
+      '<label class="th-note" for="thFpG">' + esc(t('grade')) + ' (0 - 100)</label>' +
+      '<input class="sx-in" id="thFpG" type="number" min="0" max="100" inputmode="numeric">' +
+      '<label class="th-note" for="thFpC">' + esc(t('comment')) + '</label>' +
+      '<textarea class="sx-in" id="thFpC" rows="3"></textarea>' +
+      '<p class="th-note">' + esc(t('fin_auto_note')) + '</p>';
+    fpSheet.querySelector('#thFpF').innerHTML = '<button class="sx-btn pri" type="button" id="thFpSave" style="width:100%">' + esc(t('save')) + '</button>';
+    fpSheet.classList.add('open');
+  }
+  function saveFinal(btn) {
+    var gEl = fpSheet.querySelector('#thFpG');
+    var g = normDigits(gEl ? gEl.value : '');
+    var n = Number(g);
+    if (g === '' || isNaN(n) || n < 0 || n > 100) { toast(t('fin_grade_req')); return; }
+    btn.disabled = true;
+    var cEl = fpSheet.querySelector('#thFpC');
+    var cm = cEl ? String(cEl.value || '').trim() : '';
+    sb.from('final_projects').update({
+      status: 'graded', grade: n, feedback: cm || null, graded_by: uid, graded_at: new Date().toISOString()
+    }).eq('id', fpState.id).select('id').then(function (r) {
+      if (r.error) { console.error(r.error); btn.disabled = false; toast(t('fin_fail')); return; }
+      /* the grade and the certificate are one action for the teacher, as the owner decided */
+      sb.rpc('issue_final_certificate', { p_student_id: fpState.sid }).then(function (x) {
+        btn.disabled = false;
+        fpSheet.classList.remove('open');
+        if (x.error) { console.error(x.error); toast(t('fin_fail')); }
+        else toast(t('fin_issued', { code: (x.data && x.data.code) || '' }));
+        paintFinal();
+      });
+    });
+  }
+
   function paintMe() {
     var host = root.querySelector('#thMe');
     if (!D.ready) { host.innerHTML = skel(); return; }
@@ -1542,6 +1670,7 @@
     else if (view === 'students') paintStudents();
     else if (view === 'groups') paintGroups();
     else if (view === 'hw') paintHw();
+    else if (view === 'final') paintFinal();
     else if (view === 'reqs') paintReqs();
     else paintMe();
     head();
