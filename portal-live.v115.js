@@ -86,8 +86,11 @@
     if (!w) { return; }
     var en = lang() === 'en';
     var rows = [[en ? 'Student' : 'الطالب', name], [en ? 'Student ID' : 'رقم الطالب (ID)', code], [en ? 'Period' : 'الفترة', receiptPeriod(p.period, en)],
-      [en ? 'Amount' : 'المبلغ', receiptAmount(p.amount, en)], [en ? 'Method' : 'طريقة الدفع', receiptMethodLabel(methods, p.method, en)],
-      [en ? 'Paid on' : 'تاريخ الدفع', p.paid_on ? receiptDate(p.paid_on) : '']];
+      [en ? 'Amount' : 'المبلغ', receiptAmount(p.amount, en)]];
+    /* a row with no value is left out: a receipt the student keeps should not carry a blank label */
+    var meth = receiptMethodLabel(methods, p.method, en);
+    if (meth) rows.push([en ? 'Method' : 'طريقة الدفع', meth]);
+    rows.push([en ? 'Paid on' : 'تاريخ الدفع', p.paid_on ? receiptDate(p.paid_on) : '']);
     if (p.reference) { rows.splice(rows.length - 1, 0, [en ? 'Reference' : 'المرجع', p.reference]); }
     var html = '<!doctype html><html dir="' + (en ? 'ltr' : 'rtl') + '" lang="' + (en ? 'en' : 'ar') + '"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
       '<style>body{font-family:"Cairo",Tahoma,sans-serif;margin:0;padding:40px;color:#111}.c{border:2px solid #1B2340;border-radius:14px;padding:32px;max-width:640px;margin:0 auto}' +
