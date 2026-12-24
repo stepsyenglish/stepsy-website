@@ -2271,7 +2271,7 @@
     ar: { profiles: 'الحسابات', students: 'الطلاب', payments: 'المدفوعات', attendance: 'الحضور', groups: 'الجروبات', teachers: 'المدرسين', role_permissions: 'صلاحيات الأدوار', payroll_payments: 'مرتبات المدرسين', submission: 'التسليمات', submissions: 'التسليمات', sessions: 'الحصص', announcements: 'الإعلانات' },
     en: { profiles: 'Accounts', students: 'Students', payments: 'Payments', attendance: 'Attendance', groups: 'Groups', teachers: 'Teachers', role_permissions: 'Role permissions', payroll_payments: 'Teacher payroll', submission: 'Submissions', submissions: 'Submissions', sessions: 'Sessions', announcements: 'Announcements' }
   };
-  var AU_ROLE = { ar: { manager: 'مدير', marketing: 'تسويق', accountant: 'محاسب', support: 'دعم', admin: 'إدارة', teacher: 'مدرس', student: 'طالب' }, en: {} };
+  var AU_ROLE = { ar: { manager: 'مدير', marketing: 'تسويق', accountant: 'محاسب', support: 'دعم', admin: 'إدارة', teacher: 'مدرس', student: 'طالب' }, en: { manager: 'Manager', marketing: 'Marketing', accountant: 'Accountant', support: 'Support', admin: 'Admin', teacher: 'Teacher', student: 'Student' } };
   function auAction(raw) {
     var l = (lang() === 'ar') ? 'ar' : 'en', parts = String(raw || '').split(':'), base = AU_ACT[l][parts[0]];
     if (!base) return raw || '';

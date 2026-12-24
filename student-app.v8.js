@@ -101,6 +101,7 @@
     },
     en: {
       nav_home: 'Home', nav_set: 'Settings', nav_hw: 'Homework', nav_mats: 'My files', nav_sched: 'Schedule', nav_prog: 'Progress', nav_me: 'Account',
+      mats_none: 'No materials yet', mk_file: 'File', mk_link: 'Link', mk_live: 'Recording',
       role: 'Student', level: 'Level', greet_m: 'Good morning', greet_e: 'Good evening',
       bn_late_k: 'Homework late', bn_today_k: 'Due today', bn_session_k: 'Your session today', bn_calm_k: 'All clear',
       bn_late_sub: 'The due date has passed, submit it as soon as you can',
