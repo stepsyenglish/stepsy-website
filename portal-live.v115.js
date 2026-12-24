@@ -2916,8 +2916,10 @@
             (p.receipt_path
               ? '<button class="btn sm ghost" type="button" data-rcreceipt="' + esc(p.receipt_path) + '">' + t('open_receipt') + '</button>'
               : '<span class="pt-m">' + (lang() === 'en' ? 'No receipt uploaded' : 'مفيش إيصال مرفوع') + '</span>') +
-            '<label class="btn sm">' + (p.receipt_path ? (lang() === 'en' ? 'Replace receipt' : 'استبدل الإيصال') : t('upload_receipt')) +
-            '<input type="file" data-rcup="' + esc(p.id) + '" accept="image/jpeg,image/png,application/pdf" style="display:none"></label>' +
+            (p.status === 'due' || p.status === 'partial'
+              ? '<label class="btn sm">' + (p.receipt_path ? (lang() === 'en' ? 'Replace receipt' : 'استبدل الإيصال') : t('upload_receipt')) +
+                '<input type="file" data-rcup="' + esc(p.id) + '" accept="image/jpeg,image/png,application/pdf" style="display:none"></label>'
+              : '') +
             (p.status === 'paid' ? '<button class="btn sm ghost" type="button" data-rcprint="' + esc(p.id) + '">' + t('pay_print') + '</button>' : '') +
           '</div>' +
           '</div>';
@@ -2930,8 +2932,10 @@
           '<td>' + (p.receipt_path
             ? '<button class="btn sm ghost" type="button" data-rcreceipt="' + esc(p.receipt_path) + '">' + t('open_receipt') + '</button>'
             : '<span class="pt-m">' + (lang() === 'en' ? 'No receipt uploaded' : 'مفيش إيصال مرفوع') + '</span>') +
-            ' <label class="btn sm">' + (p.receipt_path ? (lang() === 'en' ? 'Replace' : 'استبدل') : (lang() === 'en' ? 'Upload' : 'ارفع')) +
-            '<input type="file" data-rcup="' + esc(p.id) + '" accept="image/jpeg,image/png,application/pdf" style="display:none"></label></td></tr>';
+            (p.status === 'due' || p.status === 'partial'
+              ? ' <label class="btn sm">' + (p.receipt_path ? (lang() === 'en' ? 'Replace' : 'استبدل') : (lang() === 'en' ? 'Upload' : 'ارفع')) +
+                '<input type="file" data-rcup="' + esc(p.id) + '" accept="image/jpeg,image/png,application/pdf" style="display:none"></label>'
+              : '') + '</td></tr>';
       });
       h += '</tbody></table></div>';
       box.innerHTML = h;
@@ -2977,9 +2981,12 @@
     p6upload('receipts', path, file, function (rErr) {
       if (rErr) { if (inp) inp.disabled = false; bad(); console.error(rErr); return; }
       if (!cur || !cur.id) { if (inp) inp.disabled = false; bad(); return; }
-      sb.from('payments').update({ receipt_path: path, storage: 'r2', status: 'pending_review' }).eq('id', cur.id).then(function (w) {
+      /* a receipt may only be attached to a due or partial payment (the row policy says so), so the
+         update has to come back with the row it changed - otherwise the student is told it worked
+         while nothing was saved */
+      sb.from('payments').update({ receipt_path: path, storage: 'r2', status: 'pending_review' }).eq('id', cur.id).select('id').then(function (w) {
         if (inp) inp.disabled = false;
-        if (w.error) { bad(); console.error(w.error); return; }
+        if (w.error || !(w.data && w.data.length)) { bad(); console.error(w.error || 'receipt not attached'); return; }
         ok(t('receipt_ok'));
         studentPayments();
       });
