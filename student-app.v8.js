@@ -453,6 +453,10 @@
     out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12H4M8 8l-4 4 4 4M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   function paintDrawer() {
+    /* the header's logout button ships with a fixed Arabic label in the HTML: every drawer paint
+       is also a language pass, so give it the language the page is in */
+    var hdrOutBtn = document.getElementById('sxHdrOut');
+    if (hdrOutBtn) { hdrOutBtn.setAttribute('aria-label', t('mn_logout')); hdrOutBtn.setAttribute('title', t('mn_logout')); }
     var nav = document.querySelector('#mnDrawer .mn-links');
     if (!nav) return;
     nav.innerHTML =
