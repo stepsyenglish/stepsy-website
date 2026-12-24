@@ -1076,6 +1076,15 @@
   }
 
   function showApp() {
+    /* An account that opens another role's page used to sit on the loading skeleton for ever: every
+       query that page makes is refused for that role, so nothing ever filled it. Send it to the login
+       page with the sentence that says which account it needs. */
+    var need = (page === 'admin') ? 'admin' : ((page === 'teacher') ? 'teacher' : '');
+    if (need && me && me.role && me.role !== need && !(need === 'teacher' && me.role === 'admin')) {
+      try { sessionStorage.setItem('stepsy-msg', t('wrong_role')); } catch (e) {}
+      location.replace('/login');
+      return;
+    }
     var main = document.querySelector('.pt-main .wrap');
     var loginCard = main.querySelector('.pt-login');
     var foot = main.querySelector('.pt-foot');
