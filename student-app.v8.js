@@ -69,7 +69,7 @@
       set_notif: 'الإشعارات', set_rem: 'تذكير قبل الحصة', set_off: 'من غير تذكير',
       set_15: '١٥ دقيقة قبل', set_30: '٣٠ دقيقة قبل', set_60: '٦٠ دقيقة قبل',
       set_hw: 'واجبات مستحقة', set_msg: 'رسائل', set_ann: 'إعلانات', set_saved: 'اتحفظ',
-      out: 'خروج', acct_open: 'بيانات الحساب',
+      out: 'خروج', acct_open: 'بيانات الحساب', id_copy: 'انسخ الـID',
       mn_outside: 'خارج البوابة', mn_logout: 'تسجيل الخروج',
       due: 'الموعد: {d}',
       lang_btn: 'EN', theme_t: 'الوضع الفاتح/الغامق',
@@ -119,7 +119,7 @@
       set_notif: 'Notifications', set_rem: 'Remind me before a session', set_off: 'No reminder',
       set_15: '15 minutes before', set_30: '30 minutes before', set_60: '60 minutes before',
       set_hw: 'Homework due', set_msg: 'Messages', set_ann: 'Announcements', set_saved: 'Saved',
-      out: 'Log out', acct_open: 'Account details',
+      out: 'Log out', acct_open: 'Account details', id_copy: 'Copy ID',
       mn_outside: 'Leaves the portal', mn_logout: 'Log out',
       due: 'Due: {d}',
       lang_btn: 'عربي', theme_t: 'Light / dark',
@@ -541,7 +541,7 @@
   /* ---------- move the existing portal blocks into their screen ---------- */
   var BYBLK = { 'student:s1:0': 'sched', 'student:s1:2': 'sched', 'student:s1:3': 'hw', 'student:s1:1': 'prog', 'student:s1:4': 'me', 'student:s1:5': 'me', 'student:s1:6': 'me' };
   var BYLABEL = {
-    'تقييمي': 'prog', 'شهادتي': 'prog', 'مشروع المستوى': 'prog',
+    'تقييمي': 'prog', 'تقدمي': 'prog', 'شهادتي': 'prog', 'مشروع المستوى': 'prog',
     'الدفع': 'me', 'طلباتي': 'me', 'مدرسي ومجموعتي': 'me', 'المساعدة': 'me',
     'الإعلانات': 'home',
     'My homework': 'hw', 'My schedule': 'sched', 'My progress': 'prog',
@@ -557,7 +557,7 @@
     'my schedule': 'sched', 'جدولي': 'sched',
     'my attendance': 'sched', 'حضوري': 'sched',
     'my homework': 'hw', 'واجباتي': 'hw',
-    'my progress': 'prog', 'تقييمي': 'prog',
+    'my progress': 'prog', 'تقييمي': 'prog', 'تقدمي': 'prog',
     'my rating': 'prog', 'my certificate': 'prog', 'شهادتي': 'prog',
     'level project': 'prog', 'مشروع المستوى': 'prog',
     'my teacher and group': 'me', 'مدرسي ومجموعتي': 'me',
@@ -685,6 +685,26 @@
         var payFb2 = payHost.querySelector('.sx-fb');
         if (payFb2) payHost.insertBefore(payBox, payFb2); else payHost.appendChild(payBox);
         if (typeof window.__studentPayments === 'function') window.__studentPayments();
+      }
+    } catch (e) { console.error(e); }
+    /* the payments section can arrive twice: the portal's own .pt-blk and the container this shell
+       creates when the block is missing. Keep the portal block and drop the shell's. */
+    try {
+      var mePay = root.querySelector('[data-embed="me"]');
+      if (mePay) {
+        var payBoxes = Array.prototype.slice.call(mePay.children).filter(function (b) {
+          if (b.id === 'sxPayHost') return true;
+          var lab = b.querySelector ? b.querySelector('.pt-blk-l, .pt-sec-h') : null;
+          return !!(lab && /^(الدفع|Payments?)$/i.test((lab.textContent || '').trim()));
+        });
+        if (payBoxes.length > 1) {
+          var keepPay = null;
+          payBoxes.forEach(function (b) { if (!keepPay && b.id !== 'sxPayHost') keepPay = b; });
+          if (!keepPay) keepPay = payBoxes[0];
+          payBoxes.forEach(function (b) { if (b !== keepPay) b.parentNode.removeChild(b); });
+          var secs = mePay.querySelectorAll('#paySec');
+          Array.prototype.slice.call(secs).forEach(function (el, i) { if (i > 0) el.parentNode.removeChild(el); });
+        }
       }
     } catch (e) { console.error(e); }
     /* the level project and the certificate live in #p8Student, which portal-live paints inside the
@@ -1165,7 +1185,7 @@ function paintHwList() {
 
     var h = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc((hour < 12 ? t('greet_m') : t('greet_e')) + ' ' + first) + '</h2>' +
       '<p>' + esc(t('role') + ' · ') + '<span class="sx-lv-s">' + esc(progNoteShort(D.curLv)) + '</span><span class="sx-lv-f">' + esc(progNote(D.curLv)) + '</span></p>' +
-      (D.prof && D.prof.person_code ? '<p class="sx-id"><span dir="ltr">' + esc(D.prof.person_code) + '</span> <button type="button" class="sx-ic" data-idcopy="' + esc(D.prof.person_code) + '" aria-label="copy ID">⧉</button></p>' : '') + '</div>' +
+      (D.prof && D.prof.person_code ? '<p class="sx-id"><span dir="ltr">' + esc(D.prof.person_code) + '</span> <button type="button" class="sx-ic" data-idcopy="' + esc(D.prof.person_code) + '" aria-label="' + esc(t('id_copy')) + '">⧉</button></p>' : '') + '</div>' +
       '<button class="sx-ic" type="button" id="sxBell" aria-label="' + esc(t('notif_h')) + '">' + IC.bell + '<i class="sx-dot" id="sxDot" hidden></i></button></div>';
     var late = D.tasks.filter(function (x) { return x.status === 'late'; });
     var today = D.tasks.filter(function (x) { return x.status === 'today'; });
@@ -1969,6 +1989,10 @@ function paintHwList() {
     nav.className = 'sx-nav';
     nav.id = 'sxNav';
     nav.setAttribute('aria-label', t('nav_home'));
+    /* the header's logout button ships with a fixed Arabic label in the HTML: give it the
+       language the page is in, so an English page does not announce «تسجيل الخروج» */
+    var hdrOut = document.getElementById('sxHdrOut');
+    if (hdrOut) { hdrOut.setAttribute('aria-label', t('mn_logout')); hdrOut.setAttribute('title', t('mn_logout')); }
     nav.innerHTML = navHtml();
     var main = root.querySelector('.sx-main');
     if (main && main.parentNode === root) root.insertBefore(nav, main); else root.appendChild(nav);
