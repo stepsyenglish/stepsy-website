@@ -595,8 +595,14 @@
       if (!host) return;
       var fb = host.querySelector('.sx-fb');
       if (fb) fb.parentNode.removeChild(fb);
+      Array.prototype.slice.call(host.querySelectorAll('.pt-sec-h')).forEach(function (h) {
+        if (String(h.textContent).replace(/\s+/g, ' ').trim().toLowerCase() === g.title) {
+          if (g.els.indexOf(h) < 0) h.parentNode.removeChild(h);
+        }
+      });
       g.els.forEach(function (el) { host.appendChild(el); });
     });
+    onePayments();
   }
 
   /* re-run distribute() whenever the page adds or re-orders blocks, debounced */
@@ -616,6 +622,42 @@
       });
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) { }
+  }
+
+  /* portal-live repaints its block list: a fresh block can arrive while the copy an earlier run
+     adopted still sits in the screen, which showed the same section twice. Keep the newest. */
+  function dropStale(host, label, incoming) {
+    if (!host || !label) return;
+    var want = String(label).replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!want) return;
+    Array.prototype.slice.call(host.querySelectorAll('.pt-blk')).forEach(function (old) {
+      if (old === incoming || old.parentNode !== host) return;
+      var ol = old.querySelector('.pt-blk-h .pt-blk-l');
+      if (ol && String(ol.textContent).replace(/\s+/g, ' ').trim().toLowerCase() === want) {
+        old.parentNode.removeChild(old);
+      }
+    });
+  }
+
+  /* the payments section can arrive twice: the portal's own .pt-blk and the container this shell
+     creates when the block is missing. Keep the portal block and drop the shell's. */
+  function onePayments() {
+    try {
+      var mePay = root && root.querySelector('[data-embed="me"]');
+      if (!mePay) return;
+      var payBoxes = Array.prototype.slice.call(mePay.children).filter(function (b) {
+        if (b.id === 'sxPayHost') return true;
+        var lab = b.querySelector ? b.querySelector('.pt-blk-l, .pt-sec-h') : null;
+        return !!(lab && /^(الدفع|Payments?)$/i.test((lab.textContent || '').trim()));
+      });
+      if (payBoxes.length < 2) return;
+      var keepPay = null;
+      payBoxes.forEach(function (b) { if (!keepPay && b.id !== 'sxPayHost') keepPay = b; });
+      if (!keepPay) keepPay = payBoxes[0];
+      payBoxes.forEach(function (b) { if (b !== keepPay) b.parentNode.removeChild(b); });
+      var secs = mePay.querySelectorAll('#paySec');
+      Array.prototype.slice.call(secs).forEach(function (el, i) { if (i > 0) el.parentNode.removeChild(el); });
+    } catch (e) { console.error(e); }
   }
 
   function distribute() {
@@ -647,6 +689,8 @@
       b.setAttribute('data-open', '1');
       var body = b.querySelector('.pt-blk-b');
       if (body) body.style.display = 'block';
+      var lbl0 = b.querySelector('.pt-blk-h .pt-blk-l');
+      dropStale(host, lbl0 ? lbl0.textContent : '', b);
       host.appendChild(b);
     });
     /* the payments section is an h2 + #paySec pair, not a .pt-blk, so the loop above never
@@ -687,26 +731,7 @@
         if (typeof window.__studentPayments === 'function') window.__studentPayments();
       }
     } catch (e) { console.error(e); }
-    /* the payments section can arrive twice: the portal's own .pt-blk and the container this shell
-       creates when the block is missing. Keep the portal block and drop the shell's. */
-    try {
-      var mePay = root.querySelector('[data-embed="me"]');
-      if (mePay) {
-        var payBoxes = Array.prototype.slice.call(mePay.children).filter(function (b) {
-          if (b.id === 'sxPayHost') return true;
-          var lab = b.querySelector ? b.querySelector('.pt-blk-l, .pt-sec-h') : null;
-          return !!(lab && /^(الدفع|Payments?)$/i.test((lab.textContent || '').trim()));
-        });
-        if (payBoxes.length > 1) {
-          var keepPay = null;
-          payBoxes.forEach(function (b) { if (!keepPay && b.id !== 'sxPayHost') keepPay = b; });
-          if (!keepPay) keepPay = payBoxes[0];
-          payBoxes.forEach(function (b) { if (b !== keepPay) b.parentNode.removeChild(b); });
-          var secs = mePay.querySelectorAll('#paySec');
-          Array.prototype.slice.call(secs).forEach(function (el, i) { if (i > 0) el.parentNode.removeChild(el); });
-        }
-      }
-    } catch (e) { console.error(e); }
+    onePayments();
     /* the level project and the certificate live in #p8Student, which portal-live paints inside the
        hidden #live: a student could neither submit the level project nor see or print the
        certificate. Adopt the whole host into the Progress screen so both blocks are reachable;
