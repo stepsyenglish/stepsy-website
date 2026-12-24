@@ -5339,6 +5339,10 @@
           if (k === 'final') finalCert = c; else sealed[c.level_no] = true;
         });
         var allSealed = !!sealed[12] || raw > 12;
+        /* a certificate row alone is not proof the course was finished: the congratulation and the
+           earned state wait for the levels too, so a stray row cannot tell a level-1 student they
+           are done (the server refuses to issue one before that anyway) */
+        var earned = !!finalCert && allSealed;
         var doneCount = 0, h = '';
         for (var n = 1; n <= 12; n++) {
           var done = !!(sealed[n] || n < raw || allSealed);
@@ -5348,12 +5352,12 @@
             '<b>' + n + '</b><i>' + (done ? '&#10003;' : (now ? t('p8_strip_here') : '')) + '</i></div>';
         }
         var lock = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>';
-        h += '<div class="sxstep fin ' + (finalCert ? 'earned' : 'locked') + '"><b>' +
-          (finalCert ? '&#10003; ' : lock) + t('p8_strip_final') + '</b><i>' +
-          (finalCert ? t('p8_strip_open') : (allSealed ? t('p8_strip_here') : t('p8_strip_shut'))) + '</i></div>';
+        h += '<div class="sxstep fin ' + (earned ? 'earned' : 'locked') + '"><b>' +
+          (earned ? '&#10003; ' : lock) + t('p8_strip_final') + '</b><i>' +
+          (earned ? t('p8_strip_open') : (allSealed ? t('p8_strip_here') : t('p8_strip_shut'))) + '</i></div>';
         rail.innerHTML = h;
         if (cnt) cnt.textContent = t('p8_strip_done') + ' ' + doneCount + ' / 12';
-        if (note) note.textContent = finalCert ? t('p8_strip_ready') : t('p8_strip_locked');
+        if (note) note.textContent = earned ? t('p8_strip_ready') : t('p8_strip_locked');
         try {
           var mark = rail.querySelector('.now') || rail.querySelector('.fin');
           if (mark && rail.scrollWidth > rail.clientWidth + 4) mark.scrollIntoView({ inline: 'center', block: 'nearest' });
