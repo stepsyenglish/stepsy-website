@@ -287,6 +287,8 @@
     p8_id: "كود الطالب",
     p8_verify: "تحقق من الشهادة",
     p8_print: "نزّل PDF",
+    bad_name_en: "الاسم بالإنجليزي لازم يكون حروف إنجليزي بس (A-Z) — من غير أرقام أو حروف عربية.",
+    p8_need_en: "الشهادة بتتطبع بالإنجليزي، فمحتاج تحدد اسمك بالإنجليزي الأول من الإعدادات ← بيانات الحساب. لو مش عارف تكتبه، ابعتلنا وهو بيتظبط من الإدارة.",
     p8_pdf_wait: "بيتولّد…",
     p8_pdf_fail: "مش قادر أطلع الشهادة دلوقتي. جرّب تاني بعد لحظة.",
     p8_no_cert: "لسه مفيش شهادات. الشهادة بتطلع بعد ما تخلص مشروع المستوى وتتعتمد.",
@@ -367,6 +369,8 @@
     p8_id: "Student ID",
     p8_verify: "Verify certificate",
     p8_print: "Download PDF",
+    bad_name_en: "The English name must be Latin letters only (A-Z), with no digits or Arabic letters.",
+    p8_need_en: "The certificate is printed in English, so your English name has to be set first: Settings → Account details. If you are not sure how to spell it, send it to us and the office will set it.",
     p8_pdf_wait: "Preparing…",
     p8_pdf_fail: "The certificate could not be generated just now. Try again in a moment.",
     p8_no_cert: "No certificates yet. One is issued after your level project is graded and approved.",
@@ -3262,6 +3266,9 @@
       var norm = function (x) { return String(x || '').replace(/\s+/g, ' ').trim(); };
       var wantAr = norm(n.value), wantEn = norm(nEn && nEn.value);
       var curAr = norm(me.full_name), curEn = norm(me.name_en);
+      /* the English name goes on the certificate: letters of the Latin alphabet, spaces, dots,
+         hyphens and apostrophes only, so an Arabic name can never end up in that column */
+      if (wantEn && !/^[A-Za-z][A-Za-z .'-]{2,59}$/.test(wantEn)) { say(t('bad_name_en'), false); return; }
       var nameChanged = (wantAr && wantAr !== curAr) || (wantEn && wantEn !== curEn);
       sb.from('profiles').update(patch).eq('id', me.id).then(function (r) {
         btn.disabled = false;
@@ -5266,7 +5273,11 @@
           '<div class="pt-m">' + t('p8_code') + ': <b dir="ltr">' + esc(c.code) + '</b></div>' +
           '<div class="pt-m">' + esc(fmtDT(c.issued_at)) + '</div>' +
           '<div class="pt-btn-row"><a class="btn sm ghost" href="/verify?code=' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener">' + t('p8_verify') + '</a>' +
-          '<button class="btn sm" type="button" data-p8pdf="' + esc(c.code) + '" data-p8day="' + esc(p8day(c.issued_at)) + '">' + t('p8_print') + '</button></div></div>';
+          (String(me.name_en || '').trim()
+            ? '<button class="btn sm" type="button" data-p8pdf="' + esc(c.code) + '" data-p8day="' + esc(p8day(c.issued_at)) + '">' + t('p8_print') + '</button>'
+            : '<button class="btn sm" type="button" disabled title="' + esc(t('p8_need_en')) + '">' + t('p8_print') + '</button>') +
+          '</div>' +
+          (String(me.name_en || '').trim() ? '' : '<p class="pt-m">' + t('p8_need_en') + '</p>') + '</div>';
       }).join('');
       Array.prototype.forEach.call(el.querySelectorAll('[data-p8pdf]'), function (b) {
         b.addEventListener('click', function () { p8certPdf(b.getAttribute('data-p8pdf'), b, b.getAttribute('data-p8day')); });
@@ -5293,7 +5304,13 @@
       var tok = r && r.data && r.data.session && r.data.session.access_token;
       if (!tok) { done(); return; }
       return fetch('/api/cert-pdf?code=' + encodeURIComponent(code) + (day ? '&d=' + encodeURIComponent(day) : ''), { headers: { Authorization: 'Bearer ' + tok } }).then(function (res) {
-        if (!res.ok) { done(); alert(t('p8_pdf_fail')); return null; }
+        if (!res.ok) {
+          return res.clone().json().then(function (jj) {
+            done();
+            alert((jj && jj.error) === 'name_en_missing' ? t('p8_need_en') : t('p8_pdf_fail'));
+            return null;
+          }, function () { done(); alert(t('p8_pdf_fail')); return null; });
+        }
         return res.blob();
       }).then(function (blob) {
         if (!blob) return;

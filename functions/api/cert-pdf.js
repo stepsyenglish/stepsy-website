@@ -128,6 +128,12 @@ export async function onRequest(context) {
     return j(500, { error: 'artwork missing', marks: marks });
   }
 
+  /* the certificate is printed in English: without a Latin name there is nothing to print, and the
+     student is told why instead of getting a failed download */
+  if (!String(profile.name_en || '').trim()) {
+    return j(409, { error: 'name_en_missing', detail: 'the student has no English name on the profile' });
+  }
+
   let pdf;
   try {
     pdf = await renderCertificate({
