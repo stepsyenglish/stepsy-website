@@ -1,0 +1,39 @@
+/* The page scrollbar follows the site's theme.
+   Without this the browser paints its default light bar, which reads as a white stripe down the
+   edge of a dark page. Chrome/Edge use the ::-webkit-scrollbar rules, Firefox and newer Chrome use
+   scrollbar-color; both are set so the bar is a quiet dark line on the dark site and a light line
+   in light mode. On a phone the bar is hidden completely. */
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #2b3452 transparent;
+}
+html.theme-light {
+  scrollbar-color: #c3cbe4 transparent;
+}
+
+html::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb {
+  background: #2b3452;
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: #3c4770;
+  background-clip: content-box;
+}
+html.theme-light::-webkit-scrollbar-thumb {
+  background: #c3cbe4;
+  background-clip: content-box;
+}
+html.theme-light::-webkit-scrollbar-thumb:hover {
+  background: #a9b3d4;
+  background-clip: content-box;
+}
+
+@media (max-width: 760px) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { width: 0; height: 0; }
+}
