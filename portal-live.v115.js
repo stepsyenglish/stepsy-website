@@ -2824,7 +2824,7 @@
     var box = document.getElementById('reqAdmin');
     if (!box) return;
     Promise.all([
-      sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at').order('created_at', { ascending: false }).limit(100),
+      sb.from('requests').select('id,student_id,type,session_id,body,status,created_at,handled_at,new_name_ar,new_name_en').order('created_at', { ascending: false }).limit(100),
       sb.from('profiles').select('id,full_name,email,role').in('role', ['student', 'teacher'])
     ]).then(function (res) {
       if (res[0].error) { box.innerHTML = '<p class="pt-m">' + t('error') + '</p>'; console.error(res[0].error); return; }
@@ -2851,8 +2851,15 @@
         var acts = r.status === 'open'
           ? '<button class="btn sm" type="button" data-rq="done" data-id="' + r.id + '">' + t('req_done') + '</button> <button class="btn sm ghost" type="button" data-rq="rejected" data-id="' + r.id + '">' + t('req_rejected') + '</button>'
           : '';
+        var nameCells = '';
+        if (r.type === 'name_change') {
+          nameCells = '<div class="pt-form" style="gap:6px">' +
+            '<input class="rq-nar" data-id="' + r.id + '" type="text" value="' + esc(r.new_name_ar || '') + '" placeholder="' + esc(t('acct_name')) + '">' +
+            '<input class="rq-nen" data-id="' + r.id + '" type="text" dir="ltr" value="' + esc(r.new_name_en || '') + '" placeholder="' + esc(t('acct_name_en')) + '">' +
+            '</div>';
+        }
         h += '<tr><td>' + esc(nm[r.student_id] || '') + '</td><td>' + esc(t(TYPE_KEY[r.type] || 'req_other')) + '</td>' +
-          '<td>' + esc(r.body || '—') + '</td><td dir="ltr">' + esc(String(r.created_at || '').slice(0, 10)) + '</td>' +
+          '<td>' + (nameCells || esc(r.body || '—')) + '</td><td dir="ltr">' + esc(String(r.created_at || '').slice(0, 10)) + '</td>' +
           '<td><span class="pt-tag ' + (r.status === 'open' ? 'late' : (r.status === 'done' ? 'ok' : 'no')) + '">' + esc(t('req_' + r.status)) + '</span></td><td class="pt-act">' + acts + '</td></tr>';
       });
       h += '</tbody></table></div>';
@@ -2865,11 +2872,34 @@
         b.addEventListener('click', function () {
           if (b.disabled) return;
           b.disabled = true;
-          sb.from('requests').update({ status: b.getAttribute('data-rq'), handled_by: me.id, handled_at: new Date().toISOString() }).eq('id', b.getAttribute('data-id')).then(function (w) {
-            b.disabled = false;
-            if (w.error) { bad(); console.error(w.error); return; }
-            ok(t('saved')); renderRequestsAdmin();
-          });
+          var rid = b.getAttribute('data-id'), verdict = b.getAttribute('data-rq');
+          var row = view.filter(function (x) { return x.id === rid; })[0] || {};
+          var closeIt = function () {
+            return sb.from('requests').update({ status: verdict, handled_by: me.id, handled_at: new Date().toISOString() }).eq('id', rid).then(function (w) {
+              b.disabled = false;
+              if (w.error) { bad(); console.error(w.error); return; }
+              ok(t('saved')); renderRequestsAdmin();
+            });
+          };
+          /* an approved name change has to land on the profile, otherwise the office "approves" a
+             name the student never gets - the certificate keeps printing the old one */
+          if (verdict === 'done' && row.type === 'name_change') {
+            var enEl = box.querySelector('.rq-nen[data-id="' + rid + '"]');
+            var arEl = box.querySelector('.rq-nar[data-id="' + rid + '"]');
+            var en = enEl ? enEl.value.trim() : String(row.new_name_en || '').trim();
+            var ar = arEl ? arEl.value.trim() : String(row.new_name_ar || '').trim();
+            if (en && !/^[A-Za-z][A-Za-z .'-]{2,59}$/.test(en)) { b.disabled = false; bad(); enEl && enEl.focus(); return; }
+            var patch = {};
+            if (ar) patch.full_name = ar;
+            if (en) patch.name_en = en;
+            if (!Object.keys(patch).length) { b.disabled = false; bad(); return; }
+            sb.from('profiles').update(patch).eq('id', row.student_id).then(function (pu) {
+              if (pu.error) { b.disabled = false; bad(); console.error(pu.error); return; }
+              closeIt();
+            });
+            return;
+          }
+          closeIt();
         });
       });
     });
