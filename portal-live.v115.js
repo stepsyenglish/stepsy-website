@@ -3159,6 +3159,7 @@
   /* ---------- phase 1: trust foundation ---------- */
   var IDLE_MS = 30 * 60 * 1000, idleTimer = null, idleArmed = false;
 
+  var offlineProbe = false;
   function offlineBar() {
     var bar = document.getElementById('ptOffline');
     if (!bar) {
@@ -3168,8 +3169,24 @@
       bar.setAttribute('role', 'status');
       bar.textContent = t('offline');
       document.body.appendChild(bar);
+      window.addEventListener('online', function () { offlineBar(); });
+      window.addEventListener('offline', function () { offlineBar(); });
     }
-    bar.style.display = navigator.onLine ? 'none' : '';
+    if (navigator.onLine) { bar.style.display = 'none'; return; }
+    /* navigator.onLine reads false on devices that are online: a flaky adapter, a suspended tab,
+       a proxy. Ask the site itself before telling the student they are offline, and only show the
+       bar when that request fails - the bar used to appear for a moment and then stay. */
+    if (offlineProbe) return;
+    offlineProbe = true;
+    var settle = function (ok) {
+      offlineProbe = false;
+      bar.style.display = ok ? 'none' : '';
+    };
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); settle(false); }, 6000);
+    fetch('/site.webmanifest?ping=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); settle(!!(r && r.ok)); },
+            function () { clearTimeout(timer); settle(false); });
   }
 
   function armIdle() {
