@@ -123,6 +123,10 @@
       fin_none: 'مفيش طالب وصل لمشروع نهاية الدورة لسه', fin_none_sub: 'بيظهر هنا أول ما الطالب يخلص الـ12 مستوى.',
       fin_wait: 'مستني تسليم', fin_ready: 'مستني تصحيح', fin_done: 'اتصحح',
       fin_grade_btn: 'صحّح المشروع', fin_grade_h: 'تصحيح مشروع نهاية الدورة',
+      lp_h: 'مشاريع المستويات', lp_sub: 'المشاريع اللي مستنية تصحيحك — الدرجة هي اللي بتفتح المستوى اللي بعده للطالب.',
+      lp_none: 'مفيش مشاريع مستنية التصحيح دلوقتي.', lp_grade_h: 'تصحيح مشروع المستوى',
+      lp_ok: 'اتصحح، والطالب يقدر يكمّل.', lp_fail: 'التصحيح ماحصلش، جرّب تاني.',
+      lp_wait: 'مستني التصحيح', lp_done: 'متصحح', lp_open: 'افتح الملف', lp_lv: 'المستوى',
       fin_grade_req: 'اكتب الدرجة الأول (0 إلى 100)', fin_grade_range: 'الدرجة من 0 لـ100 بس',
       fin_issued: 'اتصحح المشروع واتصدرت الشهادة النهائية: {code}',
       fin_fail: 'المشروع اتصحح، بس الشهادة النهائية ما اتصدرتش — اتأكد إن الـ12 مستوى كلهم متصححين',
@@ -189,6 +193,10 @@
       fin_none: 'No student has reached the end-of-course project yet', fin_none_sub: 'It appears here once a student finishes all 12 levels.',
       fin_wait: 'Not submitted', fin_ready: 'Waiting for a grade', fin_done: 'Graded',
       fin_grade_btn: 'Grade the project', fin_grade_h: 'Grade the end-of-course project',
+      lp_h: 'Level projects', lp_sub: 'Projects waiting for your grade — the grade is what opens the next level for the student.',
+      lp_none: 'No level project is waiting to be graded right now.', lp_grade_h: 'Grade the level project',
+      lp_ok: 'Graded. The student can move on.', lp_fail: 'The grade was not saved, try again.',
+      lp_wait: 'Waiting for a grade', lp_done: 'Graded', lp_open: 'Open the file', lp_lv: 'Level',
       fin_grade_req: 'Enter a grade first (0 to 100)', fin_grade_range: 'The grade must be between 0 and 100',
       fin_issued: 'Project graded and the final certificate issued: {code}',
       fin_fail: 'The project was graded, but the final certificate was not issued — check that all 12 levels are graded',
@@ -915,8 +923,85 @@
     if (!D.groups.length) { host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><h2 class="sx-greet">' + esc(t('nav_students')) + '</h2></div></div>' + empty(t('no_groups')); return; }
     /* the tab heading already says «طلابي», so the screen opens on its count line */
     host.innerHTML = '<div class="sx-hello"><div class="sx-hello-t"><p class="th-flt-sub">' + esc(grpCount(D.groups.length)) + '</p></div></div>' +
-      filterCard() + '<div id="thFList"></div>';
+      filterCard() + '<div id="thFList"></div><div id="thLvl"></div>';
     paintStudentList();
+    paintLevelProjects();
+  }
+
+  /* ---------- level projects: the teacher's own grading queue ----------
+     The legacy portal screen had this and the new app did not, so a teacher could grade the final
+     project but not the level ones - and the level grade is what unlocks the next level. */
+  var lpSheet = null, lpState = {};
+  function allStudentIds() {
+    var ids = [];
+    Object.keys(D.students || {}).forEach(function (k) { (D.students[k] || []).forEach(function (st) { ids.push(st.id); }); });
+    return ids;
+  }
+  function paintLevelProjects() {
+    var host = document.getElementById('thLvl');
+    if (!host) return;
+    var ids = allStudentIds();
+    if (!ids.length) { host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="sx-block"><p class="th-note">' + esc(t('loading')) + '</p></div>';
+    sb.from('level_projects').select('id,student_id,level_no,status,grade,submitted_at,file_path,link').in('student_id', ids).order('level_no').then(function (r) {
+      var rows = (r.data || []).filter(function (x) { return x.status !== 'graded'; });
+      var head = '<div class="sx-block"><div class="sx-block-h"><h2>' + esc(t('lp_h')) + '</h2></div>' +
+        '<p class="th-note">' + esc(t('lp_sub')) + '</p>';
+      if (!rows.length) { host.innerHTML = head + '<p class="th-note">' + esc(t('lp_none')) + '</p></div>'; return; }
+      host.innerHTML = head + rows.map(function (x) {
+        return '<div class="th-row th-row-a"><div class="th-row-t"><b>' + esc(nameOf(x.student_id)) + '</b>' +
+          '<small>' + esc(t('lp_lv')) + ' ' + esc(String(x.level_no || '')) + (x.submitted_at ? ' · ' + esc(dayLabel(x.submitted_at)) : '') + '</small></div>' +
+          '<div class="th-row-a"><span class="th-tag warn">' + esc(t('lp_wait')) + '</span>' +
+          (x.file_path || x.link ? '<a class="sx-btn sec" href="' + esc(x.link || ('/api/files?b=submissions&p=' + encodeURIComponent(x.file_path))) + '" target="_blank" rel="noopener">' + esc(t('lp_open')) + '</a>' : '') +
+          '<button class="sx-btn pri" type="button" data-lp="' + esc(x.id) + '" data-sid="' + esc(x.student_id) + '" data-nm="' + esc(nameOf(x.student_id)) + '">' + esc(t('fin_grade_btn')) + '</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
+      Array.prototype.forEach.call(host.querySelectorAll('[data-lp]'), function (b) {
+        b.addEventListener('click', function () { openLevelGrade(b.getAttribute('data-lp'), b.getAttribute('data-sid'), b.getAttribute('data-nm')); });
+      });
+    }, function () { host.innerHTML = ''; });
+  }
+
+  function openLevelGrade(id, sid, name) {
+    if (!lpSheet) {
+      lpSheet = el('<div class="sx-sheet" id="thLp"><div class="sx-scrim" data-close></div><div class="sx-panel">' +
+        '<div class="sx-panel-h"><h2 id="thLpH"></h2><button class="sx-ic" type="button" data-close aria-label="x">&times;</button></div>' +
+        '<div class="sx-panel-b" id="thLpB"></div><div class="sx-panel-f" id="thLpF"></div></div></div>');
+      document.body.appendChild(lpSheet);
+      lpSheet.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]')) { lpSheet.classList.remove('open'); return; }
+        if (e.target.closest('#thLpSave')) saveLevelGrade(lpSheet.querySelector('#thLpSave'));
+      });
+    }
+    lpState = { id: id, sid: sid };
+    lpSheet.querySelector('#thLpH').textContent = t('lp_grade_h');
+    lpSheet.querySelector('#thLpB').innerHTML =
+      '<p class="th-note">' + esc(name || '') + '</p>' +
+      '<label class="th-note" for="thLpG">' + esc(t('grade')) + ' (0 - 100)</label>' +
+      '<input class="sx-in" id="thLpG" type="number" min="0" max="100" inputmode="numeric">' +
+      '<label class="th-note" for="thLpC">' + esc(t('comment')) + '</label>' +
+      '<textarea class="sx-in" id="thLpC" rows="3"></textarea>';
+    lpSheet.querySelector('#thLpF').innerHTML = '<button class="sx-btn pri" type="button" id="thLpSave" style="width:100%">' + esc(t('save')) + '</button>';
+    lpSheet.classList.add('open');
+  }
+
+  function saveLevelGrade(btn) {
+    var gEl = lpSheet.querySelector('#thLpG');
+    var g = normDigits(gEl ? gEl.value : '');
+    var n = Number(g);
+    if (g === '' || isNaN(n) || n < 0 || n > 100) { toast(t('fin_grade_req')); return; }
+    var cEl = lpSheet.querySelector('#thLpC');
+    var cm = cEl ? String(cEl.value || '').trim() : '';
+    btn.disabled = true;
+    sb.from('level_projects').update({
+      status: 'graded', grade: n, feedback: cm || null, graded_by: uid, graded_at: new Date().toISOString()
+    }).eq('id', lpState.id).select('id').then(function (r) {
+      btn.disabled = false;
+      if (r.error || !(r.data && r.data.length)) { console.error(r.error || 'not graded'); toast(t('lp_fail')); return; }
+      lpSheet.classList.remove('open');
+      toast(t('lp_ok'));
+      paintLevelProjects();
+    });
   }
 
   /* ---------- screen: homework ---------- */
