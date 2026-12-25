@@ -166,6 +166,9 @@
   }
 
   function hbLang() {
+    /* a page that declares itself English in <html lang> gets English chrome, whatever the
+       visitor picked before; every other page keeps the stored choice (2026-12-25) */
+    try { if (String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0) return 'en'; } catch (e) {}
     try { return (localStorage.getItem('stepsy-lang') === 'en') ? 'en' : 'ar'; } catch (e) { return 'ar'; }
   }
 
