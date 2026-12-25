@@ -8,15 +8,12 @@
 # a browser for a year. Do not put /*.js or /*.css back here: a _headers rule cannot see the
 # query string, and Pages merges every matching rule into one Cache-Control.
 
-/sw.js
-  Cache-Control: no-cache, no-store, must-revalidate
+# Cloudflare Pages keeps the LAST rule that matches a path and ignores the ones before it: that is
+# why /sw.js was still served with the zone's 4-hour cache (its no-store rule sat above /*) and why
+# HSTS and X-Frame-Options never reached a browser (they sat in a second /* block). So the order
+# below is load-bearing: the catch-all first, the narrower paths after it.
 
-/*.html
-  Cache-Control: public, max-age=0, must-revalidate
-
-# Security headers for every response, in ONE rule. Pages keeps only the last /* block it reads,
-# so a second /* block silently dropped the headers above it: HSTS and X-Frame-Options were in the
-# file but never reached the browser. Everything that must apply to every response lives here.
+# Security headers for every response.
 #   HSTS keeps the browser on HTTPS for a year.
 #   X-Frame-Options stops the site being framed by another origin (clickjacking).
 #   CSP: the site loads only its own files, the Supabase API, the chat widget and the font/CDN
@@ -26,3 +23,12 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://stepsy-agent-v2.stepsyenglish.workers.dev https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://gragwxrldlovyncaawye.supabase.co; connect-src 'self' https://gragwxrldlovyncaawye.supabase.co wss://gragwxrldlovyncaawye.supabase.co https://stepsy-agent-v2.stepsyenglish.workers.dev https://cdn.jsdelivr.net https://accounts.google.com; frame-src 'self' https://www.youtube.com https://youtube.com https://stepsy-agent-v2.stepsyenglish.workers.dev https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; frame-ancestors 'self'; report-uri /api/csp-report
+
+# Pages are never cached, so a deploy always lands.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# The service worker script must never be cached, or a browser can keep running an old worker for
+# the zone's cache lifetime.
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
