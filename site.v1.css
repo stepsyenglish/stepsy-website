@@ -2174,9 +2174,11 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   .sx-hint{gap:10px;margin-top:14px}
   .sx-arrow{width:40px;height:40px;opacity:1}
   .sx-arrow svg{width:18px;height:18px}
-  /* one whole card is always on screen: the card is viewport minus the two peeks, and with the
-     strip's 20px gap the drift can never leave two half cards facing each other */
-  .sx-strip .sx-card{width:calc(100vw - 48px);min-height:230px;padding:22px 20px 18px;border-radius:28px}
+  /* one whole card is always on screen. A card plus one gap has to cover the viewport, or the
+     drift can leave two half cards facing each other: card = 100vw - 24px and gap = 24px, which
+     leaves a 12px peek on each side. */
+  .sx-strip-inner{gap:24px}
+  .sx-strip .sx-card{width:calc(100vw - 24px);min-height:230px;padding:22px 20px 18px;border-radius:28px}
   .sx-card blockquote{font-size:14.5px;line-height:1.95;-webkit-line-clamp:7}
   .sx-card.is-long blockquote{font-size:13.5px;line-height:1.9}
   .sx-fade{width:30px}
