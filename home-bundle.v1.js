@@ -912,7 +912,10 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   // next (›) slides it right, in Arabic and English alike.
   /* on a phone the arrows scroll the native strip by exactly one card and the snap does the rest */
   function scrollOne(sign) {
-    var d = (isRTL() ? -1 : 1) * sign;
+    // same rule as the desktop strip: the button moves the cards the way its own chevron points.
+    // In Arabic the pair is already swapped and labelled, so no extra RTL factor belongs here -
+    // with one, the button that says "next" scrolled back to the previous review.
+    var d = sign;
     try { stripEl.scrollBy({ left: d * pitch, behavior: 'smooth' }); }
     catch (e) { stripEl.scrollLeft += d * pitch; }
   }
