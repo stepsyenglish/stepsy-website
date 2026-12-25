@@ -16,3 +16,14 @@ html[dir="ltr"] #stForm .st-in{ direction: ltr; text-align: left; }
 @media (max-width: 720px) {
   body > footer { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* On a phone the fixed bubble lands on whatever line is under it. It steps out of the way while
+   the page is moving and comes back a moment after the page stops, at 44px so it stays a small
+   target in the corner rather than a 50px disc over the text. Desktop keeps its 58px bubble and
+   the widget's own soft fade. */
+@media (max-width: 720px) {
+  html .st-wrap { transition: opacity 0.16s ease !important; }
+  html .st-wrap .st-btn { width: 44px !important; height: 44px !important; font-size: 18px !important; }
+  html.is-scrolling .st-wrap { opacity: 0 !important; pointer-events: none !important; }
+  html.is-scrolling .st-wrap .st-btn { transform: none !important; }
+}
