@@ -733,6 +733,8 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     return name + (lang() === 'en' ? ' - A STEPSY student' : ' - طالب في STEPSY');
   };
   var hintText = function () { return lang() === 'en' ? 'Drag to see more' : 'اسحب لعرض المزيد'; };
+  var moreText = function () { return lang() === 'en' ? 'Read more' : 'اقرأ المزيد'; };
+  var lessText = function () { return lang() === 'en' ? 'Read less' : 'اقرأ أقل'; };
   var labels = function () {
     return lang() === 'en'
       ? { prev: 'Previous review', next: 'Next review' }
@@ -745,6 +747,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     return '<figure class="sx-card glass' + long + '">' +
       '<span class="sx-q" aria-hidden="true">&rdquo;</span>' +
       '<blockquote dir="' + dir + '">' + r.text + '</blockquote>' +
+      '<button class="sx-more" type="button" hidden aria-expanded="false"></button>' +
       '<figcaption class="sx-foot"><span class="sx-who"' + (r.name ? ' data-nm="' + String(r.name).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '"' : '') + '>' + whoLabel(r.name) + '</span></figcaption></figure>';
   }
 
@@ -783,6 +786,39 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   cards.forEach(function (c) { c.style.minHeight = '0px'; h = Math.max(h, c.offsetHeight); });
   cards.forEach(function (c) { c.style.minHeight = h + 'px'; });
 
+  /* "read more" appears only on a card whose text is actually cut, opens the whole review in the
+     same card, and turns into "read less". A short review never shows it. */
+  function syncMore() {
+    cards.forEach(function (c) {
+      var bq = c.querySelector('blockquote'), btn = c.querySelector('.sx-more');
+      if (!bq || !btn) return;
+      var open = c.classList.contains('is-open');
+      var cut = bq.scrollHeight > bq.clientHeight + 2 || bq.scrollWidth > bq.clientWidth + 2;
+      var show = open || cut;
+      btn.hidden = !show;
+      btn.textContent = open ? lessText() : moreText();
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  syncMore();
+  host.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.sx-more') : null;
+    if (!btn) return;
+    var c = btn.closest('.sx-card');
+    if (!c) return;
+    c.classList.toggle('is-open');
+    syncMore();
+    measure();
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { syncMore(); });
+  addEventListener('resize', syncMore);
+
+  /* A phone gets a native, snapping scroller instead of the drifting filmstrip. The drift cannot
+     keep a card whole: the cut depends on the phase of the animation, not on the card's width, so
+     any width still ends with two half cards facing each other. Desktop is untouched. */
+  var MOBILE = matchMedia('(max-width: 800px)').matches;
+  if (MOBILE) { inner.style.transform = 'none'; }
+
   var half = 0, x = 0, paused = false, drag = null, anim = null, pitch = 0;
   // Drift speed in px per second (time-based, so 60Hz and 120Hz screens move the same).
   // Was 0.32px per frame (~19px/s at 60Hz) - now ~2.4x faster but still a calm drift.
@@ -806,6 +842,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
 
   function render() { inner.style.transform = 'translateX(' + x.toFixed(2) + 'px)'; }
 
+  if (!MOBILE) {
   inner.addEventListener('pointerenter', function () { paused = true; });
   inner.addEventListener('pointerleave', function () { paused = false; });
   inner.addEventListener('pointerdown', function (e) {
@@ -838,6 +875,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   }
   inner.addEventListener('pointerup', release);
   inner.addEventListener('pointercancel', release);
+  }
 
   function wrap() {
     if (!half) return;
@@ -862,8 +900,14 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   }
   // Each button moves the strip the way its own chevron points: prev (‹) slides it left,
   // next (›) slides it right, in Arabic and English alike.
-  prevBtn.addEventListener('click', function () { step(-1); });
-  nextBtn.addEventListener('click', function () { step(1); });
+  /* on a phone the arrows scroll the native strip by exactly one card and the snap does the rest */
+  function scrollOne(sign) {
+    var d = (isRTL() ? -1 : 1) * sign;
+    try { stripEl.scrollBy({ left: d * pitch, behavior: 'smooth' }); }
+    catch (e) { stripEl.scrollLeft += d * pitch; }
+  }
+  prevBtn.addEventListener('click', function () { MOBILE ? scrollOne(-1) : step(-1); });
+  nextBtn.addEventListener('click', function () { MOBILE ? scrollOne(1) : step(1); });
   [prevBtn, nextBtn].forEach(function (b) {
     b.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
@@ -871,7 +915,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     });
   });
 
-  if (!reduced) {
+  if (!reduced && !MOBILE) {
     var last = 0;
     (function frame(t) {
       if (!t) t = performance.now();
@@ -902,6 +946,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     host.querySelectorAll('.sx-who').forEach(function (s) { s.textContent = whoLabel(s.getAttribute('data-nm') || ''); });
     var t = host.querySelector('.sx-hint-t');
     if (t) t.textContent = hintText();
+    syncMore();
     var lb = labels();
     prevBtn.setAttribute('aria-label', lb.prev);
     nextBtn.setAttribute('aria-label', lb.next);

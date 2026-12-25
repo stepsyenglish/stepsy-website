@@ -2105,6 +2105,13 @@ html.theme-light header.nav .nav-in a.nav-login{
 .sx-card{position:relative;flex:0 0 auto;margin:0;width:340px;min-height:250px;padding:26px 26px 20px;border-radius:34px;display:flex;flex-direction:column;gap:16px;opacity:.92;transition:opacity .2s var(--ease)}
 @media(hover:hover){.sx-card:hover{opacity:1}}
 .sx-card blockquote{margin:0;font-size:15px;line-height:1.95;color:var(--ink);font-weight:400;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+/* the read-more control: 44px of touch, quiet type, and it only exists on a card that is cut */
+.sx-more{display:block;align-self:flex-start;min-height:44px;margin:-6px 0 0;padding:0 2px;background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;font-weight:600;line-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sx-more[hidden]{display:none}
+.sx-more:hover{color:var(--ink)}
+/* open: the clamp comes off and the card grows; the strip keeps its alignment */
+.sx-card.is-open blockquote{display:block;-webkit-line-clamp:unset;overflow:visible}
+.sx-card.is-open{min-height:0!important}
 [dir=rtl] .sx-card blockquote{line-height:2}
 .sx-card.is-long blockquote{font-size:14px;line-height:1.9}
 .sx-q{position:absolute;top:8px;inset-inline-start:18px;font-family:Georgia,'Times New Roman',serif;font-size:52px;line-height:1;color:var(--glow);opacity:.26;pointer-events:none}
@@ -2147,11 +2154,31 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   [dir=rtl] .sx-next{inset-inline-end:auto;inset-inline-start:16px}
 }
 
+/* phones: the certificate line is the longest thing in the round stat cards, so let it break
+   between certificates instead of being squeezed or clipped */
+@media(max-width:560px){
+  /* On a phone every footer row - the social links and the three link rows - becomes a centred
+     flex row with real gaps, and every separator character is removed. A pipe or a middot could
+     only ever strand itself at the start or the end of a wrapped line. */
+  footer [id^="foot-"]>span[aria-hidden="true"]{display:none!important}
+  footer [id^="foot-"]{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 18px}
+  footer #foot-soc{display:flex!important;flex-wrap:wrap;justify-content:center;gap:2px 16px;white-space:normal!important}
+  footer #foot-soc .fsep{display:none!important}
+}
+
+
+
 @media(max-width:800px){
   .sx-hint{gap:10px;margin-top:14px}
   .sx-arrow{width:40px;height:40px;opacity:1}
   .sx-arrow svg{width:18px;height:18px}
-  .sx-strip .sx-card{width:78vw;min-height:230px;padding:22px 20px 18px;border-radius:28px}
+  /* On a phone the strip is a native scroller that snaps (the drift is off in
+     home-bundle.v1.js below 800px), so a card is either whole or off screen. The 12px peek on each
+     side tells the person there is more. Desktop keeps the drifting filmstrip exactly as it was. */
+  .sx-strip{overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:auto;touch-action:pan-x}
+  .sx-strip::-webkit-scrollbar{display:none}
+  .sx-strip-inner{gap:24px;padding:0 12px;scroll-snap-type:x mandatory}
+  .sx-strip .sx-card{width:calc(100vw - 48px);min-height:230px;padding:22px 20px 18px;border-radius:28px;scroll-snap-align:center;scroll-snap-stop:always}
   .sx-card blockquote{font-size:14.5px;line-height:1.95;-webkit-line-clamp:7}
   .sx-card.is-long blockquote{font-size:13.5px;line-height:1.9}
   .sx-fade{width:30px}

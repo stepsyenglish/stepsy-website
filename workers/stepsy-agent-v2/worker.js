@@ -1520,6 +1520,11 @@ const WIDGET = String.raw`
     ".st-wrap input,.st-wrap textarea{cursor:text!important}",
     ".st-wrap .st-log,.st-wrap .st-log *{user-select:text!important;-webkit-user-select:text!important}",
     ".st-wrap{position:fixed;inset-inline-end:12px;inset-block-end:12px;z-index:2147483000;font-family:'IBM Plex Sans Arabic','IBM Plex Sans',Segoe UI,Tahoma,Arial,sans-serif;direction:rtl}",
+    /* a phone screen is the whole page: a 58px bubble sits on top of the text the person is
+       reading. It shrinks a little there, and steps back while the page is moving. */
+    "@media(max-width:480px){.st-wrap{inset-inline-end:10px;inset-block-end:10px}.st-btn{width:50px;height:50px;font-size:21px}}",
+    ".st-btn{transition:opacity .18s ease,transform .18s ease}",
+    ".st-wrap.st-scrolling .st-btn{opacity:.32;transform:scale(.86)}",
     ".st-btn{width:58px;height:58px;border-radius:50%;border:1px solid rgba(223,231,255,.18);background:linear-gradient(145deg,rgba(27,35,64,.95),rgba(10,14,30,.98));color:#fff;box-shadow:0 12px 34px rgba(7,11,24,.55),0 0 0 6px rgba(143,162,255,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px}",
     ".st-btn:hover{box-shadow:0 12px 40px rgba(143,162,255,.35)}",
     ".st-panel{position:fixed;inset-inline-end:10px;inset-block-end:82px;width:min(380px,calc(100vw - 20px));max-width:calc(100vw - 20px);height:min(560px,calc(100vh - 100px));height:min(560px,calc(100dvh - 100px));max-height:calc(100dvh - 100px);box-sizing:border-box;display:none;flex-direction:column;border-radius:20px;overflow:hidden;border:1px solid rgba(223,231,255,.16);background:linear-gradient(160deg,rgba(20,27,50,.98),rgba(8,12,26,.99));box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(14px);overscroll-behavior:contain}",
@@ -1631,6 +1636,18 @@ const WIDGET = String.raw`
     unlockScroll();
   }
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", syncViewport); window.visualViewport.addEventListener("scroll", syncViewport); }
+  /* while the page is scrolling the bubble fades back so it stops sitting on the line being read;
+     it comes back the moment the page rests */
+  (function () {
+    var wrapEl = document.querySelector(".st-wrap");
+    if (!wrapEl) return;
+    var idle = null;
+    window.addEventListener("scroll", function () {
+      wrapEl.classList.add("st-scrolling");
+      clearTimeout(idle);
+      idle = setTimeout(function () { wrapEl.classList.remove("st-scrolling"); }, 420);
+    }, { passive: true });
+  })();
   window.addEventListener("resize", syncViewport);
   window.addEventListener("orientationchange", function () { setTimeout(syncViewport, 250); });
   input.addEventListener("focus", function () { setTimeout(syncViewport, 120); setTimeout(syncViewport, 400); });
