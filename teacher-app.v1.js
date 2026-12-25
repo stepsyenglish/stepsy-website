@@ -63,7 +63,7 @@
 
   var S = {
     ar: {
-      nav_today: 'النهاردة', nav_students: 'طلابي', nav_groups: 'مجموعاتي', nav_hw: 'الواجبات', nav_reqs: 'طلباتي', nav_me: 'حسابي',
+      err: 'حصلت مشكلة، جرّب تاني', nav_today: 'النهاردة', nav_students: 'طلابي', nav_groups: 'مجموعاتي', nav_hw: 'الواجبات', nav_reqs: 'طلباتي', nav_me: 'حسابي',
       menu_home: 'الرئيسية', menu_site: 'خارج البوابة',
       groups_h2: 'الجروبات اللي بتدرّسها', groups_sub: 'كل جروب بمواعيده وعدد طلابه', group_open: 'افتح الطلاب',
       reqs_h2: 'طلباتي', reqs_sub: 'طلب الإجازة وحالته في مكان واحد',
@@ -133,7 +133,7 @@
       fin_auto_note: 'تصحيح المشروع ده بيصدر الشهادة النهائية على طول.'
     },
     en: {
-      nav_today: 'Today', nav_students: 'My students', nav_groups: 'My groups', nav_hw: 'Homework', nav_reqs: 'My requests', nav_me: 'Account',
+      err: 'Something went wrong, try again', nav_today: 'Today', nav_students: 'My students', nav_groups: 'My groups', nav_hw: 'Homework', nav_reqs: 'My requests', nav_me: 'Account',
       menu_home: 'Home', menu_site: 'Leaves the portal',
       groups_h2: 'The groups you teach', groups_sub: 'Each group with its schedule and its students', group_open: 'Open students',
       reqs_h2: 'My requests', reqs_sub: 'Your leave request and its state in one place',
