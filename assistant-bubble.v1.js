@@ -89,6 +89,12 @@
     d.classList.remove('is-scrolling');
     clearTimeout(settleTimer);
     settleTimer = setTimeout(settle, 60);
+    /* the page can still move under the bubble after it settles - the install bar slides in, an
+       image finishes, a webfont swaps. Each of those moves text into the corner, so the check
+       runs again a few times before the resting state is trusted. */
+    [320, 900, 2000].forEach(function (ms) {
+      setTimeout(function () { if (!hidden && !pinned) settle(); }, ms);
+    });
   }
 
   function tick() {
@@ -97,6 +103,11 @@
     clearTimeout(idleTimer);
     idleTimer = setTimeout(show, 220);
   }
+
+  try {
+    new MutationObserver(function () { if (!hidden && !pinned) { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 120); } })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  } catch (e) { }
 
   addEventListener('scroll', tick, { passive: true });
   addEventListener('touchmove', tick, { passive: true });
