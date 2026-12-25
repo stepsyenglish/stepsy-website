@@ -545,7 +545,9 @@ root.querySelectorAll('form.signup').forEach(fm=>{
  }});
 }
 
-function renderSignup(){const b=document.getElementById('signup-box');if(b&&!b.dataset.done){b.innerHTML=formHTML('b');bindForm(b)}}
+function renderSignup(){const b=document.getElementById('signup-box');if(b&&!b.dataset.done){b.innerHTML=formHTML('b');bindForm(b);
+  /* the rebuild drops the Google block that sat under the form: put it back in the same language */
+  if(window.SXGoogle&&window.SXGoogle.refresh)try{window.SXGoogle.refresh()}catch(e){}}}
 // glass tilt + glare
 function tilt(){document.querySelectorAll('.glass').forEach(el=>{if(el.dataset.tilt)return;if(el.closest('#courses'))return;el.dataset.tilt=1;
   const g=document.createElement('div');g.className='glare';el.appendChild(g);

@@ -92,5 +92,15 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
   var n = 0, iv = setInterval(function () { ready(); if (++n > 40) clearInterval(iv); }, 500);
+  /* the form is rebuilt whenever the language is toggled (and by the page's own renders), so
+     follow the DOM instead of giving up after twenty seconds; the debounce keeps it cheap */
+  if (window.MutationObserver) {
+    var t = null;
+    var soon = function () { clearTimeout(t); t = setTimeout(ready, 120); };
+    var box = document.getElementById('signup-box');
+    var mo = new MutationObserver(soon);
+    if (box) mo.observe(box, { childList: true, subtree: true });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
   window.SXGoogle = { refresh: ready, configured: !!CID };
 })();
