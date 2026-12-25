@@ -37,6 +37,9 @@
     return null;
   }
 
+  /* the page language: the sheet shows one language at a time (2026-12-25) */
+  var AR = String(document.documentElement.lang || 'ar').toLowerCase().indexOf('ar') === 0;
+
   /* ---------- the sheet ---------- */
   function build() {
     if (document.getElementById('cnSheet')) return;
@@ -51,7 +54,7 @@
         '</button></div>' +
         '<p class="cn-sub">اختار مين تحب تكلّمه. الطلاب بيكلّموا مدرسيهم والإدارة بس.</p>' +
         '<p class="cn-rule">مفيش رسايل بين طالب وطالب.</p>' +
-        '<p class="cn-rule cn-rule-en" dir="ltr">Students cannot message each other.</p>' +
+        (AR ? '' : '<p class="cn-rule cn-rule-en" dir="ltr">Students cannot message each other.</p>') +
         '<ul class="cn-list" id="cnList"></ul>' +
         '<p class="cn-err" id="cnErr" hidden></p>' +
       '</div>';
