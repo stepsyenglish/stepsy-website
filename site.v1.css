@@ -2111,6 +2111,13 @@ html.theme-light header.nav .nav-in a.nav-login{
 .sx-card{position:relative;flex:0 0 auto;margin:0;width:340px;min-height:250px;padding:26px 26px 20px;border-radius:34px;display:flex;flex-direction:column;gap:16px;opacity:.92;transition:opacity .2s var(--ease)}
 @media(hover:hover){.sx-card:hover{opacity:1}}
 .sx-card blockquote{margin:0;font-size:15px;line-height:1.95;color:var(--ink);font-weight:400;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+/* the read-more control: 44px of touch, quiet type, and it only exists on a card that is cut */
+.sx-more{display:block;align-self:flex-start;min-height:44px;margin:-6px 0 0;padding:0 2px;background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;font-weight:600;line-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sx-more[hidden]{display:none}
+.sx-more:hover{color:var(--ink)}
+/* open: the clamp comes off and the card grows; the strip keeps its alignment */
+.sx-card.is-open blockquote{display:block;-webkit-line-clamp:unset;overflow:visible}
+.sx-card.is-open{min-height:0!important}
 [dir=rtl] .sx-card blockquote{line-height:2}
 .sx-card.is-long blockquote{font-size:14px;line-height:1.9}
 .sx-q{position:absolute;top:8px;inset-inline-start:18px;font-family:Georgia,'Times New Roman',serif;font-size:52px;line-height:1;color:var(--glow);opacity:.26;pointer-events:none}
