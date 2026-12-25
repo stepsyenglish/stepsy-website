@@ -235,7 +235,9 @@
     var navIn = document.createElement('div');
     navIn.className = 'wrap nav-in';
     var left = document.createElement('div'); left.className = 'hb-left';
-    left.appendChild(langBtn); left.appendChild(themeBtn);
+    /* a page with no second language hides the switch instead of offering a dead button */
+    if (!document.documentElement.hasAttribute('data-no-lang')) left.appendChild(langBtn);
+    left.appendChild(themeBtn);
     var right = document.createElement('div'); right.className = 'hb-right';
     right.appendChild(login);
     right.appendChild(makeMenuButton(T));
@@ -256,7 +258,7 @@
     makeDrawer(T);
 
     wireTheme(themeBtn);
-    wireLang(langBtn);
+    if (langBtn.parentNode) wireLang(langBtn);
   }
 
   /* The light/dark switch: one shape and one icon on every page, the way /ielts has it. The button
@@ -347,6 +349,11 @@
     var btn = document.getElementById('mnBtn');
     if (!btn) return;
     css();
+    /* the switch sits in the page markup; a page with no second language drops it */
+    if (document.documentElement.hasAttribute('data-no-lang')) {
+      var lb = document.getElementById('hbLang');
+      if (lb && lb.parentNode) lb.parentNode.removeChild(lb);
+    }
     fillBrand();
     if (document.body.classList.contains('hb-auto')) loadLogoThenFill();
     /* the switches and the menu button are in the markup on every page now */
