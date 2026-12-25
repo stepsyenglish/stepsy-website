@@ -2177,6 +2177,16 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   footer #foot-soc .fsep{display:none!important}
 }
 
+/* 360px phones: the circle is 99px across, so the certificate line and the wordmark step down once
+   more to stay inside it */
+@media(max-width:380px){
+  .stats b{font-size:20px!important}
+  .stats b.word>span{font-size:12.5px!important}
+  .stats .certs-line .certs{font-size:9px!important;line-height:1.2!important}
+  .stats li>span{font-size:10px!important}
+}
+
+
 @media(max-width:800px){
   .sx-hint{gap:10px;margin-top:14px}
   .sx-arrow{width:40px;height:40px;opacity:1}
