@@ -515,10 +515,20 @@
       }
     }, true);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && document.body.classList.contains('mn-open')) setOpen(false);
+      /* another bundle can strip body.mn-open before this runs (the page's own Escape handler),
+         which used to leave the drawer box and its lock behind; the bar's own class is enough
+         to know it still has a drawer to close */
+      if (e.key === 'Escape' && (document.body.classList.contains('mn-open') ||
+          document.documentElement.classList.contains('hb-drawer-open'))) setOpen(false);
     });
     window.addEventListener('resize', function () { barHeight(); });
     window.addEventListener('scroll', function () { barHeight(); }, { passive: true });
   });
-  window.StepsyHeaderBar = { build: build };
+  window.StepsyHeaderBar = {
+    build: build,
+    /* the page's own drawer code calls this so the bar's box and lock close with the class */
+    close: function () { setOpen(false); },
+    open: function () { setOpen(true); },
+    isOpen: function () { return document.body.classList.contains('mn-open'); }
+  };
 })();

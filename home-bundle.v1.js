@@ -1169,6 +1169,9 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   }
   function closeDrawer(back) {
     document.body.classList.remove('mn-open');
+    /* the header bar keeps the drawer's box, its lock and the menu icon; hand it the close so
+       the icon and the box never end up half-closed */
+    if (window.StepsyHeaderBar && window.StepsyHeaderBar.close) { try { window.StepsyHeaderBar.close(); } catch (e) {} }
     if (btn) { btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus({ preventScroll: true }); }
     if (drawer) { drawer.setAttribute('aria-hidden', 'true'); drawer.setAttribute('inert', ''); }
   }
