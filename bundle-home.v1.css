@@ -2147,6 +2147,21 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   [dir=rtl] .sx-next{inset-inline-end:auto;inset-inline-start:16px}
 }
 
+/* phones: the certificate line is the longest thing in the round stat cards, so let it break
+   between certificates instead of being squeezed or clipped */
+@media(max-width:560px){
+  .stats{gap:14px}
+  .stats li{padding:14px}
+  .stats .certs-line{white-space:normal}
+  .stats .certs-line .certs{font-size:.78em;letter-spacing:.02em;line-height:1.5}
+  .stats li>span{font-size:13px}
+  /* a footer separator is part of the link it follows: the pipe spans sat alone at the start of a
+     wrapped line. Hide them and draw the separator inside the link's own box. */
+  footer [id^="foot-"]>span[aria-hidden="true"]{display:none!important}
+  footer [id^="foot-"]>a{display:inline-block!important;white-space:nowrap}
+  footer [id^="foot-"]>a:not(:last-of-type)::after{content:'·';opacity:.5;margin:0 7px}
+}
+
 @media(max-width:800px){
   .sx-hint{gap:10px;margin-top:14px}
   .sx-arrow{width:40px;height:40px;opacity:1}
