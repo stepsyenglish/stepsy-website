@@ -131,14 +131,23 @@ async function handlePost(env, token, request, user) {
   const allowed = (b === 'materials') ? staff : (staff || own);
   if (!allowed) return j(403, { error: 'forbidden' });
 
-  /* a receipt is a photo or a PDF; nothing else needs to go up, and an unbounded upload is both
-     a storage bill and a way to park an executable on the site's own origin. */
+  /* An allowlist, not a denylist: an upload is both a storage bill and a way to park a file on the
+     site's own origin, and a list of what is allowed cannot be outgrown by a type nobody thought
+     of. Receipts are a photo or a PDF, exactly like the Supabase bucket rule; homework and
+     materials also carry office documents and zips. */
   const MAX = 10 * 1024 * 1024;
-  const type = String(file.type || '');
+  const type = String(file.type || '').toLowerCase();
+  const DOCS = [
+    'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf',
+    'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/plain', 'application/zip', 'application/x-zip-compressed',
+  ];
+  const ALLOWED = { receipts: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] };
+  const allowedTypes = ALLOWED[b] || DOCS;
   if (file.size > MAX) return j(413, { error: 'too large' });
-  if (/^(text\/html|image\/svg\+xml|application\/(x-)?javascript|application\/xhtml)/i.test(type)) {
-    return j(415, { error: 'unsupported type' });
-  }
+  if (allowedTypes.indexOf(type) < 0) return j(415, { error: 'unsupported type' });
 
   const key = b + '/' + p;
   await env.FILES.put(key, file.stream(), {

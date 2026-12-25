@@ -18,12 +18,17 @@
     return !!(wrap && btn);
   }
 
+  function tabLabel() {
+    var en = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+    return en ? 'Open the assistant' : '\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0633\u0627\u0639\u062f';
+  }
+
   function makeTab() {
     if (tab && tab.isConnected) return tab;
     tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'st-tab';
-    tab.setAttribute('aria-label', '\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0633\u0627\u0639\u062f');
+    tab.setAttribute('aria-label', tabLabel());
     tab.textContent = '\ud83d\udcac';
     tab.addEventListener('click', function (e) {
       e.preventDefault();
@@ -112,6 +117,12 @@
   addEventListener('scroll', tick, { passive: true });
   addEventListener('touchmove', tick, { passive: true });
   addEventListener('wheel', tick, { passive: true });
+  try {
+    new MutationObserver(function () {
+      if (tab && tab.isConnected) tab.setAttribute('aria-label', tabLabel());
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  } catch (e) { }
+
   addEventListener('resize', function () { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 200); }, { passive: true });
   if (document.readyState === 'complete') { settleTimer = setTimeout(settle, 600); }
   else addEventListener('load', function () { settleTimer = setTimeout(settle, 600); });

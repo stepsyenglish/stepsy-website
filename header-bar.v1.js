@@ -45,6 +45,9 @@
       'header.nav .nav-in>.brand svg,header.nav .nav-in>.brand img{height:22px!important;width:auto!important;max-width:44vw!important;display:block}',
       '.mn-btn .hb-ico{position:relative;display:grid;place-items:center;width:20px;height:20px}',
       '.mn-btn .hb-ico svg{grid-area:1/1;transition:opacity .2s cubic-bezier(0,0,.2,1),transform .24s cubic-bezier(.2,.8,.2,1)}',
+      /* a close that happens while the icons are still cross-fading can leave them blended into a
+         shape that is neither three lines nor an X; the snap class ends the transition at once */
+      'html.hb-icon-snap .mn-btn .hb-ico svg{transition:none!important}',
       '.mn-btn .hb-ico .hb-x{opacity:0;transform:rotate(-45deg) scale(.65)}',
       'body.mn-open .mn-btn .hb-ico .hb-menu{opacity:0;transform:rotate(45deg) scale(.65)}',
       'body.mn-open .mn-btn .hb-ico .hb-x{opacity:1;transform:none}',
@@ -432,9 +435,17 @@
     else document.removeEventListener('touchmove', guardDrawerTouch, true);
   }
 
+  var snapTimer = null;
   function setOpen(on) {
     if (on) document.body.classList.add('mn-open');
-    else document.body.classList.remove('mn-open');
+    else {
+      document.body.classList.remove('mn-open');
+      /* land the icon on the three-line state immediately, then let transitions back in */
+      var root = document.documentElement;
+      root.classList.add('hb-icon-snap');
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(function () { root.classList.remove('hb-icon-snap'); }, 260);
+    }
     var d = drawerEl();
     if (d) {
       if (on) { d.scrollTop = 0; d.setAttribute('aria-hidden', 'false'); d.removeAttribute('inert'); }
