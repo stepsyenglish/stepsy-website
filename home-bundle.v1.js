@@ -783,6 +783,12 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   cards.forEach(function (c) { c.style.minHeight = '0px'; h = Math.max(h, c.offsetHeight); });
   cards.forEach(function (c) { c.style.minHeight = h + 'px'; });
 
+  /* A phone gets a native, snapping scroller instead of the drifting filmstrip. The drift cannot
+     keep a card whole: the cut depends on the phase of the animation, not on the card's width, so
+     any width still ends with two half cards facing each other. Desktop is untouched. */
+  var MOBILE = matchMedia('(max-width: 800px)').matches;
+  if (MOBILE) { inner.style.transform = 'none'; }
+
   var half = 0, x = 0, paused = false, drag = null, anim = null, pitch = 0;
   // Drift speed in px per second (time-based, so 60Hz and 120Hz screens move the same).
   // Was 0.32px per frame (~19px/s at 60Hz) - now ~2.4x faster but still a calm drift.
@@ -806,6 +812,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
 
   function render() { inner.style.transform = 'translateX(' + x.toFixed(2) + 'px)'; }
 
+  if (!MOBILE) {
   inner.addEventListener('pointerenter', function () { paused = true; });
   inner.addEventListener('pointerleave', function () { paused = false; });
   inner.addEventListener('pointerdown', function (e) {
@@ -838,6 +845,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   }
   inner.addEventListener('pointerup', release);
   inner.addEventListener('pointercancel', release);
+  }
 
   function wrap() {
     if (!half) return;
@@ -862,8 +870,14 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   }
   // Each button moves the strip the way its own chevron points: prev (‹) slides it left,
   // next (›) slides it right, in Arabic and English alike.
-  prevBtn.addEventListener('click', function () { step(-1); });
-  nextBtn.addEventListener('click', function () { step(1); });
+  /* on a phone the arrows scroll the native strip by exactly one card and the snap does the rest */
+  function scrollOne(sign) {
+    var d = (isRTL() ? -1 : 1) * sign;
+    try { stripEl.scrollBy({ left: d * pitch, behavior: 'smooth' }); }
+    catch (e) { stripEl.scrollLeft += d * pitch; }
+  }
+  prevBtn.addEventListener('click', function () { MOBILE ? scrollOne(-1) : step(-1); });
+  nextBtn.addEventListener('click', function () { MOBILE ? scrollOne(1) : step(1); });
   [prevBtn, nextBtn].forEach(function (b) {
     b.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
@@ -871,7 +885,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     });
   });
 
-  if (!reduced) {
+  if (!reduced && !MOBILE) {
     var last = 0;
     (function frame(t) {
       if (!t) t = performance.now();
