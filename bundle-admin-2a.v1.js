@@ -708,7 +708,7 @@
     teachers_h: 'المدرسين', groups_h: 'تعديل بيانات الجروبات', open_file: 'ملف الطالب', convert: 'حوّله لحساب',
     signup_resp: 'المسؤول عن طلبات التسجيل', convert_confirm: 'نعمل حساب لـ {name}؟ هيتبعتله رابط يعيّن باسورده بنفسه.', convert_fail: 'الحساب ماتعملش:',
     converted_ok: 'الحساب اتعمل واتبعتله رابط الباسورد.', need_email: 'الطلب مالوش إيميل، ضيفه الأول.',
-    student_file: 'ملف الطالب', move_reason: 'سبب النقل', move_group: 'نقل الجروب', pick_group: 'اختار جروب الأول.',
+    student_file: 'ملف الطالب', sf_name_en: 'الاسم بالإنجليزي', sf_name_en_bad: 'الاسم الإنجليزي بحروف إنجليزية بس — زي Karim Fathy', move_reason: 'سبب النقل', move_group: 'نقل الجروب', pick_group: 'اختار جروب الأول.',
     moved: 'الطالب اتنقل.', actor_id: 'المستخدم', all_actors: 'الكل', who: 'اللي عمل التعديل', system_actor: 'النظام', from_date: 'من تاريخ', to_date: 'لتاريخ',
     filter: 'تصفية', active: 'شغال',
     join_link_soon: 'اللينك هيتضاف قبل الحصة.',
@@ -781,7 +781,7 @@
     teachers_h: 'Teachers', groups_h: 'Edit group details', open_file: 'Student file', convert: 'Convert to account',
     signup_resp: 'Responsible for signup requests', convert_confirm: 'Create an account for {name}? A link will be sent so they set their own password.', convert_fail: 'Account was not created:',
     converted_ok: 'Account created and the password link was sent.', need_email: 'This request has no email - add one first.',
-    student_file: 'Student file', move_reason: 'Reason for the move', move_group: 'Move group', pick_group: 'Pick a group first.',
+    student_file: 'Student file', sf_name_en: 'Name in English', sf_name_en_bad: 'The English name must be Latin letters only — like Karim Fathy', move_reason: 'Reason for the move', move_group: 'Move group', pick_group: 'Pick a group first.',
     moved: 'Student moved.', actor_id: 'User', all_actors: 'All', who: 'Changed by', system_actor: 'System', from_date: 'From', to_date: 'To',
     filter: 'Filter', active: 'Active',
     join_link_soon: 'The link will be added before the session.',
@@ -2688,6 +2688,7 @@
       '<h3>' + t('student_file') + '</h3>' +
       '<div class="pt-form">' +
       '<label><span>' + t('name') + '</span><input id="sfName" value="' + esc(p.full_name || '') + '"></label>' +
+      '<label><span>' + t('sf_name_en') + '</span><input id="sfNameEn" dir="ltr" value="' + esc(p.name_en || '') + '"></label>' +
       '<label><span>' + t('phone') + '</span><input id="sfPhone" dir="ltr" value="' + esc(p.phone || '') + '"></label>' +
       '<label><span>' + t('level') + '</span><input id="sfLevel" type="number" min="1" max="12" dir="ltr"></label>' +
       '<label><span>' + t('group') + '</span><select id="sfGroup"></select></label>' +
@@ -2726,8 +2727,11 @@
       var btn = this; btn.disabled = true;
       var name = document.getElementById('sfName').value.trim();
       var phone = document.getElementById('sfPhone').value.trim();
+      /* the certificate prints this name, so it has to be Latin: same rule the certificate flow uses */
+      var nameEn = document.getElementById('sfNameEn').value.trim();
+      if (nameEn && !/^[A-Za-z][A-Za-z .'-]{2,59}$/.test(nameEn)) { btn.disabled = false; say(t('sf_name_en_bad')); return; }
       var lvl = parseInt(document.getElementById('sfLevel').value, 10);
-      sb.from('profiles').update({ full_name: name || null, phone: phone || null }).eq('id', sid).then(function (r1) {
+      sb.from('profiles').update({ full_name: name || null, phone: phone || null, name_en: nameEn || null }).eq('id', sid).then(function (r1) {
         if (r1.error) { btn.disabled = false; say(t('error')); return; }
         sb.rpc('admin_update_student', { uid: sid, p_level: isNaN(lvl) ? null : lvl, p_group: document.getElementById('sfGroup').value || null }).then(function (r2) {
           btn.disabled = false;
