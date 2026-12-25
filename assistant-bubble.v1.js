@@ -35,43 +35,50 @@
     return tab;
   }
 
-  /* is there a real character under this point? caretRangeFromPoint alone answers "nearest
-     caret", so the character's own rect is checked against the point before saying yes. */
-  function charAt(x, y) {
-    var r = null, p = null;
-    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
-    else if (document.caretPositionFromPoint) {
-      p = document.caretPositionFromPoint(x, y);
-      if (p && p.offsetNode) { r = document.createRange(); r.setStart(p.offsetNode, p.offset); }
-    }
-    if (!r || !r.startContainer || r.startContainer.nodeType !== 3) return false;
-    var n = r.startContainer, t = n.textContent || '';
-    var off = Math.min(r.startOffset, t.length - 1);
-    if (off < 0) return false;
-    var rr = document.createRange();
-    rr.setStart(n, off);
-    rr.setEnd(n, off + 1);
-    var rects = rr.getClientRects();
-    for (var i = 0; i < rects.length; i++) {
-      var q = rects[i];
-      if (q.width < 1) continue;
-      if (x >= q.left - 1 && x <= q.right + 1 && y >= q.top - 1 && y <= q.bottom + 1) return true;
-    }
-    return false;
-  }
-
+  /* the words that can be under the bubble: the elements found at points across the circle, then
+     the exact rects of their text. Rect-vs-circle, not a single centre point, so a word whose edge
+     just clips the bubble counts as covered. */
   function covered() {
     var b = btn.getBoundingClientRect();
-    var cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, R = Math.min(b.width, b.height) / 2;
-    var pts = [[cx, cy]], k, a;
-    for (k = 0; k < 8; k++) {
-      a = k * Math.PI / 4;
-      pts.push([cx + Math.cos(a) * R * 0.6, cy + Math.sin(a) * R * 0.6]);
-    }
+    var cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, R = Math.min(b.width, b.height) / 2 - 1;
     var wasHidden = wrap.style.visibility === 'hidden';
     if (!wasHidden) wrap.style.visibility = 'hidden';
-    var hit = false;
-    for (var i = 0; i < pts.length && !hit; i++) hit = charAt(pts[i][0], pts[i][1]);
+    var pts = [[cx, cy]], k, a;
+    for (k = 0; k < 12; k++) {
+      a = k * Math.PI / 6;
+      pts.push([cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55]);
+      pts.push([cx + Math.cos(a) * R * 0.9, cy + Math.sin(a) * R * 0.9]);
+    }
+    var seen = [], cand = [];
+    for (var i = 0; i < pts.length; i++) {
+      var list = document.elementsFromPoint(pts[i][0], pts[i][1]) || [];
+      for (var j = 0; j < list.length; j++) {
+        var e = list[j];
+        if (!e || e === document.body || e === document.documentElement) continue;
+        if (e.closest && (e.closest('.st-wrap') || e.closest('.st-tab'))) continue;
+        if (seen.indexOf(e) === -1) { seen.push(e); cand.push(e); }
+      }
+    }
+    var hit = false, budget = 600;
+    for (var c = 0; c < cand.length && !hit; c++) {
+      var walker = document.createTreeWalker(cand[c], NodeFilter.SHOW_TEXT);
+      var n;
+      while ((n = walker.nextNode())) {
+        if (--budget < 0) break;
+        if (!n.textContent || !n.textContent.trim()) continue;
+        var r = document.createRange();
+        r.selectNodeContents(n);
+        var rects = r.getClientRects();
+        for (var q = 0; q < rects.length; q++) {
+          var rc = rects[q];
+          if (rc.width < 1 || rc.height < 1) continue;
+          var nx = Math.max(rc.left, Math.min(cx, rc.right));
+          var ny = Math.max(rc.top, Math.min(cy, rc.bottom));
+          if (Math.sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy)) < R) { hit = true; break; }
+        }
+        if (hit) break;
+      }
+    }
     if (!wasHidden) wrap.style.visibility = '';
     return hit;
   }
