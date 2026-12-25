@@ -88,11 +88,19 @@ async function handleGet(env, token, url, user) {
   if (row.storage === 'r2') {
     const obj = await env.FILES.get(b + '/' + p);
     if (!obj) return j(404, { error: 'not found' });
+    /* The uploader chooses the content type, so the type cannot be trusted: a receipt named
+       .html would otherwise be rendered by the browser on this site's own origin, where the
+       admin's session lives. Only images and PDFs are served as themselves and inline; anything
+       else comes down as a download with no type, and every file carries a sandbox CSP. */
+    const stored = (obj.httpMetadata && obj.httpMetadata.contentType) || 'application/octet-stream';
+    const inlineSafe = /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/i.test(stored);
     const h = new Headers();
-    h.set('content-type', (obj.httpMetadata && obj.httpMetadata.contentType) || 'application/octet-stream');
+    h.set('content-type', inlineSafe ? stored : 'application/octet-stream');
     h.set('cache-control', 'private, max-age=60');
     h.set('x-content-type-options', 'nosniff');
-    if (dl) h.set('content-disposition', 'attachment; filename="' + name.replace(/["\\]/g, '') + '"');
+    h.set('content-security-policy', "default-src 'none'; sandbox");
+    h.set('content-disposition', (dl || !inlineSafe ? 'attachment' : 'inline') +
+      '; filename="' + name.replace(/["\\]/g, '') + '"');
     return new Response(obj.body, { headers: h });
   }
 
@@ -122,6 +130,15 @@ async function handlePost(env, token, request, user) {
   const own = p.indexOf(user.id + '/') === 0;
   const allowed = (b === 'materials') ? staff : (staff || own);
   if (!allowed) return j(403, { error: 'forbidden' });
+
+  /* a receipt is a photo or a PDF; nothing else needs to go up, and an unbounded upload is both
+     a storage bill and a way to park an executable on the site's own origin. */
+  const MAX = 10 * 1024 * 1024;
+  const type = String(file.type || '');
+  if (file.size > MAX) return j(413, { error: 'too large' });
+  if (/^(text\/html|image\/svg\+xml|application\/(x-)?javascript|application\/xhtml)/i.test(type)) {
+    return j(415, { error: 'unsupported type' });
+  }
 
   const key = b + '/' + p;
   await env.FILES.put(key, file.stream(), {
