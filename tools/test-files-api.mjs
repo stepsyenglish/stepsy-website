@@ -81,6 +81,16 @@ req = new Request('https://stepsyenglish.com/api/files', { method: 'POST', heade
 res = await onRequest({ request: req, env: env('image/jpeg') });
 check('normal jpeg upload: 200', res.status === 200, String(res.status));
 
+// ---- POST: a docx homework submission is fine, a docx receipt is not ----
+function formFor(bucket, file, path) { const fd = new FormData(); fd.append('bucket', bucket); fd.append('path', path); fd.append('file', file, 'f'); return fd; }
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+req = new Request('https://stepsyenglish.com/api/files', { method: 'POST', headers: { authorization: 'Bearer t' }, body: formFor('submissions', new File([new Uint8Array(1024)], 'hw.docx', { type: DOCX }), UID + '/hw.docx') });
+res = await onRequest({ request: req, env: env(DOCX) });
+check('docx submission: 200', res.status === 200, String(res.status));
+req = new Request('https://stepsyenglish.com/api/files', { method: 'POST', headers: { authorization: 'Bearer t' }, body: formFor('receipts', new File([new Uint8Array(1024)], 'r.docx', { type: DOCX }), UID + '/r.docx') });
+res = await onRequest({ request: req, env: env(DOCX) });
+check('docx receipt: 415', res.status === 415, String(res.status));
+
 // ---- no token -> 401 ----
 req = new Request('https://stepsyenglish.com/api/files?b=receipts&p=x');
 res = await onRequest({ request: req, env: env('image/jpeg') });
