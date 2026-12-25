@@ -91,7 +91,8 @@
     return (s && s.user && s.user.id) || (s && s.user_id) || '';
   }
   function rowHtml(p) {
-    var nm = p.full_name || p.name_en || '';
+    /* a person with no name on file still reads as their role, never as a blank row (2026-12-25) */
+    var nm = p.full_name || p.name_en || ROLE[p.role] || p.person_code || '';
     var sub = p.group_name ? ('جروب ' + p.group_name) : (ROLE[p.role] || '');
     return '<li><button type="button" class="cn-row" data-cn="pick" data-id="' + esc(p.id) + '" data-name="' + esc(nm) + '" data-role="' + esc(p.role) + '">' +
       '<span class="cn-av">' + esc(nm.replace(/^(أ\.|ال)/, '').trim().charAt(0)) + '</span>' +
@@ -114,6 +115,14 @@
       var want = MY_ROLE === 'teacher' ? 'student' : (MY_ROLE === 'student' ? 'teacher' : '');
       /* the designated office contact is a separate row the server returns; keep it alongside */
       var list = rows.filter(function (p) { return p.id !== mine && (!want || p.role === want || p.role === 'admin'); });
+      /* the default person first: a student's own teacher, a teacher's office contact */
+      var rank = MY_ROLE === 'student' ? { teacher: 0, admin: 1, student: 2 } : { admin: 0, teacher: 1, student: 2 };
+      list.sort(function (a, b) {
+        var ra = rank[a.role], rb = rank[b.role];
+        ra = ra == null ? 9 : ra; rb = rb == null ? 9 : rb;
+        if (ra !== rb) return ra - rb;
+        return String(a.full_name || a.name_en || '').localeCompare(String(b.full_name || b.name_en || ''), 'ar');
+      });
       ul.innerHTML = list.length ? list.map(rowHtml).join('') : '<li class="cn-empty">مفيش حد متاح تبدأ معاه محادثة دلوقتي.</li>';
     }).catch(function (e) {
       console.error('chat: people_directory failed', e);
