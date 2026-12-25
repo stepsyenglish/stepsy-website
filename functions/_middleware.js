@@ -123,12 +123,16 @@ export async function onRequest(context) {
   const res = await context.next();
   /* A versioned asset URL (?v=<hash>) cannot change under the same URL: every deploy rewrites the
      HTML that points at it with a new hash. Those get a year of cache and are never asked for
-     again. Anything without a version - the HTML, sw.js, or a file someone opens directly - keeps
-     the must-revalidate the _headers file gives it, so a deploy always lands. */
+     again. A bare .js or .css - someone opening the file directly, or a page that lost its hash -
+     must revalidate, or a deploy would never reach that browser. _headers cannot express this
+     because a rule there cannot see the query string, so this is the one place that decides. */
   const p = url.pathname.toLowerCase();
-  if ((p.endsWith('.js') || p.endsWith('.css')) && url.searchParams.has('v') && (res.status === 200 || res.status === 304)) {
+  const isAsset = p.endsWith('.js') || p.endsWith('.css');
+  if (isAsset && (res.status === 200 || res.status === 304)) {
     const headers = new Headers(res.headers);
-    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    headers.set('Cache-Control', url.searchParams.has('v')
+      ? 'public, max-age=31536000, immutable'
+      : 'public, max-age=0, must-revalidate');
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: headers });
   }
   return res;

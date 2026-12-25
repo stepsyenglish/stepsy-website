@@ -1,20 +1,15 @@
 # Cloudflare Pages headers.
-# Every JS and CSS URL carries ?v=<sha256 of its own bytes> (tools/version-assets.mjs rewrites them
-# on every deploy, including the logo that header-bar.v1.js loads from a string), so a changed file
-# is a different URL: the browser can keep it for a year and never hold an old copy. HTML stays
-# revalidating, because the page is what points at the new URLs.
-# Pages merges every matching rule into one Cache-Control, so a path cannot be excluded from /*.js:
-# the two files that must stay fresh are handled at the source instead - /logo.v3.js by its
-# versioned URL, and /sw.js by registering it with updateViaCache:'none' (its no-store wins anyway).
+# Every JS and CSS URL a page points at carries ?v=<sha256 of its own bytes>
+# (tools/version-assets.mjs rewrites them, and deploy-branch.sh refuses to ship stale hashes).
+# The cache rule for JS and CSS therefore lives in functions/_middleware.js, which can tell a
+# versioned URL from a bare one: ?v= gets a year of immutable cache, a bare /file.css gets
+# must-revalidate so a deploy always lands. This file used to pin /*.js and /*.css to a year
+# immutable regardless of ?v=, which contradicted the middleware and could freeze a bare file in
+# a browser for a year. Do not put /*.js or /*.css back here: a _headers rule cannot see the
+# query string, and Pages merges every matching rule into one Cache-Control.
 
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
-
-/*.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/*.js
-  Cache-Control: public, max-age=31536000, immutable
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate

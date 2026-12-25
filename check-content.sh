@@ -57,18 +57,18 @@ report() { printf '  %-12s %s\n' "$1" "$2"; fail=1; }
 if [ "$MODE" = "dir" ]; then
   echo "content guard: built tree $TARGET"
   for s in "${BAD_COPY[@]}"; do
-    hits=$(grep -rlF -- "$s" "$TARGET" --include='*.html' --include='*.js' --exclude=check-content.sh 2>/dev/null || true)
+    hits=$(grep -rlF --include='*.html' --include='*.js' --exclude=check-content.sh -- "$s" "$TARGET" 2>/dev/null || true)
     [ -n "$hits" ] && report "BAD COPY" "\"$s\" in $(echo "$hits" | sed "s|$TARGET/||" | tr '\n' ' ')"
   done
   for s in "${GOOD_COPY[@]}"; do
-    grep -rqF -- "$s" "$TARGET" --include='*.html' --include='*.js' 2>/dev/null || report "MISSING" "\"$s\" not found in the tree"
+    grep -rqF --include='*.html' --include='*.js' -- "$s" "$TARGET" 2>/dev/null || report "MISSING" "\"$s\" not found in the tree"
   done
   for s in "${BAD_RENDER[@]}"; do
-    hits=$(grep -rlF -- "$s" "$TARGET" --include='*.html' --exclude=check-content.sh --exclude='NOTES-*' 2>/dev/null || true)
+    hits=$(grep -rlF --include='*.html' --exclude=check-content.sh --exclude='NOTES-*' -- "$s" "$TARGET" 2>/dev/null || true)
     [ -n "$hits" ] && report "BAD RENDER" "\"$s\" in $(echo "$hits" | sed "s|$TARGET/||" | tr '\n' ' ')"
   done
   for s in "${BAD_KEYS[@]}"; do
-    hits=$(grep -rlF -- ">$s<" "$TARGET" --include='*.html' 2>/dev/null || true)
+    hits=$(grep -rlF --include='*.html' -- ">$s<" "$TARGET" 2>/dev/null || true)
     [ -n "$hits" ] && report "RAW KEY" "$s in $(echo "$hits" | sed "s|$TARGET/||" | tr '\n' ' ')"
   done
 else

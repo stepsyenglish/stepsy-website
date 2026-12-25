@@ -19,6 +19,6 @@ while IFS= read -r f; do
       elif ! cmp -s /tmp/pc-body "$TREE/$f"; then echo "FAIL $f -> bytes differ from the tree"; bad=$((bad+1)); fi
       ;;
   esac
-done < <(head -400 /tmp/pc-list.txt)
+done < /tmp/pc-list.txt
 echo "postcheck: $n files checked, $bad failed (functions/ excluded: Pages compiles them; _headers/_redirects excluded: Pages consumes them)"
 [ "$bad" = "0" ] || exit 1

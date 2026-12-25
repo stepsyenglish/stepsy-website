@@ -16,6 +16,16 @@ case "$GBRANCH" in
      echo "         git -C $REPO checkout live    # then deploy" >&2
      exit 2 ;;
 esac
+# The ?v= hashes are part of the tree, not of the author's memory. Recompute them here, then refuse
+# to deploy a tree whose hashes had to be rewritten: the deploy would otherwise ship HTML that
+# points at an old hash, or a committed page that disagrees with what went live.
+node "$REPO/tools/version-assets.mjs" >/dev/null || { echo "VERSION-ASSETS FAILED - not deploying" >&2; exit 1; }
+if ! git -C "$REPO" diff --quiet; then
+  echo "REFUSED: asset hashes were stale. tools/version-assets.mjs just rewrote:" >&2
+  git -C "$REPO" diff --stat | tail -5 >&2
+  echo "         commit that, then deploy again." >&2
+  exit 3
+fi
 OUT=/downloads/deploy-tree
 rm -rf "$OUT"; mkdir -p "$OUT"
 cd "$REPO"
