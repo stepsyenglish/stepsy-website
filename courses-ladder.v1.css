@@ -197,27 +197,18 @@
   .ldr-stair:nth-child(3) { height: 128px; }
   .ldr-stair:nth-child(4) { height: 150px; }
   .ldr-stair-tag { display: none; }
-  .ldr-range { font-size: 19px; }
-  .ldr-stage { font-size: 11.5px; line-height: 1.35; font-weight: 600; }
+  /* four columns stay: the rise is the point of the ladder. The words have to fit inside a
+     81px card instead, so the stage name wraps at word boundaries and shrinks until it does. */
+  .ldr-range { font-size: 18px; }
+  .ldr-stage { font-size: 10.5px; line-height: 1.25; font-weight: 600; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  .ldr-stair { padding: 8px 5px; overflow: hidden; }
+  .ldr-stair-b { min-width: 0; }
   .ldr-cards { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
   .ldr-card { padding: 13px 14px 14px; }
   .ldr-card h3 { font-size: 17px; margin: 8px 0 2px; }
   .ldr-card ul { font-size: 13.5px; line-height: 1.7; }
   .ldr-pill { font-size: 11.5px; padding: 1px 10px; }
   .ldr-lead { font-size: 12.5px; }
-}
-
-/* four stage cards across a 390px phone left 10–12 with a clipped, three-line label and let the
-   floating chat button sit on top of it. Two per row keeps every label on one or two lines and
-   keeps the staircase's rise. */
-@media (max-width: 540px) {
-  .ldr-stairs { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .ldr-stair { height: auto; min-height: 76px; padding: 10px; }
-  .ldr-stair:nth-child(2) { min-height: 92px; }
-  .ldr-stair:nth-child(3) { min-height: 108px; }
-  .ldr-stair:nth-child(4) { min-height: 124px; }
-  .ldr-range { font-size: 17px; }
-  .ldr-stage { font-size: 11px; line-height: 1.3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
