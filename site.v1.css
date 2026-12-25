@@ -2500,10 +2500,8 @@ html.theme-light::-webkit-scrollbar-thumb:hover {
    text box at 10.5px. The card gives up its side padding and the label steps down once, so
    every word still sits whole on its line. Nothing else about the stairs changes. */
 @media (max-width: 374px) {
-  .ldr-stairs { gap: 6px; }
-  .ldr-stair { padding: 8px 3px; }
-  .ldr-stage { font-size: 10px; letter-spacing: -0.01em; }
-  html[lang="en"] .ldr-stage { font-size: 9.5px; }
+  html[lang="en"] .ldr-stair { padding: 8px 3px; }
+  html[lang="en"] .ldr-stage { font-size: 9.5px; letter-spacing: -0.01em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
