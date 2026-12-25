@@ -55,7 +55,17 @@ for (const rel of pages) {
     const h = hash.get(key);
     return h ? `${file}?v=${h}` : m;
   });
-  if (after !== before) { writeFileSync(p, after); changed++; }
+  /* A reference written without ?v= never gets one, so a file that is edited later keeps
+     serving its old cached copy to anyone who already has it. Give every local asset a hash
+     too - unless the page is asking for a URL it builds itself (no src/href, no match). */
+  const withHash = after.replace(/((?:src|href)\s*=\s*["'])((?!https?:|\/\/|data:|#)[^"'?]+\.(?:js|css|woff2|png|jpg|svg|webp))(["'])/g, (m, pre, file, post) => {
+    const key = file.startsWith('/')
+      ? file.slice(1)
+      : posix.normalize(base === '.' ? file : posix.join(base, file));
+    const h = hash.get(key);
+    return h ? `${pre}${file}?v=${h}${post}` : m;
+  });
+  if (withHash !== before) { writeFileSync(p, withHash); changed++; }
 }
 
 for (const [file, h] of [...hash].sort()) console.log(`${h}  ${file}`);
