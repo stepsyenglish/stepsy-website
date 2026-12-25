@@ -73,7 +73,8 @@
   function receiptDate(v) {
     var m = String(v == null ? '' : v).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!m) return v == null ? '' : String(v).slice(0, 10);
-    return parseInt(m[3], 10) + '/' + parseInt(m[2], 10) + '/' + m[1];
+    /* day/month/year, zero-padded: 05/12/2026, never 5/12/2026 or the ISO form (2026-12-25) */
+    return m[3] + '/' + m[2] + '/' + m[1];
   }
   function receiptAmount(v, en) {
     if (v == null || v === '') return '';
