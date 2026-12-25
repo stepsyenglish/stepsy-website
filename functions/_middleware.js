@@ -139,5 +139,16 @@ export async function onRequest(context) {
       : 'public, max-age=0, must-revalidate');
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: headers });
   }
+  /* Pages stamps access-control-allow-origin: * on every static response, and _headers cannot take
+     it back. A page of HTML has no reason to be readable by another origin's script, so it is
+     removed here; assets keep it, where it costs nothing and a cross-origin module or font may
+     want it. Nothing on the site fetches its own HTML from another origin, and the APIs the pages
+     do call (Supabase, the chat worker) answer with their own CORS headers. */
+  const ctype = (res.headers.get('content-type') || '').toLowerCase();
+  if (ctype.indexOf('text/html') === 0 && res.headers.has('access-control-allow-origin')) {
+    const headers = new Headers(res.headers);
+    headers.delete('access-control-allow-origin');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: headers });
+  }
   return res;
 }
