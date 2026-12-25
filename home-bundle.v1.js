@@ -912,7 +912,10 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   // next (›) slides it right, in Arabic and English alike.
   /* on a phone the arrows scroll the native strip by exactly one card and the snap does the rest */
   function scrollOne(sign) {
-    var d = (isRTL() ? -1 : 1) * sign;
+    // same rule as the desktop strip: the button moves the cards the way its own chevron points.
+    // In Arabic the pair is already swapped and labelled, so no extra RTL factor belongs here -
+    // with one, the button that says "next" scrolled back to the previous review.
+    var d = sign;
     try { stripEl.scrollBy({ left: d * pitch, behavior: 'smooth' }); }
     catch (e) { stripEl.scrollLeft += d * pitch; }
   }
@@ -949,6 +952,36 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
       render();
       requestAnimationFrame(frame);
     })();
+  }
+
+  /* A phone keeps its native snapping scroller, but the cards still turn over on their own: every
+     5s the strip slides one card forward and the snap settles it. A touch, a swipe, a wheel or an
+     arrow press holds that off for 12s so the person stays in control, the strip only advances
+     while it is really on screen, and reduced-motion turns the whole thing off. */
+  if (MOBILE && !reduced) {
+    var AUTO_MS = 5000, HOLD_MS = 12000;
+    var holdUntil = 0, at = R.length;   // absolute card index; start in the middle copy
+    function showCard(el, smooth) {
+      try { el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest', inline: 'center' }); }
+      catch (e) { el.scrollIntoView(); }
+    }
+    function hold() { holdUntil = performance.now() + HOLD_MS; }
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { stripEl.addEventListener(ev, hold, { passive: true }); });
+    prevBtn.addEventListener('click', hold);
+    nextBtn.addEventListener('click', hold);
+    setTimeout(function () { if (cards[at]) showCard(cards[at], false); }, 80);
+    setInterval(function () {
+      if (document.hidden || performance.now() < holdUntil) return;
+      var r = stripEl.getBoundingClientRect();
+      if (r.bottom < 60 || r.top > innerHeight - 60) return;   // only while it is really on screen
+      at += 1;
+      if (at >= 2 * R.length) {   // walked into the last copy: hop back one copy onto the same card
+        at -= R.length;
+        if (cards[at]) showCard(cards[at], false);
+        return;
+      }
+      if (cards[at]) showCard(cards[at], true);
+    }, AUTO_MS);
   }
 
   // follow the site's language toggle without rebuilding the strip
