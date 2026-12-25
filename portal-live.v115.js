@@ -88,7 +88,7 @@
     if (document.getElementById('ptPayIcCss')) return;
     var st = document.createElement('style');
     st.id = 'ptPayIcCss';
-    st.textContent = '.pt-payic{height:20px;width:auto;max-width:52px;object-fit:contain;vertical-align:-5px;margin-inline-end:7px}';
+    st.textContent = '.pt-payic{height:24px;width:auto;max-width:56px;object-fit:contain;vertical-align:-6px;margin-inline-end:8px}';
     document.head.appendChild(st);
   })();
 
