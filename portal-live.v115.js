@@ -2975,7 +2975,7 @@
           /* the method's own mark sits before its name; the image comes from settings so a new
              method can carry its own icon without touching this file (2026-12-25) */
           var icon = String(m.icon || '').trim();
-          var mark = icon ? '<img class="pt-payic" src="' + esc(icon) + '" alt="" aria-hidden="true" loading="lazy">' : '';
+          var mark = icon ? '<img class="pt-payic" src="' + esc(icon) + '" alt="" aria-hidden="true">' : '';
           return '<div class="pt-row"><span class="pt-m">' + mark + esc(methodLabel(methods, m.id)) + '</span><span class="pt-m" dir="ltr">' + esc(m.number) + (m.holder ? ' · ' + esc(m.holder) : '') + '</span></div>' +
             (ins ? '<p class="pt-m">' + esc(ins) + '</p>' : '') +
             (/^https?:\/\//i.test(lnk) ? '<p class="pt-m"><a href="' + esc(lnk) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">' + (lang() === 'en' ? 'Pay with this link' : 'ادفع من اللينك ده') + '</a></p>' : '');
