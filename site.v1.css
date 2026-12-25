@@ -2156,16 +2156,18 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
 /* phones: the certificate line is the longest thing in the round stat cards, so let it break
    between certificates instead of being squeezed or clipped */
 @media(max-width:560px){
-  /* the stat cards stay circles on a phone. What changes is the type inside them: the certificate
-     line gets two lines at a smaller size instead of being squeezed or clipped, and everything is
-     measured to sit inside the circle without touching its edge. */
-  .stats{gap:12px}
-  .stats li{padding:10px}
-  .stats b{font-size:clamp(20px,5.9vw,26px)}
-  .stats b.word>span{font-size:clamp(14px,4.4vw,19px)}
-  .stats .certs-line{white-space:normal;line-height:1.25}
-  .stats .certs-line .certs{font-size:.6em;letter-spacing:0;line-height:1.3}
-  .stats li>span{font-size:11px;line-height:1.25}
+  /* The stat cards are circles on a phone, as they are on desktop: the rounded rectangles came
+     from a later patch that reset aspect-ratio on small screens. What changes inside the circle is
+     the type: the certificate line gets two lines at a smaller size so nothing is squeezed or
+     clipped, and the numbers keep their size. The !importants are there because those patch rules
+     are !important and load after this file. */
+  .stats{gap:10px}
+  .stats li{aspect-ratio:1/1!important;border-radius:50%!important;min-height:0!important;padding:7px!important;max-width:100%!important}
+  .stats b{font-size:clamp(19px,5.4vw,24px)!important}
+  .stats b.word>span{font-size:clamp(13px,3.9vw,17px)!important}
+  .stats .certs-line{white-space:normal!important;line-height:1.2}
+  .stats .certs-line .certs{font-size:9.5px!important;letter-spacing:0!important;line-height:1.25!important}
+  .stats li>span{font-size:10.5px!important;line-height:1.2}
   /* On a phone every footer row - the social links and the three link rows - becomes a centred
      flex row with real gaps, and every separator character is removed. A pipe or a middot could
      only ever strand itself at the start or the end of a wrapped line. */
