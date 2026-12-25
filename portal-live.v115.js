@@ -82,6 +82,16 @@
     var s = isFinite(n) ? String(Math.round(n * 100) / 100) : String(v);
     return en ? ('EGP ' + s) : (s + ' ج.م');
   }
+  /* payment-method marks: one size, no background of their own, so they sit the same in the
+     dark and the light theme (2026-12-25) */
+  (function () {
+    if (document.getElementById('ptPayIcCss')) return;
+    var st = document.createElement('style');
+    st.id = 'ptPayIcCss';
+    st.textContent = '.pt-payic{height:20px;width:auto;max-width:52px;object-fit:contain;vertical-align:-5px;margin-inline-end:7px}';
+    document.head.appendChild(st);
+  })();
+
   function printReceipt(p, name, code, methods) {
     var w = window.open('', '_blank');
     if (!w) { return; }
@@ -2959,8 +2969,16 @@
       h += '<div class="glass pt-mini"><span class="pt-k">' + t('how_to_pay') + '</span>' +
         (mm.length ? mm.map(function (m) {
           var ins = lang() === 'en' ? (m.instructions_en || '') : (m.instructions_ar || '');
-          return '<div class="pt-row"><span class="pt-m">' + esc(methodLabel(methods, m.id)) + '</span><span class="pt-m" dir="ltr">' + esc(m.number) + (m.holder ? ' · ' + esc(m.holder) : '') + '</span></div>' +
-            (ins ? '<p class="pt-m">' + esc(ins) + '</p>' : '');
+          /* a method with a payment link (InstaPay) shows the link as a real link; a method with no
+             holder simply leaves that part out instead of printing an empty gap (2026-12-25) */
+          var lnk = String(m.link || '').trim();
+          /* the method's own mark sits before its name; the image comes from settings so a new
+             method can carry its own icon without touching this file (2026-12-25) */
+          var icon = String(m.icon || '').trim();
+          var mark = icon ? '<img class="pt-payic" src="' + esc(icon) + '" alt="" aria-hidden="true" loading="lazy">' : '';
+          return '<div class="pt-row"><span class="pt-m">' + mark + esc(methodLabel(methods, m.id)) + '</span><span class="pt-m" dir="ltr">' + esc(m.number) + (m.holder ? ' · ' + esc(m.holder) : '') + '</span></div>' +
+            (ins ? '<p class="pt-m">' + esc(ins) + '</p>' : '') +
+            (/^https?:\/\//i.test(lnk) ? '<p class="pt-m"><a href="' + esc(lnk) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">' + (lang() === 'en' ? 'Pay with this link' : 'ادفع من اللينك ده') + '</a></p>' : '');
         }).join('') : '<p class="pt-m">' + t('pay_no_methods') + '</p>' +
           '<div class="pt-btn-row"><a class="btn sm ghost" href="' + WA + '" target="_blank" rel="noopener">' + t('contact_wa') + '</a></div>') +
         '</div>';
