@@ -9,6 +9,9 @@ folder: schema, policies, grants and function bodies only.
 - `2026-12-24-certificates.sql` — certificate objects recorded from the live project.
 - `2026-12-25-security-hardening.sql` — `security_invoker` on the three reporting views
   and the anon grants removed from three functions.
+- `schema.sql` — snapshot of the live schema: every table with its RLS state and policy
+  count, every policy with its command/roles/predicate, the views with their options, and
+  every function with its security mode and anon/authenticated grants. Schema only, no rows.
 
 ## Known state (checked 2026-12-25)
 - 48 tables, all with `relrowsecurity = true`. No policy targets `anon`, `PUBLIC` or a
