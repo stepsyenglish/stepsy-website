@@ -2486,7 +2486,7 @@ html.theme-light::-webkit-scrollbar-thumb:hover {
   /* a stage name is a word, never a half word: the card may not cut it, so the label steps
      down until the longest word fits whole instead of breaking at an arbitrary letter. */
   .ldr-stage { font-size: 10.5px; line-height: 1.25; font-weight: 600; overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
-  .ldr-stair { padding: 8px 5px; overflow: hidden; }
+  .ldr-stair { padding: 8px 4px; overflow: hidden; }
   .ldr-stair-b { min-width: 0; }
   .ldr-cards { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
   .ldr-card { padding: 13px 14px 14px; }
