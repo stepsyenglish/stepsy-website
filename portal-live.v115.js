@@ -2641,7 +2641,7 @@
     if (!v) return '';
     var d = new Date(v);
     if (isNaN(d.getTime())) return String(v);
-    return d.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
   function sessWord(n) {
     if (lang() === 'en') return n === 1 ? 'session' : 'sessions';
@@ -2961,7 +2961,7 @@
       var h = '<div class="pt-grid">';
       h += '<div class="glass pt-mini"><span class="pt-k">' + t('pay_status') + '</span>' +
         (cur ? '<p class="pt-v">' + payLabel(cur.status) + '</p>' +
-          '<p class="pt-m">' + esc(cur.period || '') + (cur.amount != null ? ' · ' + esc(receiptAmount(cur.amount, lang() === 'en')) : '') + '</p>' +
+          '<p class="pt-m">' + esc(receiptPeriod(cur.period, lang() === 'en')) + (cur.amount != null ? ' · ' + esc(receiptAmount(cur.amount, lang() === 'en')) : '') + '</p>' +
           (cur.due_on ? '<p class="pt-m">' + t('th_due_date') + ': <span' + dirltr() + '>' + esc(fmtD(cur.due_on)) + '</span></p>' : '')
           : '<p class="pt-m">' + t('no_data') + '</p>') +
         '</div>';
@@ -2988,7 +2988,7 @@
       if (!rows.length) h += '<p class="pt-m">' + t('no_data') + '</p>';
       rows.forEach(function (p) {
         h += '<div class="pt-pcard">' +
-          '<div class="pt-row"><span class="pt-m">' + t('th_period') + '</span><span dir="ltr">' + esc(p.period || '') + '</span></div>' +
+          '<div class="pt-row"><span class="pt-m">' + t('th_period') + '</span><span>' + esc(receiptPeriod(p.period, lang() === 'en')) + '</span></div>' +
           '<div class="pt-row"><span class="pt-m">' + t('th_amount') + '</span><span>' + (p.amount != null ? esc(receiptAmount(p.amount, lang() === 'en')) : '—') + '</span></div>' +
           '<div class="pt-row"><span class="pt-m">' + t('th_method') + '</span><span>' + esc(methodLabel(methods, p.method)) + '</span></div>' +
           '<div class="pt-row"><span class="pt-m">' + t('th_due_date') + '</span><span>' + esc(p.due_on ? fmtD(p.due_on) : '—') + '</span></div>' +
