@@ -2155,11 +2155,10 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   .stats .certs-line{white-space:normal}
   .stats .certs-line .certs{font-size:.78em;letter-spacing:.02em;line-height:1.5}
   .stats li>span{font-size:13px}
-  /* a footer separator is part of the link it follows: the pipe spans sat alone at the start of a
-     wrapped line. Hide them and draw the separator inside the link's own box. */
+  /* the pipe separators sat alone at the start of a wrapped line. On a phone the links become a
+     centred flex row with real gaps instead, so there is no separator left to be orphaned. */
   footer [id^="foot-"]>span[aria-hidden="true"]{display:none!important}
-  footer [id^="foot-"]>a{display:inline-block!important}
-  footer [id^="foot-"]>a:not(:last-of-type)::after{content:'·';opacity:.5;margin:0 7px}
+  footer [id^="foot-"]{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 18px}
 }
 
 @media(max-width:800px){
