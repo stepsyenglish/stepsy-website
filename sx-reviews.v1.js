@@ -143,7 +143,7 @@
   // strip up the instant the slide lands, so a tap never freezes the filmstrip.
   // A second tap mid-slide retargets from the current position instead of restarting.
   function step(sign) {
-    var d = (isRTL() ? 1 : -1) * sign;
+    var d = sign;   // the strip slides the way the chevron points, in both languages
     var base = anim ? anim.to : x;   // a second tap stacks on the pending target
     var to = base + d * pitch;
     if (half) {                      // keep the slide short so the lerp never runs across a wrap
