@@ -35,37 +35,26 @@
     return tab;
   }
 
-  /* the words that can be under the bubble: the elements found at points across the circle, then
-     the exact rects of their text. Rect-vs-circle, not a single centre point, so a word whose edge
-     just clips the bubble counts as covered. */
+  /* the words that can be under the bubble: every element whose box touches the bubble, then the
+     exact rects of the text it holds. Rect-vs-circle, so a word whose edge just clips the bubble
+     counts as covered. Bounded by one layout read per element and a walk only over the few boxes
+     that actually touch the bubble. */
   function covered() {
     var b = btn.getBoundingClientRect();
     var cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, R = Math.min(b.width, b.height) / 2 - 1;
-    var wasHidden = wrap.style.visibility === 'hidden';
-    if (!wasHidden) wrap.style.visibility = 'hidden';
-    var pts = [[cx, cy]], k, a;
-    for (k = 0; k < 12; k++) {
-      a = k * Math.PI / 6;
-      pts.push([cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55]);
-      pts.push([cx + Math.cos(a) * R * 0.9, cy + Math.sin(a) * R * 0.9]);
-    }
-    var seen = [], cand = [];
-    for (var i = 0; i < pts.length; i++) {
-      var list = document.elementsFromPoint(pts[i][0], pts[i][1]) || [];
-      for (var j = 0; j < list.length; j++) {
-        var e = list[j];
-        if (!e || e === document.body || e === document.documentElement) continue;
-        if (e.closest && (e.closest('.st-wrap') || e.closest('.st-tab'))) continue;
-        if (seen.indexOf(e) === -1) { seen.push(e); cand.push(e); }
-      }
-    }
-    var hit = false, budget = 600;
-    for (var c = 0; c < cand.length && !hit; c++) {
-      var walker = document.createTreeWalker(cand[c], NodeFilter.SHOW_TEXT);
-      var n;
-      while ((n = walker.nextNode())) {
-        if (--budget < 0) break;
-        if (!n.textContent || !n.textContent.trim()) continue;
+    var pad = 2;
+    var all = document.body.querySelectorAll('*');
+    var hit = false;
+    for (var i = 0; i < all.length && !hit; i++) {
+      var e = all[i];
+      if (e.classList && (e.classList.contains('st-wrap') || e.classList.contains('st-tab'))) continue;
+      if (e.closest && (e.closest('.st-wrap') || e.closest('.st-tab'))) continue;
+      var br = e.getBoundingClientRect();
+      if (br.width < 1 || br.height < 1) continue;
+      if (br.right < b.left - pad || br.left > b.right + pad || br.bottom < b.top - pad || br.top > b.bottom + pad) continue;
+      for (var c = 0; c < e.childNodes.length && !hit; c++) {
+        var n = e.childNodes[c];
+        if (n.nodeType !== 3 || !n.textContent || !n.textContent.trim()) continue;
         var r = document.createRange();
         r.selectNodeContents(n);
         var rects = r.getClientRects();
@@ -76,10 +65,8 @@
           var ny = Math.max(rc.top, Math.min(cy, rc.bottom));
           if (Math.sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy)) < R) { hit = true; break; }
         }
-        if (hit) break;
       }
     }
-    if (!wasHidden) wrap.style.visibility = '';
     return hit;
   }
 
