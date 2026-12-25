@@ -127,7 +127,11 @@ export async function onRequest(context) {
      must revalidate, or a deploy would never reach that browser. _headers cannot express this
      because a rule there cannot see the query string, so this is the one place that decides. */
   const p = url.pathname.toLowerCase();
-  const isAsset = p.endsWith('.js') || p.endsWith('.css');
+  /* /sw.js is the service worker script: it is not a versioned asset and it must never be cached,
+     or a browser keeps running an old worker. _headers says no-store for it; this rule used to
+     overwrite that answer, so the worker was cached like any other .js. */
+  const isServiceWorker = p === '/sw.js';
+  const isAsset = !isServiceWorker && (p.endsWith('.js') || p.endsWith('.css'));
   if (isAsset && (res.status === 200 || res.status === 304)) {
     const headers = new Headers(res.headers);
     headers.set('Cache-Control', url.searchParams.has('v')
