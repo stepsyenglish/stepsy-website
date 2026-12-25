@@ -11,6 +11,10 @@
   var isRTL = function () { return (document.documentElement.dir || 'rtl') === 'rtl'; };
   var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'ar'; };
   var who = function () { try { return ((window.T[lang()] || {}).who || '').split('\u00b7')[0].trim(); } catch (e) { return ''; } };
+  var whoLabel = function (name) {
+    if (!name) return who();
+    return name + (lang() === 'en' ? ' - A STEPSY student' : ' - طالب في STEPSY');
+  };
   var hintText = function () { return lang() === 'en' ? 'Drag to see more' : 'اسحب لعرض المزيد'; };
   var labels = function () {
     return lang() === 'en'
@@ -24,7 +28,7 @@
     return '<figure class="sx-card glass' + long + '">' +
       '<span class="sx-q" aria-hidden="true">&rdquo;</span>' +
       '<blockquote dir="' + dir + '">' + r.text + '</blockquote>' +
-      '<figcaption class="sx-foot"><span class="sx-who">' + (r.name ? r.name + (r.dir === 'ltr' ? ' - A STEPSY student' : ' - طالب في STEPSY') : who()) + '</span></figcaption></figure>';
+      '<figcaption class="sx-foot"><span class="sx-who"' + (r.name ? ' data-nm="' + String(r.name).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '"' : '') + '>' + whoLabel(r.name) + '</span></figcaption></figure>';
   }
 
   var chevL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -178,8 +182,7 @@
 
   // follow the site's language toggle without rebuilding the strip
   new MutationObserver(function () {
-    var w = who();
-    host.querySelectorAll('.sx-who').forEach(function (s) { s.textContent = w; });
+    host.querySelectorAll('.sx-who').forEach(function (s) { s.textContent = whoLabel(s.getAttribute('data-nm') || ''); });
     var t = host.querySelector('.sx-hint-t');
     if (t) t.textContent = hintText();
     var lb = labels();
