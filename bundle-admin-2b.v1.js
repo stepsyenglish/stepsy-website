@@ -5305,13 +5305,26 @@ if (!window.STEPSY_LAT) {
     if (['image/jpeg', 'image/png', 'application/pdf'].indexOf(file.type) < 0) { toast(t('receipt_type'), true); return; }
     var ext = (String(file.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     var path = p.student_id + '/' + Date.now() + '.' + ext;
-    sb.storage.from('receipts').upload(path, file, { upsert: false, contentType: file.type }).then(function (up) {
-      if (up.error) { console.error(up.error); toast(t('error'), true); return; }
-      sb.from('payments').update({ receipt_path: path }).eq('id', p.id).select('id,receipt_path').then(function (r) {
-        if (r.error) { console.error(r.error); toast(t('error'), true); return; }
-        p.receipt_path = (r.data && r.data[0] && r.data[0].receipt_path) || path;
-        toast(t('receipt_saved')); render();
-      });
+    /* one door for receipts: the file gateway writes to R2 and decides permission from the caller's
+       own token. The old path wrote straight into the Supabase bucket, which is now closed to
+       everything but images and PDF and no longer where new receipts belong. */
+    sb.auth.getSession().then(function (se) {
+      var tok = se && se.data && se.data.session && se.data.session.access_token;
+      if (!tok) { toast(t('error'), true); return; }
+      var fd = new FormData();
+      fd.append('bucket', 'receipts');
+      fd.append('path', path);
+      fd.append('file', file, file.name || ('receipt.' + ext));
+      fetch('/api/files', { method: 'POST', headers: { Authorization: 'Bearer ' + tok }, body: fd })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }, function () { return { ok: r.ok, j: {} }; }); })
+        .then(function (x) {
+          if (!x.ok) { console.error(x.j); toast(t('error'), true); return; }
+          sb.from('payments').update({ receipt_path: path, storage: 'r2' }).eq('id', p.id).select('id,receipt_path').then(function (r) {
+            if (r.error) { console.error(r.error); toast(t('error'), true); return; }
+            p.receipt_path = (r.data && r.data[0] && r.data[0].receipt_path) || path;
+            toast(t('receipt_saved')); render();
+          });
+        }, function (e) { console.error(e); toast(t('error'), true); });
     });
   }
 
@@ -5319,9 +5332,22 @@ if (!window.STEPSY_LAT) {
     var p = ST.payments.filter(function (y) { return y.id === id; })[0];
     if (!p || !p.receipt_path) { toast(t('no_data'), true); return; }
     if (MOCK) { toast(lang() === 'ar' ? 'هيفتح صورة الإيصال من التخزين' : 'Opens the receipt from storage'); return; }
-    sb.storage.from('receipts').createSignedUrl(p.receipt_path, 600).then(function (r) {
-      if (r.error || !r.data) { toast(t('error'), true); return; }
-      window.open(r.data.signedUrl, '_blank', 'noopener');
+    /* the gateway answers for R2 objects and for the few receipts still sitting in the old bucket,
+       and it checks permission with this session's own token */
+    sb.auth.getSession().then(function (se) {
+      var tok = se && se.data && se.data.session && se.data.session.access_token;
+      if (!tok) { toast(t('error'), true); return; }
+      fetch('/api/files?b=receipts&p=' + encodeURIComponent(p.receipt_path), { headers: { Authorization: 'Bearer ' + tok } })
+        .then(function (r) {
+          if (!r.ok) { toast(t('error'), true); return null; }
+          return r.blob();
+        })
+        .then(function (blob) {
+          if (!blob) return;
+          var url = URL.createObjectURL(blob);
+          window.open(url, '_blank', 'noopener');
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        }, function (e) { console.error(e); toast(t('error'), true); });
     });
   }
   function remindPay(id) {
