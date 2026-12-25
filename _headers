@@ -28,6 +28,27 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+# Signed-in surfaces: a shared cache must never keep a copy, even an empty shell. `private` says
+# browser-only, `max-age=0` says revalidate every time.
+/student
+  Cache-Control: private, max-age=0, must-revalidate
+/student.html
+  Cache-Control: private, max-age=0, must-revalidate
+/teacher
+  Cache-Control: private, max-age=0, must-revalidate
+/teacher.html
+  Cache-Control: private, max-age=0, must-revalidate
+/admin
+  Cache-Control: private, max-age=0, must-revalidate
+/admin.html
+  Cache-Control: private, max-age=0, must-revalidate
+/chat-admin
+  Cache-Control: private, max-age=0, must-revalidate
+/chat-admin.html
+  Cache-Control: private, max-age=0, must-revalidate
+/chat/*
+  Cache-Control: private, max-age=0, must-revalidate
+
 # The service worker script must never be cached, or a browser can keep running an old worker for
 # the zone's cache lifetime.
 /sw.js
