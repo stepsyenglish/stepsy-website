@@ -3009,7 +3009,7 @@
       h += '<div class="pt-scroll pt-desk-only"><table class="pt-table"><thead><tr><th>' + t('th_period') + '</th><th>' + t('th_amount') + '</th><th>' + t('th_method') + '</th><th>' + t('th_due_date') + '</th><th>' + t('th_status') + '</th><th>' + (lang() === 'en' ? 'Receipt' : 'الإيصال') + '</th></tr></thead><tbody>';
       if (!rows.length) h += '<tr><td colspan="6">' + t('no_data') + '</td></tr>';
       rows.forEach(function (p) {
-        h += '<tr><td dir="ltr">' + esc(p.period || '') + '</td><td>' + (p.amount != null ? esc(receiptAmount(p.amount, lang() === 'en')) : '—') + '</td><td>' + esc(methodLabel(methods, p.method)) + '</td><td>' + esc(p.due_on ? fmtD(p.due_on) : '—') + '</td><td><span class="pt-tag ' + payTag(p.status) + '">' + payLabel(p.status) + '</span></td>' +
+        h += '<tr><td>' + esc(receiptPeriod(p.period, lang() === 'en')) + '</td><td>' + (p.amount != null ? esc(receiptAmount(p.amount, lang() === 'en')) : '—') + '</td><td>' + esc(methodLabel(methods, p.method)) + '</td><td>' + esc(p.due_on ? fmtD(p.due_on) : '—') + '</td><td><span class="pt-tag ' + payTag(p.status) + '">' + payLabel(p.status) + '</span></td>' +
           '<td>' + (p.receipt_path
             ? '<button class="btn sm ghost" type="button" data-rcreceipt="' + esc(p.receipt_path) + '">' + t('open_receipt') + '</button>'
             : '<span class="pt-m">' + (lang() === 'en' ? 'No receipt uploaded' : 'مفيش إيصال مرفوع') + '</span>') +
