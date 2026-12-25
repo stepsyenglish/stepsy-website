@@ -2158,7 +2158,7 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   /* a footer separator is part of the link it follows: the pipe spans sat alone at the start of a
      wrapped line. Hide them and draw the separator inside the link's own box. */
   footer [id^="foot-"]>span[aria-hidden="true"]{display:none!important}
-  footer [id^="foot-"]>a{display:inline-block!important;white-space:nowrap}
+  footer [id^="foot-"]>a{display:inline-block!important}
   footer [id^="foot-"]>a:not(:last-of-type)::after{content:'·';opacity:.5;margin:0 7px}
 }
 
