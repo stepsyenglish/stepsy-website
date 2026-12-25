@@ -24,7 +24,7 @@
     tab.type = 'button';
     tab.className = 'st-tab';
     tab.setAttribute('aria-label', '\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0633\u0627\u0639\u062f');
-    tab.textContent = '\u203a';
+    tab.textContent = '\ud83d\udcac';
     tab.addEventListener('click', function (e) {
       e.preventDefault();
       pinned = true;
