@@ -2174,16 +2174,11 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   .sx-hint{gap:10px;margin-top:14px}
   .sx-arrow{width:40px;height:40px;opacity:1}
   .sx-arrow svg{width:18px;height:18px}
-  /* On a phone the strip stops drifting and becomes a native scroller that snaps: a card is
-     either whole or it is off screen. A drifting strip cannot promise that - at the moment a gap
-     crosses the middle of the screen, the best covered card is still only half visible, which is
-     what "the cards are cut on both sides" was. The arrows are hidden because a swipe is the
-     gesture here and they only moved the transform the drift used. */
-  .sx-strip{overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:auto}
-  .sx-strip::-webkit-scrollbar{display:none}
-  .sx-strip-inner{transform:none!important;gap:20px;padding:0 12px;scroll-snap-type:x mandatory}
-  .sx-strip .sx-card{width:calc(100vw - 56px);min-height:230px;padding:22px 20px 18px;border-radius:28px;scroll-snap-align:center;scroll-snap-stop:always}
-  .sx-hint .sx-arrow{display:none!important}
+  /* one whole card is always on screen. A card plus one gap has to cover the viewport, or the
+     drift can leave two half cards facing each other: card = 100vw - 24px and gap = 24px, which
+     leaves a 12px peek on each side. */
+  .sx-strip-inner{gap:24px}
+  .sx-strip .sx-card{width:calc(100vw - 24px);min-height:230px;padding:22px 20px 18px;border-radius:28px}
   .sx-card blockquote{font-size:14.5px;line-height:1.95;-webkit-line-clamp:7}
   .sx-card.is-long blockquote{font-size:13.5px;line-height:1.9}
   .sx-fade{width:30px}
