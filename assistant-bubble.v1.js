@@ -1,25 +1,107 @@
-/* STEPSY - the assistant bubble leaves the screen while the page is moving.
-   A fixed bubble sits on top of whatever line is under it, so on a phone it hides during scroll
-   and comes back 220ms after the page stops. The host page owns this because the widget itself is
-   served from the stepsy-agent-v2 worker; the class lands on <html> so plain CSS does the work. */
+/* STEPSY - the assistant bubble leaves the screen while the page is moving, and never sits on a
+   line of text while the page is still.
+   1. During scroll the bubble is fully transparent, so it covers nothing at any scroll position.
+   2. When the page stops, the bubble checks the words under its own circle. If a word is there,
+      it stays tucked away and a 14px tab shows in the page's side margin (which holds no text);
+      tapping the tab brings the bubble back. If the circle is over empty space, the bubble shows.
+   3. Any scroll restores the normal behaviour, so the tab is never the only way in.
+   The host page owns this because the widget itself is served from the stepsy-agent-v2 worker.
+   Desktop is untouched: everything here runs under 720px. */
 (function () {
-  var d = document.documentElement, timer = 0, hidden = false;
+  var d = document.documentElement;
+  var wrap = null, btn = null, tab = null;
+  var idleTimer = 0, settleTimer = 0, pinned = false, hidden = false;
+
+  function pick() {
+    if (!wrap || !wrap.isConnected) wrap = document.querySelector('.st-wrap');
+    if (!btn || !btn.isConnected) btn = document.querySelector('.st-btn');
+    return !!(wrap && btn);
+  }
+
+  function makeTab() {
+    if (tab && tab.isConnected) return tab;
+    tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'st-tab';
+    tab.setAttribute('aria-label', '\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0633\u0627\u0639\u062f');
+    tab.textContent = '\ud83d\udcac';
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      pinned = true;
+      d.classList.remove('bubble-tucked');
+      tab.blur();
+    });
+    document.body.appendChild(tab);
+    return tab;
+  }
+
+  /* the words that can be under the bubble: every element whose box touches the bubble, then the
+     exact rects of the text it holds. Rect-vs-circle, so a word whose edge just clips the bubble
+     counts as covered. Bounded by one layout read per element and a walk only over the few boxes
+     that actually touch the bubble. */
+  function covered() {
+    var b = btn.getBoundingClientRect();
+    var cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, R = Math.min(b.width, b.height) / 2 - 1;
+    var pad = 2;
+    var all = document.body.querySelectorAll('*');
+    var hit = false;
+    for (var i = 0; i < all.length && !hit; i++) {
+      var e = all[i];
+      if (e.classList && (e.classList.contains('st-wrap') || e.classList.contains('st-tab'))) continue;
+      if (e.closest && (e.closest('.st-wrap') || e.closest('.st-tab'))) continue;
+      var br = e.getBoundingClientRect();
+      if (br.width < 1 || br.height < 1) continue;
+      if (br.right < b.left - pad || br.left > b.right + pad || br.bottom < b.top - pad || br.top > b.bottom + pad) continue;
+      for (var c = 0; c < e.childNodes.length && !hit; c++) {
+        var n = e.childNodes[c];
+        if (n.nodeType !== 3 || !n.textContent || !n.textContent.trim()) continue;
+        var r = document.createRange();
+        r.selectNodeContents(n);
+        var rects = r.getClientRects();
+        for (var q = 0; q < rects.length; q++) {
+          var rc = rects[q];
+          if (rc.width < 1 || rc.height < 1) continue;
+          var nx = Math.max(rc.left, Math.min(cx, rc.right));
+          var ny = Math.max(rc.top, Math.min(cy, rc.bottom));
+          if (Math.sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy)) < R) { hit = true; break; }
+        }
+      }
+    }
+    return hit;
+  }
+
+  function settle() {
+    if (!pick()) { settleTimer = setTimeout(settle, 400); return; }
+    if (pinned || innerWidth > 720) { d.classList.remove('bubble-tucked'); return; }
+    if (covered()) { makeTab(); d.classList.add('bubble-tucked'); }
+    else d.classList.remove('bubble-tucked');
+  }
+
   function hide() {
     if (hidden) return;
     hidden = true;
     d.classList.add('is-scrolling');
   }
+
   function show() {
     if (!hidden) return;
     hidden = false;
     d.classList.remove('is-scrolling');
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 60);
   }
+
   function tick() {
     hide();
-    clearTimeout(timer);
-    timer = setTimeout(show, 220);
+    pinned = false;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(show, 220);
   }
+
   addEventListener('scroll', tick, { passive: true });
   addEventListener('touchmove', tick, { passive: true });
   addEventListener('wheel', tick, { passive: true });
+  addEventListener('resize', function () { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 200); }, { passive: true });
+  if (document.readyState === 'complete') { settleTimer = setTimeout(settle, 600); }
+  else addEventListener('load', function () { settleTimer = setTimeout(settle, 600); });
 })();

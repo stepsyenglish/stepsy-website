@@ -123,4 +123,15 @@ html[dir="ltr"] #stForm .st-in{ direction: ltr; text-align: left; }
   html .st-wrap .st-btn { width: 44px !important; height: 44px !important; font-size: 18px !important; }
   html.is-scrolling .st-wrap { opacity: 0 !important; pointer-events: none !important; }
   html.is-scrolling .st-wrap .st-btn { transform: none !important; }
+  /* the tucked state: the bubble is out of the way and a 14px tab in the page's side margin
+     (which holds no text) keeps the assistant reachable. */
+  .st-tab { position: fixed; inset-inline-end: 0; inset-block-end: calc(104px + env(safe-area-inset-bottom, 0px));
+    width: 16px; height: 44px; margin: 0; padding: 0; border: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 10px; line-height: 1; color: #0B1020;
+    border-start-start-radius: 9px; border-end-start-radius: 9px;
+    background: linear-gradient(160deg, #A9B8FF, #6F8BF0); box-shadow: 0 4px 14px rgba(7, 11, 24, 0.45);
+    z-index: 2147482999; opacity: 0; pointer-events: none; transition: opacity 0.16s ease; }
+  html.bubble-tucked .st-tab { opacity: 1; pointer-events: auto; }
+  html.is-scrolling .st-tab { opacity: 0 !important; pointer-events: none !important; }
+  html.bubble-tucked .st-wrap { opacity: 0 !important; pointer-events: none !important; }
 }
