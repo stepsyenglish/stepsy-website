@@ -2155,10 +2155,13 @@ html.theme-light .sx-q{color:#2a3566;opacity:.2}
   .stats .certs-line{white-space:normal}
   .stats .certs-line .certs{font-size:.78em;letter-spacing:.02em;line-height:1.5}
   .stats li>span{font-size:13px}
-  /* the pipe separators sat alone at the start of a wrapped line. On a phone the links become a
-     centred flex row with real gaps instead, so there is no separator left to be orphaned. */
+  /* On a phone every footer row - the social links and the three link rows - becomes a centred
+     flex row with real gaps, and every separator character is removed. A pipe or a middot could
+     only ever strand itself at the start or the end of a wrapped line. */
   footer [id^="foot-"]>span[aria-hidden="true"]{display:none!important}
   footer [id^="foot-"]{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 18px}
+  footer #foot-soc{display:flex!important;flex-wrap:wrap;justify-content:center;gap:2px 16px;white-space:normal!important}
+  footer #foot-soc .fsep{display:none!important}
 }
 
 @media(max-width:800px){
