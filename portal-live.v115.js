@@ -102,6 +102,13 @@
     w.document.open(); w.document.write(html); w.document.close();
   }
 
+  /* The local calendar day, not the UTC one. toISOString() moves the date back a day in
+     Cairo between midnight and 02:00, which stamped payments with yesterday and made a
+     month range end on the second-to-last day. */
+  function ymdLocal(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
   var T = {
     ar: {
       login_fail: 'البيانات غلط، راجع الـID أو الإيميل والباسورد.', login_limited: 'محاولات كتير. حاول بعد شوية.',
@@ -1903,7 +1910,7 @@
         ];
         Promise.all(tasks).then(function (res) {
           var pays = res[0].data || [], anns = res[1].data || [], atts = res[2].data || [], sess = res[3].data || [];
-          var today = new Date().toISOString().slice(0, 10);
+          var today = ymdLocal();
           var next = null, k;
           for (k = 0; k < sess.length; k++) { if ((sess[k].held_on || '') >= today) { next = sess[k]; break; } }
           var seen = {}, pending = 0, present = 0, late = 0, absent = 0;
@@ -2061,7 +2068,7 @@
         var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
         var a = document.createElement('a');
         a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\ufeff' + csv);
-        a.download = 'stepsy-students-' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.download = 'stepsy-students-' + ymdLocal() + '.csv';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
       });
       wrap.insertBefore(b, wrap.firstChild);
@@ -2240,8 +2247,8 @@
             pAsk(t('ask_gen'), function () {
             btn.disabled = true;
             var d = new Date();
-            var from = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
-            var to = new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().slice(0, 10);
+            var from = ymdLocal(new Date(d.getFullYear(), d.getMonth(), 1));
+            var to = ymdLocal(new Date(d.getFullYear(), d.getMonth() + 1, 0));
             sb.rpc('admin_generate_sessions', { p_group_id: btn.getAttribute('data-id'), p_from: from, p_to: to }).then(function (r) {
               btn.disabled = false;
               if (r.error) { bad(); console.error(r.error); return; }
@@ -2919,7 +2926,7 @@
   var payFilter = 'all';
   function payLabel(st) { return t(PAY_LABEL[st] || 'pay_due'); }
   function payTag(st) { return st === 'paid' ? 'ok' : (st === 'due' ? 'no' : 'late'); }
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function todayStr() { return ymdLocal(); }
   function isLate(p) { return p.status !== 'paid' && p.due_on && p.due_on < todayStr(); }
   function methodLabel(list, id) {
     if (!id) return '—';

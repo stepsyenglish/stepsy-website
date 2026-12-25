@@ -5224,16 +5224,22 @@ if (!window.STEPSY_LAT) {
       toast(t('saved')); refresh();
     });
   }
+  /* The local calendar day, not the UTC one. toISOString() moves the date back a day in
+     Cairo between midnight and 02:00, which stamped a confirmed payment with yesterday. */
+  function ymdLocal(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
   function markPaid(id) {
     var p0 = ST.payments.filter(function (y) { return y.id === id; })[0];
     if (p0 && noAmount(p0.amount)) { toast(t('mark_paid_zero'), true); return; }
-    var today = new Date().toISOString().slice(0, 10);
+    var today = ymdLocal();
     if (MOCK) { var p = ST.payments.filter(function (y) { return y.id === id; })[0]; if (p) { p.status = 'paid'; p.paid_on = today; } toast(t('saved')); render(); return; }
     W(sb.from('payments').update({ status: 'paid', paid_on: today }).eq('id', id), t('saved'), function () { refresh(); });
   }
   /* the same one-tap from the owes list: every unpaid row that student has this month */
   function markPaidStudent(sid) {
-    var today = new Date().toISOString().slice(0, 10);
+    var today = ymdLocal();
     var curM = today.slice(0, 7);
     var ids = ST.payments.filter(function (p) {
       return p.student_id === sid && (p.status === 'due' || p.status === 'partial') && String(p.period || '').indexOf(curM) === 0 && !noAmount(p.amount);
