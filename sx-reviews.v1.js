@@ -52,13 +52,24 @@
   var nextBtn = host.querySelector('.sx-next');
   var cards = [].slice.call(inner.children);
 
-  // In Arabic the strip reads right-to-left, so the pair swaps together: the arrow that
-  // moves the strip right (next) belongs on the right edge, and prev on the left edge.
-  if (isRTL()) {
+  // Each arrow moves the strip the way its chevron points, in both languages: the right arrow
+  // slides the strip right, the left arrow slides it left. What changes in Arabic is the MEANING
+  // of those two directions - the first card sits on the right, so sliding left is what brings
+  // the next review in. The pair is swapped here and the labels follow the swap, so a button
+  // never says "next" while showing the previous review.
+  var swapSides = function () {
     var hintRow = host.querySelector('.sx-hint');
     hintRow.insertBefore(nextBtn, hintRow.firstChild);
     hintRow.appendChild(prevBtn);
+  };
+  function paintLabels() {
+    var lb = labels();
+    var rtl = isRTL();
+    nextBtn.setAttribute('aria-label', rtl ? lb.prev : lb.next);
+    prevBtn.setAttribute('aria-label', rtl ? lb.next : lb.prev);
   }
+  if (isRTL()) swapSides();
+  paintLabels();
 
 
   // equal card heights across the whole set
@@ -132,7 +143,7 @@
   // strip up the instant the slide lands, so a tap never freezes the filmstrip.
   // A second tap mid-slide retargets from the current position instead of restarting.
   function step(sign) {
-    var d = (isRTL() ? 1 : -1) * sign;
+    var d = sign;   // the strip slides the way the chevron points, in both languages
     var base = anim ? anim.to : x;   // a second tap stacks on the pending target
     var to = base + d * pitch;
     if (half) {                      // keep the slide short so the lerp never runs across a wrap
@@ -185,8 +196,6 @@
     host.querySelectorAll('.sx-who').forEach(function (s) { s.textContent = whoLabel(s.getAttribute('data-nm') || ''); });
     var t = host.querySelector('.sx-hint-t');
     if (t) t.textContent = hintText();
-    var lb = labels();
-    prevBtn.setAttribute('aria-label', lb.prev);
-    nextBtn.setAttribute('aria-label', lb.next);
+    paintLabels();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
 })();
