@@ -98,11 +98,21 @@ function drawName(page, font, name, cx) {
   return 2;
 }
 
-export async function renderCertificate({ background, playfair, jost, signature, fields }) {
-  const pdf = await PDFDocument.load(background);
+export async function renderCertificate({ background, backgroundJpg, playfair, jost, signature, fields }) {
+  let pdf, page;
+  if (backgroundJpg) {
+    /* the artwork rides as one JPEG so the download stays small; the text is still drawn as
+       vector text on top, so it stays sharp at any zoom or print size (2026-12-25) */
+    pdf = await PDFDocument.create();
+    const art = await pdf.embedJpg(backgroundJpg);
+    page = pdf.addPage([PAGE_W * MM, PAGE_H * MM]);
+    page.drawImage(art, { x: 0, y: 0, width: PAGE_W * MM, height: PAGE_H * MM });
+  } else {
+    pdf = await PDFDocument.load(background);
+    page = pdf.getPages()[0];
+  }
   pdf.registerFontkit(fontkit);
-  const page = pdf.getPages()[0];
-  const pf = await pdf.embedFont(playfair, { subset: false });
+  const pf = await pdf.embedFont(playfair, { subset: true });
   const jo = await pdf.embedFont(jost, { subset: true });
   const cx = (PAGE_W / 2) * MM;
 

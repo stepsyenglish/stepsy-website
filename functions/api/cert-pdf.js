@@ -116,9 +116,9 @@ export async function onRequest(context) {
   const mark = function (n) { if (probe) marks.push(n + ':' + Date.now()); };
 
   const origin = url.origin;
-  let background, playfair, jost;
+  let backgroundJpg, playfair, jost;
   try {
-    background = await asset(origin, '/cert/background.pdf');
+    backgroundJpg = await asset(origin, '/cert/background.jpg');
     mark('bg');
     playfair = await asset(origin, '/fonts/playfair-400.ttf');
     mark('pf');
@@ -137,7 +137,7 @@ export async function onRequest(context) {
   let pdf;
   try {
     pdf = await renderCertificate({
-      background: background,
+      backgroundJpg: backgroundJpg,
       playfair: playfair,
       jost: jost,
       signature: b64(SIGNATURE_PNG_B64),

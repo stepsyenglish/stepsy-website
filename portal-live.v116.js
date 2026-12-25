@@ -59,13 +59,23 @@
     if (m) return en ? (m.label_en || m.id) : (m.label_ar || m.id);
     return en ? id : (RC_METHOD_AR[id] || id);
   }
+  /* every date on a printed receipt reads day/month/year, never the ISO form the database
+     stores (owner's rule, 2026-12-25) */
+  function dmy(s) {
+    var m = String(s == null ? '' : s).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : String(s == null ? '' : s);
+  }
+  function monthYear(s) {
+    var m = String(s == null ? '' : s).slice(0, 7).match(/^(\d{4})-(\d{2})$/);
+    return m ? m[2] + '/' + m[1] : String(s == null ? '' : s);
+  }
   function printReceipt(p, name, code, methods) {
     var w = window.open('', '_blank');
     if (!w) { return; }
     var en = lang() === 'en';
-    var rows = [[en ? 'Student' : 'الطالب', name], [en ? 'Student ID' : 'رقم الطالب (ID)', code], [en ? 'Period' : 'الفترة', p.period || ''],
+    var rows = [[en ? 'Student' : 'الطالب', name], [en ? 'Student ID' : 'رقم الطالب (ID)', code], [en ? 'Period' : 'الفترة', monthYear(p.period)],
       [en ? 'Amount' : 'المبلغ', p.amount != null ? String(p.amount) : ''], [en ? 'Method' : 'طريقة الدفع', receiptMethodLabel(methods, p.method, en)],
-      [en ? 'Paid on' : 'تاريخ الدفع', p.paid_on ? String(p.paid_on).slice(0, 10) : '']];
+      [en ? 'Paid on' : 'تاريخ الدفع', dmy(p.paid_on)]];
     if (p.reference) { rows.splice(rows.length - 1, 0, [en ? 'Reference' : 'المرجع', p.reference]); }
     var html = '<!doctype html><html dir="' + (en ? 'ltr' : 'rtl') + '" lang="' + (en ? 'en' : 'ar') + '"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
       '<style>body{font-family:"Cairo",Tahoma,sans-serif;margin:0;padding:40px;color:#111}.c{border:2px solid #1B2340;border-radius:14px;padding:32px;max-width:640px;margin:0 auto}' +
