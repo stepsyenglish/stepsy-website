@@ -185,7 +185,7 @@ export async function onRequestPost(context) {
     jh.append('set-cookie', rftCookie(j.refresh_token));
     return new Response(JSON.stringify({ ok: true, access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in }), { status: 200, headers: jh });
   } catch (e) {
-    return native ? back('service') : reply({ ok: false, error: 'unavailable' }, 503);
+    return native ? back('service') : reply({ ok: false, error: 'unavailable', dbg: String((e && e.message) || e).slice(0, 200) }, 503);
   }
 }
 
