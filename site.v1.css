@@ -2248,6 +2248,54 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
   .pr-card .pr-now .pr-cur--num{font-size:clamp(10px,3vw,14px)!important}
 }
 
+/* --- pricing cards, final look (2026-12-26): a navy card with gold as accent only, and the
+   price as the star of the card. Replaces the v19/v20 gold surface on the best-deal card. --- */
+.pr-card:has(.best:not(.ghost)){
+  background:none!important;
+  border:1px solid rgba(185,146,75,.85)!important;
+  box-shadow:0 0 0 1px rgba(185,146,75,.35),0 26px 60px -30px rgba(185,146,75,.55)!important;
+}
+.pr-card:has(.best:not(.ghost))::before{
+  background:var(--glass)!important;
+  border-color:rgba(185,146,75,.85)!important;
+}
+.pr-card:has(.best:not(.ghost)):is(:hover,.touch)::before{
+  background:var(--glass)!important;
+  border-color:rgba(185,146,75,.95)!important;
+}
+.pr-card:has(.best:not(.ghost)) h3{color:#fff!important}
+.pr-card:has(.best:not(.ghost)) .pr-now b{color:#fff!important;text-shadow:none!important}
+.pr-card:has(.best:not(.ghost)) .pr-now .pr-cur{color:#e9d6a8!important}
+.pr-card:has(.best:not(.ghost)) .pr-old s{color:rgba(255,255,255,.45)!important;text-decoration-color:rgba(255,255,255,.5)!important}
+.pr-card:has(.best:not(.ghost)) .best{background:#c8a25a!important;color:#101a33!important}
+
+/* the price line: one row, never wraps, number and currency on the same baseline */
+.pr-card .pr-now{
+  display:flex!important;flex-wrap:nowrap!important;align-items:baseline!important;
+  justify-content:center!important;column-gap:.16em!important;row-gap:0!important;width:100%!important;
+}
+.pr-card .pr-now b{
+  font-size:clamp(40px,11vw,64px)!important;line-height:1!important;letter-spacing:-1.5px!important;
+  white-space:nowrap!important;color:#fff!important;font-weight:700!important;
+}
+.pr-card .pr-now .pr-cur:not(.pr-cur--num),
+.pr-card .pr-now .pr-cur--num{
+  font-size:clamp(17px,4.6vw,27px)!important;font-weight:600!important;line-height:1!important;
+  letter-spacing:0!important;color:#e9d6a8!important;
+}
+.pr-card .pr-old{margin-top:8px!important}
+.pr-card .pr-old s{
+  font-size:clamp(18px,4.9vw,29px)!important;color:rgba(255,255,255,.45)!important;
+  text-decoration:line-through!important;text-decoration-thickness:2px!important;opacity:1!important;
+}
+.pr-card .pr-save{font-size:14px!important;margin-top:10px!important}
+@media(min-width:760px){
+  .pr-card .pr-now b{font-size:clamp(52px,4.6vw,84px)!important}
+  .pr-card .pr-now .pr-cur:not(.pr-cur--num),
+  .pr-card .pr-now .pr-cur--num{font-size:clamp(22px,2vw,36px)!important}
+  .pr-card .pr-old s{font-size:clamp(23px,2.1vw,38px)!important}
+}
+
 /* ==== scroll-theme.v1.css ==== */
 /* The page scrollbar follows the site's theme.
    Without this the browser paints its default light bar, which reads as a white stripe down the
