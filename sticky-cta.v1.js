@@ -76,11 +76,16 @@
   var touched = false;
   document.addEventListener('touchstart', function () { touched = true; }, { passive: true, once: true });
   document.addEventListener('click', function () { touched = true; }, { passive: true, once: true });
+  var since = Date.now();
   function tick() {
     var t = document.querySelector('[data-i="test_cta_btn"]');
     var r = t ? t.getBoundingClientRect() : null;
-    var past = r ? r.bottom < 0 : true;
-    apply(past || touched);
+    var past = r ? r.bottom < 0 : false;
+    /* a reader who has been on the page for a few seconds has seen the hero; from then on the bar is
+       there to be pressed. This page does not report its movement, so elapsed time is the honest
+       signal that the visitor is reading rather than that the page has moved. */
+    var settled = (Date.now() - since) > 6000;
+    apply(past || touched || settled);
   }
   window.setInterval(tick, 800);
   tick();
