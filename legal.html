@@ -206,11 +206,11 @@ html[lang=ar] [data-en],html[lang=en] [data-ar]{display:none}
     retag(document.querySelector('[data-en] .pt-h'), en?'H1':'H2');
     var h=document.querySelector('[data-home]'); if(h) h.textContent=en?'Back to sign-up':'رجوع للتسجيل';
     if(h) h.dir=en?'ltr':'rtl';
-    var pl=document.querySelector('[data-policy]'); if(pl){pl.textContent=en?'Student policy':'سياسة الطالب'; pl.dir=en?'ltr':'rtl'; pl.setAttribute('href',en?'policy-en.html':'policy.html');}
+    var pl=document.querySelector('[data-policy]'); if(pl){pl.textContent=en?'Student policy':'سياسة الطالب'; pl.dir=en?'ltr':'rtl'; pl.setAttribute('href',en?'/policy-en':'/policy');}
   }
   apply();
   var hb=document.querySelector('[data-home]');
-  if(hb) hb.addEventListener('click',function(e){ if(!fromApp) return; e.preventDefault(); if(history.length>1){history.back()} else {try{window.close()}catch(x){} setTimeout(function(){location.href='index.html'},150)} });
+  if(hb) hb.addEventListener('click',function(e){ if(!fromApp) return; e.preventDefault(); if(history.length>1){history.back()} else {try{window.close()}catch(x){} setTimeout(function(){location.href='/'},150)} });
   document.getElementById('lang').addEventListener('click',function(){ en=!en; try{localStorage.setItem('stepsy-lang',en?'en':'ar')}catch(e){} apply(); });
 })();
 </script>

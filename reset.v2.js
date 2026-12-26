@@ -101,13 +101,13 @@
 
   function done() {
     body.innerHTML = '<p class="pt-msg ok" style="display:block">' + t('reset_done') + '</p>' +
-      '<div class="pt-btn-row"><a class="btn" href="student.html">' + t('reset_go') + '</a></div>';
+      '<div class="pt-btn-row"><a class="btn" href="/student">' + t('reset_go') + '</a></div>';
   }
 
   function invalid() {
     body.innerHTML = '<p class="pt-msg err" style="display:block">' + t('reset_invalid') + '</p>' +
       '<div class="pt-btn-row"><a class="btn sm ghost" href="' + WA + '" target="_blank" rel="noopener">' + t('wa_fallback_btn') + '</a>' +
-      '<a class="btn sm ghost" href="student.html">' + t('back_login') + '</a></div>';
+      '<a class="btn sm ghost" href="/student">' + t('back_login') + '</a></div>';
   }
 
   function loadSdk(cb) {
