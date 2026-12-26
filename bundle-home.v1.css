@@ -2298,7 +2298,7 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
 @media(max-width:560px){
   .pr-grid:has(.pr-save){
     display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;
-    gap:10px!important;padding:2px 2px 10px!important;margin:16px 0!important;
+    gap:10px!important;padding:2px 14px 10px!important;margin:16px -14px!important;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
   }
   .pr-grid:has(.pr-save)::-webkit-scrollbar{display:none}
