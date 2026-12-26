@@ -2302,10 +2302,10 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
   }
   .pr-grid:has(.pr-save)::-webkit-scrollbar{display:none}
-  .pr-grid:has(.pr-save) .pr-card{flex:0 0 48%!important;scroll-snap-align:center!important;padding:16px 10px 14px!important}
-  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now b{font-size:clamp(24px,7vw,32px)!important}
+  .pr-grid:has(.pr-save) .pr-card{flex:0 0 40%!important;scroll-snap-align:center!important;padding:16px 8px 14px!important}
+  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now b{font-size:clamp(22px,6.6vw,30px)!important}
   #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur:not(.pr-cur--num),
-  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur--num{font-size:clamp(11px,3vw,14px)!important}
+  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur--num{font-size:clamp(10px,2.8vw,13px)!important}
   #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-old s{font-size:clamp(11px,3.1vw,15px)!important}
   .pr-grid:has(.pr-save) .pr-card h3{font-size:13px!important;padding:4px 10px!important}
 }
