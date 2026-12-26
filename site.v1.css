@@ -2352,13 +2352,19 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
   box-shadow:none!important;
 }
 
-/* on the phone swipe row the next card is only a sliver, and its gold ring read as a hard
-   arc against the screen edge. The row fades at both ends so the peeking edge dissolves
-   instead of drawing a curve; the ring stays on the card you are looking at. */
+/* on the phone swipe row the next card is only a sliver, and its gold ring drew a hard arc
+   against the screen edge. A fade at the row edge did not reach the arc, so on a phone the
+   ring is dropped altogether: every package card there is the same navy card, and the
+   featured one is marked by its gold badge. The ring returns from 561px up, where all three
+   cards are on screen and nothing peeks. */
 @media(max-width:560px){
-  .pr-grid:has(.pr-save){
-    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
-    mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  .pr-grid:has(.pr-save) .pr-card:has(.best:not(.ghost)){
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .pr-grid:has(.pr-save) .pr-card:has(.best:not(.ghost))::before{
+    border-color:rgba(223,231,255,.12)!important;
+    box-shadow:none!important;
   }
 }
 
