@@ -9,6 +9,8 @@
 // must accept the create: admin_create_user() re-checks the admin's role and the create permission
 // itself, with the caller's own token, so this endpoint cannot be talked into creating an account by
 // anyone the database would refuse.
+import { rateConfig, rateCheck, rateAlert } from '../_lib/rate.js';
+
 const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 const SITE = 'https://stepsyenglish.com';
@@ -127,6 +129,17 @@ export async function onRequestPost(context) {
     return json({ ok: false, error: 'upstream' }, 502);
   } finally { g1.done(); }
   if (!me || !me.id) return json({ ok: false, error: 'not_signed_in' }, 401);
+
+  /* How many accounts one admin can open in an hour (30 by default, set in the admin settings).
+     Counted per admin, in KV, so it holds across edge instances. Placed before the account is
+     created but after the caller is known, and every call counts - a rejected attempt is still an
+     attempt. An exceed is recorded and rings the owner's bell rather than failing quietly. */
+  const cfg = await rateConfig(env);
+  const rl = await rateCheck(env, 'create', me.id, cfg.create_per_hour, 3600);
+  if (!rl.allowed) {
+    await rateAlert(env, 'create', rl.count, me.id).catch(() => {});
+    return json({ ok: false, error: 'too_many' }, 429);
+  }
 
   const password = tempPassword();
 

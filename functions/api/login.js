@@ -2,6 +2,8 @@
 // identifier = person ID (STU-1001 / TCH-1001 / ADM-1001, any spacing or case) or an email.
 // The ID -> email lookup happens here on the server. The browser never receives an email.
 // Every failure returns the same status and body, so the response does not reveal whether an account exists.
+import { rateConfig, rateCheck, rateAlert } from '../_lib/rate.js';
+
 const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 
@@ -122,6 +124,15 @@ export async function onRequestPost(context) {
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
     const ipKey = await sha256hex('ip|' + ip + '|' + env.LOGIN_SECRET);
     const idKey = await sha256hex('id|' + norm + '|' + env.LOGIN_SECRET);
+
+    /* The per-IP ceiling is the tunable one (10 a minute by default) and it is counted in KV, so it
+       holds across every edge instance. The database gate below still guards a single account. */
+    const cfg = await rateConfig(env);
+    const rl = await rateCheck(env, 'login', ipKey, cfg.login_per_min, 60);
+    if (!rl.allowed) {
+      await rateAlert(env, 'login', rl.count, ipKey).catch(() => {});
+      return native ? back('limited') : reply({ ok: false, error: 'too_many' }, 429);
+    }
 
     const allowed = await rpc(env, 'srv_login_gate', { p_secret: env.LOGIN_SECRET, p_ip: ipKey, p_ident: idKey });
     if (allowed !== true) return native ? back('limited') : reply({ ok: false, error: 'rate_limited' }, 429);

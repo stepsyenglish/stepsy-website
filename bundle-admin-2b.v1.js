@@ -648,7 +648,7 @@ if (!window.STEPSY_LAT) {
     /* 11 perm defaults */ function () { return sb.from('role_permission_defaults').select('role,permission'); },
     /* 12 perm catalog */ function () { return sb.from('permission_catalog').select('permission,group_key,label_ar,note_ar,label_en,note_en'); },
     /* 13 settings: reminders, the group defaults and the join window. One query, three keys */
-    /* 13 reminders */ function () { return sb.from('settings').select('key,value').in('key', ['reminders', 'group_defaults', 'session_join', 'sessions_per_level', 'chat', 'grades_purge', 'free_test_window_days']); },
+    /* 13 reminders */ function () { return sb.from('settings').select('key,value').in('key', ['reminders', 'group_defaults', 'session_join', 'sessions_per_level', 'chat', 'grades_purge', 'free_test_window_days', 'rate_limits']); },
     /* 14 attendance */ function () { return sb.from('attendance_by_group').select('*'); },
     /* 15 absentees */ function () { return sb.from('attendance_absentees').select('*').limit(8); },
     /* 16 sales */ function () { return sb.from('sales_by_month').select('*').limit(12); },
@@ -696,7 +696,7 @@ if (!window.STEPSY_LAT) {
       var cfgRows = rows(slots[13]), byKey = {};
       cfgRows.forEach(function (x) { if (x && x.key) byKey[x.key] = x.value; });
       ST.reminders = byKey.reminders || null;
-      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null, gradesPurge: byKey.grades_purge || null, freeWindow: byKey.free_test_window_days || null };
+      ST.cfg = { groupDefaults: byKey.group_defaults || null, sessionJoin: byKey.session_join || null, sessionsPerLevel: byKey.sessions_per_level || null, chat: byKey.chat || null, gradesPurge: byKey.grades_purge || null, freeWindow: byKey.free_test_window_days || null, rateLimits: byKey.rate_limits || null };
       /* the settings rows land after the first paint. On the two screens that show them as
          switches, paint again so a switch never sits on a value the database does not hold. */
       try {
@@ -2392,6 +2392,17 @@ if (!window.STEPSY_LAT) {
     if (!(d >= 0 && d <= 365)) d = 0;
     return { days: d, enforced: v.enforced === undefined || v.enforced === null ? false : !!v.enforced };
   }
+  /* the two ceilings the edge applies: sign-in attempts per IP per minute, and accounts an admin
+     may open per hour. functions/_lib/rate.js reads the same row through rate_limit_config(), so a
+     number saved here is what the next check uses - no deploy, and nothing to keep in step. */
+  function cfgRate() {
+    var v = (ST.cfg && ST.cfg.rateLimits) || {};
+    var a = Math.round(Number(v.login_per_min));
+    if (!(a >= 1 && a <= 600)) a = 10;
+    var b = Math.round(Number(v.create_per_hour));
+    if (!(b >= 1 && b <= 1000)) b = 30;
+    return { login: a, create: b };
+  }
   /* the chat's own numbers: one row in chat_settings that the chat, the purge job and the
      attachment limit all read. The write goes through chat_set_settings, which checks
      settings.manage and writes before/after into the review log, so a change is never silent.
@@ -3892,10 +3903,22 @@ if (!window.STEPSY_LAT) {
           '</div>',
           ht('لما يكون مقفول، الرقم بيتجاهل والاختبار بيفضل مفتوح. الحفظ بيسري على طول من غير نشر.', 'With the switch off the number is ignored and the test stays open. Saving applies at once, with no deploy.')) +
       '</div></div>';
+    var rt = cfgRate();
+    var rateCard = '<div class="ad-card" style="margin-bottom:12px">' +
+      '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('حدود الأمان', 'Rate limits')) + '</b></div>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('العدّاد على السيرفر ومشترك بين كل النسخ، مش في ذاكرة نسخة واحدة. أي تجاوز بيتسجل في سجل المراجعة وبيوصلك تنبيه هنا.', 'The counter runs at the edge and is shared by every instance, not kept in one copy. An exceed goes to the review log and rings your bell here.')) + '</p>' +
+      '<div class="ad-grid2">' +
+        field(ht('محاولات الدخول', 'Sign-in attempts'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateLogin" type="number" min="1" max="600" step="1" dir="ltr" style="width:5rem" value="' + rt.login + '"><span class="ad-m">' + esc(ht('في الدقيقة لكل IP', 'per minute per IP')) + '</span></div>',
+          ht('بعد الرقم ده، المحاولات من نفس الـIP بترجع «حاول تاني بعد شوية» لحد ما الدقيقة تخلص.', 'Past this number, attempts from the same IP get a try-again message until the minute ends.')) +
+        field(ht('إنشاء حسابات', 'Account creation'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateCreate" type="number" min="1" max="1000" step="1" dir="ltr" style="width:5rem" value="' + rt.create + '"><span class="ad-m">' + esc(ht('في الساعة لكل أدمن', 'per hour per admin')) + '</span></div>',
+          ht('حماية لو حساب أدمن اتسرق: حد أقصى للحسابات اللي يقدر يفتحها في الساعة.', 'Protects against a stolen admin account: the most accounts one admin can open in an hour.')) +
+      '</div></div>';
     var saveRow = '<div class="ad-card" style="margin-bottom:12px"><button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button></div>';
     return {
       h: t('nav_settings'), sub: ht('الحصص والفريق والصلاحيات', 'Sessions, team and permissions'), acts: '',
-      html: chipCard + cfgCard + freeCard + saveRow + chatCfgCard() + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
+      html: chipCard + cfgCard + freeCard + rateCard + saveRow + chatCfgCard() + '<div class="ad-card">' + seg + '<p class="ad-hint">' + esc(line) + '</p>' +
         '<button class="ad-btn" type="button" data-go="admins">' + esc(ht('افتح تاب الإدارة', 'Open the Admins tab')) + '</button></div>'
     };
   }
@@ -4690,6 +4713,10 @@ if (!window.STEPSY_LAT) {
         if (!(csv >= 1 && csv <= 40)) { toast(ht('عدد الحصص لازم يكون من ١ لـ٤٠', 'Sessions per level must be 1 to 40'), true); break; }
         var cfd = Math.round(Number((document.getElementById('cfgFreeDays') || {}).value));
         if (!(cfd >= 0 && cfd <= 365)) { toast(ht('أيام نافذة الاختبار من ٠ لـ٣٦٥', 'The placement window must be 0 to 365 days'), true); break; }
+        var crl = Math.round(Number((document.getElementById('cfgRateLogin') || {}).value));
+        if (!(crl >= 1 && crl <= 600)) { toast(ht('حد الدخول لازم يكون من ١ لـ٦٠٠ في الدقيقة', 'Sign-in limit must be 1 to 600 a minute'), true); break; }
+        var crc = Math.round(Number((document.getElementById('cfgRateCreate') || {}).value));
+        if (!(crc >= 1 && crc <= 1000)) { toast(ht('حد إنشاء الحسابات لازم يكون من ١ لـ١٠٠٠ في الساعة', 'Account limit must be 1 to 1000 an hour'), true); break; }
         var fwEl = document.getElementById('cfgFree');
         var fwEnf = fwEl ? fwEl.getAttribute('data-v') !== '0' : cfgFree().enforced;
         var gdOld = (ST.cfg && ST.cfg.groupDefaults) || {}, cjOld = (ST.cfg && ST.cfg.sessionJoin) || {}, spOld = (ST.cfg && ST.cfg.sessionsPerLevel) || {};
@@ -4714,7 +4741,11 @@ if (!window.STEPSY_LAT) {
         for (k3 in fwOld) { if (Object.prototype.hasOwnProperty.call(fwOld, k3)) fwNew[k3] = fwOld[k3]; }
         fwNew.days = cfd; fwNew.enforced = !!fwEnf;
         ST.cfg.freeWindow = fwNew;
-        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }, { key: 'chat', value: chNew }, { key: 'free_test_window_days', value: fwNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
+        var rlOld = (ST.cfg && ST.cfg.rateLimits) || {}, rlNew = {}, k4;
+        for (k4 in rlOld) { if (Object.prototype.hasOwnProperty.call(rlOld, k4)) rlNew[k4] = rlOld[k4]; }
+        rlNew.login_per_min = crl; rlNew.create_per_hour = crc;
+        ST.cfg.rateLimits = rlNew;
+        W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }, { key: 'chat', value: chNew }, { key: 'free_test_window_days', value: fwNew }, { key: 'rate_limits', value: rlNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
       }
       case 'group-save': {
