@@ -41,6 +41,15 @@
       ';border-radius:10px;color:' + TEXT + ';font:inherit;font-size:15px;padding:11px 12px"></label>';
   }
 
+  /* the server builds the temporary password from a fixed alphabet, so it can only ever be letters,
+     digits and dashes - but it is still escaped before it joins a markup string, so a future change
+     on the server cannot turn it into markup here. */
+  function escPw(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
   function open() {
     close();
     overlay = el('div', 'position:fixed;inset:0;z-index:9999;background:rgba(4,7,18,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 14px;font-family:Tahoma,system-ui,sans-serif');
@@ -153,7 +162,7 @@
     d.style.display = 'block';
     d.innerHTML = mailLine +
       '<div style="font-size:13px;color:' + MUTED + ';margin-bottom:6px">الباسورد المؤقت — هيظهر مرة واحدة بس</div>' +
-      '<div id="caPw" style="direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:.5px;color:' + GOLD + ';background:#0f1630;border:1px solid ' + LINE + ';border-radius:10px;padding:14px 10px;margin-bottom:12px;word-break:break-all">' + j.temp_password + '</div>' +
+      '<div id="caPw" style="direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:.5px;color:' + GOLD + ';background:#0f1630;border:1px solid ' + LINE + ';border-radius:10px;padding:14px 10px;margin-bottom:12px;word-break:break-all">' + escPw(j.temp_password) + '</div>' +
       '<div style="display:flex;gap:10px">' +
         '<button type="button" id="caCopy" style="flex:1;background:' + BLUE + ';color:#fff;border:0;border-radius:999px;font:inherit;font-weight:bold;padding:12px;cursor:pointer">انسخ الباسورد</button>' +
         '<button type="button" id="caAgain" style="flex:1;background:transparent;color:' + TEXT + ';border:1px solid ' + LINE + ';border-radius:999px;font:inherit;padding:12px;cursor:pointer">حساب تاني</button>' +
