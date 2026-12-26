@@ -207,6 +207,16 @@
         form.style.display = 'none';
         if (ctawrap) ctawrap.style.display = 'none';
         done.style.display = 'block';
+        /* The server cleared must_change_password on the account, but the session this device holds
+           still carries the old copy and the portal guard reads that one - so without this the person
+           is sent straight back here from every page. Clear it in the live session too; if that call
+           fails, a token refresh replaces the session anyway. Neither may block the screen. */
+        var c = client();
+        if (c && c.auth) {
+          c.auth.updateUser({ data: { must_change_password: false } })
+            .catch(function () { return c.auth.refreshSession(); })
+            .catch(function () { });
+        }
       })
       .catch(function () { go.disabled = false; err.textContent = T.conn; });
   });
