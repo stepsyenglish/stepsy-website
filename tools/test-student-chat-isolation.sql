@@ -5,11 +5,53 @@
 \set ON_ERROR_STOP on
 begin;
 
+/* The fixtures are made here, inside the transaction, and thrown away with the rollback. An earlier
+   version leaned on two real test accounts and on a thread that happened to be open, so deleting a
+   test account quietly turned the whole test into a one-line "two students available: no". */
 create temp table _ctx on commit drop as
-select
-  (select p.id from public.profiles p where p.role='student' and p.active and p.person_code='STU-1005' limit 1) as a_id,
-  (select p.id from public.profiles p where p.role='student' and p.active and p.person_code='STU-1001' limit 1) as b_id,
-  (select t.id from public.chat_threads t where t.status='open' limit 1) as other_thread;
+select gen_random_uuid() as a_id, gen_random_uuid() as b_id, gen_random_uuid() as c_id,
+       gen_random_uuid() as t_id, null::uuid as other_thread;
+
+do $$
+declare c record;
+begin
+  select * into c from _ctx;
+
+  insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+                          created_at, updated_at, raw_app_meta_data, raw_user_meta_data,
+                          confirmation_token, recovery_token, email_change_token_new, email_change)
+  select v.id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+         'isolation.' || v.tag || '@stepsy.invalid',
+         extensions.crypt('Isolation-Test-2026', extensions.gen_salt('bf')), now(), now(), now(),
+         '{"provider":"email","providers":["email"]}'::jsonb,
+         jsonb_build_object('full_name', 'Isolation ' || v.tag, 'role', v.role), '', '', '', ''
+    from (values (c.a_id, 'a', 'student'), (c.b_id, 'b', 'student'),
+                 (c.c_id, 'c', 'student'), (c.t_id, 't', 'teacher')) as v(id, tag, role);
+
+  insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+  select gen_random_uuid(), v.id, v.id::text, 'email',
+         jsonb_build_object('sub', v.id::text, 'email', 'isolation.' || v.tag || '@stepsy.invalid'),
+         now(), now(), now()
+    from (values (c.a_id, 'a'), (c.b_id, 'b'), (c.c_id, 'c'), (c.t_id, 't')) as v(id, tag);
+
+  insert into public.profiles (id, role, full_name, email)
+  select v.id, v.role, 'Isolation ' || v.tag, 'isolation.' || v.tag || '@stepsy.invalid'
+    from (values (c.a_id, 'a', 'student'), (c.b_id, 'b', 'student'),
+                 (c.c_id, 'c', 'student'), (c.t_id, 't', 'teacher')) as v(id, tag, role);
+
+  insert into public.students (id, level, level_no)
+  select v.id, 1, 1 from (values (c.a_id), (c.b_id), (c.c_id)) as v(id);
+
+  /* the other pair's thread: c and the teacher, nobody else */
+  insert into public.chat_threads (kind, student_id, teacher_id, status)
+  values ('student_teacher', c.c_id, c.t_id, 'open')
+  returning id into c.other_thread;
+
+  insert into public.chat_participants (thread_id, user_id)
+  values (c.other_thread, c.c_id), (c.other_thread, c.t_id);
+
+  update _ctx set other_thread = c.other_thread;
+end $$;
 
 create temp table _res (step text, expected text, got text, ok boolean);
 
