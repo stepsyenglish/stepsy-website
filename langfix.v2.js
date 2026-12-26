@@ -16,7 +16,7 @@
     if(sg&&t.signup&&sg.textContent!==t.signup)sg.textContent=t.signup;
     var learn=document.getElementById('foot-learn');
     if(learn){
-      var map=[['a[href="/about"]','about'],['a[href="/ielts"]','ielts'],['a[href="learn-english-online"],a[href="/learn-english-online"]','online'],['a[href="/placement"]','placement']];
+      var map=[['a[href="/about"]','about'],['a[href="/ielts"]','ielts'],['a[href="learn-english-online"],a[href="/learn-english-online"]','online'],['a[href="/level-test"]','placement'],['a[href="/placement"]','placement']];
       for(var i=0;i<map.length;i++){var a=learn.querySelector(map[i][0]); if(a&&t[map[i][1]]&&a.textContent!==t[map[i][1]])a.textContent=t[map[i][1]];}
     }
     var g=box.querySelector('a[data-foot-login]');
