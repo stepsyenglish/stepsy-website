@@ -73,6 +73,14 @@
      bar asks a plain question on a timer instead of listening: is the page's own button still on
      screen? It costs one getBoundingClientRect every 800ms, and it cannot miss a movement it did
      not hear about. The first touch is a second trigger, for a page that has not moved yet. */
+  var shown = false;
+  function apply(want) {
+    want = !!want && !promptUp();
+    if (want === shown) return;
+    shown = want;
+    bar.classList.toggle('on', want);
+  }
+
   var touched = false;
   document.addEventListener('touchstart', function () { touched = true; }, { passive: true, once: true });
   document.addEventListener('click', function () { touched = true; }, { passive: true, once: true });
