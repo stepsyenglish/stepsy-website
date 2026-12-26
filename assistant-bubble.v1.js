@@ -34,7 +34,10 @@
       e.preventDefault();
       pinned = true;
       d.classList.remove('bubble-tucked');
-      tab.blur();
+      /* the tab has done its job: it goes away with the state that showed it */
+      var me = tab;
+      setTimeout(function () { if (tab === me && me.isConnected && !d.classList.contains('bubble-tucked')) { me.remove(); tab = null; } }, 0);
+      me.blur();
     });
     document.body.appendChild(tab);
     return tab;
@@ -95,12 +98,56 @@
     return false;
   }
 
-  function settle() {
-    if (!pick()) { settleTimer = setTimeout(settle, 400); return; }
-    if (pinned || innerWidth > 720) { d.classList.remove('bubble-tucked'); d.classList.add('bubble-checked'); return; }
-    if (covered() || coveredTap()) { makeTab(); d.classList.add('bubble-tucked'); }
-    else d.classList.remove('bubble-tucked');
+  /* One function owns the resting state, and it always sets both halves together: the bubble's
+     tucked class and the tab's presence. The tab is removed from the page when it is not needed, so
+     a stale tab cannot outlive the state that put it there. */
+  /* The class alone was not enough: on a real device the wrapper kept painting over the page while
+     the state said it was hidden, because the widget's own styles win in places the page cannot
+     see. The decision is therefore written straight onto the elements as inline styles, which no
+     later stylesheet can outrank, and the class stays only as the hook other rules read. */
+  function paint(el, shown) {
+    if (!el) return;
+    if (shown) {
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('visibility');
+      el.style.removeProperty('pointer-events');
+    } else {
+      el.style.setProperty('opacity', '0', 'important');
+      el.style.setProperty('visibility', 'hidden', 'important');
+      el.style.setProperty('pointer-events', 'none', 'important');
+    }
+  }
+
+  function apply(tucked) {
+    if (tucked) {
+      makeTab();
+      d.classList.add('bubble-tucked');
+      paint(wrap, false);
+      if (tab) { tab.style.removeProperty('opacity'); tab.style.removeProperty('visibility'); tab.style.removeProperty('pointer-events'); }
+    } else {
+      d.classList.remove('bubble-tucked');
+      paint(wrap, true);
+      if (tab && tab.isConnected) { tab.remove(); tab = null; }
+    }
     d.classList.add('bubble-checked');
+  }
+
+  function settle() {
+    if (!pick()) { d.classList.add('bubble-checked'); return; }
+    if (innerWidth > 720 || pinned) { apply(false); return; }
+    apply(covered() || coveredTap());
+  }
+
+  /* A phone changes size under the page all the time: rotation, the keyboard opening, the browser
+     chrome sliding away. Every one of those moves the bubble and re-lays out the text, so the
+     decision is recomputed from the current geometry instead of being carried over. */
+  function resized() {
+    pinned = false;
+    clearTimeout(settleTimer);
+    settle();
+    [60, 200, 500, 900].forEach(function (ms) {
+      setTimeout(function () { if (!hidden && !pinned) settle(); }, ms);
+    });
   }
 
   function hide() {
@@ -144,7 +191,12 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) { }
 
-  addEventListener('resize', function () { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 200); }, { passive: true });
+  addEventListener('resize', resized, { passive: true });
+  addEventListener('orientationchange', resized, { passive: true });
+  try { if (window.visualViewport) window.visualViewport.addEventListener('resize', resized, { passive: true }); } catch (e) { }
+  try {
+    if (window.ResizeObserver) new ResizeObserver(function () { resized(); }).observe(document.documentElement);
+  } catch (e) { }
   /* the widget is injected by the worker, so the wrap can appear later than this script. Wait for it
      instead of guessing a delay, and settle the moment it exists: until then the CSS keeps the
      bubble hidden, so it never lands on a word during the first second of the visit. */
@@ -155,7 +207,7 @@
       /* the hero, the cards and the install bar keep moving for a few seconds after the first
          check, and a settled decision can go stale under them. Re-decide while the page is still
          arriving, then trust the resting state. */
-      [300, 800, 1600, 2600, 4000].forEach(function (ms) {
+      [60, 120, 200, 300, 450, 700, 1000, 1600, 2600, 4000].forEach(function (ms) {
         setTimeout(function () { if (!hidden && !pinned) settle(); }, ms);
       });
       return;
@@ -172,6 +224,10 @@
       clearTimeout(settleTimer);
       settleTimer = setTimeout(settle, 40);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  } catch (e) { }
+
+  try {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!pinned) settle(); });
   } catch (e) { }
 
   if (document.readyState === 'complete') { setTimeout(settle, 600); }
