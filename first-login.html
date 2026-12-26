@@ -118,6 +118,7 @@
       short: '٨ حروف على الأقل', weak: 'ضعيف — زوّد الطول', ok: 'مقبول — زوّد حرف كبير أو رقم',
       good: 'كويس', strong: 'قوي',
       need: 'الباسورد لازم ٨ حروف على الأقل', mismatch: 'الباسوردين مش متطابقين',
+      slow: 'محاولات كتير في وقت قصير. استنى شوية وجرب تاني.',
       err: 'مش عرفنا نغيّر الباسورد', conn: 'حصلت مشكلة في الاتصال. جرّب تاني.',
       dh: 'أهلًا بيك في STEPSY', ds: 'باسوردك اتغير. من هنا ورايح تدخل بالباسورد الجديد، وهتلاقي مستواك وحصصك وشهاداتك في مكان واحد.',
       enter: 'ادخل البوابة ←'
@@ -129,6 +130,7 @@
       short: 'At least 8 characters', weak: 'Weak — make it longer', ok: 'Fair — add a capital or a number',
       good: 'Good', strong: 'Strong',
       need: 'The password needs at least 8 characters', mismatch: 'The two passwords do not match',
+      slow: 'Too many tries in a short time. Wait a moment and try again.',
       err: 'We could not change the password', conn: 'Connection problem. Try again.',
       dh: 'Welcome to STEPSY', ds: 'Your password is set. From now on you sign in with the new one, and your level, classes and certificates live in one place.',
       enter: 'Open the portal →'
@@ -194,7 +196,9 @@
         var j = out.j || {};
         if (!j.ok) {
           go.disabled = false;
-          err.textContent = j.error === 'weak_password' ? T.need : (j.error === 'not_signed_in' ? T.conn : T.err);
+          err.textContent = j.error === 'weak_password' ? T.need
+            : j.error === 'too_many' ? T.slow
+            : j.error === 'not_signed_in' ? T.conn : T.err;
           return;
         }
         form.style.display = 'none';
