@@ -94,7 +94,10 @@
       sb.auth.updateUser({ password: p1.value }).then(function (r) {
         btn.disabled = false; btn.textContent = t('reset_save');
         if (r.error) { msg(t('error')); return; }
-        done();
+        /* a password chosen here is the person's own, not the temporary one an admin handed over,
+           so the first-sign-in flag is cleared with it - otherwise the reset would land them on
+           the change-your-password screen again. A failure here must not block the reset. */
+        sb.auth.updateUser({ data: { must_change_password: false } }).then(done, done);
       });
     });
   }
