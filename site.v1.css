@@ -418,6 +418,7 @@ footer{padding:26px 0;font-size:14px;text-align:center;color:var(--mute);border-
 .pr-card .best{position:static;transform:none;display:block;width:max-content;margin:0 auto 14px;white-space:nowrap}
 .pr-card .best.ghost{visibility:hidden}
 .pr-old{min-height:1.4em;line-height:1.3}
+.pr-save{margin-top:10px;display:inline-block;background:rgba(63,191,122,.16);color:#1f8f57;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;letter-spacing:0}
 .pr-card{--e:cubic-bezier(.2,.8,.2,1);--t:.55s}
 .pr-card::before{transition:transform var(--t) var(--e),border-color var(--t) var(--e),box-shadow var(--t) var(--e),background var(--t) var(--e)}
 .pr-card h3{transition:transform var(--t) var(--e) .04s,box-shadow var(--t) var(--e) .04s}
@@ -2235,6 +2236,137 @@ html.theme-light{--foot-line:rgba(17,24,39,.30)}
 footer #foot-line a,footer #foot-soc a,footer #foot-learn a,footer #foot-policy a{color:inherit;text-decoration:none;border-bottom:1px solid var(--foot-line)}
 footer #foot-line a:hover,footer #foot-soc a:hover,footer #foot-learn a:hover,footer #foot-policy a:hover{color:#fff;border-bottom-color:#8fa2ff}
 html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:hover,html.theme-light footer #foot-learn a:hover,html.theme-light footer #foot-policy a:hover{color:#2F4FD8;border-bottom-color:#2F4FD8}
+
+/* the currency mark is a unit, not part of the number: about 45% of the number's size, on the
+   same baseline, in Arabic and English, Egyptian pounds and dollars, every package. Before this
+   the dollar sign matched the number and read as a digit. */
+.pr-card .pr-now{align-items:baseline}
+.pr-card .pr-now .pr-cur:not(.pr-cur--num),
+.pr-card .pr-now .pr-cur--num{font-size:clamp(22px,2.7vw,33px)!important;font-weight:600!important;letter-spacing:0!important;line-height:1!important}
+@media (max-width:560px){
+  .pr-card .pr-now .pr-cur:not(.pr-cur--num),
+  .pr-card .pr-now .pr-cur--num{font-size:clamp(10px,3vw,14px)!important}
+}
+
+/* --- pricing cards, final look (2026-12-26): a navy card with gold as accent only, and the
+   price as the star of the card. Replaces the v19/v20 gold surface on the best-deal card. --- */
+.pr-card:has(.best:not(.ghost)){
+  background:none!important;
+  border:1px solid rgba(185,146,75,.85)!important;
+  box-shadow:0 0 0 1px rgba(185,146,75,.35),0 26px 60px -30px rgba(185,146,75,.55)!important;
+}
+.pr-card:has(.best:not(.ghost))::before{
+  background:var(--glass)!important;
+  border-color:rgba(185,146,75,.85)!important;
+}
+.pr-card:has(.best:not(.ghost)):is(:hover,.touch)::before{
+  background:var(--glass)!important;
+  border-color:rgba(185,146,75,.95)!important;
+}
+.pr-card:has(.best:not(.ghost)) h3{color:#101a33!important}
+.pr-card:has(.best:not(.ghost)) .pr-now b{color:#fff!important;text-shadow:none!important}
+.pr-card:has(.best:not(.ghost)) .pr-now .pr-cur{color:#e9d6a8!important}
+.pr-card:has(.best:not(.ghost)) .pr-old s{color:rgba(255,255,255,.45)!important;text-decoration-color:rgba(255,255,255,.5)!important}
+.pr-card:has(.best:not(.ghost)) .best{background:#c8a25a!important;color:#101a33!important}
+
+/* the price line: one row, never wraps, number and currency on the same baseline */
+.pr-card .pr-now{
+  display:flex!important;flex-wrap:nowrap!important;align-items:baseline!important;
+  justify-content:center!important;column-gap:clamp(10px,2.6vw,16px)!important;row-gap:0!important;width:100%!important;
+}
+.pr-card .pr-now b{
+  font-size:clamp(40px,11vw,64px)!important;line-height:1!important;letter-spacing:-1.5px!important;
+  white-space:nowrap!important;color:#fff!important;font-weight:700!important;
+}
+.pr-card .pr-now .pr-cur:not(.pr-cur--num),
+.pr-card .pr-now .pr-cur--num{
+  font-size:clamp(17px,4.6vw,27px)!important;font-weight:600!important;line-height:1!important;
+  letter-spacing:0!important;color:#e9d6a8!important;
+}
+.pr-card .pr-old{margin-top:8px!important}
+.pr-card .pr-old s{
+  font-size:clamp(18px,4.9vw,29px)!important;color:rgba(255,255,255,.45)!important;
+  text-decoration:line-through!important;text-decoration-thickness:2px!important;opacity:1!important;
+}
+.pr-card .pr-save{font-size:14px!important;margin-top:10px!important}
+@media(min-width:760px){
+  .pr-card .pr-now b{font-size:clamp(52px,4.6vw,84px)!important}
+  .pr-card .pr-now .pr-cur:not(.pr-cur--num),
+  .pr-card .pr-now .pr-cur--num{font-size:clamp(22px,2vw,36px)!important}
+  .pr-card .pr-old s{font-size:clamp(23px,2.1vw,38px)!important}
+}
+
+/* the three packages side by side: one row from 561px up, and a swipe row on a phone where
+   three cards would squeeze the price (the price must stay big and uncut). */
+@media(min-width:561px){
+  .pr-grid:has(.pr-save){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:560px){
+  .pr-grid:has(.pr-save){
+    display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;
+    gap:10px!important;padding:2px 14px 10px!important;margin:16px -14px!important;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .pr-grid:has(.pr-save)::-webkit-scrollbar{display:none}
+  .pr-grid:has(.pr-save) .pr-card{flex:0 0 90%!important;scroll-snap-align:start!important;padding:18px 10px 16px!important;min-width:0!important}
+  #courses .acc-b .pr-grid:has(.pr-save):not(.geo-eg):not(.geo-us) .pr-card .pr-now b{font-size:clamp(20px,6.2vw,28px)!important}
+  #courses .acc-b .pr-grid:has(.pr-save):not(.geo-eg):not(.geo-us) .pr-card .pr-now .pr-cur:not(.pr-cur--num),
+  #courses .acc-b .pr-grid:has(.pr-save):not(.geo-eg):not(.geo-us) .pr-card .pr-now .pr-cur--num{font-size:clamp(10px,2.8vw,13px)!important}
+  #courses .acc-b .pr-grid:has(.pr-save):not(.geo-eg):not(.geo-us) .pr-card .pr-old s{font-size:clamp(11px,3.1vw,15px)!important}
+  .pr-grid:has(.pr-save) .pr-card h3{font-size:13px!important;padding:4px 10px!important}
+}
+
+/* the row rules above set display with !important, so the geo switch has to say it just as
+   loudly or both currency rows render at once */
+#pricing[data-geo="eg"] .pr-grid.geo-us:has(.pr-save){display:none!important}
+#pricing[data-geo="us"] .pr-grid.geo-eg:has(.pr-save){display:none!important}
+@media(max-width:560px){
+  .pr-grid:has(.pr-save) .pr-save{font-size:11px!important;white-space:normal!important;text-align:center!important;padding:4px 8px!important;max-width:100%!important}
+}
+
+/* the package price owns its own size: the courses-accordion rules above are for the
+   half-width lists and were shrinking the pricing tables too, so the price has to be
+   stated here with more weight than an id+two-classes rule. */
+#pricing .pr-grid.geo-eg .pr-card .pr-now,
+#pricing .pr-grid.geo-us .pr-card .pr-now{display:flex!important;flex-wrap:nowrap!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;column-gap:clamp(10px,2.6vw,16px)!important;width:100%!important;white-space:nowrap!important}
+#pricing .pr-grid.geo-eg .pr-card .pr-now b,
+#pricing .pr-grid.geo-us .pr-card .pr-now b{font-size:clamp(40px,11.5vw,64px)!important;line-height:1!important;letter-spacing:-1.5px!important;white-space:nowrap!important;color:#fff!important;font-weight:800!important}
+#pricing .pr-grid.geo-eg .pr-card .pr-now .pr-cur,
+#pricing .pr-grid.geo-us .pr-card .pr-now .pr-cur{font-size:clamp(17px,4.8vw,28px)!important;font-weight:600!important;line-height:1!important;color:#e9d6a8!important;display:inline!important;margin-top:0!important}
+#pricing .pr-grid.geo-eg .pr-card .pr-old s,
+#pricing .pr-grid.geo-us .pr-card .pr-old s{font-size:clamp(18px,4.9vw,29px)!important;color:rgba(255,255,255,.45)!important;text-decoration:line-through!important;text-decoration-thickness:2px!important;opacity:1!important}
+@media(min-width:760px){
+  #pricing .pr-grid.geo-eg .pr-card .pr-now b,
+  #pricing .pr-grid.geo-us .pr-card .pr-now b{font-size:clamp(52px,4.6vw,84px)!important}
+  #pricing .pr-grid.geo-eg .pr-card .pr-now .pr-cur,
+  #pricing .pr-grid.geo-us .pr-card .pr-now .pr-cur{font-size:clamp(22px,2vw,36px)!important}
+}
+
+/* the gold ring is the middle package's alone: «best value» keeps its badge, not the ring */
+.pr-grid:has(.pr-save) .pr-card:has(.best:not(.ghost)):not(:nth-child(2)){
+  border-color:var(--line)!important;
+  box-shadow:none!important;
+}
+.pr-grid:has(.pr-save) .pr-card:has(.best:not(.ghost)):not(:nth-child(2))::before{
+  border-color:var(--line)!important;
+  box-shadow:none!important;
+}
+
+/* on the phone swipe row the next card is only a sliver, and its gold ring drew a hard arc
+   against the screen edge. A fade at the row edge did not reach the arc, so on a phone the
+   ring is dropped altogether: every package card there is the same navy card, and the
+   featured one is marked by its gold badge. The ring returns from 561px up, where all three
+   cards are on screen and nothing peeks. */
+@media(max-width:560px){
+  .pr-grid:has(.pr-save) .pr-card:has(.best:not(.ghost)){
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .pr-grid:has(.pr-save) .pr-card:has(.best:not(.ghost))::before{
+    border-color:rgba(223,231,255,.12)!important;
+    box-shadow:none!important;
+  }
+}
 
 /* ==== scroll-theme.v1.css ==== */
 /* The page scrollbar follows the site's theme.
