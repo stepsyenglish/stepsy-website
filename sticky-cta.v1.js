@@ -69,17 +69,19 @@
     return false;
   }
 
-  /* Whether the page's own button is on screen is the real question, and it is asked of the button
-     itself rather than of window.scrollY: this page scrolls inside its own container, so the window
-     offset stays at zero the whole time. Listening in the capture phase catches a scroll on any
-     element, whichever one actually moves. */
-  function onAnyScroll() {
-    /* the first sign of movement is enough: this page moves in more than one way, and the bar's job
-       is to be there once the visitor has started reading, not to measure the offset exactly */
-    apply(true);
+  /* This page moves in more than one way (and does not always fire a scroll event anywhere), so the
+     bar asks a plain question on a timer instead of listening: is the page's own button still on
+     screen? It costs one getBoundingClientRect every 800ms, and it cannot miss a movement it did
+     not hear about. The first touch is a second trigger, for a page that has not moved yet. */
+  var touched = false;
+  document.addEventListener('touchstart', function () { touched = true; }, { passive: true, once: true });
+  document.addEventListener('click', function () { touched = true; }, { passive: true, once: true });
+  function tick() {
+    var t = document.querySelector('[data-i="test_cta_btn"]');
+    var r = t ? t.getBoundingClientRect() : null;
+    var past = r ? r.bottom < 0 : true;
+    apply(past || touched);
   }
-  document.addEventListener('scroll', onAnyScroll, true);
-  window.addEventListener('scroll', onAnyScroll, { passive: true });
-  window.setInterval(function () { onAnyScroll(); }, 1200);
-  onAnyScroll();
+  window.setInterval(tick, 800);
+  tick();
 })();
