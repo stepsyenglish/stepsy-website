@@ -52,13 +52,29 @@
   bar.appendChild(x);
   document.body.appendChild(bar);
 
+  /* the install-the-app prompt is a bar at the bottom too, and it sits at the highest z-index on the
+     page. Two bars would either hide this one or bury the prompt's close button, so while the prompt
+     is on screen this bar stays away and comes back when it is gone. */
+  function promptUp() {
+    var all = document.body.querySelectorAll('div,aside,section');
+    for (var i = 0; i < all.length; i++) {
+      var cs = window.getComputedStyle(all[i]);
+      if (cs.position !== 'fixed') continue;
+      if (parseInt(cs.zIndex, 10) < 2147483000) continue;
+      var r = all[i].getBoundingClientRect();
+      if (r.height > 0 && r.top > window.innerHeight - 260) return true;
+    }
+    return false;
+  }
+
   var shown = false;
   function onScroll() {
-    var want = window.scrollY > 520;
+    var want = window.scrollY > 520 && !promptUp();
     if (want === shown) return;
     shown = want;
     bar.classList.toggle('on', want);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.setInterval(onScroll, 1200);
   onScroll();
 })();
