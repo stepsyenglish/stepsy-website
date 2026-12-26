@@ -195,13 +195,18 @@
     return true;
   }
 
+  /* the admin app repaints its header as it loads, so a single attempt can land before the header
+     exists or get wiped by the next repaint. Put the button back whenever it is missing. */
   function boot() {
-    if (place()) return;
-    var tries = 0;
-    var t = setInterval(function () {
-      tries++;
-      if (place() || tries > 40) clearInterval(t);
-    }, 250);
+    place();
+    try {
+      new MutationObserver(function () {
+        if (!document.getElementById('caBtn')) place();
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    setInterval(function () {
+      if (!document.getElementById('caBtn')) place();
+    }, 1200);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
