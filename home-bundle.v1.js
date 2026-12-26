@@ -823,16 +823,14 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { syncMore(); });
   addEventListener('resize', syncMore);
 
-  /* A phone gets a native, snapping scroller instead of the drifting filmstrip. The drift cannot
-     keep a card whole: the cut depends on the phase of the animation, not on the card's width, so
-     any width still ends with two half cards facing each other. Desktop is untouched. */
-  var MOBILE = matchMedia('(max-width: 800px)').matches;
-  if (MOBILE) { inner.style.transform = 'none'; }
+  /* One behaviour on every screen: a continuously drifting filmstrip. A phone used to get a native
+     snapping scroller instead, which stopped the motion between cards; it now drifts like the
+     desktop, at the same speed, and the cards are simply narrower so a couple are always in view. */
 
   var half = 0, x = 0, paused = false, drag = null, anim = null, pitch = 0;
   // Drift speed in px per second (time-based, so 60Hz and 120Hz screens move the same).
   // Was 0.32px per frame (~19px/s at 60Hz) - now ~2.4x faster but still a calm drift.
-  var PPS = window.innerWidth <= 800 ? 50 : 46;
+  var PPS = 46;
   var mv = 0;        // momentum after a flick, px per second
   var track = null;  // last pointer sample, for flick velocity
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -852,7 +850,6 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
 
   function render() { inner.style.transform = 'translateX(' + x.toFixed(2) + 'px)'; }
 
-  if (!MOBILE) {
   inner.addEventListener('pointerenter', function () { paused = true; });
   inner.addEventListener('pointerleave', function () { paused = false; });
   inner.addEventListener('pointerdown', function (e) {
@@ -885,7 +882,6 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   }
   inner.addEventListener('pointerup', release);
   inner.addEventListener('pointercancel', release);
-  }
 
   function wrap() {
     if (!half) return;
@@ -910,17 +906,8 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
   }
   // Each button moves the strip the way its own chevron points: prev (‹) slides it left,
   // next (›) slides it right, in Arabic and English alike.
-  /* on a phone the arrows scroll the native strip by exactly one card and the snap does the rest */
-  function scrollOne(sign) {
-    // same rule as the desktop strip: the button moves the cards the way its own chevron points.
-    // In Arabic the pair is already swapped and labelled, so no extra RTL factor belongs here -
-    // with one, the button that says "next" scrolled back to the previous review.
-    var d = sign;
-    try { stripEl.scrollBy({ left: d * pitch, behavior: 'smooth' }); }
-    catch (e) { stripEl.scrollLeft += d * pitch; }
-  }
-  prevBtn.addEventListener('click', function () { MOBILE ? scrollOne(-1) : step(-1); });
-  nextBtn.addEventListener('click', function () { MOBILE ? scrollOne(1) : step(1); });
+  prevBtn.addEventListener('click', function () { step(-1); });
+  nextBtn.addEventListener('click', function () { step(1); });
   [prevBtn, nextBtn].forEach(function (b) {
     b.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
@@ -928,7 +915,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     });
   });
 
-  if (!reduced && !MOBILE) {
+  if (!reduced) {
     var last = 0;
     (function frame(t) {
       if (!t) t = performance.now();
@@ -952,36 +939,6 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
       render();
       requestAnimationFrame(frame);
     })();
-  }
-
-  /* A phone keeps its native snapping scroller, but the cards still turn over on their own: every
-     5s the strip slides one card forward and the snap settles it. A touch, a swipe, a wheel or an
-     arrow press holds that off for 12s so the person stays in control, the strip only advances
-     while it is really on screen, and reduced-motion turns the whole thing off. */
-  if (MOBILE && !reduced) {
-    var AUTO_MS = 5000, HOLD_MS = 12000;
-    var holdUntil = 0, at = R.length;   // absolute card index; start in the middle copy
-    function showCard(el, smooth) {
-      try { el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest', inline: 'center' }); }
-      catch (e) { el.scrollIntoView(); }
-    }
-    function hold() { holdUntil = performance.now() + HOLD_MS; }
-    ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { stripEl.addEventListener(ev, hold, { passive: true }); });
-    prevBtn.addEventListener('click', hold);
-    nextBtn.addEventListener('click', hold);
-    setTimeout(function () { if (cards[at]) showCard(cards[at], false); }, 80);
-    setInterval(function () {
-      if (document.hidden || performance.now() < holdUntil) return;
-      var r = stripEl.getBoundingClientRect();
-      if (r.bottom < 60 || r.top > innerHeight - 60) return;   // only while it is really on screen
-      at += 1;
-      if (at >= 2 * R.length) {   // walked into the last copy: hop back one copy onto the same card
-        at -= R.length;
-        if (cards[at]) showCard(cards[at], false);
-        return;
-      }
-      if (cards[at]) showCard(cards[at], true);
-    }, AUTO_MS);
   }
 
   // follow the site's language toggle without rebuilding the strip
