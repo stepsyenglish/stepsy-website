@@ -106,7 +106,7 @@
     var html = '<!doctype html><html dir="' + (en ? 'ltr' : 'rtl') + '" lang="' + (en ? 'en' : 'ar') + '"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
       '<style>body{font-family:"Cairo",Tahoma,sans-serif;margin:0;padding:40px;color:#111}.c{border:2px solid #1B2340;border-radius:14px;padding:32px;max-width:640px;margin:0 auto}' +
       'h1{font-size:30px;margin:0 0 4px;color:#1B2340}.sub{color:#555;margin:0 0 20px}.id{font-family:monospace;font-size:24px;letter-spacing:2px;text-align:center;border:1px dashed #1B2340;border-radius:10px;padding:10px;margin:0 0 20px}' +
-      'table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid #ddd}td:first-child{color:#555;width:38%}</style></head><body><div class="c"><h1>STEPSY</h1>' +
+      'table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid #ddd}td:first-child{color:#555;width:38%}@media(max-width:480px){body{padding:12px}.c{padding:16px}h1{font-size:26px}.id{font-size:20px;letter-spacing:1px}td{padding:8px 4px;font-size:14px}td:first-child{width:44%;white-space:nowrap}}</style></head><body><div class="c"><h1>STEPSY</h1>' +
       '<p class="sub">' + (en ? 'Payment receipt' : 'إيصال دفع') + '</p><div class="id" dir="ltr">' + esc(code) + '</div><table>' +
       rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>' +
       '<script>window.onload=function(){setTimeout(function(){window.print();},300);};</scr' + 'ipt></body></html>';
