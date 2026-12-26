@@ -45,7 +45,8 @@ export async function onRequestPost(context) {
   let body;
   try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad_json' }, 400); }
   const password = String(body.password || '');
-  if (password.length < 8) return json({ ok: false, error: 'weak_password' }, 400);
+  /* the length rule is decided in the database, together with the attempt counter: a call rejected
+     here would never be counted, and a ceiling that skips the calls it is meant to count is no ceiling. */
 
   const base = env.SUPABASE_URL || SB_URL;
   const key = env.SUPABASE_KEY || SB_KEY;
