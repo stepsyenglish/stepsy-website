@@ -198,7 +198,15 @@
     go.disabled = true;
     c.auth.updateUser({ password: p1.value }).then(function (r) {
       if (r && r.error) { go.disabled = false; err.textContent = r.error.message || T.err; return; }
-      return c.auth.updateUser({ data: { must_change_password: false } }).then(function () {
+      /* the flag comes off on the server, not in the browser: a metadata write from here reported
+         success while the database kept the flag, which left the account stuck on this screen. The
+         function clears it for the signed-in account only, and we only move on when it says so. */
+      return c.rpc('clear_temp_password').then(function (g) {
+        if (!g || g.error || g.data !== true) {
+          go.disabled = false;
+          err.textContent = T.err;
+          return;
+        }
         form.style.display = 'none';
         if (ctawrap) ctawrap.style.display = 'none';
         done.style.display = 'block';
