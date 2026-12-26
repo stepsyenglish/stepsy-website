@@ -12,7 +12,7 @@
 
   var css = ''
     + '.sk-cta{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:10px;'
-    + 'padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));'
+    + 'padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));padding-left:calc(66px + env(safe-area-inset-left,0px));'
     + 'background:rgba(10,15,32,.94);backdrop-filter:blur(12px);border-top:1px solid rgba(223,231,255,.14);'
     + 'transform:translateY(120%);transition:transform .22s ease;font-family:Cairo,Tahoma,sans-serif;direction:rtl}'
     + 'html.theme-light .sk-cta{background:rgba(255,255,255,.96);border-top-color:rgba(20,27,51,.12)}'
