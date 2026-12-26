@@ -29,8 +29,20 @@ function bearer(req) {
   return m ? m[1].trim() : '';
 }
 
+/* Supabase is not always fast, and a fetch with no deadline holds the worker open until the
+   platform kills it: the caller sees a hang instead of an error. Every upstream call here has one. */
+async function fetchT(url, opts, ms) {
+  const c = new AbortController();
+  const t = setTimeout(function () { c.abort(); }, ms || 10000);
+  try {
+    return await fetch(url, Object.assign({}, opts || {}, { signal: c.signal }));
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 async function whoami(token) {
-  const r = await fetch(SB + '/auth/v1/user', {
+  const r = await fetchT(SB + '/auth/v1/user', {
     headers: { apikey: SB_KEY, authorization: 'Bearer ' + token }
   });
   if (!r.ok) return null;
@@ -39,7 +51,7 @@ async function whoami(token) {
 }
 
 async function rest(token, path) {
-  const r = await fetch(SB + '/rest/v1/' + path, {
+  const r = await fetchT(SB + '/rest/v1/' + path, {
     headers: { apikey: SB_KEY, authorization: 'Bearer ' + token, accept: 'application/json' }
   });
   if (!r.ok) return null;
@@ -62,7 +74,7 @@ function b64(s) {
 /* the artwork and the fonts are the site's own static files: fetch them from the same origin so
    the worker bundle stays small. The signature is not served publicly; it rides in the bundle. */
 async function asset(origin, path) {
-  const r = await fetch(origin + path, { cf: { cacheTtl: 86400 } });
+  const r = await fetchT(origin + path, { cf: { cacheTtl: 86400 } });
   if (!r.ok) throw new Error('asset ' + path + ' ' + r.status);
   return new Uint8Array(await r.arrayBuffer());
 }
@@ -164,7 +176,7 @@ export async function onRequest(context) {
       if (!already) {
         await env.FILES.put(key, pdf, { httpMetadata: { contentType: 'application/pdf' } });
       }
-      await fetch(SB + '/rest/v1/certificates?code=eq.' + encodeURIComponent(row.code), {
+      await fetchT(SB + '/rest/v1/certificates?code=eq.' + encodeURIComponent(row.code), {
         method: 'PATCH',
         headers: {
           apikey: SB_KEY,

@@ -197,10 +197,16 @@ export async function onRequest(context) {
      or a browser keeps running an old worker. _headers says no-store for it; this rule used to
      overwrite that answer, so the worker was cached like any other .js. */
   const isServiceWorker = p === '/sw.js';
-  const isAsset = !isServiceWorker && (p.endsWith('.js') || p.endsWith('.css'));
+  /* fonts and pictures are assets too: a versioned URL (?v=) is immutable for a year, a bare one
+     revalidates. The font files themselves carry a content hash in their name, so /fonts/ is
+     immutable either way - that is what _headers already says for that directory, and this rule
+     must not weaken it by asking a hashed font to revalidate. */
+  const isFont = p.indexOf('/fonts/') === 0;
+  const isAsset = !isServiceWorker && (isFont || /\.(js|css|jpe?g|png|webp|avif|svg|ico|woff2?)$/.test(p));
   if (isAsset && (res.status === 200 || res.status === 304)) {
     const headers = new Headers(res.headers);
-    headers.set('Cache-Control', url.searchParams.has('v')
+    const longLived = isFont || url.searchParams.has('v');
+    headers.set('Cache-Control', longLived
       ? 'public, max-age=31536000, immutable'
       : 'public, max-age=0, must-revalidate');
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: headers });

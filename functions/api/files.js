@@ -32,8 +32,20 @@ function safeKey(s) {
     s.indexOf('..') < 0 && /^[A-Za-z0-9._\/-]+$/.test(s);
 }
 
+/* Supabase is not always fast, and a fetch with no deadline holds the worker open until the
+   platform kills it: the caller sees a hang instead of an error. Every upstream call here has one. */
+async function fetchT(url, opts, ms) {
+  const c = new AbortController();
+  const t = setTimeout(function () { c.abort(); }, ms || 10000);
+  try {
+    return await fetch(url, Object.assign({}, opts || {}, { signal: c.signal }));
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 async function whoami(token) {
-  const r = await fetch(SB + '/auth/v1/user', {
+  const r = await fetchT(SB + '/auth/v1/user', {
     headers: { apikey: SB_KEY, authorization: 'Bearer ' + token }
   });
   if (!r.ok) return null;
@@ -42,7 +54,7 @@ async function whoami(token) {
 }
 
 async function rest(token, path) {
-  const r = await fetch(SB + '/rest/v1/' + path, {
+  const r = await fetchT(SB + '/rest/v1/' + path, {
     headers: { apikey: SB_KEY, authorization: 'Bearer ' + token, accept: 'application/json' }
   });
   if (!r.ok) return null;
@@ -106,7 +118,7 @@ async function handleGet(env, token, url, user) {
 
   /* legacy object still in Supabase Storage: hand back a short-lived signed url */
   const enc = p.split('/').map(encodeURIComponent).join('/');
-  const r = await fetch(SB + '/storage/v1/object/sign/' + b + '/' + enc, {
+  const r = await fetchT(SB + '/storage/v1/object/sign/' + b + '/' + enc, {
     method: 'POST',
     headers: { apikey: SB_KEY, authorization: 'Bearer ' + token, 'content-type': 'application/json' },
     body: JSON.stringify({ expiresIn: 300 })
