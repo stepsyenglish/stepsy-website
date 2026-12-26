@@ -226,6 +226,41 @@ top();addEventListener('DOMContentLoaded',top);addEventListener('load',top);
   </div>
 </section>
 </main>
+<section id="teacher" style="padding:56px 0;background:#0E1428">
+  <style>
+    #teacher .tr-wrap{max-width:1040px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:320px 1fr;gap:36px;align-items:center}
+    #teacher .tr-kicker{font-size:12px;letter-spacing:.14em;font-weight:800;color:#F2C14E;margin-bottom:10px}
+    #teacher h2{font-size:clamp(24px,3.2vw,34px);line-height:1.35;margin:0 0 14px;color:#EEF2FF}
+    #teacher .tr-p{font-size:15px;line-height:1.9;color:#B9C4E0;margin:0 0 14px}
+    #teacher .tr-photo{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(223,231,255,.16);box-shadow:0 26px 60px rgba(6,10,24,.5);background:#151B2E}
+    #teacher .tr-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center top}
+    #teacher .tr-tag{position:absolute;inset-inline-start:10px;top:10px;background:rgba(12,16,32,.82);color:#F2C14E;
+      font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid rgba(242,193,78,.45)}
+    #teacher .tr-name{font-size:18px;font-weight:800;color:#EEF2FF;margin:0 0 4px}
+    #teacher .tr-role{font-size:13px;color:#8FA0C8;margin:0 0 16px}
+    #teacher .tr-cta{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:15px;color:#fff;
+      background:linear-gradient(135deg,#2F4FD8,#4A6BFF);padding:13px 22px;border-radius:999px}
+    html.theme-light #teacher{background:#F4F6FC}
+    html.theme-light #teacher h2,html.theme-light #teacher .tr-name{color:#1A2138}
+    html.theme-light #teacher .tr-p,html.theme-light #teacher .tr-role{color:#55617F}
+    @media(max-width:760px){#teacher .tr-wrap{grid-template-columns:1fr;gap:22px}
+      #teacher .tr-photo{max-width:300px;margin:0 auto}}
+  </style>
+  <div class="tr-wrap">
+    <div class="tr-photo">
+      <span class="tr-tag">صورة مؤقتة</span>
+      <img src="/about.jpg" alt="صورة المدرّس — مؤقتة" loading="lazy">
+    </div>
+    <div>
+      <div class="tr-kicker">المدرّس</div>
+      <h2>مين اللي هيمشي معاك خطوة بخطوة</h2>
+      <p class="tr-name">[اسم المدرّس]</p>
+      <p class="tr-role">[المسمى والخبرة]</p>
+      <p class="tr-p">[تعريف قصير: خبرته، طريقته في الشرح، وإيه اللي الطالب بيطلع بيه من أول مستوى.]</p>
+      <a class="tr-cta" href="/join">احجز مكانك</a>
+    </div>
+  </div>
+</section>
 <footer><div class="wrap" id="foot-line">STEPSY | ستيبسي إنجلش | Take the next step</div><div class="wrap" id="foot-soc"></div><div class="wrap foot-copy" id="foot-copy"></div><div class="wrap" id="foot-learn" style="margin-top:8px;font-size:14px"><a href="/about" style="color:inherit;text-decoration:none">عن STEPSY</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/ielts" style="color:inherit;text-decoration:none">كورس الآيلتس</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="learn-english-online" style="color:inherit;text-decoration:none">كورس إنجليزي أونلاين</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/level-test" style="color:inherit;text-decoration:none">اختبار مستوى إنجليزي مجاني</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/join" data-foot-signup style="color:inherit;text-decoration:none">سجّل معانا</a></div><div class="wrap" id="foot-policy" style="margin-top:8px;font-size:14px"><a href="/policy" style="color:inherit;text-decoration:none">سياسة الطالب</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/legal" data-foot-legal style="color:inherit;text-decoration:none">الشروط والخصوصية</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/login" data-foot-login style="color:inherit;text-decoration:none">تسجيل الدخول</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/verify" data-i="nav_verify" style="color:inherit;text-decoration:none"></a></div></footer>
 <div class="mn-scrim" id="mnScrim"></div>
 <aside class="mn-drawer" id="mnDrawer" aria-hidden="true" inert>
