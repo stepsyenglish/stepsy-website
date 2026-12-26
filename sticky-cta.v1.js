@@ -62,7 +62,9 @@
       if (cs.position !== 'fixed') continue;
       if (parseInt(cs.zIndex, 10) < 2147483000) continue;
       var r = all[i].getBoundingClientRect();
-      if (r.height > 0 && r.top > window.innerHeight - 260) return true;
+      /* a bar, not a bubble: full width and short. The chat bubble is fixed and high too. */
+      if (r.width < window.innerWidth * 0.9) continue;
+      if (r.height > 0 && r.height < 220 && r.top > window.innerHeight - 260) return true;
     }
     return false;
   }
