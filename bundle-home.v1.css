@@ -2345,3 +2345,13 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
   border-color:var(--line)!important;
   box-shadow:none!important;
 }
+
+/* on the phone swipe row the next card is only a sliver, and its gold ring read as a hard
+   arc against the screen edge. The row fades at both ends so the peeking edge dissolves
+   instead of drawing a curve; the ring stays on the card you are looking at. */
+@media(max-width:560px){
+  .pr-grid:has(.pr-save){
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+    mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  }
+}
