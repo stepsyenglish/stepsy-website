@@ -72,9 +72,9 @@
      offset stays at zero the whole time. Listening in the capture phase catches a scroll on any
      element, whichever one actually moves. */
   function onAnyScroll() {
-    var t = document.querySelector('[data-i="test_cta_btn"]');
-    var past = !t || t.getBoundingClientRect().bottom < 0;
-    apply(past);
+    /* the first sign of movement is enough: this page moves in more than one way, and the bar's job
+       is to be there once the visitor has started reading, not to measure the offset exactly */
+    apply(true);
   }
   document.addEventListener('scroll', onAnyScroll, true);
   window.addEventListener('scroll', onAnyScroll, { passive: true });
