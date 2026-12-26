@@ -1009,8 +1009,8 @@
       '<p class="pt-sub">' + t('consent_sub') + '</p>' +
       '<label class="pt-check"><input type="checkbox" id="cbox"><span>' + t('consent_check') + '</span></label>' +
       '<div class="pt-btn-row">' +
-      '<a class="btn sm ghost" href="legal.html#terms" target="_blank" rel="noopener">' + t('terms_link') + '</a>' +
-      '<a class="btn sm ghost" href="legal.html#privacy" target="_blank" rel="noopener">' + t('privacy_link') + '</a>' +
+      '<a class="btn sm ghost" href="/legal#terms" target="_blank" rel="noopener">' + t('terms_link') + '</a>' +
+      '<a class="btn sm ghost" href="/legal#privacy" target="_blank" rel="noopener">' + t('privacy_link') + '</a>' +
       '</div>' +
       '<button class="btn" type="button" id="cgo">' + t('consent_ok') + '</button>' +
       '<p class="pt-msg err" id="cerr" style="display:none">' + t('consent_must') + '</p></section>';
