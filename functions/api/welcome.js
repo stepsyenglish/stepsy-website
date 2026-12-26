@@ -155,7 +155,7 @@ export async function onRequestPost(context) {
 
   // the mail is the second half; an account that exists but was not mailed still returns the password
   // once, so the admin can hand it over and nothing is lost.
-  const mailKey = String(env.RESEND_KEY || '');
+  const mailKey = String(env.RESEND_API_KEY || '');
   if (!mailKey) return json({ ok: true, id: newId, temp_password: password, mail: 'no_key' });
 
   const g3 = guard();
