@@ -20,8 +20,13 @@
     var SB = 'https://gragwxrldlovyncaawye.supabase.co';
     var KEY2 = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
     var rawTok = localStorage.getItem('sb-gragwxrldlovyncaawye-auth-token');
-    var tok = rawTok ? (JSON.parse(rawTok) || {}).access_token : '';
-    if (tok) {
+    var ses = rawTok ? (JSON.parse(rawTok) || {}) : {};
+    var tok = ses.access_token || '';
+    /* a token left behind by an old session is still in localStorage on a public page, and asking with
+       it only earns a 401 in the console. Only a token that has not expired is worth a request. */
+    var exp = ses.expires_at ? ses.expires_at * 1000 : 0;
+    var live = !!tok && (!exp || exp > Date.now() + 60000);
+    if (live) {
       fetch(SB + '/rest/v1/settings?select=value&key=eq.chip_accent', {
         headers: { apikey: KEY2, authorization: 'Bearer ' + tok }
       }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
