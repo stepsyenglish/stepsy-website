@@ -193,25 +193,28 @@
     err.textContent = '';
     if (p1.value.length < 8) { err.textContent = T.need; return; }
     if (p1.value !== p2.value) { err.textContent = T.mismatch; return; }
-    var c = client();
-    if (!c) { err.textContent = T.conn; return; }
+    /* the password is changed on the server, for the account that signed in - never through the
+       browser client, which carries whatever session the device happens to hold (on a shared device
+       that can be somebody else's account, and it changed theirs). */
     go.disabled = true;
-    c.auth.updateUser({ password: p1.value }).then(function (r) {
-      if (r && r.error) { go.disabled = false; err.textContent = r.error.message || T.err; return; }
-      /* the flag comes off on the server, not in the browser: a metadata write from here reported
-         success while the database kept the flag, which left the account stuck on this screen. The
-         function clears it for the signed-in account only, and we only move on when it says so. */
-      return c.rpc('clear_temp_password').then(function (g) {
-        if (!g || g.error || g.data !== true) {
+    fetch('/api/first-login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: p1.value })
+    }).then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (out) {
+        var j = out.j || {};
+        if (!j.ok) {
           go.disabled = false;
-          err.textContent = T.err;
+          err.textContent = j.error === 'weak_password' ? T.need : (j.error === 'not_signed_in' ? T.conn : T.err);
           return;
         }
         form.style.display = 'none';
         if (ctawrap) ctawrap.style.display = 'none';
         done.style.display = 'block';
-      });
-    }).catch(function () { go.disabled = false; err.textContent = T.conn; });
+      })
+      .catch(function () { go.disabled = false; err.textContent = T.conn; });
   });
 })();
 </script>
