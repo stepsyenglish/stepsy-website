@@ -1603,8 +1603,8 @@ if (!window.STEPSY_LAT) {
     };
   }
 
-  var ENT_AR = { profiles: 'حساب', students: 'طالب', teachers: 'مدرس', groups: 'مجموعة', payments: 'دفعة', signup_requests: 'تسجيل جديد', requests: 'طلب', announcements: 'إعلان', role_permissions: 'صلاحيات', user_roles: 'أدوار', teacher_ratings: 'تقييم', settings: 'إعدادات', audit_log: 'سجل' };
-  var ENT_EN = { profiles: 'Account', students: 'Student', teachers: 'Teacher', groups: 'Group', payments: 'Payment', signup_requests: 'Signup', requests: 'Request', announcements: 'Announcement', role_permissions: 'Permissions', user_roles: 'Roles', teacher_ratings: 'Rating', settings: 'Settings', audit_log: 'Audit' };
+  var ENT_AR = { profiles: 'حساب', students: 'طالب', teachers: 'مدرس', groups: 'مجموعة', payments: 'دفعة', signup_requests: 'تسجيل جديد', requests: 'طلب', announcements: 'إعلان', role_permissions: 'صلاحيات', user_roles: 'أدوار', teacher_ratings: 'تقييم', settings: 'إعدادات', audit_log: 'سجل', 'auth.users': 'حساب دخول', attendance: 'حضور', submission: 'تسليم', submissions: 'تسليم', sessions: 'حصة', user_permissions: 'صلاحيات حساب', student_prices: 'سعر طالب', admin_pay: 'دفع إداري', payroll_payments: 'دفعة مرتب' };
+  var ENT_EN = { profiles: 'Account', students: 'Student', teachers: 'Teacher', groups: 'Group', payments: 'Payment', signup_requests: 'Signup', requests: 'Request', announcements: 'Announcement', role_permissions: 'Permissions', user_roles: 'Roles', teacher_ratings: 'Rating', settings: 'Settings', audit_log: 'Audit', 'auth.users': 'Sign-in account', attendance: 'Attendance', submission: 'Submission', submissions: 'Submission', sessions: 'Session', user_permissions: 'Account permissions', student_prices: 'Student price', admin_pay: 'Admin pay', payroll_payments: 'Payroll payment' };
   function entLabel(a) {
     var k = String((a && a.entity) || '');
     var m = lang() === 'ar' ? ENT_AR : ENT_EN;
@@ -1663,6 +1663,10 @@ if (!window.STEPSY_LAT) {
       'session_counted': ar ? 'احتسب حصة' : 'counted a session',
       'price_set': ar ? 'حدّد سعر' : 'set a price',
       'grade_unset': ar ? 'شال درجة' : 'cleared a grade'
+      ,'password_changed_self': ar ? 'غيّر كلمة السر بنفسه' : 'changed their own password'
+      ,'student_deleted': ar ? 'حذف طالب' : 'deleted a student'
+      ,'student_restored': ar ? 'رجّع طالب' : 'restored a student'
+      ,'private_group_created': ar ? 'أنشأ جروب خاص' : 'created a private group'
     };
     var k = String((a && a.action) || '');
     if (m[k]) return m[k];
