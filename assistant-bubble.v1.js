@@ -149,7 +149,17 @@
      instead of guessing a delay, and settle the moment it exists: until then the CSS keeps the
      bubble hidden, so it never lands on a word during the first second of the visit. */
   (function waitForWidget(n) {
-    if (pick()) { clearTimeout(settleTimer); settle(); return; }
+    if (pick()) {
+      clearTimeout(settleTimer);
+      settle();
+      /* the hero, the cards and the install bar keep moving for a few seconds after the first
+         check, and a settled decision can go stale under them. Re-decide while the page is still
+         arriving, then trust the resting state. */
+      [300, 800, 1600, 2600, 4000].forEach(function (ms) {
+        setTimeout(function () { if (!hidden && !pinned) settle(); }, ms);
+      });
+      return;
+    }
     if (n > 60) { d.classList.add('bubble-checked'); return; }
     setTimeout(function () { waitForWidget(n + 1); }, 120);
   })(0);
