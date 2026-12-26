@@ -28,6 +28,12 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+# Fonts carry a hash of their own bytes in the file name, so a given URL never changes content and the
+# browser can keep it for a year without asking again. Changing a font means a new file name, which is
+# exactly why this is safe; it also removes the ten revalidation requests every visit used to make.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Signed-in surfaces: a shared cache must never keep a copy, even an empty shell. `private` says
 # browser-only, `max-age=0` says revalidate every time.
 /student
