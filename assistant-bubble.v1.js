@@ -101,12 +101,32 @@
   /* One function owns the resting state, and it always sets both halves together: the bubble's
      tucked class and the tab's presence. The tab is removed from the page when it is not needed, so
      a stale tab cannot outlive the state that put it there. */
+  /* The class alone was not enough: on a real device the wrapper kept painting over the page while
+     the state said it was hidden, because the widget's own styles win in places the page cannot
+     see. The decision is therefore written straight onto the elements as inline styles, which no
+     later stylesheet can outrank, and the class stays only as the hook other rules read. */
+  function paint(el, shown) {
+    if (!el) return;
+    if (shown) {
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('visibility');
+      el.style.removeProperty('pointer-events');
+    } else {
+      el.style.setProperty('opacity', '0', 'important');
+      el.style.setProperty('visibility', 'hidden', 'important');
+      el.style.setProperty('pointer-events', 'none', 'important');
+    }
+  }
+
   function apply(tucked) {
     if (tucked) {
       makeTab();
       d.classList.add('bubble-tucked');
+      paint(wrap, false);
+      if (tab) { tab.style.removeProperty('opacity'); tab.style.removeProperty('visibility'); tab.style.removeProperty('pointer-events'); }
     } else {
       d.classList.remove('bubble-tucked');
+      paint(wrap, true);
       if (tab && tab.isConnected) { tab.remove(); tab = null; }
     }
     d.classList.add('bubble-checked');
