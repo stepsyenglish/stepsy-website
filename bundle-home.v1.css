@@ -2302,7 +2302,7 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
   }
   .pr-grid:has(.pr-save)::-webkit-scrollbar{display:none}
-  .pr-grid:has(.pr-save) .pr-card{flex:0 0 84%!important;scroll-snap-align:start!important;padding:18px 10px 16px!important;min-width:0!important}
+  .pr-grid:has(.pr-save) .pr-card{flex:0 0 90%!important;scroll-snap-align:start!important;padding:18px 10px 16px!important;min-width:0!important}
   #courses .acc-b .pr-grid:has(.pr-save):not(.geo-eg):not(.geo-us) .pr-card .pr-now b{font-size:clamp(20px,6.2vw,28px)!important}
   #courses .acc-b .pr-grid:has(.pr-save):not(.geo-eg):not(.geo-us) .pr-card .pr-now .pr-cur:not(.pr-cur--num),
   #courses .acc-b .pr-grid:has(.pr-save):not(.geo-eg):not(.geo-us) .pr-card .pr-now .pr-cur--num{font-size:clamp(10px,2.8vw,13px)!important}
