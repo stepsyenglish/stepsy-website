@@ -67,7 +67,7 @@ function mailBody(o) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#141b33;border-radius:16px;padding:28px 24px">
 <tr><td style="font-size:22px;font-weight:bold;color:#ffffff;padding-bottom:6px">STEPSY</td></tr>
 <tr><td style="font-size:13px;color:#9fb0d8;padding-bottom:20px">Take the next step</td></tr>
-<tr><td style="font-size:16px;line-height:1.8;padding-bottom:14px">أهلًا ${name}،</td></tr>
+<tr><td style="font-size:16px;line-height:1.8;padding-bottom:14px">أهلًا <span dir="auto">${name}</span>،</td></tr>
 <tr><td style="font-size:15px;line-height:1.9;padding-bottom:16px">
 اتعمل لك حساب ${roleAr} على منصة STEPSY. دي بيانات الدخول:</td></tr>
 <tr><td style="padding-bottom:6px;font-size:14px;color:#9fb0d8">الإيميل</td></tr>
