@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/theme.v1.js?v=0da424dc"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -38,18 +39,12 @@
   button.cta:active{transform:translateY(1px)}
   button.cta[disabled]{opacity:.55;cursor:default}
   .err{color:#ffb0b0;font-size:13px;margin-top:12px;min-height:18px;text-align:center}
-  .steps{display:none}
   .done{display:none;text-align:center}
   .done .ok{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
     background:rgba(95,208,138,.14);color:#5FD08A;font-size:24px}
   .done a{display:inline-block;margin-top:16px;color:var(--brand);text-decoration:none;font-weight:700}
 
-  /* ---- 1) STEPSY clean: the same card, calmer and wider ---- */
-  body.d1 .card{max-width:452px;padding:30px 24px 26px}
-  body.d1 .meter{height:4px}
-  body.d1 .brand .mk{display:none}
-
-  /* ---- 2) STEPSY with motion: gradient wash, hairline gold, fields that answer ---- */
+  /* the card carries the gold accents: hairline edge, gold field focus, gold button */
   body.d2{background:linear-gradient(165deg,#0A1030 0%,#141033 45%,#1B1240 70%,#0A0F26 100%)}
   body.d2 .card{border:1px solid rgba(216,190,122,.34);box-shadow:0 26px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(216,190,122,.18)}
   body.d2 .brand .mk{background:linear-gradient(160deg,#E7D6A4,#C6A75E)}
@@ -60,25 +55,22 @@
   body.d2 button.cta{background:linear-gradient(160deg,#E7D6A4,#C6A75E);color:#20180A}
   body.d2 .meter i{transition:width .32s cubic-bezier(.2,.8,.2,1),background .32s}
 
-  /* ---- 3) STEPSY app-like: a screen, not a card ---- */
-  body.d3{background:linear-gradient(180deg,#0A1024 0%,#0C1330 55%,#080C1C 100%)}
-  body.d3 .wrap{align-items:flex-start;padding:34px 20px 120px}
-  body.d3 .card{background:none;border:0;box-shadow:none;padding:0;max-width:460px}
-  body.d3 .brand{justify-content:center;margin-bottom:26px}
-  body.d3 .brand .mk{width:44px;height:44px;border-radius:14px;font-size:17px}
-  body.d3 h1{font-size:27px}
-  body.d3 .steps{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
-  body.d3 .steps span{font-size:12.5px;color:var(--mut);border:1px solid rgba(255,255,255,.14);
-    border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.04)}
-  body.d3 .steps span b{color:var(--ink);font-weight:700}
-  body.d3 input{padding:18px 16px;border-radius:18px;font-size:17px}
-  body.d3 label{margin-top:22px;font-size:13px}
-  body.d3 .cta-wrap{position:fixed;inset-inline:0;bottom:0;padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));
-    background:linear-gradient(180deg,rgba(8,12,28,0),rgba(8,12,28,.94) 42%)}
-  body.d3 button.cta{max-width:460px;margin:0 auto;display:block}
+  /* the person's light mode: the same screen on the site's light palette (theme.v1.js sets the class) */
+  html.theme-light body{background:linear-gradient(165deg,#F6F8FF 0%,#EEF1FB 45%,#F7F9FF 70%,#FFFFFF 100%);color:#16204A}
+  html.theme-light .card{background:linear-gradient(170deg,#FFFFFF,#F7F9FF);border-color:rgba(185,154,78,.45);
+    box-shadow:0 26px 70px rgba(22,32,74,.12),inset 0 1px 0 rgba(255,255,255,.9)}
+  html.theme-light h1{color:#16204A}
+  html.theme-light p.sub,html.theme-light label,html.theme-light .hint{color:#5B6A92}
+  html.theme-light input{background:#fff;border-color:rgba(22,32,74,.16);color:#16204A}
+  html.theme-light input:focus{border-color:#B99A4E;box-shadow:0 0 0 4px rgba(185,154,78,.16);background:#fff}
+  html.theme-light .meter{background:rgba(22,32,74,.10)}
+  html.theme-light button.cta{background:linear-gradient(160deg,#E7D6A4,#C6A75E);color:#20180A}
+  html.theme-light .done a{color:#8A6D2E}
+  html.theme-light .err{color:#B42318}
+
 </style>
 </head>
-<body class="d1">
+<body class="d2">
 <div class="wrap">
   <main class="card">
     <div class="brand"><span class="mk">S</span><span class="wm">STEPSY</span></div>
@@ -86,7 +78,6 @@
     <section id="form">
       <h1 id="h1">اختار باسوردك</h1>
       <p class="sub" id="sub">حسابك لسه شغال بباسورد مؤقت من المكتب. اختار باسورد خاص بيك، وده اللي هتستخدمه من هنا ورايح.</p>
-      <div class="steps" id="steps"><span><b>١</b> اختار باسوردك</span><span><b>٢</b> ادخل على البوابة</span></div>
 
       <label for="p1" id="l1">الباسورد الجديد</label>
       <div class="fld"><input id="p1" type="password" autocomplete="new-password"></div>
@@ -114,10 +105,8 @@
   var SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
   var SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
   var q = new URLSearchParams(location.search);
-  var variant = (q.get('d') || '1').replace(/[^123]/g, '') || '1';
   var lang = (q.get('lang') || 'ar').toLowerCase() === 'en' ? 'en' : 'ar';
 
-  document.body.className = 'd' + variant;
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
 
@@ -131,7 +120,7 @@
       need: 'الباسورد لازم ٨ حروف على الأقل', mismatch: 'الباسوردين مش متطابقين',
       err: 'مش عرفنا نغيّر الباسورد', conn: 'حصلت مشكلة في الاتصال. جرّب تاني.',
       dh: 'أهلًا بيك في STEPSY', ds: 'باسوردك اتغير. من هنا ورايح تدخل بالباسورد الجديد، وهتلاقي مستواك وحصصك وشهاداتك في مكان واحد.',
-      enter: 'ادخل البوابة ←', steps: ['اختار باسوردك', 'ادخل على البوابة']
+      enter: 'ادخل البوابة ←'
     },
     en: {
       title: 'Choose your password',
@@ -142,7 +131,7 @@
       need: 'The password needs at least 8 characters', mismatch: 'The two passwords do not match',
       err: 'We could not change the password', conn: 'Connection problem. Try again.',
       dh: 'Welcome to STEPSY', ds: 'Your password is set. From now on you sign in with the new one, and your level, classes and certificates live in one place.',
-      enter: 'Open the portal →', steps: ['Choose your password', 'Open the portal']
+      enter: 'Open the portal →'
     }
   }[lang];
 
@@ -155,8 +144,6 @@
   document.getElementById('ds').textContent = T.ds;
   document.getElementById('enter').textContent = T.enter;
   document.getElementById('hint').textContent = T.short;
-  var st = document.getElementById('steps');
-  if (st) st.innerHTML = '<span><b>1</b> ' + T.steps[0] + '</span><span><b>2</b> ' + T.steps[1] + '</span>';
 
   var p1 = document.getElementById('p1'), p2 = document.getElementById('p2');
   var bar = document.getElementById('bar'), hint = document.getElementById('hint');
