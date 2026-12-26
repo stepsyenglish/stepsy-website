@@ -140,7 +140,7 @@ export async function onRequestPost(context) {
        for the next quarter of an hour. A success clears the account's rows (srv_login_ok). */
     const strike = async () => {
       await rateHit(env, 'login', ipKey, 60).catch(() => {});
-      await rpc(env, 'srv_login_fail', { p_secret: env.LOGIN_SECRET, p_ident: idKey }).catch(() => {});
+      await rpc(env, 'srv_login_fail', { p_secret: env.LOGIN_SECRET, p_ident: idKey, p_ip: ipKey }).catch(() => {});
     };
 
     const allowed = await rpc(env, 'srv_login_gate', { p_secret: env.LOGIN_SECRET, p_ip: ipKey, p_ident: idKey });

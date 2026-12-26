@@ -58,8 +58,14 @@ as $function$
   from v;
 $function$;
 
--- Reads the account's failures; writes nothing. The caller records a failure through
--- srv_login_fail() only after the password was actually wrong.
+-- Reads the account's failures and the IP's failures; writes nothing. The caller records a failure
+-- through srv_login_fail() only after the password was actually wrong.
+--
+-- Two ceilings are checked here and both count failures only:
+--   * per IP: the same number the edge uses (login_fail_per_min). KV is fast but its read-modify-
+--     write is not atomic, so two edge instances counting at the same instant can lose an increment
+--     and let a parallel burst through. This count is exact, and it is the backstop behind KV.
+--   * per account: account_per_15min, the ceiling that protects one account from guessing.
 create or replace function public.srv_login_gate(p_secret text, p_ip text, p_ident text)
 returns boolean
 language plpgsql
@@ -68,14 +74,25 @@ set search_path to 'stepsy_private', 'public'
 as $function$
 declare
   n_id int;
+  n_ip int;
   n_max int;
+  n_ipmax int;
 begin
   if not stepsy_private.secret_ok(p_secret) then return false; end if;
   delete from stepsy_private.login_attempts where ts < now() - interval '1 day';
 
-  select (value ->> 'account_per_15min')::int into n_max
+  select (value ->> 'account_per_15min')::int, (value ->> 'login_fail_per_min')::int
+    into n_max, n_ipmax
     from public.settings where key = 'rate_limits';
   if n_max is null or n_max < 1 or n_max > 100 then n_max := 5; end if;
+  if n_ipmax is null or n_ipmax < 1 or n_ipmax > 600 then n_ipmax := 30; end if;
+
+  if p_ip is not null then
+    select count(*) into n_ip
+      from stepsy_private.login_attempts
+     where kind = 'ip' and k = p_ip and ts > now() - interval '1 minute';
+    if n_ip >= n_ipmax then return false; end if;
+  end if;
 
   select count(*) into n_id
     from stepsy_private.login_attempts
@@ -86,9 +103,11 @@ end $function$;
 revoke all on function public.srv_login_gate(text, text, text) from public;
 grant execute on function public.srv_login_gate(text, text, text) to anon, authenticated;
 
--- One failed attempt against one account. The edge calls this after the password check fails, so
--- the number the gate reads means "wrong passwords for this account", not "times this page loaded".
-create or replace function public.srv_login_fail(p_secret text, p_ident text)
+-- One failed attempt: a row against the account (15 minute ceiling) and a row against the IP
+-- (1 minute ceiling). The edge calls this after the password check fails, so the numbers mean
+-- "wrong passwords", not "times this page loaded". A successful sign-in clears the account's rows
+-- (srv_login_ok); the IP rows simply age out of the minute.
+create or replace function public.srv_login_fail(p_secret text, p_ident text, p_ip text default null)
 returns void
 language plpgsql
 security definer
@@ -96,9 +115,15 @@ set search_path to 'stepsy_private', 'public'
 as $function$
 begin
   if not stepsy_private.secret_ok(p_secret) then return; end if;
-  if p_ident is null or length(p_ident) = 0 then return; end if;
-  insert into stepsy_private.login_attempts(kind, k) values ('ident', p_ident);
+  if p_ident is not null and length(p_ident) > 0 then
+    insert into stepsy_private.login_attempts(kind, k) values ('ident', p_ident);
+  end if;
+  if p_ip is not null and length(p_ip) > 0 then
+    insert into stepsy_private.login_attempts(kind, k) values ('ip', p_ip);
+  end if;
 end $function$;
 
-revoke all on function public.srv_login_fail(text, text) from public;
-grant execute on function public.srv_login_fail(text, text) to anon, authenticated;
+revoke all on function public.srv_login_fail(text, text, text) from public;
+grant execute on function public.srv_login_fail(text, text, text) to anon, authenticated;
+
+create index if not exists login_attempts_kind_k_ts on stepsy_private.login_attempts (kind, k, ts desc);
