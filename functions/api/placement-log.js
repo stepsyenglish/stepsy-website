@@ -82,14 +82,14 @@ export async function onRequest(context) {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405, headers: { allow: 'POST' } });
   }
-  /* same-origin only: the test runs on our own pages, so a cross-origin post is not ours */
+  /* same-origin only: the test runs on our own pages, so a cross-origin post is not ours.
+     The Origin header is required, not merely checked when it happens to be there: a browser always
+     sends it on a POST, and a script that leaves it out is exactly the caller this must refuse. */
   const url = new URL(req.url);
-  const origin = req.headers.get('origin');
-  if (origin) {
-    let oh = '';
-    try { oh = new URL(origin).host; } catch (e) { oh = ''; }
-    if (oh !== url.host) return reply({ ok: false, error: 'origin' }, 403);
-  }
+  const origin = req.headers.get('origin') || '';
+  let oh = '';
+  try { oh = new URL(origin).host; } catch (e) { oh = ''; }
+  if (!oh || oh !== url.host) return reply({ ok: false, error: 'origin' }, 403);
   const len = Number(req.headers.get('content-length') || 0);
   if (len > MAX_BODY) return reply({ ok: false, error: 'large' }, 413);
 

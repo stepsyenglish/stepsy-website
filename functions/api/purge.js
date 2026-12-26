@@ -8,11 +8,22 @@ const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: JSON_HEADERS });
 
+/* The key is compared in constant time: a plain !== leaks, byte by byte, how much of the key the
+   caller already guessed. Lengths are compared first, then every byte of the shorter string. */
+function sameSecret(given, want) {
+  const a = String(given || '');
+  const b = String(want || '');
+  let diff = a.length ^ b.length;
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0 && b.length > 0;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const want = String(env.PURGE_KEY || '');
   if (!want) return json({ ok: false, error: 'config_missing', detail: 'PURGE_KEY is not set' }, 503);
-  if (String(request.headers.get('x-purge-key') || '') !== want) return json({ ok: false, error: 'forbidden' }, 403);
+  if (!sameSecret(request.headers.get('x-purge-key') || '', want)) return json({ ok: false, error: 'forbidden' }, 403);
 
   const url = new URL(request.url);
   const apply = url.searchParams.get('apply') === '1' && String(env.PURGE_APPLY || '') === '1';

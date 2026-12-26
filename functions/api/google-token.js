@@ -10,22 +10,39 @@
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 
 function hostOf(v) { try { return new URL(v).hostname.toLowerCase(); } catch (e) { return ''; } }
+function cookieOf(header, name) {
+  const m = new RegExp('(?:^|;\\s*)' + name + '=([^;]+)').exec(header || '');
+  return m ? decodeURIComponent(m[1]) : '';
+}
+/* a Google credential is three base64url segments and nothing else: refuse anything that is not,
+   so the string handed to the page below can never carry markup into the script that holds it */
+const JWT = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 
 export async function onRequestPost({ request }) {
   let credential = '';
+  let csrfField = '';
   try {
     const form = await request.formData();
     credential = String(form.get('credential') || '');
+    csrfField = String(form.get('g_csrf_token') || '');
   } catch (e) {
     return new Response('bad request', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
-  if (!credential || credential.split('.').length !== 3) {
+  if (!credential || !JWT.test(credential)) {
     return new Response('no credential', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
-  /* only this site may receive the hand-off: the referer must be one of our own hosts */
+  /* only this site may receive the hand-off. The referer is the first check, but a redirect-mode POST
+     can arrive with the referer stripped, so Google's own double-submit token is the second: the value
+     in the form must equal the cookie this browser received when it started the flow. A page on
+     another site cannot set that cookie, so the fallback does not open the door the referer closed. */
   const ref = hostOf(request.headers.get('referer') || '');
   const okHost = ref === hostOf(request.url) || ref === 'stepsyenglish.com' || ref === 'www.stepsyenglish.com' || /^[a-z0-9-]+\.stepsy\.pages\.dev$/.test(ref);
-  if (!okHost) return new Response('forbidden', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  let okCsrf = false;
+  if (csrfField) {
+    const cookie = cookieOf(request.headers.get('cookie') || '', 'g_csrf_token');
+    okCsrf = !!cookie && cookie === csrfField;
+  }
+  if (!okHost && !okCsrf) return new Response('forbidden', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
   const lang = /(^|;)\s*stepsy-lang=en/.test(request.headers.get('cookie') || '') ? 'en' : '';
   const body = `<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">

@@ -73,6 +73,7 @@ export async function onRequestPost(context) {
     const code = txt.trim() === '' ? null : JSON.parse(txt);
     if (code === null) return json({ ok: true });
     if (code === 'weak_password') return json({ ok: false, error: 'weak_password' }, 400);
+    if (code === 'password_too_long') return json({ ok: false, error: 'password_too_long' }, 400);
     if (code === 'too_many') return json({ ok: false, error: 'too_many' }, 429);
     if (code === 'not_signed_in') return json({ ok: false, error: 'not_signed_in' }, 401);
     return json({ ok: false, error: String(code) }, 400);
