@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="lf-login">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STEPSY | البوابة — معاينة</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="theme.v1.js?v=0da424dc"></script>
+<link rel="stylesheet" href="/portal-bundle.v1.css?v=b3916f88">
+<script src="/chip-accent.v1.js?v=79be42a4"></script>
+<meta name="theme-color" content="#1B2340">
+<style>
+  body.pv{background:#0B1020;margin:0}
+  .pv-note{max-width:720px;margin:10px auto 0;padding:8px 14px;font:12px/1.6 Tahoma,system-ui,sans-serif;
+    color:#F2C14E;background:rgba(242,193,78,.10);border:1px solid rgba(242,193,78,.35);border-radius:10px;text-align:center}
+  .sx-nav button{font:inherit}
+</style>
+</head>
+<body class="pt pv">
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="hb-left">
+      <button type="button" class="btn sm ghost" id="lang">EN</button>
+      <button type="button" class="btn sm ghost" id="themeBtn" aria-label="التبديل للوضع الفاتح" aria-pressed="false" title="التبديل للوضع الفاتح"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg></button>
+    </div>
+    <a href="/" class="brand" aria-label="STEPSY" data-logo="nav"><svg class="lg lg-in-nav" viewBox="-70 -10 1780 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <g class="lg-book" fill="none" stroke="currentColor" stroke-width="20" stroke-linejoin="miter"> <path class="lg-p" pathLength="1" d="M206 239 H10 V10 H176 Q206 10 206 40 V239"/> <path class="lg-p" pathLength="1" d="M206 239 H402 V10 H236 Q206 10 206 40"/> <path class="lg-p" pathLength="1" d="M206 239 V282"/> </g> <g fill="currentColor"> <rect class="lg-l l1" x="56" y="58" width="106" height="21"/><rect class="lg-l l2" x="56" y="111" width="106" height="21"/><rect class="lg-l l3" x="56" y="164" width="106" height="21"/> <rect class="lg-l l1" x="251" y="58" width="106" height="21"/><rect class="lg-l l2" x="251" y="111" width="106" height="21"/><rect class="lg-l l3" x="251" y="164" width="106" height="21"/> <rect class="lg-s s1" x="160" y="278" width="61" height="22"/> <rect class="lg-s s2" x="121" y="300" width="60" height="24"/> <rect class="lg-s s3" x="82" y="324" width="60" height="24"/> <rect class="lg-s s4" x="43" y="348" width="60" height="24"/> <g class="lg-word"><text class="lg-ch c0" x="444" y="228" font-family="Montserrat,'Arial Black','Segoe UI',Helvetica,Arial,sans-serif" font-weight="900" font-size="300">S</text><text class="lg-ch c1" x="643" y="228" font-family="Montserrat,'Arial Black','Segoe UI',Helvetica,Arial,sans-serif" font-weight="900" font-size="300">T</text><text class="lg-ch c2" x="842" y="228" font-family="Montserrat,'Arial Black','Segoe UI',Helvetica,Arial,sans-serif" font-weight="900" font-size="300">E</text><text class="lg-ch c3" x="1041" y="228" font-family="Montserrat,'Arial Black','Segoe UI',Helvetica,Arial,sans-serif" font-weight="900" font-size="300">P</text><text class="lg-ch c4" x="1240" y="228" font-family="Montserrat,'Arial Black','Segoe UI',Helvetica,Arial,sans-serif" font-weight="900" font-size="300">S</text><text class="lg-ch c5" x="1439" y="228" font-family="Montserrat,'Arial Black','Segoe UI',Helvetica,Arial,sans-serif" font-weight="900" font-size="300">Y</text></g> <text class="lg-tag" x="444" y="315" font-family="Montserrat,'Segoe UI',Helvetica,Arial,sans-serif" font-weight="500" font-size="74" textLength="1194" lengthAdjust="spacing">TAKE THE NEXT STEP</text> </g></svg></a>
+    <div class="hb-right">
+      <a href="/student" class="btn sm ghost nav-home" data-p="menu_home">الرئيسية</a>
+      <button type="button" class="btn sm ghost hb-out" id="sxHdrOut" aria-label="تسجيل الخروج" title="تسجيل الخروج"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12H4"/><path d="M8 8l-4 4 4 4"/><path d="M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg></button>
+      <button type="button" class="mn-btn" id="mnBtn" aria-label="القائمة" aria-expanded="false" aria-controls="mnDrawer"><span class="hb-ico"><svg class="hb-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg><svg class="hb-x" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></button>
+    </div>
+  </div>
+</header>
+<main class="pt-main">
+  <div class="pv-note">معاينة تصميم — البيانات تحت تجريبية ومش من البوابة</div>
+  <div class="sx">
+    <nav class="sx-nav" id="sxNav" aria-label="الرئيسية">
+      <button type="button" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span>واجباتي</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>ملفاتي</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>جدولي</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>تقدمي</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg><span>شات</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg><span>الإعدادات</span></button>
+    </nav>
+    <main class="sx-main" id="sxMain">
+      <h1 class="sx-tabh" id="sxTabH" hidden>الرئيسية</h1>
+      <section class="sx-screen on" data-view="home" id="sxHome">
+        <div id="sxHomeTop">
+          <div class="sx-hello">
+            <div class="sx-hello-t">
+              <h2 class="sx-greet">صباح الخير Demo</h2>
+              <p>طالب · <span class="sx-lv-s">Basic Course · المستوى 1</span></p>
+              <p class="sx-id"><span dir="ltr">STU-1035</span> <button type="button" class="sx-ic" aria-label="نسخ">⧉</button></p>
+            </div>
+            <button class="sx-ic" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><i class="sx-dot"></i></button>
+          </div>
+          <section class="sx-banner">
+            <p class="sx-k">واجب مستني منك</p>
+            <h2>Present Simple — Unit 3</h2>
+            <p>التسليم النهاردة الساعة 9:00 م</p>
+            <button class="sx-btn pri" type="button">سلّم الواجب</button>
+          </section>
+          <div class="sx-home-grid">
+            <div class="sx-home-plan">
+              <div class="sx-cards">
+                <button class="sx-card" type="button">
+                  <span class="sx-k">حصتك الجاية</span>
+                  <b>الثلاثاء 8:00 م</b>
+                  <small>Present Perfect</small>
+                </button>
+                <button class="sx-card" type="button">
+                  <span class="sx-k">تقدمك</span>
+                  <b>40%</b>
+                  <span class="sx-bar"><i style="width:40%"></i></span>
+                  <small><span>Basic Course</span><span>المستوى 1 من 12</span></small>
+                </button>
+              </div>
+            </div>
+          </div>
+          <section class="sx-block">
+            <div class="sx-block-h"><h2>واجباتي</h2></div>
+            <div class="sx-task">
+              <div class="sx-task-t"><b>Writing: My daily routine</b><small>التسليم الخميس 6:00 م</small></div>
+              <span class="sx-chip soon">قريب</span>
+              <button class="sx-act" type="button">افتح</button>
+            </div>
+            <div class="sx-task">
+              <div class="sx-task-t"><b>Listening quiz 2</b><small>كان التسليم الأحد 8:00 م</small></div>
+              <span class="sx-chip late">متأخر</span>
+              <button class="sx-act" type="button">افتح</button>
+            </div>
+            <div class="sx-task">
+              <div class="sx-task-t"><b>Vocabulary — Unit 2</b><small>اتسلّم ✓</small></div>
+              <span class="sx-chip done">تم</span>
+              <button class="sx-act" type="button">افتح</button>
+            </div>
+          </section>
+          <section class="sx-block">
+            <div class="sx-block-h"><h2>شهاداتك</h2></div>
+            <div class="sx-task">
+              <div class="sx-task-t"><b>شهادة المستوى 1 — Basic Course</b><small>جاهزة للتحميل</small></div>
+              <span class="sx-chip done">جاهزة</span>
+              <button class="sx-act" type="button">حمّل</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</main>
+<script src="theme-bar.v1.js?v=9253af98"></script>
+<script src="drawer-fix.v1.js?v=6265b373"></script>
+</body>
+</html>
