@@ -252,7 +252,9 @@ top();addEventListener('DOMContentLoaded',top);addEventListener('load',top);
     html.theme-light #quiz .qz-o{background:#F7F9FE;border-color:#DCE3F2;color:#26304A}
     html.theme-light #quiz .qz-band{color:#16203A}
     @media(min-width:761px){#quiz .qz-q{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+      #quiz .qz-q{grid-auto-flow:row dense;direction:ltr}
       #quiz .qz-q .qz-n,#quiz .qz-q .qz-t{grid-column:1/-1}
+      #quiz .qz-q .qz-n{text-align:right;direction:rtl}
       #quiz .qz-wrap>div:first-child{position:sticky;top:96px}}
     @media(max-width:760px){#quiz .qz-wrap{grid-template-columns:1fr;gap:22px}}
   </style>
