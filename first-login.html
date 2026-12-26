@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="lf-first">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,68 +8,161 @@
 <script src="/sx-client.v1.js?v=669b6bc3"></script>
 <script src="/supabase.v2.js?v=41d8bb73"></script>
 <style>
-  :root{--bg:#070B18;--card:#111834;--line:rgba(143,162,255,.22);--ink:#EAF0FF;--mut:#9FB0D6;--brand:#8FA2FF}
+  :root{
+    --bg1:#070B18; --bg2:#0E1530; --card:#111834; --line:rgba(143,162,255,.20);
+    --ink:#EAF0FF; --mut:#9FB0D6; --brand:#8FA2FF; --brand2:#6F8BF0; --gold:#D8BE7A;
+    --r:22px;
+  }
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-    background:radial-gradient(1200px 600px at 50% -10%,#16204a 0%,var(--bg) 60%);color:var(--ink);
-    font-family:"IBM Plex Sans Arabic","IBM Plex Sans","Segoe UI",Tahoma,Arial,sans-serif}
-  .card{width:100%;max-width:420px;background:linear-gradient(170deg,rgba(24,32,60,.96),rgba(10,14,30,.98));
-    border:1px solid var(--line);border-radius:22px;padding:24px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  .logo{display:flex;justify-content:center;margin-bottom:14px;font-weight:800;letter-spacing:.14em;color:#fff}
-  h1{font-size:20px;margin:0 0 6px;text-align:center}
-  p.sub{margin:0 0 18px;text-align:center;color:var(--mut);font-size:14px;line-height:1.7}
-  label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
-  input{width:100%;padding:14px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.16);
-    background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:16px}
-  input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(143,162,255,.22)}
-  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;border-radius:99px;background:#f06a6a;transition:width .2s,background .2s}
-  .hint{font-size:12.5px;color:var(--mut);margin-top:6px;min-height:18px}
-  button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:16px;font:inherit;font-weight:700;
-    background:linear-gradient(160deg,#A9B8FF,#6F8BF0);color:#0B1020;cursor:pointer}
-  button[disabled]{opacity:.6;cursor:default}
-  .err{color:#ffb0b0;font-size:13.5px;margin-top:10px;min-height:18px;text-align:center}
+  html,body{height:100%}
+  body{margin:0;color:var(--ink);font-family:"IBM Plex Sans Arabic","IBM Plex Sans","Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(1200px 620px at 50% -12%,#16204a 0%,var(--bg1) 62%)}
+  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:22px 18px}
+  .card{width:100%;max-width:430px;background:linear-gradient(170deg,rgba(24,32,60,.96),rgba(10,14,30,.98));
+    border:1px solid var(--line);border-radius:var(--r);padding:26px 20px 22px;box-shadow:0 26px 70px rgba(0,0,0,.5)}
+  .brand{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:18px}
+  .brand .mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(160deg,#A9B8FF,#6F8BF0);display:grid;place-items:center;color:#0B1020;font-weight:900;font-size:15px}
+  .brand .wm{font-weight:800;letter-spacing:.2em;font-size:14px;color:#fff}
+  h1{font-size:23px;margin:0 0 8px;text-align:center;letter-spacing:-.2px}
+  p.sub{margin:0 0 20px;text-align:center;color:var(--mut);font-size:14px;line-height:1.75;max-width:34ch;margin-inline:auto}
+  label{display:block;font-size:12.5px;color:var(--mut);margin:16px 0 7px;letter-spacing:.02em}
+  .fld{position:relative}
+  input{width:100%;padding:15px 15px;border-radius:15px;border:1.5px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.045);color:var(--ink);font:inherit;font-size:16px;transition:border-color .18s,box-shadow .18s,background .18s}
+  input:focus{outline:none;border-color:var(--brand);background:rgba(255,255,255,.07);box-shadow:0 0 0 4px rgba(143,162,255,.16)}
+  .meter{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:11px;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;border-radius:99px;background:#f06a6a;transition:width .22s ease,background .22s ease}
+  .hint{font-size:12px;color:var(--mut);margin-top:7px;min-height:17px}
+  button.cta{width:100%;margin-top:22px;padding:16px;border:0;border-radius:16px;font:inherit;font-weight:800;font-size:15.5px;
+    background:linear-gradient(160deg,#A9B8FF,#6F8BF0);color:#0B1020;cursor:pointer;transition:transform .12s ease,filter .18s ease}
+  button.cta:active{transform:translateY(1px)}
+  button.cta[disabled]{opacity:.55;cursor:default}
+  .err{color:#ffb0b0;font-size:13px;margin-top:12px;min-height:18px;text-align:center}
+  .steps{display:none}
   .done{display:none;text-align:center}
-  .done .ok{font-size:34px;margin-bottom:8px}
-  .done a{display:inline-block;margin-top:14px;color:var(--brand);text-decoration:none;font-weight:700}
+  .done .ok{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+    background:rgba(95,208,138,.14);color:#5FD08A;font-size:24px}
+  .done a{display:inline-block;margin-top:16px;color:var(--brand);text-decoration:none;font-weight:700}
+
+  /* ---- 1) STEPSY clean: the same card, calmer and wider ---- */
+  body.d1 .card{max-width:452px;padding:30px 24px 26px}
+  body.d1 .meter{height:4px}
+  body.d1 .brand .mk{display:none}
+
+  /* ---- 2) STEPSY with motion: gradient wash, hairline gold, fields that answer ---- */
+  body.d2{background:linear-gradient(165deg,#0A1030 0%,#141033 45%,#1B1240 70%,#0A0F26 100%)}
+  body.d2 .card{border:1px solid rgba(216,190,122,.34);box-shadow:0 26px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(216,190,122,.18)}
+  body.d2 .brand .mk{background:linear-gradient(160deg,#E7D6A4,#C6A75E)}
+  body.d2 .fld{transform:translateY(0)}
+  body.d2 input{border-color:rgba(216,190,122,.22)}
+  body.d2 input:focus{border-color:rgba(216,190,122,.75);box-shadow:0 0 0 4px rgba(216,190,122,.14);transform:translateY(-1px)}
+  body.d2 input{transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s,background .22s}
+  body.d2 button.cta{background:linear-gradient(160deg,#E7D6A4,#C6A75E);color:#20180A}
+  body.d2 .meter i{transition:width .32s cubic-bezier(.2,.8,.2,1),background .32s}
+
+  /* ---- 3) STEPSY app-like: a screen, not a card ---- */
+  body.d3{background:linear-gradient(180deg,#0A1024 0%,#0C1330 55%,#080C1C 100%)}
+  body.d3 .wrap{align-items:flex-start;padding:34px 20px 120px}
+  body.d3 .card{background:none;border:0;box-shadow:none;padding:0;max-width:460px}
+  body.d3 .brand{justify-content:center;margin-bottom:26px}
+  body.d3 .brand .mk{width:44px;height:44px;border-radius:14px;font-size:17px}
+  body.d3 h1{font-size:27px}
+  body.d3 .steps{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
+  body.d3 .steps span{font-size:12.5px;color:var(--mut);border:1px solid rgba(255,255,255,.14);
+    border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.04)}
+  body.d3 .steps span b{color:var(--ink);font-weight:700}
+  body.d3 input{padding:18px 16px;border-radius:18px;font-size:17px}
+  body.d3 label{margin-top:22px;font-size:13px}
+  body.d3 .cta-wrap{position:fixed;inset-inline:0;bottom:0;padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,rgba(8,12,28,0),rgba(8,12,28,.94) 42%)}
+  body.d3 button.cta{max-width:460px;margin:0 auto;display:block}
 </style>
 </head>
-<body>
-<main class="card">
-  <div class="logo">S T E P S Y</div>
+<body class="d1">
+<div class="wrap">
+  <main class="card">
+    <div class="brand"><span class="mk">S</span><span class="wm">STEPSY</span></div>
 
-  <section id="form">
-    <h1>اختار باسوردك</h1>
-    <p class="sub">الحساب ده لسه شغال بباسورد مؤقت من المكتب. اختار باسورد خاص بيك، وده اللي هتستخدمه من هنا ورايح.</p>
+    <section id="form">
+      <h1 id="h1">اختار باسوردك</h1>
+      <p class="sub" id="sub">حسابك لسه شغال بباسورد مؤقت من المكتب. اختار باسورد خاص بيك، وده اللي هتستخدمه من هنا ورايح.</p>
+      <div class="steps" id="steps"><span><b>١</b> اختار باسوردك</span><span><b>٢</b> ادخل على البوابة</span></div>
 
-    <label for="p1">الباسورد الجديد</label>
-    <input id="p1" type="password" autocomplete="new-password" inputmode="text">
-    <div class="bar"><i id="bar"></i></div>
-    <div class="hint" id="hint">٨ حروف على الأقل</div>
+      <label for="p1" id="l1">الباسورد الجديد</label>
+      <div class="fld"><input id="p1" type="password" autocomplete="new-password"></div>
+      <div class="meter"><i id="bar"></i></div>
+      <div class="hint" id="hint">٨ حروف على الأقل</div>
 
-    <label for="p2">اكتبه تاني</label>
-    <input id="p2" type="password" autocomplete="new-password" inputmode="text">
+      <label for="p2" id="l2">اكتبه تاني</label>
+      <div class="fld"><input id="p2" type="password" autocomplete="new-password"></div>
 
-    <div class="err" id="err"></div>
-    <button id="go" type="button">تغيير الباسورد</button>
-  </section>
+      <div class="err" id="err"></div>
+    </section>
 
-  <section id="done" class="done">
-    <div class="ok">✓</div>
-    <h1>أهلًا بيك في STEPSY</h1>
-    <p class="sub">باسوردك اتغير. من هنا ورايح تدخل بالباسورد الجديد، وهتلاقي مستواك وحصصك وشهاداتك في مكان واحد.</p>
-    <a id="enter" href="/student">ادخل البوابة ←</a>
-  </section>
-</main>
+    <section id="done" class="done">
+      <div class="ok">✓</div>
+      <h1 id="dh">أهلًا بيك في STEPSY</h1>
+      <p class="sub" id="ds">باسوردك اتغير. من هنا ورايح تدخل بالباسورد الجديد.</p>
+      <a id="enter" href="/student">ادخل البوابة ←</a>
+    </section>
+  </main>
+</div>
+<div class="cta-wrap" id="ctawrap"><button class="cta" id="go" type="button">تغيير الباسورد</button></div>
 
 <script>
 (function () {
   var SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
   var SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
+  var q = new URLSearchParams(location.search);
+  var variant = (q.get('d') || '1').replace(/[^123]/g, '') || '1';
+  var lang = (q.get('lang') || 'ar').toLowerCase() === 'en' ? 'en' : 'ar';
+
+  document.body.className = 'd' + variant;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+
+  var T = {
+    ar: {
+      title: 'اختار باسوردك',
+      sub: 'حسابك لسه شغال بباسورد مؤقت من المكتب. اختار باسورد خاص بيك، وده اللي هتستخدمه من هنا ورايح.',
+      l1: 'الباسورد الجديد', l2: 'اكتبه تاني', cta: 'تغيير الباسورد',
+      short: '٨ حروف على الأقل', weak: 'ضعيف — زوّد الطول', ok: 'مقبول — زوّد حرف كبير أو رقم',
+      good: 'كويس', strong: 'قوي',
+      need: 'الباسورد لازم ٨ حروف على الأقل', mismatch: 'الباسوردين مش متطابقين',
+      err: 'مش عرفنا نغيّر الباسورد', conn: 'حصلت مشكلة في الاتصال. جرّب تاني.',
+      dh: 'أهلًا بيك في STEPSY', ds: 'باسوردك اتغير. من هنا ورايح تدخل بالباسورد الجديد، وهتلاقي مستواك وحصصك وشهاداتك في مكان واحد.',
+      enter: 'ادخل البوابة ←', steps: ['اختار باسوردك', 'ادخل على البوابة']
+    },
+    en: {
+      title: 'Choose your password',
+      sub: 'This account still uses the temporary password the office gave you. Pick your own, and that is what you will sign in with from now on.',
+      l1: 'New password', l2: 'Type it again', cta: 'Change password',
+      short: 'At least 8 characters', weak: 'Weak — make it longer', ok: 'Fair — add a capital or a number',
+      good: 'Good', strong: 'Strong',
+      need: 'The password needs at least 8 characters', mismatch: 'The two passwords do not match',
+      err: 'We could not change the password', conn: 'Connection problem. Try again.',
+      dh: 'Welcome to STEPSY', ds: 'Your password is set. From now on you sign in with the new one, and your level, classes and certificates live in one place.',
+      enter: 'Open the portal →', steps: ['Choose your password', 'Open the portal']
+    }
+  }[lang];
+
+  document.getElementById('h1').textContent = T.title;
+  document.getElementById('sub').textContent = T.sub;
+  document.getElementById('l1').textContent = T.l1;
+  document.getElementById('l2').textContent = T.l2;
+  document.getElementById('go').textContent = T.cta;
+  document.getElementById('dh').textContent = T.dh;
+  document.getElementById('ds').textContent = T.ds;
+  document.getElementById('enter').textContent = T.enter;
+  document.getElementById('hint').textContent = T.short;
+  var st = document.getElementById('steps');
+  if (st) st.innerHTML = '<span><b>1</b> ' + T.steps[0] + '</span><span><b>2</b> ' + T.steps[1] + '</span>';
+
   var p1 = document.getElementById('p1'), p2 = document.getElementById('p2');
   var bar = document.getElementById('bar'), hint = document.getElementById('hint');
   var err = document.getElementById('err'), go = document.getElementById('go');
   var form = document.getElementById('form'), done = document.getElementById('done');
+  var ctawrap = document.getElementById('ctawrap');
 
   function client() {
     if (window.__sxClient && window.__sxClient.auth) return window.__sxClient;
@@ -79,7 +172,6 @@
     }
     return null;
   }
-
   function score(v) {
     var s = 0;
     if (v.length >= 8) s++;
@@ -89,36 +181,29 @@
     if (/[^A-Za-z0-9]/.test(v)) s++;
     return Math.min(s, 4);
   }
-
   function paint() {
     var v = p1.value, s = score(v);
-    var w = ['0%', '25%', '50%', '75%', '100%'][s];
-    var c = ['#f06a6a', '#f06a6a', '#f0b46a', '#8FD3A0', '#5FD08A'][s];
-    bar.style.width = w; bar.style.background = c;
-    hint.textContent = !v ? '٨ حروف على الأقل'
-      : s <= 1 ? 'ضعيف — زوّد الطول'
-      : s === 2 ? 'مقبول — زوّد حرف كبير أو رقم'
-      : s === 3 ? 'كويس'
-      : 'قوي';
+    bar.style.width = ['0%', '25%', '50%', '75%', '100%'][s];
+    bar.style.background = ['#f06a6a', '#f06a6a', '#f0b46a', '#8FD3A0', '#5FD08A'][s];
+    hint.textContent = !v ? T.short : s <= 1 ? T.weak : s === 2 ? T.ok : s === 3 ? T.good : T.strong;
   }
-
   p1.addEventListener('input', paint);
 
   go.addEventListener('click', function () {
     err.textContent = '';
-    var a = p1.value, b = p2.value;
-    if (a.length < 8) { err.textContent = 'الباسورد لازم ٨ حروف على الأقل'; return; }
-    if (a !== b) { err.textContent = 'الباسوردين مش متطابقين'; return; }
+    if (p1.value.length < 8) { err.textContent = T.need; return; }
+    if (p1.value !== p2.value) { err.textContent = T.mismatch; return; }
     var c = client();
-    if (!c) { err.textContent = 'الصفحة محتاجة تحديث. جرّب تعمل reload.'; return; }
+    if (!c) { err.textContent = T.conn; return; }
     go.disabled = true;
-    c.auth.updateUser({ password: a }).then(function (r) {
-      if (r && r.error) { go.disabled = false; err.textContent = r.error.message || 'مش عرفنا نغيّر الباسورد'; return; }
+    c.auth.updateUser({ password: p1.value }).then(function (r) {
+      if (r && r.error) { go.disabled = false; err.textContent = r.error.message || T.err; return; }
       return c.auth.updateUser({ data: { must_change_password: false } }).then(function () {
         form.style.display = 'none';
+        if (ctawrap) ctawrap.style.display = 'none';
         done.style.display = 'block';
       });
-    }).catch(function () { go.disabled = false; err.textContent = 'حصلت مشكلة في الاتصال. جرّب تاني.'; });
+    }).catch(function () { go.disabled = false; err.textContent = T.conn; });
   });
 })();
 </script>
