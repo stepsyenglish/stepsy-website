@@ -64,7 +64,6 @@
 <div class="join-wrap">
   <div class="join-top">
     <span class="join-ctl">
-      <button class="join-back" id="langb" type="button" aria-label="Language">EN</button>
       <a class="join-back" href="/" data-j="home">الرئيسية</a>
     </span>
   </div>
@@ -105,6 +104,12 @@
     mount(n);
     try{if(window.SXGoogle)SXGoogle.refresh()}catch(e){}
   });
+  /* the header's language button drives this form too: one tap, same scroll position, no reload */
+  window.__sySetLang=function(l){
+    apply(l);
+    mount(l);
+    try{if(window.SXGoogle)SXGoogle.refresh()}catch(e){}
+  };
   apply(jlang());
   mount(jlang());
 })();
