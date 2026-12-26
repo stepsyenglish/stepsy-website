@@ -75,11 +75,32 @@
     return hit;
   }
 
+  /* A tap target under the bubble is worse than a word under it: the text is still readable, but the
+     chip or the social button silently stops working. Any interactive box that touches the circle
+     tucks the bubble away, whether or not it carries text. */
+  function coveredTap() {
+    var b = btn.getBoundingClientRect();
+    var pad = 2;
+    var sel = 'a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[onclick]';
+    var nodes = document.body.querySelectorAll(sel);
+    for (var i = 0; i < nodes.length; i++) {
+      var e = nodes[i];
+      if (e.classList && (e.classList.contains('st-wrap') || e.classList.contains('st-tab'))) continue;
+      if (e.closest && (e.closest('.st-wrap') || e.closest('.st-tab'))) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      if (r.right < b.left - pad || r.left > b.right + pad || r.bottom < b.top - pad || r.top > b.bottom + pad) continue;
+      return true;
+    }
+    return false;
+  }
+
   function settle() {
     if (!pick()) { settleTimer = setTimeout(settle, 400); return; }
-    if (pinned || innerWidth > 720) { d.classList.remove('bubble-tucked'); return; }
-    if (covered()) { makeTab(); d.classList.add('bubble-tucked'); }
+    if (pinned || innerWidth > 720) { d.classList.remove('bubble-tucked'); d.classList.add('bubble-checked'); return; }
+    if (covered() || coveredTap()) { makeTab(); d.classList.add('bubble-tucked'); }
     else d.classList.remove('bubble-tucked');
+    d.classList.add('bubble-checked');
   }
 
   function hide() {
@@ -124,6 +145,35 @@
   } catch (e) { }
 
   addEventListener('resize', function () { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 200); }, { passive: true });
-  if (document.readyState === 'complete') { settleTimer = setTimeout(settle, 600); }
-  else addEventListener('load', function () { settleTimer = setTimeout(settle, 600); });
+  /* the widget is injected by the worker, so the wrap can appear later than this script. Wait for it
+     instead of guessing a delay, and settle the moment it exists: until then the CSS keeps the
+     bubble hidden, so it never lands on a word during the first second of the visit. */
+  (function waitForWidget(n) {
+    if (pick()) {
+      clearTimeout(settleTimer);
+      settle();
+      /* the hero, the cards and the install bar keep moving for a few seconds after the first
+         check, and a settled decision can go stale under them. Re-decide while the page is still
+         arriving, then trust the resting state. */
+      [300, 800, 1600, 2600, 4000].forEach(function (ms) {
+        setTimeout(function () { if (!hidden && !pinned) settle(); }, ms);
+      });
+      return;
+    }
+    if (n > 60) { d.classList.add('bubble-checked'); return; }
+    setTimeout(function () { waitForWidget(n + 1); }, 120);
+  })(0);
+
+  /* switching the language re-lays out the page and moves the bubble to the other edge, so the
+     decision is made again at once instead of waiting for the next scroll. */
+  try {
+    new MutationObserver(function () {
+      pinned = false;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, 40);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  } catch (e) { }
+
+  if (document.readyState === 'complete') { setTimeout(settle, 600); }
+  else addEventListener('load', function () { setTimeout(settle, 600); });
 })();
