@@ -226,6 +226,51 @@ top();addEventListener('DOMContentLoaded',top);addEventListener('load',top);
   </div>
 </section>
 </main>
+<section class="pp-wrap" id="portal-preview" aria-labelledby="pp-h">
+  <style>
+    .pp-wrap{max-width:1100px;margin:56px auto 8px;padding:0 18px}
+    .pp-in{display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center;
+      background:linear-gradient(145deg,rgba(27,35,64,.92),rgba(16,22,42,.92));
+      border:1px solid rgba(223,231,255,.14);border-radius:24px;padding:30px 30px 26px}
+    html.theme-light .pp-in{background:#fff;border-color:rgba(20,27,51,.10);box-shadow:0 18px 50px rgba(16,24,48,.08)}
+    .pp-kicker{font-size:12px;font-weight:700;letter-spacing:.06em;color:#FFD75E;margin-bottom:10px}
+    .pp-h{font-size:clamp(22px,3.4vw,30px);line-height:1.35;margin:0 0 14px;color:#EAF0FF}
+    html.theme-light .pp-h{color:#101A33}
+    .pp-p{font-size:15.5px;line-height:1.95;color:#9AA7C7;margin:0 0 16px}
+    html.theme-light .pp-p{color:#55617F}
+    .pp-list{list-style:none;margin:0 0 20px;padding:0}
+    .pp-list li{position:relative;padding-inline-start:26px;margin-bottom:10px;font-size:15px;color:#DCE4FA}
+    html.theme-light .pp-list li{color:#2B3654}
+    .pp-list li::before{content:"";position:absolute;inset-inline-start:0;top:8px;width:9px;height:9px;
+      border-radius:3px;background:linear-gradient(135deg,#2F4FD8,#4A6BFF)}
+    .pp-cta{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:15px;
+      color:#fff;background:linear-gradient(135deg,#2F4FD8,#4A6BFF);padding:13px 24px;border-radius:999px}
+    .pp-phone{justify-self:center;width:min(300px,78vw);border-radius:34px;padding:10px;
+      background:linear-gradient(160deg,#28304d,#141a2e);border:1px solid rgba(223,231,255,.18);
+      box-shadow:0 30px 70px rgba(6,10,24,.55)}
+    .pp-phone i{display:block;width:86px;height:6px;border-radius:99px;background:rgba(255,255,255,.22);margin:2px auto 8px}
+    .pp-phone img{display:block;width:100%;border-radius:26px;background:#0b1020}
+    @media(max-width:760px){.pp-in{grid-template-columns:1fr;gap:26px;padding:24px 20px}
+      .pp-phone{width:min(280px,72vw);order:-1}}
+  </style>
+  <div class="pp-in">
+    <div>
+      <div class="pp-kicker">STEPSY PORTAL</div>
+      <h2 class="pp-h" id="pp-h">البوابة اللي بتكمل معاك بعد الحصة</h2>
+      <p class="pp-p">كل حاجة بتحصل في الكورس بتوصل للبوابة: الواجب، ميعاد الحصة الجاية، مستواك، وفلوسك. الطالب بيدخل من الموبايل ويلاقي اللي عليه النهاردة.</p>
+      <ul class="pp-list">
+        <li>واجبك وحصصك ونتيجتك في مكان واحد</li>
+        <li>المدرّس بيتابع ويسجّل الحضور والدرجات</li>
+        <li>الشهادة بتطلع من البوابة بعد كل مستوى</li>
+      </ul>
+      <a class="pp-cta" href="/login">شوف البوابة</a>
+    </div>
+    <div class="pp-phone" role="img" aria-label="صورة من بوابة STEPSY على الموبايل">
+      <i></i>
+      <img src="/portal-shot.jpg?v=1" width="780" height="1688" alt="بوابة STEPSY على الموبايل" loading="lazy">
+    </div>
+  </div>
+</section>
 <footer><div class="wrap" id="foot-line">STEPSY | ستيبسي إنجلش | Take the next step</div><div class="wrap" id="foot-soc"></div><div class="wrap foot-copy" id="foot-copy"></div><div class="wrap" id="foot-learn" style="margin-top:8px;font-size:14px"><a href="/about" style="color:inherit;text-decoration:none">عن STEPSY</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/ielts" style="color:inherit;text-decoration:none">كورس الآيلتس</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="learn-english-online" style="color:inherit;text-decoration:none">كورس إنجليزي أونلاين</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/level-test" style="color:inherit;text-decoration:none">اختبار مستوى إنجليزي مجاني</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/join" data-foot-signup style="color:inherit;text-decoration:none">سجّل معانا</a></div><div class="wrap" id="foot-policy" style="margin-top:8px;font-size:14px"><a href="/policy" style="color:inherit;text-decoration:none">سياسة الطالب</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/legal" data-foot-legal style="color:inherit;text-decoration:none">الشروط والخصوصية</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/login" data-foot-login style="color:inherit;text-decoration:none">تسجيل الدخول</a> <span aria-hidden="true" style="opacity:.5;margin:0 6px">|</span> <a href="/verify" data-i="nav_verify" style="color:inherit;text-decoration:none"></a></div></footer>
 <div class="mn-scrim" id="mnScrim"></div>
 <aside class="mn-drawer" id="mnDrawer" aria-hidden="true" inert>
