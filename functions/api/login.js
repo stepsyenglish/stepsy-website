@@ -80,12 +80,12 @@ export async function onRequestPost(context) {
   let curTab = '';
   const back = (code) => new Response(null, {
     status: 303,
-    headers: { location: '/login.html?e=' + code + (curTab ? '&tab=' + encodeURIComponent(curTab) : ''), 'cache-control': 'no-store' },
+    headers: { location: '/login?e=' + code + (curTab ? '&tab=' + encodeURIComponent(curTab) : ''), 'cache-control': 'no-store' },
   });
   const done = (tab) => new Response(null, {
     status: 303,
     headers: {
-      location: '/login-done.html' + (tab ? '?tab=' + encodeURIComponent(tab) : ''),
+      location: '/login-done' + (tab ? '?tab=' + encodeURIComponent(tab) : ''),
       'cache-control': 'no-store',
       'set-cookie': 'sy_at=; Path=/; Max-Age=0; SameSite=Lax; Secure',
     },
@@ -153,10 +153,10 @@ export async function onRequestPost(context) {
       // submitted form leads to a navigation, so an extra JS hop (login-done) used to lose the offer.
       const role = await roleOf(env, j.access_token);
       const roleName = role === 'admin' || role === 'support' ? 'admin' : role;
-      const dest = roleName === 'admin' ? '/admin.html'
-        : roleName === 'teacher' ? '/teacher.html'
-        : roleName === 'student' ? '/student.html'
-        : '/login-done.html' + (tab ? '?tab=' + encodeURIComponent(tab) : '');
+      const dest = roleName === 'admin' ? '/admin'
+        : roleName === 'teacher' ? '/teacher'
+        : roleName === 'student' ? '/student'
+        : '/login-done' + (tab ? '?tab=' + encodeURIComponent(tab) : '');
       /* v3: signing in from the wrong tab is fine - the account's real role decides the portal.
          When the two differ, the portal says so in one line instead of leaving the person to
          wonder why they landed somewhere else. */

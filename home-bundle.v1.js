@@ -492,7 +492,7 @@ function formHTML(id){const f=F[lang];return `<form class="signup" data-f="${id}
 <div class="fld"><label class="pcw"><svg class="pci" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><input name="promo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="${f.pc}" aria-label="${f.pc}"></label><small class="fe" data-e="promo"></small></div>
 <div class="fld"><input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="${f.e}" aria-label="${f.e}"><small class="fe" data-e="email"></small></div>
 <input name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-${plcHTML()}<label class="agree"><input type="checkbox" name="agree" required aria-required="true"><span>${f.agree1}<a href="legal.html">${f.agreeT}</a></span></label><small class="fe" data-e="agree"></small><button class="btn" type="submit">${f.go}</button><p class="priv"><svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> ${f.priv}</p><p class="msg" role="status" aria-live="polite"></p></form>`}
+${plcHTML()}<label class="agree"><input type="checkbox" name="agree" required aria-required="true"><span>${f.agree1}<a href="/legal">${f.agreeT}</a></span></label><small class="fe" data-e="agree"></small><button class="btn" type="submit">${f.go}</button><p class="priv"><svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> ${f.priv}</p><p class="msg" role="status" aria-live="polite"></p></form>`}
 
 function fitPromo(i){const cs=getComputedStyle(i),c=fitPromo.c||(fitPromo.c=document.createElement('canvas').getContext('2d'));c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const t=i.value||i.placeholder||'';i.style.width=Math.ceil(c.measureText(t).width)+6+'px'}
 function bindForm(root){root.querySelectorAll('.pcw input').forEach(i=>{fitPromo(i);i.addEventListener('input',()=>fitPromo(i));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitPromo(i))});
@@ -1279,9 +1279,9 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
 (function () {
   var SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
   var SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
-  var PAGE = { student: 'student.html', teacher: 'teacher.html', admin: 'admin.html' };
+  var PAGE = { student: '/student', teacher: '/teacher', admin: '/admin' };
   var btn = null;
-  var state = { authed: false, href: 'login.html', checked: false };
+  var state = { authed: false, href: '/login', checked: false };
 
   function isEn() { return document.documentElement.lang === 'en'; }
   function label() {
@@ -1329,7 +1329,7 @@ fetch('/api/country',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=/\((
     btn = document.getElementById('navLogin') || document.querySelector('header.nav .nav-in a.nav-home');
     if (!btn) return;
     btn.classList.add('nav-login');
-    state.href = btn.getAttribute('href') || 'login.html';
+    state.href = btn.getAttribute('href') || '/login';
     paint();
     resolve();
     try {

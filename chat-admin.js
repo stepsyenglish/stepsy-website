@@ -378,7 +378,7 @@
       try { localStorage.setItem('stepsy-theme', light ? 'light' : 'dark'); } catch (err) {}
       return;
     }
-    if (e.target.closest('#caBack')) location.href = '/admin.html';
+    if (e.target.closest('#caBack')) location.href = '/admin';
   });
   el('caQ').addEventListener('input', function (e) { S.q = e.target.value; view(); });
   /* ---------- oversight log ---------- */
