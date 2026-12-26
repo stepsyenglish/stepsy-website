@@ -81,6 +81,17 @@ font-family:Tahoma,system-ui,sans-serif}main{text-align:center;padding:24px;max-
 </head><body><main><p>الصفحة دي لصاحب صلاحية «إدارة الشات» بس.</p>
 <p><a href="/login">تسجيل الدخول</a></p></main></body></html>`;
 
+/* Function responses do not inherit _headers, so an API reply went out with none of the
+   hardening every static page carries. Anything that arrives without them gets them here. */
+function harden(res) {
+  const h = new Headers(res.headers);
+  let changed = false;
+  if (!h.has('x-content-type-options')) { h.set('x-content-type-options', 'nosniff'); changed = true; }
+  if (!h.has('strict-transport-security')) { h.set('strict-transport-security', 'max-age=31536000; includeSubDomains'); changed = true; }
+  if (!h.has('referrer-policy')) { h.set('referrer-policy', 'strict-origin-when-cross-origin'); changed = true; }
+  return changed ? new Response(res.body, { status: res.status, statusText: res.statusText, headers: h }) : res;
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   if (GATED.has(url.pathname)) {
@@ -120,7 +131,7 @@ export async function onRequest(context) {
   if ((onPages && !isPreview) || h === 'www.stepsyenglish.com') {
     return Response.redirect('https://stepsyenglish.com' + url.pathname + url.search, 301);
   }
-  const res = await context.next();
+  const res = harden(await context.next());
   /* A versioned asset URL (?v=<hash>) cannot change under the same URL: every deploy rewrites the
      HTML that points at it with a new hash. Those get a year of cache and are never asked for
      again. A bare .js or .css - someone opening the file directly, or a page that lost its hash -
@@ -150,5 +161,5 @@ export async function onRequest(context) {
     headers.delete('access-control-allow-origin');
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: headers });
   }
-  return res;
+  return harden(res);
 }
