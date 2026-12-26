@@ -23,7 +23,7 @@ let cfg = { at: 0, v: null };
 async function rpc(env, name, args) {
   const base = env.SUPABASE_URL || SB_URL;
   const c = new AbortController();
-  const t = setTimeout(() => c.abort(), 4000);
+  const timer = setTimeout(() => c.abort(), 4000);
   try {
     const r = await fetch(base + '/rest/v1/rpc/' + name, {
       method: 'POST',
@@ -41,7 +41,7 @@ async function rpc(env, name, args) {
   } catch (e) {
     return null;
   } finally {
-    t();
+    clearTimeout(timer);
   }
 }
 
