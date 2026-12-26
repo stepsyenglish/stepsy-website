@@ -68,25 +68,16 @@
   }
 
   /* Whether the page's own button is on screen is the real question, and it is asked of the button
-     itself rather than of window.scrollY: the landing page scrolls inside its own container on some
-     builds, where window.scrollY stays at zero the whole time. */
-  var target = document.querySelector('[data-i="test_cta_btn"]');
-  var shown = false;
-  function apply(want) {
-    want = want && !promptUp();
-    if (want === shown) return;
-    shown = want;
-    bar.classList.toggle('on', want);
+     itself rather than of window.scrollY: this page scrolls inside its own container, so the window
+     offset stays at zero the whole time. Listening in the capture phase catches a scroll on any
+     element, whichever one actually moves. */
+  function onAnyScroll() {
+    var t = document.querySelector('[data-i="test_cta_btn"]');
+    var past = !t || t.getBoundingClientRect().bottom < 0;
+    apply(past);
   }
-  if ('IntersectionObserver' in window && target) {
-    new IntersectionObserver(function (entries) {
-      var e = entries[0];
-      apply(!e.isIntersecting && (e.boundingClientRect.top || 0) < 0);
-    }, { threshold: 0 }).observe(target);
-  } else {
-    window.addEventListener('scroll', function () {
-      apply(window.scrollY > 520 || (document.documentElement.scrollTop || 0) > 520);
-    }, { passive: true });
-  }
-  window.setInterval(function () { if (shown) apply(!promptUp()); }, 1500);
+  document.addEventListener('scroll', onAnyScroll, true);
+  window.addEventListener('scroll', onAnyScroll, { passive: true });
+  window.setInterval(function () { onAnyScroll(); }, 1200);
+  onAnyScroll();
 })();
