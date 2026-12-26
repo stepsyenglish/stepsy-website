@@ -135,3 +135,20 @@ html[dir="ltr"] #stForm .st-in{ direction: ltr; text-align: left; }
   html.is-scrolling .st-tab { opacity: 0 !important; pointer-events: none !important; }
   html.bubble-tucked .st-wrap { opacity: 0 !important; pointer-events: none !important; }
 }
+
+/* The widget pins its own wrapper to direction:rtl, so inset-inline-end resolved to the LEFT in
+   both languages. In English that put the bubble on the text side, where it swallowed taps on the
+   level chips and the social buttons. The host page pins the physical side per language instead,
+   and the tucked tab uses the same side, so the bubble and the tab never sit on opposite edges. */
+@media (max-width: 720px) {
+  html[dir="ltr"] .st-wrap { inset-inline-end: auto !important; right: 10px !important; left: auto !important; }
+  html[dir="rtl"] .st-wrap { inset-inline-end: auto !important; left: 10px !important; right: auto !important; }
+  html[dir="ltr"] .st-tab { inset-inline-end: auto !important; right: 0 !important; left: auto !important; }
+  html[dir="rtl"] .st-tab { inset-inline-end: auto !important; left: 0 !important; right: auto !important; }
+  /* the tab is 16px wide so it reads as an edge handle, but a thumb needs 44px. The hit area is
+     widened by a pseudo-element: it paints nothing and takes no space in the layout. */
+  html .st-tab::before { content: ""; position: absolute; inset: -14px -14px; }
+  /* nothing is shown until the first check has run. A bubble that lands on a word during the first
+     second of the visit is worse than a bubble that arrives a moment late. */
+  html:not(.bubble-checked) .st-wrap { opacity: 0 !important; pointer-events: none !important; }
+}
