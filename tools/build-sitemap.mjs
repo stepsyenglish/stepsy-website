@@ -18,6 +18,7 @@ const SITE = "https://stepsyenglish.com";
 const PAGES = [
   { path: "/", file: "index.html", changefreq: "weekly", priority: "1.0" },
   { path: "/level-test", file: "level-test.html", changefreq: "monthly", priority: "0.9" },
+  { path: "/placement", file: "placement.html", changefreq: "monthly", priority: "0.9" },
   { path: "/learn-english-online", file: "learn-english-online.html", changefreq: "monthly", priority: "0.9" },
   { path: "/join", file: "join.html", changefreq: "monthly", priority: "0.8" },
   { path: "/legal", file: "legal.html", changefreq: "yearly", priority: "0.3" },
