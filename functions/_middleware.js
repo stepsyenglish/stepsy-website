@@ -74,6 +74,34 @@ async function renew(env, refreshToken) {
   }
 }
 
+/* A new account is handed over with a temporary password, and the account carries
+   must_change_password until it is replaced. The flag is checked here, on the server, for every
+   portal page request: the client-side guard is a convenience, this is the gate. A page of the
+   portal is never generated for an account that has not replaced its temporary password, so
+   devtools, a bookmark or a typed URL cannot get past it. */
+const PORTAL = ['/student', '/teacher', '/admin'];
+
+function isPortal(pathname) {
+  const p = String(pathname || '').toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '');
+  return PORTAL.some(function (b) { return p === b || p.indexOf(b + '/') === 0; });
+}
+
+async function authUser(env, token) {
+  const base = env.SUPABASE_URL || SB_URL;
+  const key = env.SUPABASE_KEY || SB_KEY;
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await fetch(base + '/auth/v1/user', { headers: { apikey: key, authorization: 'Bearer ' + token }, signal: c.signal });
+    if (!r.ok) return null;
+    return await r.json().catch(function () { return null; });
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 const DENIED = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>STEPSY</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1020;color:#e8ecff;
@@ -124,6 +152,33 @@ export async function onRequest(context) {
     const h = new Headers({ location: '/login?next=' + encodeURIComponent(url.pathname), 'cache-control': 'no-store' });
     for (const c of clearCookies()) h.append('set-cookie', c);
     return new Response(null, { status: 302, headers: h });
+  }
+  if (isPortal(url.pathname)) {
+    const cookie = context.request.headers.get('cookie') || '';
+    let sess = readCookie(cookie, SESS);
+    const rft = readCookie(cookie, RFT);
+    let extra = [];
+    let user = sess ? await authUser(context.env, sess) : null;
+    if (!user && rft) {
+      const fresh = await renew(context.env, rft);
+      if (fresh) {
+        sess = fresh.access;
+        extra = [sessCookie(fresh.access, fresh.expires), rftCookie(fresh.refresh)];
+        user = await authUser(context.env, fresh.access);
+      }
+    }
+    const meta = user && user.user_metadata ? user.user_metadata : null;
+    if (meta && meta.must_change_password === true) {
+      const hh = new Headers({ location: '/first-login?next=' + encodeURIComponent(url.pathname), 'cache-control': 'no-store' });
+      for (const c of extra) hh.append('set-cookie', c);
+      return new Response(null, { status: 302, headers: hh });
+    }
+    if (extra.length) {
+      const res = await context.next();
+      const hh = new Headers(res.headers);
+      for (const c of extra) hh.append('set-cookie', c);
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers: hh });
+    }
   }
   const h = url.hostname;
   const onPages = h === 'stepsy.pages.dev' || h.endsWith('.stepsy.pages.dev');
