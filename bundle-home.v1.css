@@ -2257,7 +2257,7 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
   background:var(--glass)!important;
   border-color:rgba(185,146,75,.95)!important;
 }
-.pr-card:has(.best:not(.ghost)) h3{color:#fff!important}
+.pr-card:has(.best:not(.ghost)) h3{color:#101a33!important}
 .pr-card:has(.best:not(.ghost)) .pr-now b{color:#fff!important;text-shadow:none!important}
 .pr-card:has(.best:not(.ghost)) .pr-now .pr-cur{color:#e9d6a8!important}
 .pr-card:has(.best:not(.ghost)) .pr-old s{color:rgba(255,255,255,.45)!important;text-decoration-color:rgba(255,255,255,.5)!important}
@@ -2298,13 +2298,15 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
 @media(max-width:560px){
   .pr-grid:has(.pr-save){
     display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;
-    gap:12px!important;padding:2px 2px 10px!important;margin:16px 0!important;
+    gap:10px!important;padding:2px 2px 10px!important;margin:16px 0!important;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
   }
   .pr-grid:has(.pr-save)::-webkit-scrollbar{display:none}
-  .pr-grid:has(.pr-save) .pr-card{flex:0 0 46%!important;scroll-snap-align:center!important}
-  .pr-grid:has(.pr-save) .pr-card .pr-now b{font-size:clamp(30px,8.6vw,40px)!important}
-  .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur:not(.pr-cur--num),
-  .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur--num{font-size:clamp(13px,3.6vw,17px)!important}
-  .pr-grid:has(.pr-save) .pr-card .pr-old s{font-size:clamp(14px,3.9vw,18px)!important}
+  .pr-grid:has(.pr-save) .pr-card{flex:0 0 48%!important;scroll-snap-align:center!important;padding:16px 10px 14px!important}
+  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now b{font-size:clamp(24px,7vw,32px)!important}
+  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur:not(.pr-cur--num),
+  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur--num{font-size:clamp(11px,3vw,14px)!important}
+  #courses .acc-b .pr-grid:has(.pr-save) .pr-card .pr-old s{font-size:clamp(11px,3.1vw,15px)!important}
+  .pr-grid:has(.pr-save) .pr-card h3{font-size:13px!important;padding:4px 10px!important}
+}
 }
