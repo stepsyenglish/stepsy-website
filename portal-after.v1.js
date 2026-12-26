@@ -265,7 +265,7 @@
     var isRolePage=!!card.querySelector('.pt-roles');
     var back=document.createElement('a');
     back.className='pt-backlink';
-    back.href=isRolePage?'index.html':'login.html';
+    back.href=isRolePage?'/':'/login';
     var isEn=function(){return document.documentElement.lang==='en'};
     var label=function(){
       return isEn()

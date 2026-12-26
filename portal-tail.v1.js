@@ -703,7 +703,7 @@
 
   form.addEventListener('input', function () { if (msg.style.display !== 'none') say(''); });
 
-  /* /api/login sends a wrong sign-in back as /login.html?e=... ; if a card ever lands here with
+  /* /api/login sends a wrong sign-in back as /login?e=... ; if a card ever lands here with
      that marker, say it in the card instead of leaving a silent form. */
   (function showServerError() {
     var m = /[?&]e=([a-z]+)/.exec(location.search);
