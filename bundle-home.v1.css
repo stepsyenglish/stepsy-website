@@ -2289,3 +2289,22 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
   .pr-card .pr-now .pr-cur--num{font-size:clamp(22px,2vw,36px)!important}
   .pr-card .pr-old s{font-size:clamp(23px,2.1vw,38px)!important}
 }
+
+/* the three packages side by side: one row from 561px up, and a swipe row on a phone where
+   three cards would squeeze the price (the price must stay big and uncut). */
+@media(min-width:561px){
+  .pr-grid:has(.pr-save){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:560px){
+  .pr-grid:has(.pr-save){
+    display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;
+    gap:12px!important;padding:2px 2px 10px!important;margin:16px 0!important;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .pr-grid:has(.pr-save)::-webkit-scrollbar{display:none}
+  .pr-grid:has(.pr-save) .pr-card{flex:0 0 46%!important;scroll-snap-align:center!important}
+  .pr-grid:has(.pr-save) .pr-card .pr-now b{font-size:clamp(30px,8.6vw,40px)!important}
+  .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur:not(.pr-cur--num),
+  .pr-grid:has(.pr-save) .pr-card .pr-now .pr-cur--num{font-size:clamp(13px,3.6vw,17px)!important}
+  .pr-grid:has(.pr-save) .pr-card .pr-old s{font-size:clamp(14px,3.9vw,18px)!important}
+}
