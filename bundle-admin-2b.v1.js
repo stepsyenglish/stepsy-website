@@ -6515,7 +6515,7 @@ if (!window.STEPSY_LAT) {
       var fixHome=function(){
         var home=document.querySelector('.nav-in a.nav-home');
         if(!home)return;
-        if(!isAuthed()||document.querySelector('.pt-login'))home.setAttribute('href','index.html');
+        if(!isAuthed()||document.querySelector('.pt-login'))home.setAttribute('href','/');
       };
       fixHome();
       /* the page script may repaint the header later, so keep re-applying for a few seconds */
@@ -6526,7 +6526,7 @@ if (!window.STEPSY_LAT) {
         if(!a)return;
         if(isAuthed())return;
         e.preventDefault();
-        location.href='index.html';
+        location.href='/';
       },true);
     }
     if(!card)return;
@@ -6534,7 +6534,7 @@ if (!window.STEPSY_LAT) {
     var isRolePage=!!card.querySelector('.pt-roles');
     var back=document.createElement('a');
     back.className='pt-backlink';
-    back.href=isRolePage?'index.html':'login.html';
+    back.href=isRolePage?'/':'/login';
     var isEn=function(){return document.documentElement.lang==='en'};
     var label=function(){
       return isEn()

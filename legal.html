@@ -210,7 +210,7 @@ html[lang=ar] [data-en],html[lang=en] [data-ar]{display:none}
   }
   apply();
   var hb=document.querySelector('[data-home]');
-  if(hb) hb.addEventListener('click',function(e){ if(!fromApp) return; e.preventDefault(); if(history.length>1){history.back()} else {try{window.close()}catch(x){} setTimeout(function(){location.href='index.html'},150)} });
+  if(hb) hb.addEventListener('click',function(e){ if(!fromApp) return; e.preventDefault(); if(history.length>1){history.back()} else {try{window.close()}catch(x){} setTimeout(function(){location.href='/'},150)} });
   document.getElementById('lang').addEventListener('click',function(){ en=!en; try{localStorage.setItem('stepsy-lang',en?'en':'ar')}catch(e){} apply(); });
 })();
 </script>
