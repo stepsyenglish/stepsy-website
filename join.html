@@ -108,6 +108,8 @@
   window.__sySetLang=function(l){
     apply(l);
     mount(l);
+    /* the header button has to say what the next tap will do, the same way it does elsewhere */
+    var hb=document.getElementById('hbLang');if(hb)hb.textContent=(l==='en'?'عربي':'EN');
     try{if(window.SXGoogle)SXGoogle.refresh()}catch(e){}
   };
   apply(jlang());
