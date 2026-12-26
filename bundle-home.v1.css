@@ -2310,3 +2310,11 @@ html.theme-light footer #foot-line a:hover,html.theme-light footer #foot-soc a:h
   .pr-grid:has(.pr-save) .pr-card h3{font-size:13px!important;padding:4px 10px!important}
 }
 }
+
+/* the row rules above set display with !important, so the geo switch has to say it just as
+   loudly or both currency rows render at once */
+#pricing[data-geo="eg"] .pr-grid.geo-us:has(.pr-save){display:none!important}
+#pricing[data-geo="us"] .pr-grid.geo-eg:has(.pr-save){display:none!important}
+@media(max-width:560px){
+  .pr-grid:has(.pr-save) .pr-save{font-size:12px!important;white-space:nowrap!important;padding:4px 9px!important}
+}
