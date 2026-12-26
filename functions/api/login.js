@@ -2,7 +2,7 @@
 // identifier = person ID (STU-1001 / TCH-1001 / ADM-1001, any spacing or case) or an email.
 // The ID -> email lookup happens here on the server. The browser never receives an email.
 // Every failure returns the same status and body, so the response does not reveal whether an account exists.
-import { rateConfig, rateCheck, rateAlert } from '../_lib/rate.js';
+import { rateConfig, ratePeek, rateHit, rateAlert } from '../_lib/rate.js';
 
 const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
@@ -125,14 +125,23 @@ export async function onRequestPost(context) {
     const ipKey = await sha256hex('ip|' + ip + '|' + env.LOGIN_SECRET);
     const idKey = await sha256hex('id|' + norm + '|' + env.LOGIN_SECRET);
 
-    /* The per-IP ceiling is the tunable one (10 a minute by default) and it is counted in KV, so it
-       holds across every edge instance. The database gate below still guards a single account. */
+    /* The per-IP ceiling is the tunable one (30 failed attempts a minute by default) and it is
+       counted in KV, so it holds across every edge instance. Only a failed password is a strike:
+       the count is read here and added below, after the password check, so signing in correctly
+       never uses up the allowance. The database gate underneath still guards a single account
+       (5 failed attempts per 15 minutes), which is the real protection. */
     const cfg = await rateConfig(env);
-    const rl = await rateCheck(env, 'login', ipKey, cfg.login_per_min, 60);
+    const rl = await ratePeek(env, 'login', ipKey, cfg.login_fail_per_min, 60);
     if (!rl.allowed) {
       await rateAlert(env, 'login', rl.count, ipKey).catch(() => {});
       return native ? back('limited') : reply({ ok: false, error: 'too_many' }, 429);
     }
+    /* one failed attempt: a strike against the IP for this minute, and a row against this account
+       for the next quarter of an hour. A success clears the account's rows (srv_login_ok). */
+    const strike = async () => {
+      await rateHit(env, 'login', ipKey, 60).catch(() => {});
+      await rpc(env, 'srv_login_fail', { p_secret: env.LOGIN_SECRET, p_ident: idKey }).catch(() => {});
+    };
 
     const allowed = await rpc(env, 'srv_login_gate', { p_secret: env.LOGIN_SECRET, p_ip: ipKey, p_ident: idKey });
     if (allowed !== true) return native ? back('limited') : reply({ ok: false, error: 'rate_limited' }, 429);
@@ -152,9 +161,9 @@ export async function onRequestPost(context) {
         signal: g.signal,
       });
     } finally { g.done(); }
-    if (!r.ok) return native ? back('invalid') : INVALID();
+    if (!r.ok) { await strike(); return native ? back('invalid') : INVALID(); }
     const j = await r.json();
-    if (!j || !j.access_token || !j.refresh_token) return native ? back('invalid') : INVALID();
+    if (!j || !j.access_token || !j.refresh_token) { await strike(); return native ? back('invalid') : INVALID(); }
     await rpc(env, 'srv_login_ok', { p_secret: env.LOGIN_SECRET, p_ident: idKey }).catch(() => {});
 
     if (native) {

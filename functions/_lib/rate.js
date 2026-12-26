@@ -5,6 +5,11 @@
 // The window is fixed: the key carries the window's slot number, and KV drops the key by itself
 // once the window is over, so nothing has to sweep old counters.
 //
+// What is counted: failed attempts only. A sign-in that works is never a strike, so a person (or a
+// class behind one router) can sign in all day from the same IP without ever meeting the ceiling.
+// The attempt is read before the password is checked (ratePeek) and counted only after the check
+// fails (rateHit).
+//
 // The numbers are not in this file. rate_limit_config() reads the `rate_limits` row from the
 // settings table, so the owner changes them in the admin settings screen and the next check uses
 // the new value. The read is cached for a minute inside the isolate, which is why a change can take
@@ -16,7 +21,7 @@
 const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 const CFG_TTL_MS = 60000;
-const DEFAULTS = { login_per_min: 10, create_per_hour: 30 };
+const DEFAULTS = { login_fail_per_min: 30, create_per_hour: 30 };
 
 let cfg = { at: 0, v: null };
 
@@ -51,7 +56,7 @@ export async function rateConfig(env) {
   const v = await rpc(env, 'rate_limit_config', {});
   const ok = v && typeof v === 'object';
   const out = {
-    login_per_min: ok && Number(v.login_per_min) > 0 ? Number(v.login_per_min) : DEFAULTS.login_per_min,
+    login_fail_per_min: ok && Number(v.login_fail_per_min) > 0 ? Number(v.login_fail_per_min) : DEFAULTS.login_fail_per_min,
     create_per_hour: ok && Number(v.create_per_hour) > 0 ? Number(v.create_per_hour) : DEFAULTS.create_per_hour,
   };
   /* only cache a real answer: a database hiccup must not freeze the defaults for a whole minute */
@@ -76,6 +81,40 @@ export async function rateCheck(env, bucket, id, limit, windowSec) {
     return { allowed: true, count: 0, degraded: true };
   }
   return { allowed: n <= limit, count: n, limit, retry: (slot + 1) * windowSec - now };
+}
+
+/* Reads the strikes already recorded for this window without adding one. Used before a sign-in is
+   checked, so a working password is never counted against the ceiling. */
+export async function ratePeek(env, bucket, id, limit, windowSec) {
+  const kv = env.RATE;
+  if (!kv || !limit) return { allowed: true, count: 0, limit, degraded: !kv };
+  const now = Math.floor(Date.now() / 1000);
+  const slot = Math.floor(now / windowSec);
+  const key = 'rl:' + bucket + ':' + slot + ':' + id;
+  let n = 0;
+  try {
+    n = Number(await kv.get(key)) || 0;
+  } catch (e) {
+    return { allowed: true, count: 0, limit, degraded: true };
+  }
+  return { allowed: n < limit, count: n, limit, retry: (slot + 1) * windowSec - now };
+}
+
+/* Adds one strike. Called only after the attempt has failed, so the number means "wrong passwords
+   from this IP in this minute", which is what the owner asked to be limited. */
+export async function rateHit(env, bucket, id, windowSec) {
+  const kv = env.RATE;
+  if (!kv) return { count: 0, degraded: true };
+  const now = Math.floor(Date.now() / 1000);
+  const slot = Math.floor(now / windowSec);
+  const key = 'rl:' + bucket + ':' + slot + ':' + id;
+  try {
+    const n = (Number(await kv.get(key)) || 0) + 1;
+    await kv.put(key, String(n), { expirationTtl: windowSec + 60 });
+    return { count: n };
+  } catch (e) {
+    return { count: 0, degraded: true };
+  }
 }
 
 /* Records the exceed: review log every time, one bell per five minutes. */

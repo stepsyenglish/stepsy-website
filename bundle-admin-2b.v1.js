@@ -2392,16 +2392,19 @@ if (!window.STEPSY_LAT) {
     if (!(d >= 0 && d <= 365)) d = 0;
     return { days: d, enforced: v.enforced === undefined || v.enforced === null ? false : !!v.enforced };
   }
-  /* the two ceilings the edge applies: sign-in attempts per IP per minute, and accounts an admin
-     may open per hour. functions/_lib/rate.js reads the same row through rate_limit_config(), so a
+  /* the three ceilings: failed sign-ins per IP per minute (the edge), failed sign-ins per account
+     per quarter hour (the database - the real protection), and accounts an admin may open per hour.
+     functions/_lib/rate.js and srv_login_gate read the same row through rate_limit_config(), so a
      number saved here is what the next check uses - no deploy, and nothing to keep in step. */
   function cfgRate() {
     var v = (ST.cfg && ST.cfg.rateLimits) || {};
-    var a = Math.round(Number(v.login_per_min));
-    if (!(a >= 1 && a <= 600)) a = 10;
+    var a = Math.round(Number(v.login_fail_per_min));
+    if (!(a >= 1 && a <= 600)) a = 30;
     var b = Math.round(Number(v.create_per_hour));
     if (!(b >= 1 && b <= 1000)) b = 30;
-    return { login: a, create: b };
+    var c = Math.round(Number(v.account_per_15min));
+    if (!(c >= 1 && c <= 100)) c = 5;
+    return { loginFail: a, create: b, acct: c };
   }
   /* the chat's own numbers: one row in chat_settings that the chat, the purge job and the
      attachment limit all read. The write goes through chat_set_settings, which checks
@@ -3906,11 +3909,14 @@ if (!window.STEPSY_LAT) {
     var rt = cfgRate();
     var rateCard = '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('حدود الأمان', 'Rate limits')) + '</b></div>' +
-      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('العدّاد على السيرفر ومشترك بين كل النسخ، مش في ذاكرة نسخة واحدة. أي تجاوز بيتسجل في سجل المراجعة وبيوصلك تنبيه هنا.', 'The counter runs at the edge and is shared by every instance, not kept in one copy. An exceed goes to the review log and rings your bell here.')) + '</p>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('العدّاد على السيرفر ومشترك بين كل النسخ، مش في ذاكرة نسخة واحدة. بيتحسب المحاولات الفاشلة بس — الدخول الناجح مش بيتحسب. أي تجاوز بيتسجل في سجل المراجعة وبيوصلك تنبيه هنا.', 'The counter runs at the edge and is shared by every instance, not kept in one copy. Only failed attempts count: a sign-in that works is never a strike. An exceed goes to the review log and rings your bell here.')) + '</p>' +
       '<div class="ad-grid2">' +
-        field(ht('محاولات الدخول', 'Sign-in attempts'),
-          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateLogin" type="number" min="1" max="600" step="1" dir="ltr" style="width:5rem" value="' + rt.login + '"><span class="ad-m">' + esc(ht('في الدقيقة لكل IP', 'per minute per IP')) + '</span></div>',
-          ht('بعد الرقم ده، المحاولات من نفس الـIP بترجع «حاول تاني بعد شوية» لحد ما الدقيقة تخلص.', 'Past this number, attempts from the same IP get a try-again message until the minute ends.')) +
+        field(ht('محاولات فاشلة', 'Failed attempts'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateLogin" type="number" min="1" max="600" step="1" dir="ltr" style="width:5rem" value="' + rt.loginFail + '"><span class="ad-m">' + esc(ht('في الدقيقة لكل IP', 'per minute per IP')) + '</span></div>',
+          ht('بعد الرقم ده، المحاولات الفاشلة من نفس الـIP بترجع «حاول تاني بعد شوية» لحد ما الدقيقة تخلص. الدخول الصح بيعدّي دايماً.', 'Past this number, failed attempts from the same IP get a try-again message until the minute ends. A correct sign-in always goes through.')) +
+        field(ht('محاولات فاشلة للحساب الواحد', 'Failed attempts per account'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateAcct" type="number" min="1" max="100" step="1" dir="ltr" style="width:5rem" value="' + rt.acct + '"><span class="ad-m">' + esc(ht('في ١٥ دقيقة', 'per 15 minutes')) + '</span></div>',
+          ht('ده الحد اللي بيحمي الحساب نفسه من التخمين. الدخول الناجح بيصفّر العدّاد.', 'This is the ceiling that protects one account from guessing. A successful sign-in clears the count.')) +
         field(ht('إنشاء حسابات', 'Account creation'),
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateCreate" type="number" min="1" max="1000" step="1" dir="ltr" style="width:5rem" value="' + rt.create + '"><span class="ad-m">' + esc(ht('في الساعة لكل أدمن', 'per hour per admin')) + '</span></div>',
           ht('حماية لو حساب أدمن اتسرق: حد أقصى للحسابات اللي يقدر يفتحها في الساعة.', 'Protects against a stolen admin account: the most accounts one admin can open in an hour.')) +
@@ -4714,7 +4720,9 @@ if (!window.STEPSY_LAT) {
         var cfd = Math.round(Number((document.getElementById('cfgFreeDays') || {}).value));
         if (!(cfd >= 0 && cfd <= 365)) { toast(ht('أيام نافذة الاختبار من ٠ لـ٣٦٥', 'The placement window must be 0 to 365 days'), true); break; }
         var crl = Math.round(Number((document.getElementById('cfgRateLogin') || {}).value));
-        if (!(crl >= 1 && crl <= 600)) { toast(ht('حد الدخول لازم يكون من ١ لـ٦٠٠ في الدقيقة', 'Sign-in limit must be 1 to 600 a minute'), true); break; }
+        if (!(crl >= 1 && crl <= 600)) { toast(ht('حد المحاولات الفاشلة لازم يكون من ١ لـ٦٠٠ في الدقيقة', 'Failed-attempt limit must be 1 to 600 a minute'), true); break; }
+        var cra = Math.round(Number((document.getElementById('cfgRateAcct') || {}).value));
+        if (!(cra >= 1 && cra <= 100)) { toast(ht('حد الحساب الواحد لازم يكون من ١ لـ١٠٠ في ١٥ دقيقة', 'Per-account limit must be 1 to 100 per 15 minutes'), true); break; }
         var crc = Math.round(Number((document.getElementById('cfgRateCreate') || {}).value));
         if (!(crc >= 1 && crc <= 1000)) { toast(ht('حد إنشاء الحسابات لازم يكون من ١ لـ١٠٠٠ في الساعة', 'Account limit must be 1 to 1000 an hour'), true); break; }
         var fwEl = document.getElementById('cfgFree');
@@ -4743,7 +4751,7 @@ if (!window.STEPSY_LAT) {
         ST.cfg.freeWindow = fwNew;
         var rlOld = (ST.cfg && ST.cfg.rateLimits) || {}, rlNew = {}, k4;
         for (k4 in rlOld) { if (Object.prototype.hasOwnProperty.call(rlOld, k4)) rlNew[k4] = rlOld[k4]; }
-        rlNew.login_per_min = crl; rlNew.create_per_hour = crc;
+        rlNew.login_fail_per_min = crl; rlNew.account_per_15min = cra; rlNew.create_per_hour = crc;
         ST.cfg.rateLimits = rlNew;
         W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }, { key: 'chat', value: chNew }, { key: 'free_test_window_days', value: fwNew }, { key: 'rate_limits', value: rlNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;
