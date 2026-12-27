@@ -861,16 +861,18 @@
     var rid = '';
     try { rid = String(JSON.parse(rec.rid || '""')).replace(/[^a-zA-Z0-9-]/g, ''); } catch(e) { rid = ''; }
     var ref = rid ? 'STP-' + rid.slice(0, 8) : 'STP-' + rec.phone.slice(-4) + '-L' + rec.level;
-    var h = '<h2>تم، نتيجتك اتحفظت على حسابك</h2>';
+    var h = '<h2>تم، نتيجتك جاهزة</h2>';
     h += '<div class="grid">' +
          '<div class="row"><span>الاسم</span><b>' + esc(rec.name) + '</b></div>' +
          '<div class="row"><span>الواتساب</span><b dir="ltr">' + esc(rec.phone) + '</b></div>' +
          '<div class="row"><span>التصنيف</span><b>' + esc(levelLabel(rec.level)) + '</b></div>' +
          '<div class="row"><span>رقم الطلب</span><b dir="ltr">' + ref + '</b></div>' +
          '</div>';
+    /* what the person reads, not what the build is doing: no internal names, and no promise that
+       something was saved when the server did not take it */
     h += ok
-      ? '<div class="note">اتسجلت في قاعدة البيانات في منطقة الاختبار (G2) بس. لسه مفيش كتابة على أي بيانات حقيقية، ولحد ما الإطلاق يتوافق عليه مفيش رسايل ولا أكواد بتتبعت.</div>'
-      : '<div class="note">السيرفر مش راضي يستقبل دلوقتي، فالنتيجة محفوظة على الجهاز بس. جرّب تاني بعد شوية.</div>';
+      ? '<div class="note">وصلتنا نتيجتك. لو عايز تبدأ، كلّمنا على واتساب وهنقولك المجموعة والمستوى المناسبين ليك.</div>'
+      : '<div class="note">النتيجة محفوظة على الجهاز ده. لو حصلت مشكلة وأنت بتسجّل، جرّب تاني بعد شوية أو كلّمنا على واتساب.</div>';
     return h;
   }
 
