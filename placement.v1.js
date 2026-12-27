@@ -868,11 +868,9 @@
          '<div class="row"><span>التصنيف</span><b>' + esc(levelLabel(rec.level)) + '</b></div>' +
          '<div class="row"><span>رقم الطلب</span><b dir="ltr">' + ref + '</b></div>' +
          '</div>';
-    /* what the person reads, not what the build is doing: no internal names, and no promise that
-       something was saved when the server did not take it */
-    h += ok
-      ? '<div class="note">وصلتنا نتيجتك. لو عايز تبدأ، كلّمنا على واتساب وهنقولك المجموعة والمستوى المناسبين ليك.</div>'
-      : '<div class="note">النتيجة محفوظة على الجهاز ده. لو حصلت مشكلة وأنت بتسجّل، جرّب تاني بعد شوية أو كلّمنا على واتساب.</div>';
+    /* one neutral line: it says where the result is and nothing about saving, mailing or an
+       account, so it stays true whatever the server does with the submission */
+    h += '<div class="note">النتيجة والتصنيف تحت.</div>';
     return h;
   }
 
@@ -999,8 +997,10 @@
     /* Two choices only: register and see the result, or take the test again. The form stays out
        of sight until they pick the first one, so nothing about the level can be read off this
        screen. A retake drops the held result first, so one visitor never holds two results. */
-    var gateHtml = '<div class="gate"><h2>تم الاختبار، ونتيجتك محفوظة</h2>' +
-         '<p class="lead">إجاباتك اتسجلت. عايز تشوف نتيجتك؟ سجّل بياناتك، أو ابدأ الاختبار من جديد.</p>' +
+    /* the end screen says what happened, not what the build does with it: no claim that the result
+       was saved, mailed or tied to an account */
+    var gateHtml = '<div class="gate"><h2>تم الاختبار</h2>' +
+         '<p class="lead">النتيجة والتصنيف تحت. عايز تشوف نتيجتك؟ سجّل بياناتك، أو ابدأ الاختبار من جديد.</p>' +
          '<button class="btn" id="wantSignup" type="button" style="margin-top:6px">سجّل وشوف نتيجتك</button>' +
          '<button class="btn ghost" id="again" type="button" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent!important;border:1px solid var(--line,rgba(17,24,39,.16))!important;color:inherit!important;box-shadow:none!important;font-weight:600">' +
          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1032,7 +1032,7 @@
        placement form carries the same «التسجيل بجوجل» block as the homepage form. */
     if (window.SXGoogle && window.SXGoogle.refresh) { try { SXGoogle.refresh(); } catch (e) {} }
     function revealResult(){
-      app.innerHTML = h + '<div class="gate done"><div class="note">النتيجة دي ظهرت بعد ما سجلت بياناتك، وهي محفوظة على السيرفر كمان.</div>' +
+      app.innerHTML = h + '<div class="gate done"><div class="note">النتيجة دي ظهرت بعد ما سجلت بياناتك.</div>' +
         '<button class="btn ghost" id="again" type="button" style="margin-top:10px">أعد الاختبار</button></div>';
       topOfTest();
       var a2 = document.getElementById('again');
