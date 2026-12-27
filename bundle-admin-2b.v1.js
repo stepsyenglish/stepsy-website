@@ -908,6 +908,13 @@ if (!window.STEPSY_LAT) {
     return String(dated[0].due_on).slice(0, 10) <= todayISO() ? 'overdue' : 'upcoming';
   }
 
+  /* the word for that state. payState returns the internal key, and the labels live under st_*,
+     so a raw t(payState(...)) printed "nothing"/"upcoming" into the exported CSV instead of Arabic. */
+  function payLabel(sid) {
+    var st = payState(sid);
+    return st === 'partial' ? t('partial') : t('st_' + st);
+  }
+
   /* ---------------- one definition of "owes money now" ----------------
      The home attention card, the home «مستحق الشهر» tile and the Money screen's owes card
      all read these two, so they can never show different numbers again. A student owes when
@@ -4877,7 +4884,7 @@ if (!window.STEPSY_LAT) {
           break;
         }
         csv('stepsy-students', [t('name'), t('code'), t('email'), t('phone'), t('group'), t('course'), t('level_in_course'), t('level'), t('progress'), t('payment')], list.map(function (s) {
-          return [s.full_name, s.person_code, s.email, s.phone, groupName(s.group_id), courseName(courseOf(s.level)), (Number(s.level) || 0) + '/12', s.level, (s.progress || 0) + '%', t(payState(s.id))];
+          return [s.full_name, s.person_code, s.email, s.phone, groupName(s.group_id), courseName(courseOf(s.level)), (Number(s.level) || 0) + '/12', s.level, (s.progress || 0) + '%', payLabel(s.id)];
         }));
         break;
       }
