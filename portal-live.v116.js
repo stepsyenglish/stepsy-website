@@ -77,13 +77,34 @@
       [en ? 'Amount' : 'المبلغ', p.amount != null ? String(p.amount) : ''], [en ? 'Method' : 'طريقة الدفع', receiptMethodLabel(methods, p.method, en)],
       [en ? 'Paid on' : 'تاريخ الدفع', dmy(p.paid_on)]];
     if (p.reference) { rows.splice(rows.length - 1, 0, [en ? 'Reference' : 'المرجع', p.reference]); }
-    var html = '<!doctype html><html dir="' + (en ? 'ltr' : 'rtl') + '" lang="' + (en ? 'en' : 'ar') + '"><head><meta charset="utf-8"><title>' + esc(code) + '</title>' +
-      '<style>body{font-family:"Cairo",Tahoma,sans-serif;margin:0;padding:40px;color:#111}.c{border:2px solid #1B2340;border-radius:14px;padding:32px;max-width:640px;margin:0 auto}' +
+    /* The print window starts as an empty document, so nothing the site loaded carries over: the
+       Cairo face has to be declared inside it, with absolute URLs on the site's own origin, or the
+       paper comes out in whatever font the device had. Print rules are separate from the screen
+       ones: on paper the card loses its frame and padding and the A4 margin comes from @page, so
+       the receipt fills the page instead of sitting small in the middle of it. */
+    var o = (typeof location !== 'undefined' && location.origin) ? location.origin : '';
+    var css =
+      '@font-face{font-family:Cairo;font-style:normal;font-weight:400;font-display:block;src:url(' + o + '/fonts/cairo-400-arabic-748022f5.woff2) format("woff2")}' +
+      '@font-face{font-family:Cairo;font-style:normal;font-weight:600;font-display:block;src:url(' + o + '/fonts/cairo-600-arabic-748022f5.woff2) format("woff2")}' +
+      'body{font-family:"Cairo",Tahoma,sans-serif;margin:0;padding:40px;color:#111}.c{border:2px solid #1B2340;border-radius:14px;padding:32px;max-width:640px;margin:0 auto}' +
       'h1{font-size:30px;margin:0 0 4px;color:#1B2340}.sub{color:#555;margin:0 0 20px}.id{font-family:monospace;font-size:24px;letter-spacing:2px;text-align:center;border:1px dashed #1B2340;border-radius:10px;padding:10px;margin:0 0 20px}' +
-      'table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid #ddd}td:first-child{color:#555;width:38%}</style></head><body><div class="c"><h1>STEPSY</h1>' +
+      'table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid #ddd}td:first-child{color:#555;width:38%}' +
+      '@media (max-width:480px){body{padding:14px}.c{padding:18px}h1{font-size:24px}.id{font-size:20px}}' +
+      '@page{size:A4;margin:14mm}' +
+      '@media print{body{padding:0}.c{border:0;border-radius:0;padding:0;max-width:none}h1{font-size:24pt;margin-bottom:2pt}.sub{margin-bottom:10pt}' +
+      '.id{font-size:16pt;padding:6pt;margin-bottom:10pt}td{padding:7pt 4pt;font-size:11pt}}';
+    var html = '<!doctype html><html dir="' + (en ? 'ltr' : 'rtl') + '" lang="' + (en ? 'en' : 'ar') + '"><head><meta charset="utf-8">' +
+      /* without this the phone renders the receipt at desktop width and scales it down, which is
+         how a receipt ends up printed in 8pt type from a phone */
+      '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(code) + '</title>' +
+      '<style>' + css + '</style></head><body><div class="c"><h1>STEPSY</h1>' +
       '<p class="sub">' + (en ? 'Payment receipt' : 'إيصال دفع') + '</p><div class="id" dir="ltr">' + esc(code) + '</div><table>' +
       rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>' +
-      '<script>window.onload=function(){setTimeout(function(){window.print();},300);};</scr' + 'ipt></body></html>';
+      /* print only once the Arabic face is actually loaded, so the paper is not set in a fallback
+         font; the 2s cap keeps a slow network from swallowing the print dialog altogether */
+      '<script>window.onload=function(){var done=false;var go=function(){if(done){return;}done=true;window.print();};' +
+      'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(go);}else{setTimeout(go,300);}' +
+      'setTimeout(go,2000);};</scr' + 'ipt></body></html>';
     w.document.open(); w.document.write(html); w.document.close();
   }
 
