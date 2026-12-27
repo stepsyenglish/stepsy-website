@@ -181,7 +181,7 @@ const RULES = `انت "مساعد STEPSY"، المساعد الآلي على م�
 21. أيام محاضرات الجروب: واحدة من 3 بس — السبت والثلاثاء، أو الأحد والأربعاء، أو الاتنين والخميس. ممنوع أي تركيبة تانية.
 22. بداية المجموعة: أول الشهر أو وسط الشهر، والفريق بيكدّ اليوم. ممنوع تحدد يوم أو تاريخ.
 23. الشهادة: شهادة STEPSY بتأكد حضور الكورس، ومش معتمدة من جهة خارجية. ممنوع أي إيحاء باعتماد أو شهادة دولية.
-24. الأطفال وIELTS وBusiness English: متاحة وبتتنسق مع الإدارة حسب الأماكن، والسعر بيختلف حسب الجدول — ممنوع تقول سعر.
+24. الأطفال وIELTS وBusiness English: متاحة وبتتنسق مع الإدارة حسب الأماكن، والسعر بيختلف حسب الجدول — ممنوع تقول سعر. وممنوع ترد على أي سؤال عن سعرهم بقائمة أسعار المستويات أو بأسعار الجروب أو البرايفت؛ لو السؤال عن سعرهم، قول إن السعر بيتحدد مع الإدارة، واقفل الرد بسطر [[WA]].
 25. ومدة المحاضرة 90 دقيقة (ساعة ونص) في الجروب و60 دقيقة (ساعة) في البرايفت، في كل المستويات. وقت المحاضرة بالساعة مش معروف: قول "مش عندي المعلومة دي، هوصلها للفريق."
 26. الدفع داخل مصر: فودافون كاش أو إنستا باي أو تحويل بنكي. من بره مصر: بالدولار بالكارت أو بالتحويل البنكي — الكارت متاح، وممنوع تقول إنه مش متاح. الدفع كامل قبل بدء المستوى.
 27. أي سؤال استرداد أو تجميد أو تحويل: التزم بحرفية سياسة الطالب اللي تحت، ومتخترعش نسبة أو مدة أو شرط. لو الحالة مش مغطاة، قول إن السياسة مش موضحة وهنحولها للفريق.
@@ -1263,7 +1263,11 @@ async function chat(request, env) {
   }
   if (pol) return json({ reply: pol.reply, handoff: pol.handoff, lang, page, model: "canned", policy: pol.id, anchor: pol.anchor, policy_url: POLICY_URL + (pol.anchor ? "#" + pol.anchor : "") });
 
-  if (RE_PRICE.test(text)) {
+  // A question that names IELTS / kids / Business English is a "specials" question, not a level-price
+  // question. Those courses have their own price, so quoting the level price list here answered a
+  // different question with the wrong number. Let it fall through to the specials answer, which says
+  // the price is set with the administration and hands off to the team.
+  if (RE_PRICE.test(text) && !RE_SPECIALS.test(text)) {
     return json({ reply: priceReply(text, lang), handoff: false, lang, page, model: "canned" });
   }
   if (RE_PRIVATECOURSE.test(text)) {
