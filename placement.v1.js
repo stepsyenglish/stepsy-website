@@ -9,6 +9,14 @@
 (function () {
   var B = window.PBANK;
   var app = document.getElementById('app');
+
+  /* Every screen replaces this one container, and the browser keeps the scroll offset it had, so a
+     person who tapped the button halfway down the page used to land in the middle of the next
+     screen. Each render scrolls back to the top. */
+  function topOfTest() {
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try { if (app && app.getBoundingClientRect().top < 0) app.scrollIntoView({ block: 'start' }); } catch (e) {}
+  }
   var SK = 'stepsy-placement-v1';
   var LK = 'test_level';
   var CEFR = { 1:'A1',2:'A1',3:'A2',4:'A2',5:'B1',6:'B1',7:'B2',8:'B2',9:'C1',10:'C1',11:'C2',12:'C2' };
@@ -299,6 +307,7 @@
     });
     h += unsureBtn();
     app.innerHTML = h;
+    topOfTest();
     S.qStart = Date.now(); save();
     function answer(k) {
       var ms = S.qStart ? Date.now() - S.qStart : 0;
@@ -358,6 +367,7 @@
     });
     h += unsureBtn();
     app.innerHTML = h;
+    topOfTest();
     S.qStart = Date.now(); save();
     function answer(k) {
       var ms = S.qStart ? Date.now() - S.qStart : 0;
@@ -454,6 +464,7 @@
     });
     h += unsureBtn();
     app.innerHTML = h;
+    topOfTest();
     var a = audioEl();
     if (a.getAttribute('src') !== g.p.f) a.setAttribute('src', g.p.f);
     a.onerror = function(){ audioFail(); };
@@ -501,6 +512,7 @@
             '<div class="note" style="text-align:start">مش مشكلة ومش هيتحسب عليك حاجة — هنكمّل الاختبار من غير جزء الاستماع، ومستواك هيتحدد من باقي الأجزاء. لو تحب تجرب تاني، اتأكد إن صوت المتصفح مش مكتوم.</div>' +
             '<button class="btn" id="skipls" type="button">كمّل</button>';
     app.innerHTML = h;
+    topOfTest();
     document.getElementById('skipls').onclick = function(){ writeScreen(); };
   }
 
@@ -697,6 +709,7 @@
     h += '<div class="wc" id="wc">٠ كلمة</div>';
     h += '<button class="btn" id="sub">سلّم وشوف النتيجة</button>';
     app.innerHTML = h;
+    topOfTest();
     var ta = document.getElementById('ta'), wc = document.getElementById('wc'), sub = document.getElementById('sub');
     function count(){ return (ta.value.match(/[A-Za-z][A-Za-z'\u2019\-]*/g) || []).length; }
     function paint(){
@@ -1001,6 +1014,7 @@
          '</div>' +
          '<div class="note" id="gnote"></div></div>';
     app.innerHTML = gateHtml;
+    topOfTest();
     /* the form is mounted while the wrapper is still hidden, so it is ready the moment the
        visitor picks «سجّل وشوف نتيجتك» */
     if (window.SXSignup) {
@@ -1018,6 +1032,7 @@
     function revealResult(){
       app.innerHTML = h + '<div class="gate done"><div class="note">النتيجة دي ظهرت بعد ما سجلت بياناتك، وهي محفوظة على السيرفر كمان.</div>' +
         '<button class="btn ghost" id="again" type="button" style="margin-top:10px">أعد الاختبار</button></div>';
+      topOfTest();
       var a2 = document.getElementById('again');
       if (a2) a2.onclick = function(){ startOver(); };
     }
@@ -1057,6 +1072,7 @@
     h += '<button class="btn" id="copyres" type="button" style="margin-top:10px;background:transparent;border:1px solid var(--line)">انسخ لينك نتيجتك</button>';
     h += '<div class="note" id="copynote"></div>';
     app.innerHTML = h;
+    topOfTest();
     document.getElementById('again2').onclick = function(){ startOver(); };
     document.getElementById('copyres').onclick = function(){
       var parts = [rec.band, (rec.skills||{}).gv, (rec.skills||{}).rd, (rec.skills||{}).ls, (rec.skills||{}).wr]
@@ -1095,6 +1111,7 @@
            '<button class="btn" id="lastres" type="button" style="margin-top:8px;background:transparent;border:1px solid var(--line)">شوف نتيجتك الأخيرة</button>';
     }
     app.innerHTML = h;
+    topOfTest();
     document.getElementById('go').onclick = function(){
       S.started = Date.now(); S.stage = 'gv'; save(); gvScreen();
     };
@@ -1126,6 +1143,7 @@
       '<button class="btn" id="again" type="button" style="margin-top:8px;background:transparent;border:1px solid var(--line)">ابدأ من الأول</button>' +
       '<div class="note">البداية من الأول بتمسح الإجابات اللي فاتت.</div>';
     app.innerHTML = h;
+    topOfTest();
     document.getElementById('cont').onclick = function(){
       if (S.stage === 'gv') gvScreen();
       else if (S.stage === 'read') readScreen();
