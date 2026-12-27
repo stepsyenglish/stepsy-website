@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/scroll-theme.v1.css?v=c9babe32">
 <link rel="stylesheet" href="/bundle-placement.v1.css?v=540c114e">
 <style>
-:root{--bg:#070B18;--navy:#1B2340;--navy2:#141B33;--ink:#EAF0FF;--mute:#9AA7C7;--blue:#2F4FD8;--blue2:#4A6BFF;--line:rgba(223,231,255,.14);--glass:linear-gradient(145deg,rgba(27,35,64,.92),rgba(16,22,42,.92));--ok:#39C08A;--warn:#E8B34A;--bad:#E2607A}
+:root{--bg:#070B18;--deep:#0B1020;--card:#1B2340;--card2:#2A3566;--ink:#FFFFFF;--body:#EEF1FA;--sub:#C9D3FF;--mute:#9AA4C4;--blue:#2F4FD8;--blue2:#4A6BFF;--glow:#8FA2FF;--purple:#6B46F0;--purple2:#8F7BFF;--gold:#FFD75E;--gold2:#FFD479;--navy:#1B2340;--navy2:#141B33;--line:rgba(201,211,255,.20);--glass:linear-gradient(145deg,rgba(42,53,102,.85),rgba(11,16,32,.95));--ok:#39C08A;--warn:#FFD75E;--bad:#E2607A}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(47,79,216,.28),transparent 70%),var(--bg)}
@@ -97,6 +97,50 @@ textarea{width:100%;min-height:320px;border-radius:14px;border:1px solid var(--l
 .pseo .pts{margin-bottom:18px}
 .pseo .pseo-en{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;direction:ltr;text-align:left}
 .pseo .pseo-en h2{font-size:17px}
+
+/* Brand System V2, applied to the placement test only (2026-12-27).
+   The tokens above are the brand's own numbers; these rules put them on the components so the page
+   reads as a clear blue-and-violet surface instead of a washed-out navy. */
+body{background:radial-gradient(900px 520px at 50% -12%,rgba(47,79,216,.55),transparent 68%),linear-gradient(180deg,#0B1020 0%,#070B18 60%)}
+a{color:var(--glow)}
+.q{color:var(--ink)}
+.card{background:var(--glass);border-color:rgba(201,211,255,.18);box-shadow:0 22px 60px rgba(3,7,18,.55)}
+ul.pts li{background:rgba(42,53,102,.5);border-color:rgba(201,211,255,.14);color:var(--body)}
+.btn{background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 12px 32px rgba(47,79,216,.42)}
+.btn.ghost{box-shadow:none;border-color:rgba(201,211,255,.24);color:var(--body)}
+.bar{background:rgba(143,162,255,.16)}
+.bar>i{background:linear-gradient(90deg,var(--blue),var(--purple2))}
+.opt{background:rgba(42,53,102,.55);border-color:rgba(201,211,255,.16);color:var(--body)}
+.opt:hover{background:rgba(47,79,216,.30);border-color:rgba(143,162,255,.45)}
+.opt.sel{border-color:var(--glow);background:rgba(47,79,216,.40);box-shadow:0 0 0 1px rgba(143,162,255,.35)}
+.opt .k{background:rgba(143,162,255,.18);color:#fff}
+.passage{background:rgba(27,35,64,.92);border-color:rgba(201,211,255,.16);color:var(--body)}
+.audio button{background:linear-gradient(135deg,var(--blue),var(--purple));border-color:transparent;box-shadow:0 10px 26px rgba(47,79,216,.35)}
+.badge,.tag{color:var(--sub);border-color:rgba(201,211,255,.22);background:rgba(42,53,102,.5)}
+.home{color:var(--sub);border-color:rgba(201,211,255,.22)}
+.home:hover{border-color:var(--glow);color:#fff}
+.lvl em{color:var(--gold)}
+p.lead,.meta,.note,.foot,.left,.wc,.pseo,.audio small{color:var(--mute)}
+.pseo h2{color:var(--body)}
+.unsure{color:var(--sub);border-color:rgba(201,211,255,.28)}
+.unsure:hover{color:#fff;border-color:var(--glow)}
+textarea{background:rgba(27,35,64,.9);border-color:rgba(201,211,255,.18);color:var(--body)}
+.row{background:rgba(42,53,102,.5);border-color:rgba(201,211,255,.14)}
+/* the light theme keeps the same brand, on paper */
+html.theme-light{--bg:#F4F6FC;--ink:#0B1020;--body:#1F2937;--sub:#33406B;--mute:#55617F;--line:rgba(27,35,64,.14);--glass:linear-gradient(145deg,#fff,#EEF1FA)}
+html.theme-light body{background:radial-gradient(900px 500px at 50% -10%,rgba(47,79,216,.18),transparent 70%),#F4F6FC;color:#0B1020}
+html.theme-light .card{background:linear-gradient(145deg,#fff,#F2F5FD);border-color:rgba(27,35,64,.12);box-shadow:0 18px 50px rgba(27,35,64,.10)}
+html.theme-light ul.pts li{background:#fff;border-color:rgba(27,35,64,.12);color:#1F2937}
+html.theme-light .opt{background:#fff;border-color:rgba(27,35,64,.14);color:#0B1020}
+html.theme-light .opt:hover{background:#EEF1FA}
+html.theme-light .opt.sel{border-color:#2F4FD8;background:rgba(47,79,216,.12);box-shadow:0 0 0 1px rgba(47,79,216,.25)}
+html.theme-light .opt .k{background:rgba(47,79,216,.10);color:#2F4FD8}
+html.theme-light .passage{background:#fff;border-color:rgba(27,35,64,.12);color:#1F2937}
+html.theme-light .badge,html.theme-light .tag{background:#fff;border-color:rgba(27,35,64,.16);color:#33406B}
+html.theme-light .lvl em{color:#A97A00}
+html.theme-light textarea{background:#fff;border-color:rgba(27,35,64,.18);color:#0B1020}
+html.theme-light a{color:#2F4FD8}
+html.theme-light .row{background:#fff;border-color:rgba(27,35,64,.12)}
 </style>
 
 <link rel="stylesheet" href="/tap.v1.css?v=23b51808">
