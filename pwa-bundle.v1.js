@@ -72,7 +72,7 @@
     },
     en: {
       barTitle: 'Install the STEPSY app',
-      barSub: 'An icon on your home screen, full screen and faster.',
+      barSub: 'An icon on your home screen: full screen and faster.',
       barBtn: 'Install app',
       barClose: 'Not now',
       sheetTitle: 'Install the STEPSY app',
