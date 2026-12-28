@@ -198,6 +198,22 @@
     if (!x) return typeof d === 'string' ? d.trim() : '';
     return dateStr(x) + (lang() === 'en' ? ' · ' : '، ') + hhmm(x);
   }
+
+  /* The group's schedule text is stored in Arabic ("السبت 6:00 م"), so the English portal showed
+     Arabic in the session card. The group also carries language-neutral fields (days, start_time):
+     build the label from those and keep the stored text only as the fallback. */
+  function groupSchedule(g) {
+    if (!g) return '';
+    var days = Array.isArray(g.days) ? g.days.filter(function (n) { return typeof n === 'number' && n >= 0 && n <= 6; }) : [];
+    var m = String(g.start_time || '').match(/^(\d{1,2}):(\d{2})/);
+    if (days.length && m) {
+      var h = parseInt(m[1], 10), mi = m[2];
+      var ap = h >= 12 ? (lang() === 'en' ? 'PM' : 'م') : (lang() === 'en' ? 'AM' : 'ص');
+      var h12 = h % 12; if (!h12) h12 = 12;
+      return days.map(function (n) { return DAYS[lang()][n]; }).join(lang() === 'en' ? ', ' : '، ') + ' ' + h12 + ':' + mi + ' ' + ap;
+    }
+    return g.schedule || String(g.start_time || '');
+  }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   /* levels are numbers everywhere now: «المستوى ١ من ١٢», never «المستوى الأول» */
   function lvOrd(n) { return String(Number(n) || 1); }
@@ -820,7 +836,7 @@
     if (blank(sc)) {
       var h2 = '<div class="sx-fb"><section class="sx-block"><div class="sx-block-h"><h2>' + esc(t('nav_sched')) + '</h2></div>';
       var when = D.nextSess ? fullDT(D.nextSess.starts_at) : '';
-      if (!when && D.group) when = D.group.schedule || D.group.start_time || '';
+      if (!when && D.group) when = groupSchedule(D.group);
       if (D.nextSess && (D.nextSess.starts_at || D.nextSess.topic || when)) {
         h2 += '<div class="sx-task"><div class="sx-task-t"><b>' + esc(D.nextSess.topic || t('c_session')) + '</b>' +
           (when ? '<small>' + esc(when) + '</small>' : '') + '</div></div>';
@@ -1259,7 +1275,7 @@ function paintHwList() {
       sessTxt = sameDay(ns, D.now) ? (lang() === 'en' ? 'Today ' : 'النهاردة ') + hhmm(ns) : fullDT(ns);
       sessSub = D.nextSess.topic || '';
     } else if (D.group && (D.group.schedule || D.group.start_time)) {
-      sessTxt = D.group.schedule || D.group.start_time;
+      sessTxt = groupSchedule(D.group);
       sessSub = t('c_session');
     } else {
       sessTxt = t('c_session_none');
