@@ -431,6 +431,15 @@
     /* sign out from the header, next to the menu button, using the same path as the tab's button */
     var hdrOut = document.getElementById('sxHdrOut');
     if (hdrOut) hdrOut.addEventListener('click', studentOut);
+    /* The drawer's Log out (#sxMnOut) is painted by the menu builder and carries no handler on this
+       page either, so it swallowed the tap the same way. Delegate from the document so a repainted
+       drawer cannot lose the binding. */
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('#sxMnOut') : null;
+      if (!t) return;
+      e.preventDefault();
+      studentOut();
+    }, true);
     /* the portal's own drawer is painted after the shell, and again once the account lands,
        because the public menu builder rewrites the same list when it first sees the user */
     paintDrawer();
