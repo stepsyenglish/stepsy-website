@@ -706,6 +706,17 @@
 
   var AR_WD = {sun:'الأحد',sunday:'الأحد',mon:'الاتنين',monday:'الاتنين',tue:'الثلاثاء',tues:'الثلاثاء',tuesday:'الثلاثاء',wed:'الأربعاء',wednesday:'الأربعاء',thu:'الخميس',thur:'الخميس',thurs:'الخميس',thursday:'الخميس',fri:'الجمعة',friday:'الجمعة',sat:'السبت',saturday:'السبت'};
   /* يحول نص مواعيد مكتوب إنجليزي (Sat 6 PM) لعربي (السبت 6:00 م) في الواجهة العربية فقط */
+  /* Display only: the group's stored schedule text is Arabic, so an English screen printed «السبت».
+     locSched() is deliberately left alone - it also prefills the group edit form, and translating
+     there would write the English text back into the database on any save. This variant is used
+     only where the value is shown, never where it is edited. */
+  var SCHED_EN_DAYS = { 'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday' };
+  function schedLabel(s) {
+    var out = locSched(s);
+    if (lang() !== 'en' || !out) return out;
+    return out.replace(/الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت/g, function (m) { return SCHED_EN_DAYS[m] || m; });
+  }
+
   function locSched(s) {
     if (s == null) return '';
     var out = String(s);
@@ -1671,7 +1682,7 @@
             if (!groups.length) h += '<tr><td colspan="5">' + t('no_data') + '</td></tr>';
             groups.forEach(function (g) {
               var count = studs.filter(function (s) { return s.group_id === g.id; }).length;
-              h += '<tr><td dir="ltr">' + esc(g.name) + '</td><td dir="ltr">' + esc(g.level || '') + '</td><td>' + esc(names[g.teacher_id] || t('none')) + '</td><td>' + esc(locSched(g.schedule)) + '</td><td>' + count + '</td></tr>';
+              h += '<tr><td dir="ltr">' + esc(g.name) + '</td><td dir="ltr">' + esc(g.level || '') + '</td><td>' + esc(names[g.teacher_id] || t('none')) + '</td><td>' + esc(schedLabel(g.schedule)) + '</td><td>' + count + '</td></tr>';
             });
             h += '</tbody></table></div></div>';
 
@@ -4120,7 +4131,7 @@
           groups.forEach(function (g) {
             var mine = studs.filter(function (s) { return s.group_id === g.id; });
             h += '<div class="glass pt-mini"><span class="pt-k">' + esc(g.name) + '</span><p class="pt-v">' + mine.length + ' ' + t('k_students') + '</p>' +
-              '<p class="pt-m">' + esc(locSched(g.schedule)) + '</p>' +
+              '<p class="pt-m">' + esc(schedLabel(g.schedule)) + '</p>' +
               '<div class="pt-btn-row"><button class="btn sm ghost" type="button" data-reg="' + esc(g.id) + '">' + t('register_session') + '</button></div></div>';
           });
           h += '</div>';
