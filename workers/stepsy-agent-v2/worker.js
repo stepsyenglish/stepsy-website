@@ -1444,7 +1444,8 @@ async function chat(request, env) {
   });
 }
 
-const WIDGET = String.raw`
+const WIDGET_VERSION = "2026-12-28.1";
+const WIDGET = String.raw`/* STEPSY assistant widget - build 2026-12-28.1 (scroll lock released on close) */
 (function(){
   var API = (document.currentScript && document.currentScript.dataset.api) || "/api/chat";
   var WA = "https://wa.me/message/Z7FOYX2NVGAII1";
@@ -1828,7 +1829,10 @@ export default {
       return chat(request, env);
     }
     if (url.pathname === "/widget.js") {
-      return new Response(WIDGET, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store, must-revalidate" } });
+      /* A public build marker: the widget ships from this worker, not from the site's HTML, so the
+         page's build stamp cannot say which widget a visitor got. The header (and the first line of
+         the file) name the build, so a tester can prove which copy they are looking at. */
+      return new Response(WIDGET, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store, must-revalidate", "x-widget-version": WIDGET_VERSION, "access-control-expose-headers": "x-widget-version" } });
     }
 
     if (url.pathname === "/health") {
