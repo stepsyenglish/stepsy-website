@@ -12,6 +12,32 @@
   var wrap = null, btn = null, tab = null;
   var idleTimer = 0, settleTimer = 0, pinned = false, hidden = false;
 
+  /* The widget paints the moment its own script runs, but the resting state is only decided on the
+     first settle() - so for a few frames the bubble sits on a line of text and then jumps away.
+     Hold it hidden until that first decision, then release it in whatever state was chosen. The
+     tuck logic itself is untouched: this only stops the bubble being painted before it has one. */
+  d.classList.add('bubble-pending');
+  var pendingStyle = document.createElement('style');
+  pendingStyle.textContent = 'html.bubble-pending .st-wrap{visibility:hidden !important;opacity:0 !important}';
+  (document.head || d).appendChild(pendingStyle);
+  /* A settle that runs before the page has finished loading, or in the first frames after it, is
+     deciding on half a layout: the text is not laid out yet, so it reads as empty space, the bubble
+     is shown, and the real decision arrives half a second later and tucks it - that is the flash
+     Ziad measured. So the widget stays hidden until the decision is trustworthy:
+       - a tucked decision can be released at once: the bubble is hidden by it anyway and the tab
+         lives outside the wrapper, so nothing paints over the page;
+       - a shown decision waits for the last of the post-load re-checks (700ms), because that is the
+         first moment the words under the bubble have stopped moving.
+     If no decision ever runs, the 4s net below still releases it. */
+  var loadedAt = document.readyState === 'complete' ? Date.now() : 0;
+  addEventListener('load', function () { loadedAt = Date.now(); });
+  function reveal(tucked) {
+    if (document.readyState !== 'complete') return;
+    if (!tucked && loadedAt && Date.now() - loadedAt < 700) return;
+    d.classList.remove('bubble-pending');
+  }
+  addEventListener('load', function () { setTimeout(function () { d.classList.remove('bubble-pending'); }, 4000); });
+
   function pick() {
     if (!wrap || !wrap.isConnected) wrap = document.querySelector('.st-wrap');
     if (!btn || !btn.isConnected) btn = document.querySelector('.st-btn');
@@ -130,6 +156,7 @@
       if (tab && tab.isConnected) { tab.remove(); tab = null; }
     }
     d.classList.add('bubble-checked');
+    reveal(tucked);
   }
 
   function settle() {
