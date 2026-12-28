@@ -1587,7 +1587,7 @@ const WIDGET = String.raw`
       form = document.getElementById("stForm"), chips = document.getElementById("stChips");
   var history = [], busy = false;
   applyLang();
-  var lockedY = 0;
+  var lockedY = 0, scrollLocked = false;
   function vvMobile() {
     try {
       if (window.innerWidth <= 500) return true;
@@ -1596,13 +1596,18 @@ const WIDGET = String.raw`
     } catch (e) { return false; }
   }
   function lockScroll() {
-    if (lockedY) return;
+    /* The page can be locked while it is at the top, where the offset is 0 - so the offset cannot be
+       the "am I locked" flag. It was: opening the panel at scrollY 0 locked the body and closing it
+       never unlocked, because unlockScroll read the 0 as "nothing to unlock" and returned. */
+    if (scrollLocked) return;
+    scrollLocked = true;
     lockedY = window.pageYOffset || document.documentElement.scrollTop || 0;
     var b = document.body.style;
     b.position = "fixed"; b.top = (-lockedY) + "px"; b.left = "0"; b.right = "0"; b.width = "100%";
   }
   function unlockScroll() {
-    if (!lockedY) return;
+    if (!scrollLocked) return;
+    scrollLocked = false;
     var b = document.body.style;
     b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = "";
     try { window.scrollTo(0, lockedY); } catch (e) {}
