@@ -102,6 +102,26 @@
   }
 
   /* ---------- bottom bar ---------- */
+  /* The bar's copy is written once, when it is built. The page can change language after that (the
+     language switch writes <html lang> and repaints), and a bar built a moment before that kept its
+     old language - English copy on an Arabic page at 360px, where the bar appears before the
+     language pass has run. Keep the nodes and rewrite them when <html lang> changes. The bar's
+     behaviour is unchanged: same trigger, same place, same sizes. */
+  var barNodes = null;
+  function syncBarLang() {
+    if (!bar || !barNodes) return;
+    var L = COPY[lang()];
+    barNodes.title.textContent = L.barTitle;
+    barNodes.sub.textContent = L.barSub;
+    barNodes.btn.textContent = L.barBtn;
+    barNodes.x.setAttribute('aria-label', L.barClose);
+    bar.setAttribute('aria-label', L.barTitle);
+  }
+  function watchLang() {
+    try {
+      new MutationObserver(syncBarLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+    } catch (e) {}
+  }
   function buildBar() {
     if (bar) return bar;
     var L = COPY[lang()];
@@ -111,8 +131,10 @@
     bar.setAttribute('aria-label', L.barTitle);
 
     var txt = el('div', 'min-width:0;line-height:1.5');
-    txt.appendChild(el('div', 'font-weight:800;font-size:14px', L.barTitle));
-    txt.appendChild(el('div', 'font-size:12px;opacity:.8', L.barSub));
+    var titleEl = el('div', 'font-weight:800;font-size:14px', L.barTitle);
+    var subEl = el('div', 'font-size:12px;opacity:.8', L.barSub);
+    txt.appendChild(titleEl);
+    txt.appendChild(subEl);
 
     var actions = el('div', 'display:flex;align-items:center;gap:8px;flex:0 0 auto');
     var btn = el('button', 'border:0;border-radius:12px;min-height:44px;padding:10px 14px;font-family:inherit;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,#2F4FD8,#4A6BFF);cursor:pointer;white-space:nowrap', L.barBtn);
@@ -123,6 +145,7 @@
     x.setAttribute('aria-label', L.barClose);
     x.addEventListener('click', function () { hideBar(true); });
     actions.appendChild(btn); actions.appendChild(x);
+    barNodes = { title: titleEl, sub: subEl, btn: btn, x: x };
 
     bar.appendChild(txt); bar.appendChild(actions);
     document.body.appendChild(bar);
@@ -266,6 +289,8 @@
     if (isStandalone() || dismissed() || !isMobile() || !returning()) return;
     buildBar();
   }
+
+  watchLang();
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
