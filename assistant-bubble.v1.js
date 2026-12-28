@@ -12,6 +12,16 @@
   var wrap = null, btn = null, tab = null;
   var idleTimer = 0, settleTimer = 0, pinned = false, hidden = false;
 
+  /* The widget paints the moment its own script runs, but the resting state is only decided on the
+     first settle() - so for a few frames the bubble sits on a line of text and then jumps away.
+     Hold it hidden until that first decision, then release it in whatever state was chosen. The
+     tuck logic itself is untouched: this only stops the bubble being painted before it has one. */
+  d.classList.add('bubble-pending');
+  var pendingStyle = document.createElement('style');
+  pendingStyle.textContent = 'html.bubble-pending .st-wrap{visibility:hidden !important;opacity:0 !important}';
+  (document.head || d).appendChild(pendingStyle);
+  function reveal() { d.classList.remove('bubble-pending'); }
+
   function pick() {
     if (!wrap || !wrap.isConnected) wrap = document.querySelector('.st-wrap');
     if (!btn || !btn.isConnected) btn = document.querySelector('.st-btn');
@@ -130,6 +140,7 @@
       if (tab && tab.isConnected) { tab.remove(); tab = null; }
     }
     d.classList.add('bubble-checked');
+    reveal();
   }
 
   function settle() {
