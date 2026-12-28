@@ -59,7 +59,13 @@
     tab.addEventListener('click', function (e) {
       e.preventDefault();
       pinned = true;
-      d.classList.remove('bubble-tucked');
+      /* Removing the class was not enough: the tuck had already written the hidden state onto the
+         wrapper as inline styles, so the tap swallowed the tab and left the bubble invisible. apply()
+         is what paints the wrapper back, and it is the same call every other shown decision uses.
+         Then the assistant opens, which is what the tab's label promises - and if the widget is not
+         ready to open, the bubble is at least back and the visitor can tap it. */
+      apply(false);
+      if (btn && btn.isConnected) { try { btn.click(); } catch (err) { } }
       /* the tab has done its job: it goes away with the state that showed it */
       var me = tab;
       setTimeout(function () { if (tab === me && me.isConnected && !d.classList.contains('bubble-tucked')) { me.remove(); tab = null; } }, 0);
