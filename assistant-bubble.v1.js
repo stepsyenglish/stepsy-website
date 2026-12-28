@@ -20,7 +20,16 @@
   var pendingStyle = document.createElement('style');
   pendingStyle.textContent = 'html.bubble-pending .st-wrap{visibility:hidden !important;opacity:0 !important}';
   (document.head || d).appendChild(pendingStyle);
-  function reveal() { d.classList.remove('bubble-pending'); }
+  /* A settle that runs while the page is still parsing is deciding on half a layout: the text has
+     not been laid out yet, so it reads as empty space, the bubble is shown, and the real decision
+     arrives a few frames later and tucks it - that is the flash. So a pre-load decision keeps the
+     widget hidden; the first decision after the load event releases it. */
+  function reveal() {
+    if (document.readyState !== 'complete') return;
+    d.classList.remove('bubble-pending');
+  }
+  /* and if no decision ever runs after load, the widget must not stay hidden */
+  addEventListener('load', function () { setTimeout(function () { d.classList.remove('bubble-pending'); }, 4000); });
 
   function pick() {
     if (!wrap || !wrap.isConnected) wrap = document.querySelector('.st-wrap');
