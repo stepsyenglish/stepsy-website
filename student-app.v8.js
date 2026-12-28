@@ -405,11 +405,15 @@
     var startView = (location.hash || '').replace('#', '');
     if (VIEWS.indexOf(startView) >= 0) setTimeout(function () { go(startView); }, 0);
 
-    root.querySelector('#sxOut').addEventListener('click', function () {
-      var lo = document.getElementById('liveOut');
-      if (lo) lo.click();
-      else if (sb) sb.auth.signOut().then(function () { location.reload(); });
-    });
+    /* The header's own Log out button (#liveOut) is painted by the public shell without a handler
+       on this page, so delegating to it swallowed the click and left the session open. Sign out
+       here directly, and land on the login page - the same destination the portal's own sign-out
+       uses. */
+    function studentOut() {
+      if (!sb) { location.href = '/login'; return; }
+      sb.auth.signOut().then(function () { location.href = '/login'; }, function () { location.href = '/login'; });
+    }
+    root.querySelector('#sxOut').addEventListener('click', studentOut);
     /* the copy chip next to the ID looked pressable and had no handler at all */
     document.addEventListener('click', function (e) {
       var chip = e.target.closest && e.target.closest('[data-idcopy]');
@@ -426,11 +430,7 @@
     });
     /* sign out from the header, next to the menu button, using the same path as the tab's button */
     var hdrOut = document.getElementById('sxHdrOut');
-    if (hdrOut) hdrOut.addEventListener('click', function () {
-      var o = document.getElementById('sxOut');
-      if (o) o.click();
-      else if (sb) sb.auth.signOut().then(function () { location.reload(); });
-    });
+    if (hdrOut) hdrOut.addEventListener('click', studentOut);
     /* the portal's own drawer is painted after the shell, and again once the account lands,
        because the public menu builder rewrites the same list when it first sees the user */
     paintDrawer();
