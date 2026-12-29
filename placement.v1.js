@@ -16,6 +16,16 @@
   function topOfTest() {
     try { window.scrollTo(0, 0); } catch (e) {}
     try { if (app && app.getBoundingClientRect().top < 0) app.scrollIntoView({ block: 'start' }); } catch (e) {}
+    syncSeo();
+  }
+  /* The description block under the card belongs to the start screen only (Tofi, 29 Dec): as soon
+     as the test is running - a question, the writing task, a result - it is out of the way, and it
+     comes back when the start screen does. The start button is what tells the two apart, so no
+     screen has to pass a flag. */
+  function syncSeo() {
+    var seo = document.querySelector('.pseo');
+    if (!seo) return;
+    seo.classList.toggle('hide', !document.getElementById('go'));
   }
   var SK = 'stepsy-placement-v1';
   var LK = 'test_level';
