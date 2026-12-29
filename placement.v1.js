@@ -1043,6 +1043,13 @@
         lvl: 'المستوى', of: 'من ١٢',
         text: plcText, line: false
       }, 'ar');
+      /* the form's own heading and line speak to a visitor arriving on the site; here the test is
+         already done, so this page says what is actually left to do (Tofi, 29 Dec). The shared
+         form keeps its own words on /join. */
+      var shd = document.querySelector('#sxform h3');
+      if (shd) shd.textContent = 'فاضل خطوة واحدة';
+      var ssub = document.querySelector('#sxform p.sub');
+      if (ssub) ssub.textContent = 'سجّل بياناتك وهنكلمك على واتساب نحدد معاك ميعاد البداية.';
       /* «سجّلني» alone did not say that this is the step that shows the result (copy for Tofi) */
       var sbtn = document.querySelector('#sxform button[type=submit]');
       if (sbtn) sbtn.textContent = 'سجّل بياناتك وشوف نتيجتك';
