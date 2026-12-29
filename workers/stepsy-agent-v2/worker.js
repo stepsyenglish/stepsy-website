@@ -1467,8 +1467,8 @@ const WIDGET = String.raw`/* STEPSY assistant widget - build 2026-12-28.1 (scrol
     return LANG;
   }
   var UI = {
-    ar: { title: "مساعد STEPSY", placeholder: "اكتب سؤالك…", open: "افتح المساعد", close: "إغلاق", login: "سجّل دخول", typing: "بيكتب…", wa: "كلمنا على واتساب", policy: "اقرأ البند ده في سياسة STEPSY" },
-    en: { title: "STEPSY Assistant", placeholder: "Type your question…", open: "Open assistant", close: "Close", login: "Sign in", typing: "Typing…", wa: "Chat with us on WhatsApp", policy: "Read this in the STEPSY policy" }
+    ar: { title: "مساعد STEPSY", placeholder: "اكتب سؤالك…", open: "افتح المساعد", close: "إغلاق", login: "سجّل دخول", typing: "بيكتب…", wa: "كلمنا على واتساب", policy: "اقرأ البند ده في سياسة STEPSY", send: "إرسال" },
+    en: { title: "STEPSY Assistant", placeholder: "Type your question…", open: "Open assistant", close: "Close", login: "Sign in", typing: "Typing…", wa: "Chat with us on WhatsApp", policy: "Read this in the STEPSY policy", send: "Send" }
   };
   var PAGE_SUB = {
     home: { ar: "اسأل عن المستويات والأسعار والحجز", en: "Ask about levels, prices and booking" },
@@ -1491,7 +1491,8 @@ const WIDGET = String.raw`/* STEPSY assistant widget - build 2026-12-28.1 (scrol
   function applyLang() {
     var ui = UI[LANG] || UI.ar;
     var subEl = document.getElementById("stSub"); if (subEl) subEl.textContent = (PAGE_SUB[PAGE] || PAGE_SUB.home)[LANG];
-    var inEl = document.getElementById("stIn"); if (inEl) inEl.placeholder = ui.placeholder;
+    var inEl = document.getElementById("stIn"); if (inEl) { inEl.placeholder = ui.placeholder; inEl.setAttribute("aria-label", ui.placeholder); }
+    var sEl = document.getElementById("stSend"); if (sEl) sEl.setAttribute("aria-label", ui.send);
     var tEl = document.querySelector(".st-title"); if (tEl) tEl.textContent = ui.title;
     var pEl = document.getElementById("stPanel"); if (pEl) pEl.setAttribute("aria-label", ui.title);
     var xEl = document.getElementById("stX"); if (xEl) xEl.setAttribute("aria-label", ui.close);
@@ -1578,7 +1579,7 @@ const WIDGET = String.raw`/* STEPSY assistant widget - build 2026-12-28.1 (scrol
       '<div class="st-head"><span class="st-dot"></span><div><div class="st-title">مساعد STEPSY</div><div class="st-sub" id="stSub"></div></div><button class="st-x" id="stX" aria-label="إغلاق">×</button></div>' +
       '<div class="st-log" id="stLog"></div>' +
       '<div class="st-chips" id="stChips"></div>' +
-      '<form class="st-form" id="stForm"><input class="st-in" id="stIn" placeholder="اكتب سؤالك…" autocomplete="off"><button class="st-send" id="stSend" type="submit">↑</button></form>' +
+      '<form class="st-form" id="stForm"><input class="st-in" id="stIn" placeholder="اكتب سؤالك…" aria-label="اكتب سؤالك…" autocomplete="off"><button class="st-send" id="stSend" type="submit" aria-label="إرسال">↑</button></form>' +
     '</div>' +
     '<button class="st-btn" id="stOpen" aria-label="افتح المساعد">💬</button>';
   document.body.appendChild(wrap);
