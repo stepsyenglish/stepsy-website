@@ -161,7 +161,9 @@ export async function onRequestPost({ request, env }) {
     const ipKey = 'gip|' + (await sha256hex('ip|' + ip + '|' + env.LOGIN_SECRET));
     const idKey = 'gid|' + (await sha256hex('id|' + g.email + '|' + env.LOGIN_SECRET));
     let allowed = true;
-    try { allowed = await rpc(env, 'srv_login_gate', { p_ip: ipKey, p_id: idKey }); } catch (e) { allowed = true; }
+    /* the function's parameters are (p_secret, p_ip, p_ident): the secret is what lets the call
+       through, and a wrong argument name makes PostgREST fail to find the function at all. */
+    try { allowed = await rpc(env, 'srv_login_gate', { p_secret: env.LOGIN_SECRET, p_ip: ipKey, p_ident: idKey }); } catch (e) { allowed = true; }
     if (allowed === false) return reply({ ok: false, error: 'rate_limited' }, 429);
   }
 
