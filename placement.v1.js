@@ -1012,37 +1012,40 @@
        refresh looked like a new test in the table). A retake drops the held result first, so the
        next finish still saves its own. */
     if (!heldToken()) holdResult(finalBand, CEFR[finalBand], gvAsked + askedCount(S.rAns) + askedCount(S.lAns));
-    /* Two choices only: register and see the result, or take the test again. The form stays out
-       of sight until they pick the first one, so nothing about the level can be read off this
-       screen. A retake drops the held result first, so one visitor never holds two results. */
+    /* The form is on the screen as soon as the test ends, so registering is the obvious next
+       step and there is no button to find first. Nothing about the level can be read off this
+       screen: the result markup only reaches the page from the form's own success event. A
+       retake drops the held result first, so one visitor never holds two results. */
     /* the end screen says what happened, not what the build does with it: no claim that the result
        was saved, mailed or tied to an account */
     var gateHtml = '<div class="gate"><h2>تم الاختبار</h2>' +
          '<p class="lead">سجّل بياناتك عشان تشوف نتيجتك وتصنيفك، أو ابدأ الاختبار من جديد.</p>' +
-         '<button class="btn" id="wantSignup" type="button" style="margin-top:6px">سجّل وشوف نتيجتك</button>' +
-         '<button class="btn ghost" id="again" type="button" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent!important;border:1px solid var(--line,rgba(17,24,39,.16))!important;color:inherit!important;box-shadow:none!important;font-weight:600">' +
-         '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-         '<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/>' +
-         '<path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>' +
-         'أعد الاختبار</button>' +
-         '<div id="formWrap" hidden style="margin-top:14px">' +
+         '<div id="formWrap" style="margin-top:14px">' +
          '<div class="sx-signup" id="sxform"></div>' +
          '<a class="btn wa" id="waBtn" href="' + waHref(finalBand) + '" target="_blank" rel="noopener">' +
          '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
          '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.1.2-.3.2-.6.1-.3-.1-1.1-.4-2-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.3 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.9.9 3.4.9.5 0 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3z"/></svg>' +
          'كلّمنا على واتساب</a>' +
          '</div>' +
+         '<button class="btn ghost" id="again" type="button" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent!important;border:1px solid var(--line,rgba(17,24,39,.16))!important;color:inherit!important;box-shadow:none!important;font-weight:600">' +
+         '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+         '<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/>' +
+         '<path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>' +
+         'أعد الاختبار</button>' +
          '<div class="note" id="gnote"></div></div>';
     app.innerHTML = gateHtml;
     topOfTest();
-    /* the form is mounted while the wrapper is still hidden, so it is ready the moment the
-       visitor picks «سجّل وشوف نتيجتك» */
+    /* the form is on the screen the moment the test ends: no extra tap between finishing and
+       registering (Tofi, 29 Dec: a student finished and could not find how to sign up) */
     if (window.SXSignup) {
       SXSignup.mount(document.getElementById('sxform'), 'placement', {
         cefr: CEFR[finalBand], num: String(finalBand),
         lvl: 'المستوى', of: 'من ١٢',
         text: plcText, line: false
       }, 'ar');
+      /* «سجّلني» alone did not say that this is the step that shows the result (copy for Tofi) */
+      var sbtn = document.querySelector('#sxform button[type=submit]');
+      if (sbtn) sbtn.textContent = 'سجّل بياناتك وشوف نتيجتك';
     }
     /* signup-google.v1.js looks for a signup form for twenty seconds after the page loads, and
        gives up. This form only appears when the test ends, minutes later, so the Google block it
@@ -1058,10 +1061,6 @@
     }
     var gateEl = document.querySelector('.gate');
     if (gateEl) gateEl.addEventListener('sx-signup-done', revealResult);
-    document.getElementById('wantSignup').onclick = function(){
-      var w = document.getElementById('formWrap');
-      if (w) { w.hidden = false; try { w.scrollIntoView({ block:'center' }); } catch(e){} }
-    };
     document.getElementById('again').onclick = function(){ dropHeld(); startOver(); };
     save();
   }
