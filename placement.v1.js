@@ -829,6 +829,10 @@
     } catch(e) {}
   }
 
+  function heldToken(){
+    try { return localStorage.getItem('stepsy-held-result') || ''; } catch(e) { return ''; }
+  }
+
   function holdResult(level, cefr, cnt){
     try {
       fetch(SB_URL + '/rest/v1/rpc/save_placement_result', {
@@ -1003,7 +1007,11 @@
        signup form is submitted. The full result markup is already built in h and is only put on
        the page from the form's own success event, so nothing is recomputed and the test is never
        retaken. The result is also saved server-side against a token the moment the test ends. */
-    holdResult(finalBand, CEFR[finalBand], gvAsked + askedCount(S.rAns) + askedCount(S.lAns));
+    /* One held result per finished test: this screen also renders when a finished test is
+       reloaded, and saving again there wrote a second anonymous row for the same visitor (a
+       refresh looked like a new test in the table). A retake drops the held result first, so the
+       next finish still saves its own. */
+    if (!heldToken()) holdResult(finalBand, CEFR[finalBand], gvAsked + askedCount(S.rAns) + askedCount(S.lAns));
     /* Two choices only: register and see the result, or take the test again. The form stays out
        of sight until they pick the first one, so nothing about the level can be read off this
        screen. A retake drops the held result first, so one visitor never holds two results. */
