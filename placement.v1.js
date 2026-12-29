@@ -1010,7 +1010,7 @@
     /* the end screen says what happened, not what the build does with it: no claim that the result
        was saved, mailed or tied to an account */
     var gateHtml = '<div class="gate"><h2>تم الاختبار</h2>' +
-         '<p class="lead">النتيجة والتصنيف تحت. عايز تشوف نتيجتك؟ سجّل بياناتك، أو ابدأ الاختبار من جديد.</p>' +
+         '<p class="lead">سجّل بياناتك عشان تشوف نتيجتك وتصنيفك، أو ابدأ الاختبار من جديد.</p>' +
          '<button class="btn" id="wantSignup" type="button" style="margin-top:6px">سجّل وشوف نتيجتك</button>' +
          '<button class="btn ghost" id="again" type="button" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent!important;border:1px solid var(--line,rgba(17,24,39,.16))!important;color:inherit!important;box-shadow:none!important;font-weight:600">' +
          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
