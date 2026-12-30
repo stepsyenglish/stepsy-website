@@ -191,8 +191,24 @@
     document.body.removeChild(a);
   }
 
+  /* No session, no button. The gate screen is public, and a control that only works for a signed-in
+     admin has no business sitting on it: it advertises an admin capability to every visitor and
+     ends in «not_signed_in» when they try it. The button comes back as soon as a session exists. */
+  function hasToken() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (!/-auth-token(\.\d+)?$/.test(k)) continue;
+        var v = localStorage.getItem(k);
+        if (v && v !== 'null' && v.length > 10) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function place() {
     if (document.getElementById('caBtn')) return true;
+    if (!hasToken()) return false;
     var host = document.querySelector('.nav-in') || document.querySelector('header .wrap') || document.querySelector('header');
     if (!host) return false;
     var b = document.createElement('button');
