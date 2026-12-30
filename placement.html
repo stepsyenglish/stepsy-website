@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="stepsy-build" content="dev">
 <!-- light mode follows the saved theme -->
 <script>try{if(localStorage.getItem("stepsy-theme")==="light"){document.documentElement.classList.add("theme-light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#F4F6FC")}}catch(e){}</script>
 <title>اختبار تحديد المستوى | English Placement Test | STEPSY</title>
@@ -90,13 +91,13 @@ textarea{width:100%;min-height:320px;border-radius:14px;border:1px solid var(--l
 @media(max-width:520px){h1{font-size:22px}.card{padding:18px}.q{font-size:17px}}
 
 .pseo{margin-top:26px;font-size:14.5px;line-height:1.9;color:var(--mute)}
-.pseo h2{font-size:18px;margin:0 0 8px;color:var(--ink)}
-.pseo h2+p{margin-top:0}
+.pseo h1,.pseo h2{font-size:18px;margin:0 0 8px;color:var(--ink)}
+.pseo h1+p,.pseo h2+p{margin-top:0}
 .pseo p{margin:0 0 12px}
 .pseo a{color:var(--blue2)}
 .pseo .pts{margin-bottom:18px}
 .pseo .pseo-en{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;direction:ltr;text-align:left}
-.pseo .pseo-en h2{font-size:17px}
+.pseo .pseo-en h1,.pseo .pseo-en h2{font-size:17px}
 
 /* Brand System V2, applied to the placement test only (2026-12-27).
    The tokens above are the brand's own numbers; these rules put them on the components so the page
@@ -121,7 +122,7 @@ ul.pts li{background:rgba(42,53,102,.8);border-color:rgba(143,162,255,.22);color
 .home:hover{border-color:var(--glow);color:#fff}
 .lvl em{color:var(--gold)}
 p.lead,.meta,.note,.foot,.left,.wc,.pseo,.audio small{color:var(--mute)}
-.pseo h2{color:var(--body)}
+.pseo h1,.pseo h2{color:var(--body)}
 .unsure{color:var(--sub);border-color:rgba(201,211,255,.28)}
 .unsure:hover{color:#fff;border-color:var(--glow)}
 textarea{background:rgba(27,35,64,.9);border-color:rgba(201,211,255,.18);color:var(--body)}
@@ -173,7 +174,7 @@ html.theme-light .row{background:#fff;border-color:rgba(27,35,64,.12)}
   </div>
   <div id="app" class="card"></div>
   <section class="card pseo" aria-labelledby="pseo-h">
-    <h2 id="pseo-h">اختبار تحديد المستوى من STEPSY</h2>
+    <h1 id="pseo-h">اختبار تحديد المستوى من STEPSY</h1>
     <p>اختبار تحديد المستوى هو اختبار قصير بيقولك مستواك الحقيقي في الإنجليزي، وبعدها بتعرف تبدأ من أنهي مستوى في كورس STEPSY اللي 12 مستوى. الاختبار تكيفي: كل سؤال بيتختار على حسب إجابتك اللي قبله، فبيصعب ويسهل معاك لحد ما يبقى عنده صورة واضحة عن مستواك، وده اللي بيخلي النتيجة أدق في أقل وقت.</p>
     <h2>الاختبار بيقيس إيه؟</h2>
     <ul class="pts">
