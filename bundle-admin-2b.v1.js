@@ -2411,7 +2411,11 @@ if (!window.STEPSY_LAT) {
     if (!(b >= 1 && b <= 1000)) b = 30;
     var c = Math.round(Number(v.account_per_15min));
     if (!(c >= 1 && c <= 100)) c = 5;
-    return { loginFail: a, create: b, acct: c };
+    var d = Math.round(Number(v.signup_per_hour));
+    if (!(d >= 1 && d <= 1000)) d = 30;
+    var e = Math.round(Number(v.signup_per_email_hour));
+    if (!(e >= 1 && e <= 20)) e = 3;
+    return { loginFail: a, create: b, acct: c, signup: d, signupEmail: e };
   }
   /* the chat's own numbers: one row in chat_settings that the chat, the purge job and the
      attachment limit all read. The write goes through chat_set_settings, which checks
@@ -3916,7 +3920,7 @@ if (!window.STEPSY_LAT) {
     var rt = cfgRate();
     var rateCard = '<div class="ad-card" style="margin-bottom:12px">' +
       '<div class="ad-flex" style="align-items:center;gap:8px;margin-bottom:6px"><b>' + esc(ht('حدود الأمان', 'Rate limits')) + '</b></div>' +
-      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('العدّاد على السيرفر ومشترك بين كل النسخ، مش في ذاكرة نسخة واحدة. بيتحسب المحاولات الفاشلة بس — الدخول الناجح مش بيتحسب. أي تجاوز بيتسجل في سجل المراجعة وبيوصلك تنبيه هنا.', 'The counter runs at the edge and is shared by every instance, not kept in one copy. Only failed attempts count: a sign-in that works is never a strike. An exceed goes to the review log and rings your bell here.')) + '</p>' +
+      '<p class="ad-hint" style="margin:0 0 12px">' + esc(ht('العدّاد على السيرفر ومشترك بين كل النسخ، مش في ذاكرة نسخة واحدة. في الدخول بيتحسب المحاولات الفاشلة بس — الدخول الناجح مش بيتحسب. وفي التسجيل كل محاولة بتتحسب. أي تجاوز بيتسجل في سجل المراجعة وبيوصلك تنبيه هنا.', 'The counter runs at the edge and is shared by every instance, not kept in one copy. For sign-in only failed attempts count: a sign-in that works is never a strike. For signups every attempt counts. An exceed goes to the review log and rings your bell here.')) + '</p>' +
       '<div class="ad-grid2">' +
         field(ht('محاولات فاشلة', 'Failed attempts'),
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateLogin" type="number" min="1" max="600" step="1" dir="ltr" style="width:5rem" value="' + rt.loginFail + '"><span class="ad-m">' + esc(ht('في الدقيقة لكل IP', 'per minute per IP')) + '</span></div>',
@@ -3927,6 +3931,12 @@ if (!window.STEPSY_LAT) {
         field(ht('إنشاء حسابات', 'Account creation'),
           '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateCreate" type="number" min="1" max="1000" step="1" dir="ltr" style="width:5rem" value="' + rt.create + '"><span class="ad-m">' + esc(ht('في الساعة لكل أدمن', 'per hour per admin')) + '</span></div>',
           ht('حماية لو حساب أدمن اتسرق: حد أقصى للحسابات اللي يقدر يفتحها في الساعة.', 'Protects against a stolen admin account: the most accounts one admin can open in an hour.')) +
+        field(ht('طلبات تسجيل جديدة', 'New signup requests'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateSignup" type="number" min="1" max="1000" step="1" dir="ltr" style="width:5rem" value="' + rt.signup + '"><span class="ad-m">' + esc(ht('في الساعة لكل IP', 'per hour per IP')) + '</span></div>',
+          ht('كل محاولة تسجيل بتتحسب (مش الفاشلة بس). الحد ده عالي عن الاستخدام الطبيعي — بيوقف السبام بس.', 'Every signup attempt counts, not just failed ones. This sits well above normal use: it stops scripts, not people.')) +
+        field(ht('نفس الإيميل', 'Same email'),
+          '<div class="ad-flex" style="gap:6px;align-items:center"><input id="cfgRateSignupMail" type="number" min="1" max="20" step="1" dir="ltr" style="width:5rem" value="' + rt.signupEmail + '"><span class="ad-m">' + esc(ht('في الساعة', 'per hour')) + '</span></div>',
+          ht('أقصى عدد طلبات تسجيل لنفس الإيميل في الساعة. الضغطة المزدوجة بتتعامل معاها الفورم قبل كده.', 'The most signup requests one email can make in an hour. A double tap is already handled by the form itself.')) +
       '</div></div>';
     var saveRow = '<div class="ad-card" style="margin-bottom:12px"><button class="ad-btn" type="button" data-do="cfg-save">' + esc(ht('حفظ الإعدادات', 'Save settings')) + '</button></div>';
     return {
@@ -4732,6 +4742,10 @@ if (!window.STEPSY_LAT) {
         if (!(cra >= 1 && cra <= 100)) { toast(ht('حد الحساب الواحد لازم يكون من ١ لـ١٠٠ في ١٥ دقيقة', 'Per-account limit must be 1 to 100 per 15 minutes'), true); break; }
         var crc = Math.round(Number((document.getElementById('cfgRateCreate') || {}).value));
         if (!(crc >= 1 && crc <= 1000)) { toast(ht('حد إنشاء الحسابات لازم يكون من ١ لـ١٠٠٠ في الساعة', 'Account limit must be 1 to 1000 an hour'), true); break; }
+        var crs = Math.round(Number((document.getElementById('cfgRateSignup') || {}).value));
+        if (!(crs >= 1 && crs <= 1000)) { toast(ht('حد طلبات التسجيل لازم يكون من ١ لـ١٠٠٠ في الساعة', 'Signup limit must be 1 to 1000 an hour'), true); break; }
+        var crse = Math.round(Number((document.getElementById('cfgRateSignupMail') || {}).value));
+        if (!(crse >= 1 && crse <= 20)) { toast(ht('حد الإيميل الواحد لازم يكون من ١ لـ٢٠ في الساعة', 'Per-email limit must be 1 to 20 an hour'), true); break; }
         var fwEl = document.getElementById('cfgFree');
         var fwEnf = fwEl ? fwEl.getAttribute('data-v') !== '0' : cfgFree().enforced;
         var gdOld = (ST.cfg && ST.cfg.groupDefaults) || {}, cjOld = (ST.cfg && ST.cfg.sessionJoin) || {}, spOld = (ST.cfg && ST.cfg.sessionsPerLevel) || {};
@@ -4759,6 +4773,7 @@ if (!window.STEPSY_LAT) {
         var rlOld = (ST.cfg && ST.cfg.rateLimits) || {}, rlNew = {}, k4;
         for (k4 in rlOld) { if (Object.prototype.hasOwnProperty.call(rlOld, k4)) rlNew[k4] = rlOld[k4]; }
         rlNew.login_fail_per_min = crl; rlNew.account_per_15min = cra; rlNew.create_per_hour = crc;
+        rlNew.signup_per_hour = crs; rlNew.signup_per_email_hour = crse;
         ST.cfg.rateLimits = rlNew;
         W(sb.from('settings').upsert([{ key: 'group_defaults', value: gdNew }, { key: 'session_join', value: cjNew }, { key: 'sessions_per_level', value: spNew }, { key: 'chat', value: chNew }, { key: 'free_test_window_days', value: fwNew }, { key: 'rate_limits', value: rlNew }]), ht('اتحفظ', 'Saved'), function () { render(); });
         break;

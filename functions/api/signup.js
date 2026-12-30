@@ -6,8 +6,11 @@
    Order is deliberate: the row is the record, the sheet is a copy of it. Nothing here trusts the
    browser's idea of the country code or the full number; both are recomputed from the raw input.
 
-   Guards: same-origin only, and the same rate-limit gate /api/login uses (srv_login_gate).
-   Generated with the country table by tools/gen-signup-fn.py - edit that, not this. */
+   Guards: same-origin only, and a real signup counter (functions/_lib/rate.js, limits from the
+   settings screen) that counts every attempt per address and per email and fails open. The
+   generator that once produced this file is not in the repo any more: edit this file directly. */
+
+import { rateConfig, rateCheck, rateAlert } from '../_lib/rate.js';
 
 const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
@@ -69,27 +72,6 @@ function parsePhone(raw, cc) {
   if (dg.length < cc.min || dg.length > cc.max) return null;
   if (cc.p && !new RegExp('^(?:' + cc.p + ')').test(dg)) return null;
   return { cc: cc, national: dg, full: '+' + cc.d + dg };
-}
-
-/* the rate limiter /api/login already uses: one bucket per address and one per identifier */
-async function gate(env, ipKey, idKey) {
-  const g = guard(6000);
-  try {
-    const r = await fetch((env.SUPABASE_URL || SB_URL) + '/rest/v1/rpc/srv_login_gate', {
-      method: 'POST',
-      headers: {
-        apikey: env.SUPABASE_KEY || SB_KEY,
-        authorization: 'Bearer ' + (env.SUPABASE_KEY || SB_KEY),
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({ p_secret: env.LOGIN_SECRET, p_ip: ipKey, p_ident: idKey }),
-      signal: g.signal,
-    });
-    if (!r.ok) return false;
-    return (await r.json()) === true;
-  } catch (e) {
-    return false;
-  } finally { g.done(); }
 }
 
 /* the write itself: one SECURITY DEFINER function in the database, reachable only with the
@@ -254,13 +236,20 @@ export async function onRequestPost(context) {
 
   if (!env.LOGIN_SECRET) return reply({ ok: false, error: 'config' }, 500);
 
+  /* A real signup counter, not the sign-in failure gate: every attempt counts, in two buckets -
+     the address and the email. It lives at the edge (KV) so it holds across instances, and it
+     fails open: a missing binding or a KV hiccup lets the signup through, because a limiter that
+     blocks a real student is worse than no limiter. The numbers come from the settings screen. */
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  // same gate and same limits as /api/login, separate buckets so a locked-out login cannot
-  // stop someone from signing up (and the reverse)
   const ipKey = 'sip|' + (await sha256hex('ip|' + ip + '|' + env.LOGIN_SECRET));
   const idKey = 'sid|' + (await sha256hex('id|' + email.toLowerCase() + '|' + env.LOGIN_SECRET));
-  const allowed = await gate(env, ipKey, idKey);
-  if (allowed !== true) return reply({ ok: false, error: 'rate_limited' }, 429);
+  const rl = await rateConfig(env);
+  const byIp = await rateCheck(env, 'signup-ip', ipKey, rl.signup_per_hour, 3600);
+  const byEmail = await rateCheck(env, 'signup-em', idKey, rl.signup_per_email_hour, 3600);
+  if (byIp.allowed === false || byEmail.allowed === false) {
+    try { await rateAlert(env, 'create', Math.max(byIp.count || 0, byEmail.count || 0), ipKey); } catch (e) {}
+    return reply({ ok: false, error: 'rate_limited' }, 429);
+  }
 
   const row = {
     name: name,

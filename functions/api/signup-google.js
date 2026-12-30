@@ -13,6 +13,8 @@
    Optional: SUPABASE_KEY / SUPABASE_URL / LOGIN_SECRET / SHEET_SECRET come from Pages env,
    the same names /api/signup already uses. */
 
+import { rateConfig, rateCheck, rateAlert } from '../_lib/rate.js';
+
 const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbySb9zK1Y6CBbx0V4gpBxZTs115dUcpaS89cYS2CDhLBa-v5vpk5E-izet0ybVQ2nyB/exec';
@@ -156,15 +158,19 @@ export async function onRequestPost({ request, env }) {
 
   /* no "already registered" gate: every signup is its own request, so the team sees the second
      one too (Tofi, 20 Dec). The Google path never creates an account, so this stores a request. */
-  if (env.LOGIN_SECRET) {
+  /* the same real signup counter as /api/signup: the address bucket is shared between the two
+     paths, so a script cannot hop from one form to the other to double its allowance */
+  {
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-    const ipKey = 'gip|' + (await sha256hex('ip|' + ip + '|' + env.LOGIN_SECRET));
-    const idKey = 'gid|' + (await sha256hex('id|' + g.email + '|' + env.LOGIN_SECRET));
-    let allowed = true;
-    /* the function's parameters are (p_secret, p_ip, p_ident): the secret is what lets the call
-       through, and a wrong argument name makes PostgREST fail to find the function at all. */
-    try { allowed = await rpc(env, 'srv_login_gate', { p_secret: env.LOGIN_SECRET, p_ip: ipKey, p_ident: idKey }); } catch (e) { allowed = true; }
-    if (allowed === false) return reply({ ok: false, error: 'rate_limited' }, 429);
+    const ipKey = 'sip|' + (await sha256hex('ip|' + ip + '|' + (env.LOGIN_SECRET || '')));
+    const idKey = 'sid|' + (await sha256hex('id|' + g.email.toLowerCase() + '|' + (env.LOGIN_SECRET || '')));
+    const rl = await rateConfig(env);
+    const byIp = await rateCheck(env, 'signup-ip', ipKey, rl.signup_per_hour, 3600);
+    const byEmail = await rateCheck(env, 'signup-em', idKey, rl.signup_per_email_hour, 3600);
+    if (byIp.allowed === false || byEmail.allowed === false) {
+      try { await rateAlert(env, 'create', Math.max(byIp.count || 0, byEmail.count || 0), ipKey); } catch (e) {}
+      return reply({ ok: false, error: 'rate_limited' }, 429);
+    }
   }
 
   const cf = request.cf || {};

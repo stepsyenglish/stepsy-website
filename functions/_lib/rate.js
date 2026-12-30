@@ -21,7 +21,7 @@
 const SB_URL = 'https://gragwxrldlovyncaawye.supabase.co';
 const SB_KEY = 'sb_publishable_njtVIEZBpeBDLADRBaLkBw_HeWSrTst';
 const CFG_TTL_MS = 60000;
-const DEFAULTS = { login_fail_per_min: 30, create_per_hour: 30 };
+const DEFAULTS = { login_fail_per_min: 30, create_per_hour: 30, signup_per_hour: 30, signup_per_email_hour: 3 };
 
 let cfg = { at: 0, v: null };
 
@@ -58,6 +58,10 @@ export async function rateConfig(env) {
   const out = {
     login_fail_per_min: ok && Number(v.login_fail_per_min) > 0 ? Number(v.login_fail_per_min) : DEFAULTS.login_fail_per_min,
     create_per_hour: ok && Number(v.create_per_hour) > 0 ? Number(v.create_per_hour) : DEFAULTS.create_per_hour,
+    /* the public signup form: one ceiling per address and a much tighter one per email, because a
+       person signs up once and a script signs up a hundred times */
+    signup_per_hour: ok && Number(v.signup_per_hour) > 0 ? Number(v.signup_per_hour) : DEFAULTS.signup_per_hour,
+    signup_per_email_hour: ok && Number(v.signup_per_email_hour) > 0 ? Number(v.signup_per_email_hour) : DEFAULTS.signup_per_email_hour,
   };
   /* only cache a real answer: a database hiccup must not freeze the defaults for a whole minute */
   if (ok) cfg = { at: now, v: out };
