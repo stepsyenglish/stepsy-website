@@ -12,6 +12,10 @@ folder: schema, policies, grants and function bodies only.
 - `schema.sql` — snapshot of the live schema: every table with its RLS state and policy
   count, every policy with its command/roles/predicate, the views with their options, and
   every function with its security mode and anon/authenticated grants. Schema only, no rows.
+  Refreshed 2026-12-31: since the 12-25 capture, `payments_student_insert` is gone and 91
+  functions no longer grant EXECUTE to `anon`.
+- `gen-schema.py` — regenerates `schema.sql` from the live project (needs `PGPASSWORD`).
+  Run it after any schema change so the snapshot never drifts again.
 
 ## Known state (checked 2026-12-25)
 - 48 tables, all with `relrowsecurity = true`. No policy targets `anon`, `PUBLIC` or a
