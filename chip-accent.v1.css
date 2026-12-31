@@ -21,6 +21,6 @@ html[data-chip="purple"]{
 .sx-hwf .sx-chip.on{background:var(--chip-on)!important;border-color:var(--chip-on-bd)!important;box-shadow:0 6px 16px var(--chip-on-sh)!important}
 html.theme-light .sx-hwf .sx-chip.on{background:var(--chip-on)!important;border-color:var(--chip-on-bd)!important}
 /* admin filter rows */
-.ad-chiprow .ad-chip.on{background:var(--chip-on-soft)!important;border-color:var(--chip-on-bd)!important}
+.ad-chiprow .ad-chip.on{background:var(--chip-on-soft)!important;border-color:var(--chip-on-bd)!important;color:var(--chip-on)!important}
 .ad-chiprow .ad-chip.on .ad-chip-n{color:var(--chip-on)!important}
 html.theme-light .ad-chiprow .ad-chip.on{background:var(--chip-on-soft)!important;border-color:var(--chip-on-bd)!important}
