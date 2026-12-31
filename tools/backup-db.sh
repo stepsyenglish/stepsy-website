@@ -23,7 +23,7 @@ while read -r t; do
   psql "$CONN" -q -c "\copy public.\"$t\" to '$D/$t.csv' with (format csv, header true)"
   n=$((n+1))
 done < "$D/_tables.txt"
-psql "$CONN" -tAc "select tablename||','||n_live_tup from pg_stat_user_tables where schemaname='public' order by tablename" > "$D/_rowcounts.csv"
+psql "$CONN" -tAc "select relname||','||n_live_tup from pg_stat_user_tables where schemaname='public' order by relname" > "$D/_rowcounts.csv"
 tar -czf "$OUT/stepsy-data-$TS.tar.gz" -C "$OUT" "data-$TS"
 rm -rf "$D"
 echo "backed up $n tables -> $OUT/stepsy-data-$TS.tar.gz"
