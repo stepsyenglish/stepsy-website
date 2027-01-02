@@ -975,14 +975,14 @@
       var cls = r.v >= 0.7 ? 'good' : (r.v >= 0.4 ? 'mid' : 'low');
       h += '<div class="row"><span>' + r.n + '</span><b class="' + cls + '" dir="rtl">' + r.c + ' · ' + ar(Math.round(r.v * 100)) + '٪</b></div>';
     });
-    if (hasWrite) h += '<div class="row"><span>كتابة (تقييم منفصل)</span><b dir="ltr" class="' + (sc.total >= 7 ? 'good' : (sc.total >= 4 ? 'mid' : 'low')) + '">' + ar(sc.total) + ' من ' + ar(12) + '</b></div>';
+    if (hasWrite) h += '<div class="row"><span>كتابة (تقييم منفصل)</span><b dir="rtl" class="' + (sc.total >= 7 ? 'good' : (sc.total >= 4 ? 'mid' : 'low')) + '">' + ar(sc.total) + ' من ' + ar(12) + '</b></div>';
     h += '</div>';
     if (hasWrite) {
       h += '<div class="grid">';
-      h += '<div class="row"><span>تنفيذ المهمة</span><b dir="ltr">' + ar(sc.tc) + ' من ' + ar(3) + '</b></div>';
-      h += '<div class="row"><span>جرامر الكتابة</span><b dir="ltr">' + ar(sc.gr) + ' من ' + ar(3) + '</b></div>';
-      h += '<div class="row"><span>مفردات الكتابة</span><b dir="ltr">' + ar(sc.vo) + ' من ' + ar(3) + '</b></div>';
-      h += '<div class="row"><span>ترابط الكتابة</span><b dir="ltr">' + ar(sc.co) + ' من ' + ar(3) + '</b></div>';
+      h += '<div class="row"><span>تنفيذ المهمة</span><b dir="rtl">' + ar(sc.tc) + ' من ' + ar(3) + '</b></div>';
+      h += '<div class="row"><span>جرامر الكتابة</span><b dir="rtl">' + ar(sc.gr) + ' من ' + ar(3) + '</b></div>';
+      h += '<div class="row"><span>مفردات الكتابة</span><b dir="rtl">' + ar(sc.vo) + ' من ' + ar(3) + '</b></div>';
+      h += '<div class="row"><span>ترابط الكتابة</span><b dir="rtl">' + ar(sc.co) + ' من ' + ar(3) + '</b></div>';
       h += '</div>';
     }
     h += '<div class="grid">';
