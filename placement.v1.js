@@ -1002,7 +1002,9 @@
       h += '<div class="row"><span>المهارة اللي محتاجة شغل</span><b class="low">' + weakestRow.n + '</b></div>';
     }
     h += '</div>';
-    var plcText = 'ترشيحك لكورس STEPSY: ' + levelLabel(finalBand);
+    /* the owner reads this line in the signups sheet: it carries the CEFR band the student was
+       shown, not just the course level, so the sheet never needs the test re-run to know it */
+    var plcText = 'ترشيحك لكورس STEPSY: ' + levelLabel(finalBand) + ' · CEFR ' + (CEFR[finalBand] || '');
     /* Hold the result: no level, no CEFR band and no course recommendation on screen until the
        signup form is submitted. The full result markup is already built in h and is only put on
        the page from the form's own success event, so nothing is recomputed and the test is never
