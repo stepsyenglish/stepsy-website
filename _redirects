@@ -1,2 +1,8 @@
 /verify/ /verify 301
 /verify.html/ /verify 301
+# internal docs were readable here; the files are out of the deploy tree now and these
+# redirects also cover copies still sitting in the edge asset cache
+/DEPLOY.md / 301
+/notes/* / 301
+/cert/spec.json / 301
+/cert/background.pdf / 301

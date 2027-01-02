@@ -28,6 +28,44 @@
   /* concurrent reads used to queue behind supabase-js's global auth lock (7 parallel queries
      measured 5.9s with the lock, 1.0s without). Skip it while the stored token is fresh; near
      expiry fall back to the browser lock so a token refresh can never race. */
+  /* The student page asks the same questions from several render functions (the certificates four
+     times, the level and the payment methods twice each), and every round trip to Supabase costs
+     about a second. One read per key, shared for a few seconds, and any write clears the lot so a
+     payment, a submission or a settings change is never shown stale. */
+  var MEMO = {}, MEMO_TTL = 3000;
+  function memoRead(key, fn) {
+    var e = MEMO[key];
+    if (e && Date.now() - e.t < MEMO_TTL) return e.p;
+    var p = Promise.resolve(fn());
+    MEMO[key] = { p: p, t: Date.now() };
+    p.then(null, function () { if (MEMO[key] && MEMO[key].p === p) delete MEMO[key]; });
+    return p;
+  }
+  function memoClear() { MEMO = {}; }
+  /* read-only probe so a page can show which reads are currently shared (used to verify
+     that a write really empties the memo; it exposes no data, only the key names) */
+  try { window.__stepsyMemo = { keys: function () { return Object.keys(MEMO); } }; } catch (e) {}
+  function memoHook(cli) {
+    try {
+      var _from = cli.from.bind(cli);
+      cli.from = function (table) {
+        var b = _from(table);
+        ['insert', 'update', 'upsert', 'delete'].forEach(function (m) {
+          var orig = b[m];
+          if (typeof orig !== 'function') return;
+          b[m] = function () { memoClear(); return orig.apply(b, arguments); };
+        });
+        return b;
+      };
+    } catch (e) {}
+    try {
+      var _rpc = cli.rpc.bind(cli);
+      cli.rpc = function (name) {
+        if (!/^(my_|chat_|people_directory|teacher_leaderboard|student_bootstrap)/.test(String(name))) memoClear();
+        return _rpc.apply(null, arguments);
+      };
+    } catch (e) {}
+  }
   function mkSB() {
     var o = { auth: {} };
     o.auth.lock = function (name, a, b) {
@@ -43,7 +81,9 @@
       try { if (navigator.locks && navigator.locks.request) return navigator.locks.request(name, fn); } catch (e) {}
       return fn();
     };
-    return window.supabase.createClient(SB_URL, SB_KEY, o);
+    var cli = window.supabase.createClient(SB_URL, SB_KEY, o);
+    memoHook(cli);
+    return cli;
   }
   function clearStoredToken() {
     try { var k = sbStorageKey(), had = !!localStorage.getItem(k); if (had) localStorage.removeItem(k); return had; } catch (e) { return false; }
@@ -2963,7 +3003,7 @@
     var WA = 'https://wa.me/message/Z7FOYX2NVGAII1';
     Promise.all([
       bsel('payments', function () { return sb.from('payments').select('id,period,status,amount,method,reference,due_on,receipt_path,paid_on,created_at,person_code').eq('student_id', me.id).order('created_at', { ascending: false }); }),
-      sb.from('settings').select('value').eq('key', 'payment_methods').maybeSingle()
+      memoRead('pm', function () { return sb.from('settings').select('value').eq('key', 'payment_methods').maybeSingle(); })
     ]).then(function (res) {
       if (res[0].error) { box.innerHTML = '<p class="pt-m">' + t('error') + '</p>'; console.error(res[0].error); return; }
       var rows = res[0].data || [];
@@ -3091,7 +3131,7 @@
     Promise.all([
       sb.from('payments').select('id,student_id,period,status,amount,method,reference,due_on,receipt_path,paid_on,created_at').order('created_at', { ascending: false }),
       sb.from('profiles').select('id,full_name,email,phone,role').in('role', ['student', 'teacher']),
-      sb.from('settings').select('value').eq('key', 'payment_methods').maybeSingle()
+      memoRead('pm', function () { return sb.from('settings').select('value').eq('key', 'payment_methods').maybeSingle(); })
     ]).then(function (res) {
       if (res[0].error) { box.innerHTML = '<p class="pt-m">' + t('error') + '</p>'; console.error(res[0].error); return; }
       var rows = res[0].data || [], people = res[1].data || [];
@@ -5341,9 +5381,9 @@
       '<h2 class="pt-sec-h">' + t('p8_cert_h') + '</h2><div class="glass pt-mini" id="p8Cert"><p class="pt-m">' + t('loading') + '</p></div>';
     p8strip();
 
-    bselOne('students', function () { return sb.from('students').select('level_no').eq('id', me.id).maybeSingle(); }).then(function (r) {
+    bselOne('students', function () { return memoRead('lv:' + me.id, function () { return sb.from('students').select('level_no').eq('id', me.id).maybeSingle(); }); }).then(function (r) {
       var baseLvl = Number((r.data && r.data.level_no) || 1) || 1;
-      sb.from('certificates').select('level_no,kind').eq('student_id', me.id).then(function (cr) {
+      memoRead('certs:' + me.id, function () { return sb.from('certificates').select('level_no,kind').eq('student_id', me.id); }).then(function (cr) {
         /* level 12 sealed means every level is done, so the student is on the end-of-course project */
         var sealed12 = (cr.data || []).some(function (c) { return (c.kind || 'level') === 'level' && c.level_no === 12; });
         p8paintProject(sealed12 ? 13 : baseLvl);
@@ -5354,7 +5394,7 @@
        cached row would silently look like a level certificate */
     /* one type of certificate now: the end-of-course one. Level certificates are not issued any
        more, so a level row is never shown here (and the server refuses to draw one). */
-    sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).eq('kind', 'final').order('issued_at', { ascending: false }).then(function (r) {
+    memoRead('certfinal:' + me.id, function () { return sb.from('certificates').select('level_no,kind,code,issued_at,person_code').eq('student_id', me.id).eq('kind', 'final').order('issued_at', { ascending: false }); }).then(function (r) {
       var el = document.getElementById('p8Cert');
       if (!el) return;
       var rows = r.data || [];
@@ -5556,10 +5596,10 @@
     var note = document.getElementById('p8StripNote');
     var cnt = document.getElementById('p8StripC');
     if (!rail) return;
-    sb.from('students').select('level_no').eq('id', me.id).maybeSingle().then(function (sr) {
+    memoRead('lv:' + me.id, function () { return sb.from('students').select('level_no').eq('id', me.id).maybeSingle(); }).then(function (sr) {
       var raw = Number((sr.data && sr.data.level_no) || 1);
       if (!raw || raw < 1) raw = 1;
-      sb.from('certificates').select('level_no,kind').eq('student_id', me.id).then(function (cr) {
+      memoRead('certs:' + me.id, function () { return sb.from('certificates').select('level_no,kind').eq('student_id', me.id); }).then(function (cr) {
         var rows = cr.data || [], sealed = {}, finalCert = null;
         rows.forEach(function (c) {
           var k = c.kind || 'level';

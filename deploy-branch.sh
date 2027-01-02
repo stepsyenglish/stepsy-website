@@ -34,10 +34,14 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 cd "$REPO"
 # every tracked file except repo tooling
 tar cf - --exclude=.git . | ( cd "$OUT" && tar xf - )
+# Internal engineering docs stay out of the public tree: Cloudflare Pages serves every uploaded
+# file, so DEPLOY.md, notes/ and the certificate design source were readable at /DEPLOY.md and
+# /notes/*.md. cert/background.jpg stays because cert-pdf.js fetches it at runtime.
 rm -rf "$OUT/.git" "$OUT/publish.mjs" "$OUT/preview-test.mjs" "$OUT/deploy-branch.sh" "$OUT/postcheck.sh" "$OUT/NEXT.md" \
        "$OUT/checks.mjs" "$OUT/checks.json" "$OUT/PUBLISHING-RULES.md" "$OUT/README.md" \
        "$OUT"/NOTES-* "$OUT/check-content.sh" "$OUT/tools" "$OUT/repo-snapshot"* "$OUT/workers" "$OUT/db" \
-       "$OUT"/grades-fixtures.* "$OUT/.restore-note.txt"
+       "$OUT"/grades-fixtures.* "$OUT/.restore-note.txt" \
+       "$OUT/DEPLOY.md" "$OUT"/notes "$OUT/cert/spec.json" "$OUT/cert/background.pdf"
 rm -rf "$OUT/.wrangler"
 # stamp the build id on every page that carries one, so build-guard sees a new id after each deploy
 STAMP="$(date -u +%Y%m%dT%H%M%S)-$(git -C "$REPO" rev-parse --short HEAD)"
